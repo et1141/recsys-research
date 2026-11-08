@@ -6,8 +6,15 @@ Ticket: [001-pemf-cd-reproduction.md](001-pemf-cd-reproduction.md)
 
 - Phase: protocol clarification.
 - Current plan: run only the baselines of 001 now, then go to [002](../002-pemf-cd-text-similarity/002-pemf-cd-text-similarity.md). The personality model on TripAdvisor labels is rejected.
-- Next action: short independent re-check of [eval_protocol.md](../../eval_protocol.md); download Amazon Magazine; freeze the protocol after the user accepts the 5-core counts.
-- Blocker: no Amazon Magazine data.
+- Done: raw data downloaded and recorded in `docs/datasets.md`; preparation code `recsysup prepare-amazon-magazine` (`src/recsysup/data/amazon_magazine.py`); draft output `data/processed/amazon-magazine-v1-draft/` with `manifest.json` (per-step counts).
+- Next action: user decision on the 5-core size (see "5-core counts" below); then a short independent re-check of [eval_protocol.md](../../eval_protocol.md), freeze, regenerate as `amazon-magazine-v1` from committed code.
+- Blocker: user decision on the dataset size.
+
+## 5-core counts (draft protocol, 2026-11-08)
+
+Raw: 89,689 rows, 72,098 users, 2,428 items. Latest row per pair: 88,318. Iterative 5-core converges after 7 rounds: **199 users, 110 items, 1,415 interactions (1,302 units), density 0.065**. Split: train 986, validation 215, test 214 interactions; about 1 test unit per user; no validation/test item lacks a training interaction.
+
+Alternatives (not in the protocol): 5-core without text grouping 294 users / 132 items / 2,027 interactions; users ≥ 5 units and items ≥ 3: 280 / 210 / 2,080; 3-core on units 1,841 / 507 / 7,862 (users with 3 units get a 1/1/1 split).
 
 ## Current decisions
 

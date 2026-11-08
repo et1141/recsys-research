@@ -5,7 +5,7 @@ research/experiments/*/artifacts/
 research/notes
 **/local/
 # Data and tracking
-data/
+/data/
 wandb/
 
 # RecBole default log directories

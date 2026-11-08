@@ -1,11 +1,13 @@
 """Command-line interface of the project."""
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from recsysup.tracking.provenance import ProvenanceError, repository_root
+from recsysup.data import amazon_magazine
+from recsysup.tracking.provenance import ProvenanceError, git_state, repository_root
 from recsysup.training.config import ConfigError, load_config
 from recsysup.training.run import OFFICIAL_UNAVAILABLE, RunError, execute_run
 
@@ -43,6 +45,17 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="experiments directory (default: <repository>/research/experiments)",
     )
+
+    prepare = commands.add_parser(
+        "prepare-amazon-magazine",
+        help="prepare Amazon Magazine Subscriptions for protocol amazon-magazine-v1",
+        description=(
+            "Deduplicate, 5-core filter and split the raw reviews file. Writes "
+            "RecBole benchmark files and manifest.json to a new directory."
+        ),
+    )
+    prepare.add_argument("raw", type=Path, help="Magazine_Subscriptions.json.gz")
+    prepare.add_argument("out_dir", type=Path, help="output directory (must not exist)")
     return parser
 
 
@@ -55,6 +68,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if args.command == "train-config":
         return _train_config(args, ["recsysup", *argv])
+    if args.command == "prepare-amazon-magazine":
+        return _prepare_amazon_magazine(args)
     parser.error(f"unknown command {args.command!r}")
 
 
@@ -78,6 +93,20 @@ def _train_config(args: argparse.Namespace, command: list[str]) -> int:
         return 2
     print(f"run finished: {run_dir}")
     print((run_dir / "metrics.json").read_text(encoding="utf-8"), end="")
+    return 0
+
+
+def _prepare_amazon_magazine(args: argparse.Namespace) -> int:
+    try:
+        root = repository_root(Path.cwd())
+        manifest = amazon_magazine.prepare(
+            args.raw, args.out_dir, code_version=git_state(root)
+        )
+    except (FileExistsError, ProvenanceError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    print(json.dumps(manifest["filter_steps"], indent=2))
+    print(json.dumps(manifest["splits"], indent=2))
     return 0
 
 
