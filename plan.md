@@ -507,9 +507,9 @@ Do not recreate the agent workflow or experiment tickets as part of repository s
 
 ### 8.2. Ownership boundary
 
-This specification covers repository tooling and shared run plumbing: package setup, CLI, configuration loading, run output and provenance recording, and W&B mode handling.
+This specification covers repository tooling and shared run plumbing: package setup, CLI, configuration loading, run output and provenance recording, W&B mode handling, and shared rating-prediction metrics.
 
-Method and data code is out of scope for the agent that executes this specification. The MF and PEMF models, data preprocessing, data split, and metrics are implemented through the experiment 001 ticket with `.agents/skills/experiment-workflow/SKILL.md`, including independent review before training.
+Method and data code is out of scope for the agent that executes this specification. The MF and PEMF models, data preprocessing, data split, and evaluation protocol are implemented through the experiment 001 ticket with `.agents/skills/experiment-workflow/SKILL.md`, including independent review before training.
 
 ### 8.3. Major decisions
 
@@ -557,10 +557,13 @@ Routine, reversible implementation details do not require user approval.
 - `--mode official` is rejected.
 - ADR `0002-training-stack.md` (Section 11).
 - Tests for configuration validation, configuration hashing, and run output writing. Use a tiny synthetic fixture, not a research experiment.
+- Shared rating-prediction metrics in `src/recsysup/evaluation/`: standard global RMSE and MAE computed from explicit arrays of true ratings and predictions. Do not clip predictions silently. Reject empty input and non-finite values with a clear error. Test against hand-computed values. All experiments use this module so that their metrics stay comparable.
+- `protocol_id` and `protocol_version` are required configuration fields and are written to run outputs. The protocol content (split, filtering, cold-start handling, validation) is defined later by the experiment 001 ticket.
+- Independent review of the metrics module before experiment 001 uses it.
 
 **Step 3 — Hand off to experiment 001**
 
-Start experiment 001 through its ticket (Section 8.2). The ticket owns the model, data, split, metrics, and compute decisions.
+Start experiment 001 through its ticket (Section 8.2). The ticket owns the model, data, evaluation protocol, and compute decisions.
 
 ### Iteration 2 — Official runs and compute
 
