@@ -1,12 +1,8 @@
+---
+status: accepted
+---
+
 # 0001 — Single Python package
-
-## Status
-
-Accepted.
-
-## Context
-
-RECSYSUP is research code maintained by one researcher. It contains method implementations, shared evaluation code, and run plumbing. These parts share one dependency stack and change together.
 
 ## Decision
 
@@ -27,4 +23,4 @@ Methods go under `src/recsysup/models/`. Shared code goes under `data/`, `traini
 ## Consequences
 
 - One lock file and one environment for all code.
-- Methods with incompatible dependency stacks cannot coexist. Split the package only for clear technical reasons: incompatible dependencies, independently reusable components, or excessive coupling. Record such a split in a new ADR.
+- Add another package only when there is a real reason, for example a very different family of methods with its own dependency stack, independently reusable components, or excessive coupling. Record such a change in a new ADR.
