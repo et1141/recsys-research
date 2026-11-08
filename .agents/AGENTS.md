@@ -12,6 +12,7 @@ I value scientific correctness, reproducibility, simplicity, and clear research 
 - **Keep it simple.** Prefer straightforward code over abstractions and unnecessary infrastructure.
 - **Reuse existing tools.** Do not reinvent functionality available in suitable libraries.
 - **Verify scientific correctness.** Working code is not proof of a faithful implementation.
+- **Make methods work; do not copy errors.** Use a paper to understand and test its idea, not as a protocol to copy. If the paper or its code does something clearly wrong (for example, invalid metrics, data leakage, or a weak evaluation), use the correct approach instead. Keep the core idea of the method unless the experiment tests a change to it. Record each deviation and its reason.
 - **Ensure reproducibility.** Official experiments must be traceable to code, data, configuration, and environment.
 - **Document research.** Keep concise records of questions, hypotheses, experiments, results, and conclusions.
 - **Ask before major decisions.** Understand my requirements before choosing significant architectural solutions. Present trade-offs and ask focused questions when necessary.

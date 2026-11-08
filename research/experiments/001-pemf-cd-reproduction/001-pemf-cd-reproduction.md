@@ -2,29 +2,34 @@
 status: clarifying
 ---
 
-# PEMF-CD baseline and experiments
+# MF with a personality-based user similarity matrix
 
 ## TL;DR
 
-Run a matrix factorization (MF) baseline on Amazon first. Then train BERT on TripAdvisor, predict Amazon user personality, and compare PEMF-CD with its original and shuffled user similarity matrices. Track further experiments separately and write one final report.
+**Goal: a good top-N recommender.** We take one idea from the PEMF-CD paper: add a user–user similarity matrix to plain matrix factorization (MF), as a penalty that pulls each user's latent vector towards the vectors of similar users. The similarity comes from personality predicted from review text.
+
+**The paper is only the source of this idea.** Its code and protocol are weak (see the [paper audit](../../papers/pemf-cd.md)). Do not copy its data processing, training, evaluation, hyperparameters or reported numbers, and do not use them as targets. Make every choice so that the recommender works well and the evaluation is correct. Record important choices in this ticket or in `agent.md`.
 
 ## Pipeline
 
-PEMF-CD is cross-domain. TripAdvisor (source) provides review texts with ground-truth personality scores. Amazon Magazine Subscriptions (target) provides the recommendation task. Recommendation results are measured on Amazon.
+TripAdvisor (source) provides review texts with Big Five personality scores. Amazon Magazine Subscriptions (target) provides the recommendation task. A text model trained on TripAdvisor predicts personality for Amazon users. The predicted personality gives the user similarity matrix. Results are measured on Amazon.
 
 ## Main task
 
-1. **Data and reference code.** Check the available data for both domains and fix errors in the reference code that affect training or evaluation. Document each fix with its source location.
-2. **MF baseline on Amazon.** Run MF on the Amazon target split. Prefer the PEMF model with the neighbour penalty disabled (`lambda_S=0`). RecBole is an option only if it supports the same rating prediction task; its default BPR model trains for ranking. This step does not need BERT or personality scores and can start first.
-3. **Personality transfer.** Train the BERT personality model on TripAdvisor reviews and ground-truth scores. Run the [model and cluster analysis](../005-pemf-cd-model-and-cluster-analysis/005-pemf-cd-model-and-cluster-analysis.md) on these models. Predict personality scores for Amazon users. Use only training-split Amazon reviews to build user profiles.
-4. **PEMF on Amazon.** Run PEMF with the user similarity matrix from the predicted personality scores, then repeat with shuffled user assignments. Keep each matrix fixed during training and keep the other settings unchanged.
-5. **Comparison.** Compare RMSE and MAE of MF, PEMF and shuffled PEMF on the same Amazon test ratings. Use the same data split and seeds across runs. Keep test ratings and their review texts out of training and personality prediction.
+1. **Data.** Prepare both datasets ([sources](../../../docs/datasets.md)). Amazon data is not downloaded yet.
+2. **TripAdvisor EDA.** Audit Big Five score quality, user-profile similarity, and clustering before transfer ([report](tripadvisor-eda.md)).
+3. **MF baseline on Amazon.** Train and evaluate MF without the similarity term. This step does not need personality scores and can start first.
+4. **Personality transfer.** Train the personality model on TripAdvisor. Run the [model and cluster analysis](../005-pemf-cd-model-and-cluster-analysis/005-pemf-cd-model-and-cluster-analysis.md) on these models. Predict personality for Amazon users from training-split reviews only.
+5. **MF + similarity on Amazon.** Train MF with the similarity matrix from the predicted personality. Repeat with a shuffled matrix (personality vectors permuted among users) as the control. Keep all other settings the same.
+6. **Comparison.** Compare MF, MF + similarity and the shuffled control on the same test data, with the [evaluation protocol](../../eval_protocol.md). The personality claim needs MF + similarity to beat the shuffled control.
 
-Save the settings, data split, environment versions and run command. Record any differences from the paper. Treat a single run as a preliminary result.
+Steps 3–4 (personality model trained on TripAdvisor) are rejected: the TripAdvisor Big Five labels are text-derived, nearly identical across users and not linked to rating behaviour ([EDA](tripadvisor-eda.md)).
+
+Stack: RecBole ([ADR 0002](../../../docs/decisions/0002-training-stack.md)). Top-N ranking only; no rating prediction. Current scope and decisions: [agent.md](agent.md).
 
 ## Optional control
 
-PEMF on TripAdvisor with ground-truth personality scores (in-domain, no BERT). This tests whether personality neighbours help when personality has no prediction error. It is not a reproduction of the cross-domain result. Run it only if agreed.
+MF + similarity on TripAdvisor with the archive’s text-derived Big Five scores (in-domain, no transfer model). These scores are **not** questionnaire ground truth (see [EDA](tripadvisor-eda.md)). This tests whether personality neighbours help when there is no cross-domain prediction error. Run it only if agreed.
 
 ## Follow-up experiments
 
@@ -35,13 +40,12 @@ PEMF on TripAdvisor with ground-truth personality scores (in-domain, no BERT). T
 
 ## Done when
 
-- [ ] MF, PEMF and shuffled-matrix results use the same Amazon evaluation setup.
+- [ ] MF, MF + similarity and the shuffled control use the same evaluation setup.
 - [ ] Saved settings and commands allow the runs to be repeated.
-- [ ] One final report describes the results
+- [ ] One short final report answers whether the similarity matrix improves top-N recommendation. It notes in one sentence that the paper evaluates only rating prediction.
 
 ## References
 
-- [Paper audit and implementation specification](../../papers/pemf-cd.md)
+- [Paper audit](../../papers/pemf-cd.md) (background only)
 - [Paper](../../../references/pemf-cd/pemf-cd.pdf)
-- [Reference code](../../../references/pemf-cd/Recommender-Systems/Personality%20Enabled%20MF/)
-- [BERT notebook](../../../references/pemf-cd/Recommender-Systems/Model_bert.ipynb)
+- [Reference code](../../../references/pemf-cd/Recommender-Systems/Personality%20Enabled%20MF/) (evidence only; do not port)

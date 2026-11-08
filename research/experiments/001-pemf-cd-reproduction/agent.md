@@ -5,33 +5,42 @@ Ticket: [001-pemf-cd-reproduction.md](001-pemf-cd-reproduction.md)
 ## Progress
 
 - Phase: protocol clarification.
-- Next action: user decides the blocking open questions Q1–Q7 and Q11 in the [paper audit](../../papers/pemf-cd.md#open-questions).
-- Blocker: no TripAdvisor or Amazon data in the repository.
+- Current plan: run only the baselines of 001 now, then go to [002](../002-pemf-cd-text-similarity/002-pemf-cd-text-similarity.md). The personality model on TripAdvisor labels is rejected.
+- Next action: short independent re-check of [eval_protocol.md](../../eval_protocol.md); download Amazon Magazine; freeze the protocol after the user accepts the 5-core counts.
+- Blocker: no Amazon Magazine data.
 
-## Log
+## Current decisions
 
-- 2026-11-08: paper audit done (Researcher). Both known reference-code issues are confirmed. The reference code does not run end to end and evaluates untrained factors. The paper RMSE is not standard RMSE (RMSE = 5 × MAE in Table 7). Independent review of the audit is not done.
+- The paper gives only the idea: MF + user similarity penalty. Goal: a good top-N recommender. Paper code, protocol, hyperparameters and numbers are not followed or used as targets.
+- Stack: RecBole (runs locally; added by a separate task). ADR 0002 (port of the reference code, no RecBole) is out of date.
+- Ranking only. No rating prediction (no MSE loss, RMSE or MAE). Primary metric NDCG@10, also used for tuning on validation.
+- Data: Amazon Magazine, 5-core. Split 90:10, validation taken from training. Final comparison: 2 seeds × 3 permutations of the similarity matrix; report tables show summaries.
+- Training budget: patience 10, cap 300 epochs, 20 tuning trials per model.
+- Final report is short and explains each baseline in one sentence.
+
+## Decision log
+
+- 2026-11-08 (user): reproduce and test whether the model learns; evaluate rating and ranking metrics. *Superseded by the scope reset.*
+- 2026-11-08 (user): primary metrics warm-test RMSE and NDCG@10 (relevant = test rating ≥ 4). *RMSE superseded by ranking-only; relevance rule to be confirmed.*
+- 2026-11-08 (user): rule "make methods work; do not copy errors" added to `.agents/AGENTS.md`.
+- 2026-11-08 (user): TripAdvisor data with Big Five scores is `data/raw/TripAdvisor_dataset_2015.rar` (1,098 users, 32,618 reviews). Sources in `docs/datasets.md`.
+- 2026-11-08 (user): scope reset, RecBole, ranking only, baselines then 002, seeds and budget as listed above.
+- 2026-11-08 (user): split type (random vs time-based) and keeping interactions without review text are delegated to the Researcher.
+- 2026-11-08 (user): personality branch (BERT on TripAdvisor labels) rejected after the [EDA](tripadvisor-eda.md) and an independent Researcher check: labels come from the 2007 Personality Recognizer on the same reviews; one dominant axis (PC1 88%); no per-review scores; personality kNN does not share rating style (p ≈ 0.11) while TF-IDF text kNN does (p ≈ 0.002). Cheap later option: an off-the-shelf personality predictor on Amazon training reviews as one similarity variant in 002. Open (user): drop 003–005 and the optional in-domain TripAdvisor control.
+- 2026-11-08 (user): relevant = every held-out interaction (binary). Replaces "rating ≥ 4".
+- 2026-11-08 (Researcher): per-user temporal split (latest 10% test, next 10% validation), the same split for all seeds; seeds vary training and permutations. Keep interactions without review text; 002 text profiles use only rows with text.
 
 ## Execution budget
 
-- MF and PEMF are numpy/numba models and run on CPU.
-- BERT training is the only step that is expected to need a GPU. The planned local GPU is an RTX 4080 (16 GB). The reference notebook sets `use_cuda=False`.
-- Unresolved: dataset sizes, wall-time budget, pilot allowance, retry limit.
-
-## Reference-code issues
-
-Confirmed by the [paper audit](../../papers/pemf-cd.md).
-
-- `PEMF.ipynb` reads Amazon personality predictions with `nrows=100`, which limits the input to 100 rows.
-- After merging personality scores with Amazon ratings, `PEMF.ipynb` overwrites `userId`, `itemId` and `rating` from the unmerged Amazon table by row index. This can assign personality scores to the wrong users.
-
-## Decisions
-
-None recorded.
+- RecBole models (BPR-MF, EASE, MF + similarity) run on the local machine (RTX 4080, 16 GB).
+- 002 encodes reviews with a pretrained text encoder (no fine-tuning).
+- Unresolved: dataset size after 5-core, wall-time budget.
 
 ## Reviews
 
-None recorded.
+- 2026-11-08, paper audit: changes required; B1–B3 fixed and verified on re-check.
+- 2026-11-08, `eval_protocol.md` first draft: changes required (versioning, claim rule); both fixed in the ranking-only rewrite.
+- 2026-11-08, ranking-only `eval_protocol.md`: changes required. Blockers: split fails for users with fewer than 3 split units after duplicate-text grouping; relevance rule conflicts with a recorded user decision. RecBole behaviour unverified (not installed in the reviewer's environment).
 
 ## Runs
 

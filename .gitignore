@@ -3,7 +3,7 @@ references/
 .agents/disabled-skills/
 research/experiments/*/artifacts/
 research/notes
-
+**/local/
 # Data and tracking
 data/
 wandb/
