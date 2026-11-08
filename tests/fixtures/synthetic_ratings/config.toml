@@ -1,0 +1,12 @@
+# Software test fixture, not a research experiment. Do not report its outputs.
+experiment_id = "000-synthetic-fixture"
+variant = "global-mean"
+seed = 0
+dataset_id = "synthetic-ratings"
+dataset_version = "1"
+dataset_path = "tests/fixtures/synthetic_ratings"
+protocol_id = "synthetic-fixture"
+protocol_version = "1"
+
+[model]
+name = "global-mean"
