@@ -4,19 +4,19 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
 
 ## Progress
 
-- Phase: baseline pilot passed; full MF active, MF-text ready for launch.
+- Phase: requested paired-run stage complete; independently accepted development results.
 - Scope: one seed-0 MF + frozen text similarity run, paired with one 001 MF run.
   Further seeds and shuffled controls are deferred by the user (2026-11-08).
 - Shared dataset: prepared Musical Instruments, 20,328 users, 9,145 items,
   131,588 / 22,685 / 23,075 train / validation / test interactions.
 - Protocol: [single-run v2 draft](../../eval_protocol_single_run.md). This changes
   the earlier tuning and seed plan; initial outputs are development evidence.
-- Next action: start MF-text alongside MF, then compare selected-checkpoint
-  test results. Both full runs use online W&B.
+- Next action: review the proposed validation-only tuning and matched-control
+  follow-up. Both current runs are finished and reviewed in online W&B.
 - Blocker: none for reviewed development execution. GitHub push separately
   needs authorization and target repository.
 
-## Decisions and resources
+## Initial planning notes (superseded by execution records below)
 
 - 2026-11-08 (user): one training run for 001 and one for 002 now; other seeds
   and shuffles later. User confirmed the actual current GPU is M1200 and said
@@ -41,7 +41,7 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
   a resolved location/budget. Official eligibility is not approved.
 - Text profile fixture tests: three passed (normalization, graph tie/self/missing
   handling, and held-out-text exclusion). These are code tests, not training.
-- No runs launched. No remote resources rented.
+- At the pretraining-review phase, no runs had been launched.
 
 ## Modal setup (2026-11-08)
 
@@ -50,8 +50,9 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
 - Locked Modal 1.6.3 and python-dotenv 1.2.4 in the remote dependency group;
   Transformers 4.57.6 is a locked runtime dependency. Encoder imports now pass.
 - Wrapper: `scripts/modal_train.py`; setup commands: [Modal guide](../../../docs/modal.md).
-  Default L4, 8 requested CPU cores, 16 GiB RAM, persistent data/cache/artifacts,
-  no function retries. Actual GPU and environment remain pending preflight.
+  Initial L4 default was changed to L40S after capacity was unavailable. Current
+  bounds are 8 CPU cores, 16 GiB RAM, persistent data/cache/artifacts and no
+  function retries. The L40S environment passed preflight and both full runs.
 - User provided W&B credentials in ignored `.env`; only W&B keys are sent to
   the named secret through `scripts/modal_wandb.py`. No secret values are logged.
 - Independent Modal wrapper review: no blockers for setup/no-training preflight.
@@ -127,11 +128,73 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
   writes encoder caches. Modal v1 supports disjoint-file concurrent writes.
   Aggregate spending is supervised; peak planned rate doubles to about $4.91/h,
   while nominal total GPU-seconds and the $5 stage cap remain unchanged.
-- Full baseline is active on source `8b13999`. Subsequent commit changes only
+- Full baseline completed on source `8b13999`. Subsequent commit changes only
   documentation/status; maintained training and execution code are unchanged.
 - Remote dirty flag from wrapper symlinks is retained, rather than claiming a
   clean remote tree. Exact local commit/bundle/source snapshot establish the
   maintained implementation; current results remain development evidence.
+
+## Current runs
+
+- 001 `48dbcdd8` completed: 37 epochs, selected epoch 27, 92.779 s training
+  plus evaluation, test NDCG@10 0.0232736433. Independent final review accepted.
+- 002 `a209efd3`, source `cafc80a67fc55b1c90cedc15735b1c56ad5afeaa`,
+  [Modal](https://modal.com/apps/et1141/main/ap-3ZCUUR7oSKIGS6tGS0hkaB):
+  finished exit 0, exact source checkout confirmed. Changes from 001's commit are only
+  documentation/status; training, execution code and dependency lock are identical.
+- No actual overlap of the full runs: 001 stopped early before 002 launched.
+  The concurrency permission remains limited to the reviewed disjoint variants.
+- 002 ran 129 epochs and selected epoch 119 (patience 10). Training plus
+  evaluation: 333.971650216 s; worker: 463.663812463 s. Test NDCG@10
+  0.027017371788616143, Recall@10 0.04958928070255246, HitRate@10
+  0.05263675718221173, MRR@10 0.020634413085711775.
+- [002 W&B](https://forge.coreweave.com/wandb/adrian-walczak119-iiuwr/recsysup/runs/a209efd3).
+  Canonical local download: `artifacts/a209efd3/a209efd3/`; remote path:
+  `/artifacts/002-pemf-cd-text-similarity/a209efd3/` on Volume `recsysup-ranking`.
+- Main took over supervision after the prior monitor hit an assistant usage
+  limit. The cloud supervisor kept its deadline. On resume, actual state showed
+  all apps stopped and complete persisted outputs; no duplicate training was
+  launched. Intermittent container-exec stream errors were monitoring transport
+  errors, not training failures.
+- Stage outputs: [report](report.md), cached profiles/graph, selected checkpoint,
+  all user predictions, diagnostics and independent review metadata. GPU work
+  is finished; no additional model runs are active. All costs remain estimates.
+
+## Final independent review
+
+- Verdict: accepted for development final-result phase, no blocking findings.
+- Both snapshots match exact source commits; maintained code and locks are
+  identical between models. Manifest, split and resolved-config hashes match.
+- Best epochs/patience, Adam 0.001 / weight decay 0 and update counts passed.
+  MF used 3,483 selected-checkpoint steps; MF-text used 15,351. Objective scaling
+  matches the explicit sampled L2 and unique-anchor similarity definition.
+- Every validation and test user's relevance/history masks, per-user metrics,
+  all 24 aggregates and independently rescored checkpoint top-20 list match:
+  20,328 users per split for each run, zero mismatches.
+- Cached counts match independent raw TRAIN-pair reconstruction exactly:
+  131,539 usable reviews, 20,325 profiled users, three unprofiled real users.
+  All 406,500 edges have positive cosine, normalized weights and no self/PAD
+  edges; 68 deterministic rows independently match exact top-20 membership.
+- Encoder outputs were not regenerated and graph top-20 membership was not
+  recomputed exhaustively. Pretraining overlap remains unknown. Draft data/
+  protocol and remote dirty symlinks prevent official eligibility.
+- W&B summaries were checked against all local final metrics, then both
+  `review_status` values set to `accepted`; `run_class=development` retained.
+  Local `review.json` and run metadata record final review separately from exit.
+- Encoding including model load: 115.764925 s; graph: 2.574044 s; all text-feature
+  preparation: 119.554065 s. Profiles 31,225,344 bytes, neighbour arrays
+  4,878,960 bytes. Median edge cosine 0.7388045, effective neighbours 19.99399,
+  latent neighbour-mean/anchor norm ratio 0.7011695. Diagnostics are cached.
+- Estimated configured-resource worker spend (pilot + both full runs): $0.3955.
+  Using all completed L40S app durations gives about $0.45 before image-build
+  CPU costs, not an invoice. All apps were confirmed stopped after completion.
+- Independent report-only recheck passed: claims, metrics, gains, timings,
+  epochs, source/link references and qualified external-repository context all
+  matched evidence. Array sizes are labelled uncompressed and spending labelled
+  estimated. No extra training or graph/model modifications were made.
+- Accepted run/review metadata for both runs and 002 diagnostic script/JSON
+  were backed up to their original Modal Volume run directories. Checkpoints,
+  predictions, configs, profiles and graph were not overwritten.
 
 ## Deferred directions
 
@@ -141,6 +204,30 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
 - Suggested interpretation: a weak 002 result alone does not isolate the
   encoder; aggregation, neighbourhoods and penalty strength can also matter.
   Personality prediction from the rejected TripAdvisor labels is not restored.
+
+## Next-stage proposal after the paired results (not launched)
+
+- User asked how to improve results and supplied
+  `https://github.com/jame-RC/recsys-amazon-2023#readme` as numerical context.
+  Its README reports Musical Instruments BPR 0.0211 and advanced BPR 0.0302;
+  it uses Amazon 2023 and its metrics accept one target per case. This is
+  order-of-magnitude context, not a matched benchmark for our 2018 cohort.
+- Recommended first search: three plain-MF L2 values {0.001, 0.01, 0.1} and
+  two real-text similarity coefficients {0.003, 0.03}, alongside the already
+  evaluated settings. Keep dimension, learning rate, data, graph and seed fixed.
+  Select by validation only; do not publish or inspect every trial's test score.
+- Then a shuffled-profile control with the selected text model's exact settings,
+  plus seed 1 for both selected models: eight new training runs in two phases.
+  One shuffle is only an initial control, not the full two-seed/three-permutation
+  claim rule. Additional permutations can follow if warranted.
+- Reuse the validated 002 profile cache, with data/encoder/recipe/token-map
+  identity checks. Current CLI needs explicit tunable settings, validation-only
+  execution and safe cache reuse; these capabilities are not yet implemented.
+- This changes the no-tuning v2 contract and requires a new declared tuning
+  protocol before training. Expected cost from observed runtimes is roughly
+  $1–2, not a quote or approved new allocation. No additional jobs launched.
+- A stronger encoder is a later controlled variant; 005 can be adapted for
+  profile/neighbour and user-gain analysis. These directions remain proposals.
 
 ## Implementation evidence (2026-11-08)
 
@@ -153,13 +240,14 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
 - Main focused checks: 16 ranking/profile tests passed; two supervisor fixtures
   passed without launching a process. Independent reviewer reproduced core and
   supervisor checks. Four upstream RecBole/pandas/NumPy warnings remain.
-- Ruff check and formatting passed for all six new Python files. Implementer's
-  ranking module/tests Pyright passed; main's broader Pyright found the token
-  argument mismatch (corrected) and absent `transformers` (still unresolved).
-- Entrypoint help and Python compilation passed. No timing or learning pilot
-  has run. Encoder model download/loading, GPU fit, early stopping and completed
-  run artifacts remain unverified.
+- Ruff check and formatting passed for all six new Python files. Final focused
+  Pyright passed with zero errors after installing locked encoder dependencies
+  and correcting the token argument type. The 32-test focused suite passed.
+- Entrypoint help and Python compilation passed. Subsequent actual Modal
+  preflight, pilot and both full runs verified encoder loading, GPU fit, early
+  stopping and completed-run artifacts as recorded above.
 - Entrypoint: `python -m recsysup.training.ranking_run --variant mf` (or
   `mf-text`) with required `--max-seconds`. `--pilot --epochs 2` skips test
   evaluation. The parent owns the child, captures `process.log`, enforces the
-  deadline and preserves abnormal startup records. Keep one run at a time.
+  deadline and preserves abnormal startup records. Do not overlap attempts of
+  the same variant; only the reviewed disjoint-variant exception is permitted.

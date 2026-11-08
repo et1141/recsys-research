@@ -4,11 +4,11 @@ Ticket: [001-pemf-cd-reproduction.md](001-pemf-cd-reproduction.md)
 
 ## Progress
 
-- Phase: full BPR-MF run active on Modal L40S, with online W&B.
+- Phase: requested baseline stage complete; independently accepted development result.
 - Current plan: run only the baselines of 001 now, then go to [002](../002-pemf-cd-text-similarity/002-pemf-cd-text-similarity.md). The personality model on TripAdvisor labels is rejected.
 - Done: official Musical Instruments 5-core downloaded, cleaned and split as `data/processed/amazon-instruments-v1-draft/`; independent preparation review found no blockers. Magazine draft retained as historical evidence.
-- Next action: monitor validation/checkpoints, evaluate the selected checkpoint, and compare with 002.
-- Blocker: none for the current development run. GitHub push separately needs authentication and target repository.
+- Next action: discuss the proposed validation-only tuning stage after the completed paired comparison.
+- Blocker: none for this stage. GitHub push separately needs authentication and target repository.
 
 ## Single-run scope update (2026-11-08)
 
@@ -36,7 +36,7 @@ one 2700-second full run per variant. Actual L40S preflight passed; exact price
 calculation, commands, setup attempts and stopping/retry rules are recorded in
 the linked 002 state. No extra seeds, shuffles or tuning are authorized here.
 
-## 5-core counts (draft protocol, 2026-11-08)
+## Historical Magazine 5-core counts (superseded, 2026-11-08)
 
 Raw: 89,689 rows, 72,098 users, 2,428 items. Latest row per pair: 88,318. Iterative 5-core converges after 7 rounds: **199 users, 110 items, 1,415 interactions (1,302 units), density 0.065**. Split: train 986, validation 215, test 214 interactions; about 1 test unit per user; no validation/test item lacks a training interaction.
 
@@ -71,7 +71,7 @@ Verification: Ruff check passed on changed Python files; 14 preparation/CLI unit
 - 2026-11-08 (user): relevant = every held-out interaction (binary). Replaces "rating ≥ 4".
 - 2026-11-08 (Researcher): per-user temporal split (latest 10% test, next 10% validation), the same split for all seeds; seeds vary training and permutations. Keep interactions without review text; 002 text profiles use only rows with text.
 
-## Execution budget
+## Original execution planning (superseded by Modal budget above)
 
 - RecBole models (BPR-MF, EASE, MF + similarity) run on the local machine (RTX 4080, 16 GB).
 - 002 encodes reviews with a pretrained text encoder (no fine-tuning).
@@ -96,10 +96,36 @@ Verification: Ruff check passed on changed Python files; 14 preparation/CLI unit
 - Full MF `48dbcdd8`, name `001-mf-s0-a2` (pilot occupied a1), same source,
   [Modal](https://modal.com/apps/et1141/main/ap-NfmAA9qFWP0xfTCczYQcch),
   [W&B](https://forge.coreweave.com/wandb/adrian-walczak119-iiuwr/recsysup/runs/48dbcdd8).
-  Running, maximum 2700 s / 300 epochs, online development evidence. Early
-  heartbeat: epoch 19 at 45.3 s, loss 0.1375, validation NDCG@10 0.02820;
-  checkpoint exists. No test evaluation until checkpoint selection.
+  Finished exit 0, 37 epochs, best epoch 27 selected by validation; patience 10
+  matches 37 minus 27. Training/validation/restored-checkpoint evaluation took
+  92.779 s; worker 100.586 s. Best validation NDCG@10 0.0291276545; selected
+  checkpoint test NDCG@10 0.0232736433, Recall@10 0.0441125484, HitRate@10
+  0.0469795356, MRR@10 0.0174395470. Exports and checkpoint downloaded to
+  `artifacts/48dbcdd8/`. Independent final review accepted this development run;
+  all per-user metrics and checkpoint rankings matched with zero mismatches.
+  The configured-resource estimate for worker time is about $0.069, excluding
+  startup, preflight and other platform overhead; this is not an invoice.
 - Remote `git.dirty=true` is preserved: wrapper-created data/artifact symlinks
   are not excluded by directory-only ignore patterns. The local tree/bundle were
   clean and exact committed source plus snapshot is retained. This layout
   caveat does not qualify these development runs as official.
+
+The reviewed option to run disjoint variants concurrently was not needed:
+001 completed before 002 launched. No duplicate MF full run was started.
+
+## Final review and closure
+
+- Final independent review accepted both runs as development evidence. All
+  maintained source and lock snapshots match the source commits. Every user's
+  validation/test relevance, history mask, metrics and checkpoint score ranking
+  was independently verified (20,328 users per split, zero mismatches).
+- W&B `review_status=accepted` was published and remote final metrics were
+  checked against local artifacts. Development classification is unchanged.
+- [Baseline report](report.md); [paired comparison](../002-pemf-cd-text-similarity/report.md).
+- MF-text completed with test NDCG@10 0.027017371788616143, versus MF
+  0.023273643295347195 (+16.0857%). One paired seed, no shuffled control.
+- Both full apps are stopped; all checkpoints and predictions remain on Modal
+  Volume `recsysup-ranking` and are downloaded locally. No further training began.
+- Combined worker-cost estimate including the pilot is about $0.40; configured
+  rate applied to all completed L40S app durations gives about $0.45, plus
+  image-build CPU costs. Billing was not exported. Stage allowance was $5.

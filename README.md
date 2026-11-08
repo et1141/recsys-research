@@ -16,6 +16,8 @@ just train-config <config>  # run training; options: --mode, --wandb
 just                        # list all commands
 ```
 
+For remote GPU setup and bounded experiment execution, see [Modal execution](docs/modal.md).
+
 ## Structure
 
 ```text

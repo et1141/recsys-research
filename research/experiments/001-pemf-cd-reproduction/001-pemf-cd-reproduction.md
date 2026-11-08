@@ -1,8 +1,13 @@
 ---
-status: running
+status: analyzing
 ---
 
 # MF with a personality-based user similarity matrix
+
+Current stage: the requested single-seed BPR-MF baseline is complete and
+independently reviewed. See [results](report.md) and the paired 002 comparison.
+Further seeds and shuffled controls are follow-up work; the personality pipeline
+below is historical and remains rejected.
 
 ## TL;DR
 
