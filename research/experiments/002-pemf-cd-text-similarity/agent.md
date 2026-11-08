@@ -4,15 +4,15 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
 
 ## Progress
 
-- Phase: shuffled-control implementation reviewed; preparing its one training run.
-- Scope: completed seed-0 MF and real-text runs, plus one newly authorized
-  fixed shuffled-profile control. Further training seeds/permutations are deferred.
+- Phase: all three models completed and independently accepted; short report ready.
+- Scope: completed seed-0 MF, real-text and one fixed shuffled-profile control.
+  Further seeds, permutations and tuning remain deferred.
 - Shared dataset: prepared Musical Instruments, 20,328 users, 9,145 items,
   131,588 / 22,685 / 23,075 train / validation / test interactions.
 - Protocol: [single-run v2 draft](../../eval_protocol_single_run.md). This changes
   the earlier tuning and seed plan; initial outputs are development evidence.
-- Next action: commit the reviewed cache/permutation path, run the fixed control,
-  then write the requested short three-model report. Tuning is deferred.
+- Next action: deliver the short three-model report and discuss any follow-up.
+  No additional jobs are authorized or active; tuning remains deferred.
 - Blocker: none for reviewed development execution. GitHub push separately
   needs authorization and target repository.
 
@@ -279,6 +279,59 @@ of the tuning trials below. Keep these as future proposals, not an active batch.
   Modal wrapper `51dccc534c68626c9334fe3dc61b632511d9496806383b422fa5a9f7bf1ffb6e`.
 - Remote execution snapshot/cache identity, actual runtime and final results
   remain post-run review requirements. Official/robustness claims are not approved.
+- Final precommit formatting changed only the graph-finished heartbeat line wrap;
+  actual committed runner SHA-256 is
+  `83b1849bca6142a24e93fe6b92f11bce576fb25defcc79909b3d330fff3fac22`.
+  No expression or scientific behavior changed. Final source: commit
+  `ad7c2972c50ced0e207a3f161d323f37bc60b001`; commit hooks passed.
+
+## Shuffled control result
+
+- Run `71364fc5`, name `002-mf-text-shuffled-s0-a1`, source `ad7c297`:
+  [W&B](https://forge.coreweave.com/wandb/adrian-walczak119-iiuwr/recsysup/runs/71364fc5),
+  [Modal](https://modal.com/apps/et1141/main/ap-ku3ZUy1fTBP5V3YYBALFTM).
+  Finished exit 0, 46 epochs, selected epoch 36, patience 10. No failed training
+  attempt or retry. Canonical local artifacts: `artifacts/71364fc5/`.
+- Validation NDCG@10 0.029464329512058882; test NDCG@10
+  0.023920723039904657, Recall@10 0.045167333253528466, HitRate@10
+  0.048209366391184574, MRR@10 0.017809335625894054.
+- Training/restored evaluation: 112.785273284 s; recorded worker: 119.523007886 s;
+  app duration 149 s. Cached features only, graph reconstruction 2.188223 s.
+- Runner checks passed: vectors and counts equal source at the saved mapping,
+  source tokens unchanged, PAD/three unprofiled rows fixed, one eligible fixed
+  point and expected permutation hash. Checkpoint finite at epoch 36, Adam
+  4,644 steps; 20,328 validation and test user exports each. Independent final
+  all-user rescore/review accepted this control with no blocking findings.
+- Real-vs-shuffle test NDCG@10: +0.003096648748711486 absolute, +12.9455%
+  relative. Shuffle-vs-MF: +2.7803%. No decomposition of the gain into causal
+  percentages is claimed. This is one seed and one prespecified permutation.
+- All six Modal apps are confirmed stopped, zero active GPU tasks. Total L40S
+  app duration 807 seconds gives about $0.55063 at configured rates, before
+  image-build CPU costs. This is an estimate, not invoice/balance evidence.
+- The long initial comparison report was replaced by the user's requested short
+  three-model report; detailed evidence remains here and in run artifacts.
+- Independent control review verified all 85 snapshot files against `ad7c297`,
+  identical training/encoder/lock files versus the references, data/config/cache
+  identity, exact vectors/counts from the prespecified mapping and all graph
+  structural/weight checks plus 72 exact top-20 anchors. Every validation/test
+  user checkpoint score ranking, mask, per-user metric and all 24 aggregates
+  matched independently (40,656 top-20 lists, zero mismatches).
+- Reference metric hashes remain unchanged: MF
+  `66ae2dd2c31349992d3fad5886e2b68783cc1bc2b35f452d2c976b6d348a7549`;
+  real text `49546bc80f03e32db7b722b5907bdaaed032ea1a426c756398dd072377f215de`.
+- Final interpretation: real profiles beat this one fixed shuffle by 12.9455%
+  NDCG@10. This supports further testing of profile assignment beyond the matched
+  penalty in this comparison. It is not a robustness or causal confirmation;
+  one training seed and one permutation do not complete the planned wider controls.
+- The user's shuffle-first order superseded the proposed tuning batch. No
+  hyperparameter search, additional training seed or new encoder was run.
+- Final short-report recheck approved the three-model table, gains, timing,
+  review statement and limited interpretation, with no remaining findings.
+- W&B control status is now observed `finished` / `review_status=accepted`,
+  `run_class=development`; all 24 online metrics matched local within 1e-12.
+  Final `run.json`/`review.json` and the pre-review runner-verification snapshot
+  were backed up to the original Modal run directory. Model outputs were not
+  overwritten. Both reference W&B statuses remain accepted.
 
 ## Implementation evidence (2026-11-08)
 

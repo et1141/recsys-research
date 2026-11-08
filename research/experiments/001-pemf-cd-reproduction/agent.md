@@ -5,9 +5,11 @@ Ticket: [001-pemf-cd-reproduction.md](001-pemf-cd-reproduction.md)
 ## Progress
 
 - Phase: requested baseline stage complete; independently accepted development result.
-- Current plan: run only the baselines of 001 now, then go to [002](../002-pemf-cd-text-similarity/002-pemf-cd-text-similarity.md). The personality model on TripAdvisor labels is rejected.
+- Current plan: baseline, real-text and one shuffled-profile run are complete;
+  further experiments are deferred until discussion of the short report. The
+  personality model on TripAdvisor labels remains rejected.
 - Done: official Musical Instruments 5-core downloaded, cleaned and split as `data/processed/amazon-instruments-v1-draft/`; independent preparation review found no blockers. Magazine draft retained as historical evidence.
-- Next action: discuss the proposed validation-only tuning stage after the completed paired comparison.
+- Next action: discuss follow-up experiments after the completed three-model report.
 - Blocker: none for this stage. GitHub push separately needs authentication and target repository.
 
 ## Single-run scope update (2026-11-08)
@@ -129,3 +131,8 @@ The reviewed option to run disjoint variants concurrently was not needed:
 - Combined worker-cost estimate including the pilot is about $0.40; configured
   rate applied to all completed L40S app durations gives about $0.45, plus
   image-build CPU costs. Billing was not exported. Stage allowance was $5.
+- The subsequently authorized shuffled control `71364fc5` completed and passed
+  independent review: test NDCG@10 0.0239207230, below real profiles 0.0270173718
+  by 12.95%. Updated short report is in 002. Total configured app-time estimate
+  including the shuffle is about $0.55 before image-build CPU costs. All GPUs
+  are stopped; tuning was not started.

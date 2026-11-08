@@ -1,87 +1,43 @@
-# 001 + 002 — First paired comparison
+# 002 — Text profiles versus a shuffled control
 
-**TL;DR:** MF with text similarity scored **0.027017 test NDCG@10**, compared
-with **0.023274** for MF: **+0.003744 absolute, +16.09% relative**. Both runs
-passed independent result review. This is one paired seed, without a shuffled
-control; it does not establish that meaningful text neighbours caused the gain.
+**TL;DR:** Real text profiles scored **0.027017 test NDCG@10**, versus
+**0.023921** with shuffled profiles: **+12.95%**. This supports useful profile
+assignment in this one paired-seed test; it is not a robustness claim.
 
-## Results
+Same Musical Instruments 2018 split: 20,328 users, 9,145 items, full ranking.
+All models use training seed 0; validation selects checkpoints. No tuning.
 
-Shared Musical Instruments 2018 cohort: 20,328 users, 9,145 items; fixed
-131,588 / 22,685 / 23,075 train / validation / test interactions. Full ranking,
-binary relevance, mean over all held-out users. Validation selects the checkpoint.
+| Model | Test NDCG@10 | Test Recall@10 | Selected epoch |
+|---|---:|---:|---:|
+| BPR-MF | 0.023274 | 0.044113 | 27 |
+| MF + real text profiles | 0.027017 | 0.049589 | 119 |
+| MF + shuffled text profiles | 0.023921 | 0.045167 | 36 |
 
-| Model | Validation NDCG@10 | Test NDCG@10 | Test Recall@10 | Best / last epoch | Train + evaluation |
-|---|---:|---:|---:|---:|---:|
-| BPR-MF | 0.029128 | 0.023274 | 0.044113 | 27 / 37 | 92.8 s |
-| BPR-MF + text similarity | 0.033245 | 0.027017 | 0.049589 | 119 / 129 | 334.0 s |
+Real profiles improved NDCG@10 by **16.09% versus MF**; the shuffle improved it
+by only **2.78%**. The observed real-profile advantage therefore survives this
+matched control. More training seeds and permutations are needed before a
+stable semantic-benefit claim.
 
-BPR-MF ranks observed interactions above uniformly sampled unobserved items
-using learned user/item vectors. The text variant adds a penalty pulling each
-user vector toward the weighted mean of 20 neighbours from frozen training-review
-profiles. Both use 64 factors, Adam 0.001, sampled L2 0.0001 and seed 0; the
-text variant adds similarity coefficient 0.01. No hyperparameter search was run.
+The control kept the same L2, similarity coefficient 0.01, dimensions, optimizer
+and evaluation. Permutation seed 0 reassigned the cached vectors and donor counts
+among 20,325 profiled users; padding and three users without profiles stayed
+fixed. The same top-20 graph construction was applied. No embeddings were re-encoded.
 
-## Embedding time, storage and cost
+Shuffle training/evaluation took **112.8 seconds** (46 epochs, best 36), plus
+**2.2 seconds** for graph construction. All GPU apps are stopped. Estimated
+configured-resource cost for the complete stage is about **$0.55**, plus
+image-build CPU costs; this is not a billing export.
 
-On Modal L40S, all-MiniLM-L6-v2 encoded 131,539 training reviews, including
-model loading, in **115.76 seconds**. Graph construction took **2.57 seconds**;
-all text-feature preparation took 119.55 seconds. Full 002 worker time, including
-encoding and training, was **463.66 seconds** (7 min 44 s).
+All three results passed independent review. Every user's checkpoint ranking
+and metrics were reproduced with zero mismatches. Results remain development
+evidence under the draft protocol, not official paper-reproduction results.
 
-Uncompressed profile arrays use 29.78 MiB and sparse neighbour arrays 4.65 MiB;
-a dense matrix was not needed. Three users without usable text remain in
-evaluation without a similarity penalty. Peak VRAM was not measured; graph
-diagnostics are linked below.
+Runs: [MF](https://forge.coreweave.com/wandb/adrian-walczak119-iiuwr/recsysup/runs/48dbcdd8),
+[real profiles](https://forge.coreweave.com/wandb/adrian-walczak119-iiuwr/recsysup/runs/a209efd3),
+[shuffle](https://forge.coreweave.com/wandb/adrian-walczak119-iiuwr/recsysup/runs/71364fc5).
+Checkpoints, mappings, predictions and provenance are stored locally under
+`artifacts/<run-id>/` and on Modal Volume `recsysup-ranking`.
+[Protocol and exact control](../../eval_protocol_single_run.md),
+[review/provenance details](agent.md), [reproduction command](../../../docs/modal.md).
 
-Pilot plus both workers cost **about $0.40** at the configured resource rate;
-conservatively using completed L40S app durations gives about $0.45, plus
-image-build CPU costs. This is an estimate, not a billing export. All apps were
-confirmed stopped, and estimated spending remained far below the $5 stage allowance.
-
-## Verification and limits
-
-Independent review checked provenance and checkpoint selection, reproduced all
-users' scores and metrics with zero mismatches, and verified training-only profile
-counts/alignment and graph structure. Exact graph membership was sampled on 68 rows.
-
-Both W&B summaries are `review_status=accepted`, with development classification
-retained. Data/protocol remain draft, and remote Git's dirty flag reflects wrapper
-symlinks. Encoder outputs were not independently regenerated; pretraining overlap
-is unknown. There is no multi-seed or shuffled-control evidence yet.
-
-## Artifacts and reproduction
-
-- MF `48dbcdd8`, source `8b139992389370c365f9ce37966ebe27a609b08d`:
-  [W&B](https://forge.coreweave.com/wandb/adrian-walczak119-iiuwr/recsysup/runs/48dbcdd8),
-  [artifacts](../001-pemf-cd-reproduction/artifacts/48dbcdd8/).
-- Text `a209efd3`, source `cafc80a67fc55b1c90cedc15735b1c56ad5afeaa`:
-  [W&B](https://forge.coreweave.com/wandb/adrian-walczak119-iiuwr/recsysup/runs/a209efd3),
-  [artifacts](artifacts/a209efd3/a209efd3/),
-  [timing/graph diagnostics](artifacts/a209efd3/a209efd3/diagnostics.json).
-
-The commits differ only in documentation/status; code and locks are identical.
-Durable checkpoints, predictions and provenance are on Volume `recsysup-ranking`,
-`/artifacts/<experiment>/<run-id>/`.
-
-Use the reviewed source bundle and [Modal setup](../../../docs/modal.md), then:
-
-```powershell
-& .venv/Scripts/python.exe -m modal run scripts/modal_train.py --mode train --variant mf --max-seconds 2700 --wandb online
-& .venv/Scripts/python.exe -m modal run scripts/modal_train.py --mode train --variant mf-text --max-seconds 2700 --wandb online
-```
-
-The [fixed protocol](../../eval_protocol_single_run.md) and
-[agent state](agent.md) contain manifest hashes, budgets and review evidence.
-## Proposed next step
-
-Proposed, not launched: three MF L2 trials (0.001, 0.01, 0.1), two text-penalty
-trials (0.003, 0.03), then a matched shuffled control and second paired seed for
-the validation-selected configurations. Reuse profiles and hide trial test
-metrics during selection. Larger encoders and repurposed 005 can follow.
-
-External context: [jame-RC/recsys-amazon-2023](https://github.com/jame-RC/recsys-amazon-2023#readme)
-reports Musical Instruments BPR NDCG@10 0.0211 and advanced BPR 0.0302. It uses
-Amazon 2023, and its [metric implementation](https://github.com/jame-RC/recsys-amazon-2023/blob/main/src/evaluation/metrics.py)
-evaluates a single target per case. These numbers provide only order-of-magnitude
-context; they are not directly comparable to this 2018 fixed-cohort holdout.
+**Next:** discuss tuning or other experiments after this report. None launched.
