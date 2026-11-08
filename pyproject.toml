@@ -1,0 +1,44 @@
+[project]
+name = "RECSYSUP"
+version = "0.1.0"
+description = "Research workspace for recommender systems."
+readme = "README.md"
+requires-python = "==3.12.*"
+dependencies = []
+
+[project.scripts]
+recsysup = "recsysup.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "recsysup"
+
+[tool.ruff]
+include = ["*.py", "*.pyi", "pyproject.toml"]
+extend-exclude = [".agents", ".codex", "references"]
+
+[tool.ruff.lint]
+extend-select = ["I", "UP", "B"]
+
+[tool.pyright]
+typeCheckingMode = "basic"
+pythonVersion = "3.12"
+include = ["src", "tests"]
+exclude = [".agents", ".codex", "references", ".venv", "**/__pycache__"]
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.4",
+]
