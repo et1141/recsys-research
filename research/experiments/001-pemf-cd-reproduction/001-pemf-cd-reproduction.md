@@ -1,5 +1,5 @@
 ---
-status: clarifying
+status: running
 ---
 
 # MF with a personality-based user similarity matrix

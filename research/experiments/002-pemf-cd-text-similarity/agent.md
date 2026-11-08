@@ -4,15 +4,15 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
 
 ## Progress
 
-- Phase: Modal preflight passed; preparing bounded pilot and the two runs.
+- Phase: baseline pilot passed; full MF active, MF-text ready for launch.
 - Scope: one seed-0 MF + frozen text similarity run, paired with one 001 MF run.
   Further seeds and shuffled controls are deferred by the user (2026-11-08).
 - Shared dataset: prepared Musical Instruments, 20,328 users, 9,145 items,
   131,588 / 22,685 / 23,075 train / validation / test interactions.
 - Protocol: [single-run v2 draft](../../eval_protocol_single_run.md). This changes
   the earlier tuning and seed plan; initial outputs are development evidence.
-- Next action: run one baseline pilot followed
-  by one MF and one MF-text run, with online W&B for the full runs.
+- Next action: start MF-text alongside MF, then compare selected-checkpoint
+  test results. Both full runs use online W&B.
 - Blocker: none for reviewed development execution. GitHub push separately
   needs authorization and target repository.
 
@@ -76,7 +76,7 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
   is not a spending target. Stop rather than exhaust it.
 - Hardware: L40S, CPU request/limit 8 physical cores, memory request/hard limit
   16 GiB, numerical-library threads capped at 8. CPU limits use Modal soft
-  throttling; spend must be monitored externally. One active invocation at a time.
+  throttling; spend must be monitored externally. One invocation per variant.
 - Diagnostic allowance: one MF pilot, one epoch, maximum 300 seconds of the
   ranking supervisor; no test evaluation and W&B disabled. No repeated tuning
   pilots. Encoder loading/encoding is monitored in the single 002 run.
@@ -117,6 +117,30 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
   Modal guide `1f2a3f675495aadaa0f0404450954a4df4a680c21c17006da11029842ed2635b`.
   CPU soft throttling is an explicit limitation; no automatic full-budget retry.
 - Local setup evidence: `../001-pemf-cd-reproduction/artifacts/modal-preflight-20261108/preflight.json`.
+- Pilot `3e73714d` passed: epoch/validation 3.919 s, worker 15.371 s, finite
+  parameters/loss, 129 Adam steps and successful checkpoint reload, no test
+  output. Details and full baseline run `48dbcdd8` are in 001 state.
+- Execution-only concurrency change independently reviewed: permit exactly one
+  001/MF and one 002/MF-text app concurrently, with distinct output paths,
+  immutable uploaded inputs, no uploads/cleanup and no overlapping duplicate
+  variant/retry. RecBole save caches are disabled or checkout-local; only 002
+  writes encoder caches. Modal v1 supports disjoint-file concurrent writes.
+  Aggregate spending is supervised; peak planned rate doubles to about $4.91/h,
+  while nominal total GPU-seconds and the $5 stage cap remain unchanged.
+- Full baseline is active on source `8b13999`. Subsequent commit changes only
+  documentation/status; maintained training and execution code are unchanged.
+- Remote dirty flag from wrapper symlinks is retained, rather than claiming a
+  clean remote tree. Exact local commit/bundle/source snapshot establish the
+  maintained implementation; current results remain development evidence.
+
+## Deferred directions
+
+- User proposed further seeds/permutations, adapting 005 to analyze current
+  profiles/models, and a stronger embedder if text similarity is weak. Decide
+  after these two results; no additional training is authorized in this stage.
+- Suggested interpretation: a weak 002 result alone does not isolate the
+  encoder; aggregation, neighbourhoods and penalty strength can also matter.
+  Personality prediction from the rejected TripAdvisor labels is not restored.
 
 ## Implementation evidence (2026-11-08)
 

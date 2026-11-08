@@ -1,5 +1,5 @@
 ---
-status: draft
+status: running
 ---
 
 # Replace personality prediction with user similarity from review embeddings

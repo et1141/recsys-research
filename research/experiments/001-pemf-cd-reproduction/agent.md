@@ -4,11 +4,11 @@ Ticket: [001-pemf-cd-reproduction.md](001-pemf-cd-reproduction.md)
 
 ## Progress
 
-- Phase: Modal L40S preflight passed; preparing pilot and one BPR-MF run.
+- Phase: full BPR-MF run active on Modal L40S, with online W&B.
 - Current plan: run only the baselines of 001 now, then go to [002](../002-pemf-cd-text-similarity/002-pemf-cd-text-similarity.md). The personality model on TripAdvisor labels is rejected.
 - Done: official Musical Instruments 5-core downloaded, cleaned and split as `data/processed/amazon-instruments-v1-draft/`; independent preparation review found no blockers. Magazine draft retained as historical evidence.
-- Next action: finalize resource bounds, then one short baseline pilot and one BPR-MF run paired with 002.
-- Blocker: no scientific blocker for development execution. L4 capacity was unavailable; L40S preflight passed on Modal workspace et1141. No training launched yet.
+- Next action: monitor validation/checkpoints, evaluate the selected checkpoint, and compare with 002.
+- Blocker: none for the current development run. GitHub push separately needs authentication and target repository.
 
 ## Single-run scope update (2026-11-08)
 
@@ -85,4 +85,21 @@ Verification: Ruff check passed on changed Python files; 14 preparation/CLI unit
 
 ## Runs
 
-None recorded.
+- Pilot `3e73714d`, source `8b139992389370c365f9ce37966ebe27a609b08d`,
+  Modal app `ap-2j2AqXS7GvAJ0YsXUfvdQI`: completed exit 0, one epoch,
+  W&B disabled, no test artifacts. Epoch plus validation 3.919 s; total training
+  and restored validation 8.072 s; worker 15.371 s. Finite loss 0.6930757553,
+  validation NDCG@10 0.0018531358. Checkpoint loaded, all parameters finite,
+  Adam 129 steps, 20,328 validation-user outputs. This verifies execution and
+  updates, not a learning trajectory. Downloaded under
+  `artifacts/3e73714d/3e73714d/` (Modal includes the remote basename).
+- Full MF `48dbcdd8`, name `001-mf-s0-a2` (pilot occupied a1), same source,
+  [Modal](https://modal.com/apps/et1141/main/ap-NfmAA9qFWP0xfTCczYQcch),
+  [W&B](https://forge.coreweave.com/wandb/adrian-walczak119-iiuwr/recsysup/runs/48dbcdd8).
+  Running, maximum 2700 s / 300 epochs, online development evidence. Early
+  heartbeat: epoch 19 at 45.3 s, loss 0.1375, validation NDCG@10 0.02820;
+  checkpoint exists. No test evaluation until checkpoint selection.
+- Remote `git.dirty=true` is preserved: wrapper-created data/artifact symlinks
+  are not excluded by directory-only ignore patterns. The local tree/bundle were
+  clean and exact committed source plus snapshot is retained. This layout
+  caveat does not qualify these development runs as official.

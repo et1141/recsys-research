@@ -102,8 +102,13 @@ The checkout links these paths into the locations expected by `ranking_run`.
 Artifacts are committed to the Volume in a `finally` block. A hard container
 termination can prevent that final commit; inspect retained files after failures.
 Modal may reschedule crashed containers despite zero configured function retries.
-Do not run concurrent invocations against this Volume: the one-container setting
-applies to one ephemeral app, not to independent simultaneous CLI invocations.
+The one-container setting applies to one ephemeral app. A reviewed exception
+allows one `mf`/001 app and one `mf-text`/002 app concurrently: their output
+directories are disjoint, only 002 writes encoder caches, and fixed inputs stay
+immutable. Do not upload, clean up, or run overlapping attempts of the same
+variant during execution. Supervise aggregate spending across both apps.
+Modal supports concurrent modifications to distinct files; same-file writes
+use last-writer-wins semantics. Shared I/O can affect elapsed time.
 
 ## Pilot and one-variant training
 
