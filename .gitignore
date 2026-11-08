@@ -8,6 +8,10 @@ research/notes
 data/
 wandb/
 
+# RecBole default log directories
+log/
+log_tensorboard/
+
 # Python
 .venv/
 __pycache__/

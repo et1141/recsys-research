@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for experiment 001 only. Decisions D-001, D-002, and D-004 in [plan.md](../../plan.md), Section 11.
+Items 1, 2, and 4 are superseded by [0003](0003-recbole-and-ranking-metrics.md). Item 3 (configuration) remains accepted.
 
 ## Context
 
