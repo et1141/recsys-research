@@ -4,11 +4,30 @@ Ticket: [001-pemf-cd-reproduction.md](001-pemf-cd-reproduction.md)
 
 ## Progress
 
-- Phase: protocol clarification.
+- Phase: single-run implementation reviewed; configuring Modal preflight.
 - Current plan: run only the baselines of 001 now, then go to [002](../002-pemf-cd-text-similarity/002-pemf-cd-text-similarity.md). The personality model on TripAdvisor labels is rejected.
-- Done: raw data downloaded and recorded in `docs/datasets.md`; preparation code `recsysup prepare-amazon-magazine` (`src/recsysup/data/amazon_magazine.py`); draft output `data/processed/amazon-magazine-v1-draft/` with `manifest.json` (per-step counts).
-- Next action: user decision on the 5-core size (see "5-core counts" below); then a short independent re-check of [eval_protocol.md](../../eval_protocol.md), freeze, regenerate as `amazon-magazine-v1` from committed code.
-- Blocker: user decision on the dataset size.
+- Done: official Musical Instruments 5-core downloaded, cleaned and split as `data/processed/amazon-instruments-v1-draft/`; independent preparation review found no blockers. Magazine draft retained as historical evidence.
+- Next action: finish Modal setup and no-training preflight, then resolve training allowance and launch a bounded pilot followed by one BPR-MF run paired with 002.
+- Blocker: remote image/GPU/Volume behavior is unverified; no training pilot or full training launched. User selected Modal; authenticated workspace is et1141, default GPU L4.
+
+## Single-run scope update (2026-11-08)
+
+The user requested exactly one training run for 001 and one for 002; additional
+seeds and shuffled controls are deferred. Use the shared prepared Musical
+Instruments split. No tuning sweep in this first comparison. Proposed seed-0
+defaults and explicit objective are in [single-run v2 draft](../../eval_protocol_single_run.md).
+Initial runs remain development evidence while provenance/protocol are draft.
+The user confirmed M1200 is the current hardware and is considering remote
+RTX 4080 setup because elapsed time matters more than pricing. A proposed
+15-minute diagnostic allowance and two-hour RTX 4080 budget is awaiting an
+answer; it does not authorize M1200 training. Current PyTorch CUDA arithmetic
+works on the M1200. Ranking implementation and independent review are underway.
+
+Implementation and independent scientific/execution review are now complete for
+development pretraining scope. No remaining implementation blocker; location,
+budget and encoder dependencies remain unresolved. Eighteen focused analytic and
+supervisor tests passed; no training was launched. Exact reviewed revisions and
+remaining verification limits are in [002 agent state](../002-pemf-cd-text-similarity/agent.md).
 
 ## 5-core counts (draft protocol, 2026-11-08)
 
@@ -21,9 +40,17 @@ Alternatives (not in the protocol): 5-core without text grouping 294 users / 132
 - The paper gives only the idea: MF + user similarity penalty. Goal: a good top-N recommender. Paper code, protocol, hyperparameters and numbers are not followed or used as targets.
 - Stack: RecBole (runs locally; added by a separate task). ADR 0002 (port of the reference code, no RecBole) is out of date.
 - Ranking only. No rating prediction (no MSE loss, RMSE or MAE). Primary metric NDCG@10, also used for tuning on validation.
-- Data: Amazon Magazine, 5-core. Split 90:10, validation taken from training. Final comparison: 2 seeds × 3 permutations of the similarity matrix; report tables show summaries.
+- Data: Amazon Musical Instruments (2018 official 5-core), followed by local pair deduplication and unit-based core checks. Split 90:10, validation taken from training. Final comparison: 2 seeds × 3 permutations of the similarity matrix; report tables show summaries.
 - Training budget: patience 10, cap 300 epochs, 20 tuning trials per model.
 - Final report is short and explains each baseline in one sentence.
+
+## Dataset replacement (2026-11-08)
+
+User authorized investigating, selecting and downloading a larger dataset and changing the protocol. Selected Musical Instruments from the same 2018 release: 231,392 source rows, 27,530 users, 10,620 items; source checksum and alternatives in [datasets](../../../docs/datasets.md). Download and preparation complete. Retained 20,328 users, 9,145 items, 177,348 interactions (166,808 split units). Train / validation / test: 131,588 / 22,685 / 23,075 interactions. Validation has 25 interactions on 8 items absent from training; test has 39 on 11 such items, retained under the shared candidate rule. Manifest: `data/processed/amazon-instruments-v1-draft/manifest.json`, SHA-256 `1d731847ea0f5ae6ef0693afe6972cec6c5ee7bb7bd0161010d24fadb64abb63`. Use the official review-text 5-core as input, retain deduplication, text grouping and local core checks. Publisher core and our units differ. New protocol ID `amazon-instruments-v1` replaces the unrun Magazine draft for both 001 and 002. Historical Magazine files stay separate. Dataset selection is a practical compute/size choice, not evidence of model quality.
+
+Reproduction command: `.venv/Scripts/python.exe -m recsysup.cli prepare-amazon-instruments data/raw/amazon-2018/Musical_Instruments_5.json.gz data/processed/amazon-instruments-v1-draft`.
+
+Verification: Ruff check passed on changed Python files; 14 preparation/CLI unit tests passed after rerunning with approved access to pytest temporary files. Independent dataset/preparation review: no blockers for draft preparation. Reviewer independently verified source row count and hash, all output hashes, identical split user populations, zero pair overlap, minimum item degree 5 and minimum train rows/user 3. Review scope: current dirty working tree dataset/protocol/CLI changes and manifest SHA above; no training approval. Nonblocking: 161 users have individual-review timestamp inversions because copied-text units use their latest timestamp; chronology is defined at unit level. Before official runs retain exact committed preparation-code provenance and freeze the protocol.
 
 ## Decision log
 
@@ -41,7 +68,7 @@ Alternatives (not in the protocol): 5-core without text grouping 294 users / 132
 
 - RecBole models (BPR-MF, EASE, MF + similarity) run on the local machine (RTX 4080, 16 GB).
 - 002 encodes reviews with a pretrained text encoder (no fine-tuning).
-- Unresolved: dataset size after 5-core, wall-time budget.
+- Unresolved: wall-time budget and scaling pilot for training, EASE and user similarities. No training authorized by this dataset preparation task.
 
 ## Reviews
 

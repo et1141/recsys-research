@@ -10,6 +10,7 @@ dependencies = [
     "ray[tune]>=2.40",
     "recbole>=1.2.0",
     "torch>=2.6.0",
+    "transformers>=4.51,<5",
     "wandb>=0.31.0",
 ]
 
@@ -52,6 +53,10 @@ testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers"]
 
 [dependency-groups]
+remote = [
+    "modal>=1.1,<2",
+    "python-dotenv>=1,<2",
+]
 dev = [
     "pre-commit>=4.7.0",
     "pyright>=1.1.414",

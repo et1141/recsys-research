@@ -6,6 +6,10 @@ research/notes
 **/local/
 # Data and tracking
 /data/
+.tools/
+.env
+.env.*
+!.env.example
 wandb/
 
 # RecBole default log directories
