@@ -31,8 +31,8 @@ def test_predictions_outside_rating_scale_are_not_clipped() -> None:
     assert mae([5, 1], [6.5, -0.5]) == pytest.approx(1.5)
 
 
-def test_metrics_are_global_averages_over_all_pairs() -> None:
-    # Errors [3, 0, 0, 0]: global RMSE = sqrt(9/4) = 1.5, not a per-user mean.
+def test_metrics_average_over_all_pairs() -> None:
+    # Errors [3, 0, 0, 0]: RMSE = sqrt(9/4) = 1.5, MAE = 3/4.
     assert rmse([1, 1, 1, 1], [4, 1, 1, 1]) == pytest.approx(1.5)
     assert mae([1, 1, 1, 1], [4, 1, 1, 1]) == pytest.approx(0.75)
 
@@ -42,6 +42,15 @@ def test_large_integers_do_not_overflow() -> None:
     y_true = np.array([big], dtype=np.int64)
     y_pred = np.array([-big], dtype=np.int64)
     assert mae(y_true, y_pred) == pytest.approx(2.0 * big)
+    assert rmse(y_true, y_pred) == pytest.approx(2.0 * big)
+
+
+@pytest.mark.parametrize(
+    ("metric", "y_pred"), [(rmse, [1e200]), (mae, [1.7e308]), (rmse, [1.7e308])]
+)
+def test_overflowing_result_is_rejected(metric, y_pred: list) -> None:
+    with pytest.raises(ValueError, match="overflowed"):
+        metric([-1.7e308], y_pred)
 
 
 @pytest.mark.parametrize("metric", [rmse, mae])

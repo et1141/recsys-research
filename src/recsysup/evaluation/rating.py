@@ -12,13 +12,23 @@ from numpy.typing import ArrayLike, NDArray
 def rmse(y_true: ArrayLike, y_pred: ArrayLike) -> float:
     """Root mean squared error: sqrt(mean((y_pred - y_true) ** 2))."""
     errors = _errors(y_true, y_pred)
-    return float(np.sqrt(np.mean(np.square(errors))))
+    with np.errstate(over="ignore"):
+        value = float(np.sqrt(np.mean(np.square(errors))))
+    return _finite_result(value, "rmse")
 
 
 def mae(y_true: ArrayLike, y_pred: ArrayLike) -> float:
     """Mean absolute error: mean(|y_pred - y_true|)."""
     errors = _errors(y_true, y_pred)
-    return float(np.mean(np.abs(errors)))
+    with np.errstate(over="ignore"):
+        value = float(np.mean(np.abs(errors)))
+    return _finite_result(value, "mae")
+
+
+def _finite_result(value: float, name: str) -> float:
+    if not np.isfinite(value):
+        raise ValueError(f"{name} overflowed: errors are too large to aggregate")
+    return value
 
 
 def _errors(y_true: ArrayLike, y_pred: ArrayLike) -> NDArray[np.float64]:
@@ -29,7 +39,8 @@ def _errors(y_true: ArrayLike, y_pred: ArrayLike) -> NDArray[np.float64]:
             f"y_true and y_pred must have the same length, got {true.size} and "
             f"{pred.size}"
         )
-    return pred - true
+    with np.errstate(over="ignore"):
+        return pred - true
 
 
 def _as_ratings(values: ArrayLike, name: str) -> NDArray[np.float64]:
