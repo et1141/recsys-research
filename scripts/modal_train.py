@@ -63,12 +63,13 @@ def validate_data(root):
 
 @app.function(
     image=image,
-    gpu="L4",
-    cpu=8,
-    memory=16384,
+    gpu="L40S",
+    cpu=(8, 8),
+    memory=(16384, 16384),
     timeout=7200,
     retries=0,
     max_containers=1,
+    scaledown_window=2,
     volumes={"/persist": volume},
     secrets=[modal.Secret.from_name("recsysup-wandb", required_keys=["WANDB_API_KEY"])],
 )
@@ -97,6 +98,7 @@ def execute(commit: str, mode: str, variant: str, max_seconds: int, wandb: str):
         validate_data(root)
         env = {**os.environ, "PYTHONPATH": str(root / "src")}
         env["HF_HOME"] = "/persist/huggingface"
+        env.update(OMP_NUM_THREADS="8", MKL_NUM_THREADS="8", OPENBLAS_NUM_THREADS="8")
         # uv_sync installs dependencies, but deliberately does not install the project.
         # Use its activated Python and the exact Git checkout for maintained source.
         command = [sys.executable, "-m", "recsysup.training.ranking_run"]
@@ -149,7 +151,7 @@ def main(
     mode: str = "preflight",
     variant: str = "mf",
     max_seconds: int = 600,
-    gpu: str = "L4",
+    gpu: str = "L40S",
     wandb: str = "disabled",
     upload_data: bool = False,
 ):

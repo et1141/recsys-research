@@ -4,17 +4,17 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
 
 ## Progress
 
-- Phase: implementation reviewed; configuring Modal and authenticated preflight.
+- Phase: Modal preflight passed; preparing bounded pilot and the two runs.
 - Scope: one seed-0 MF + frozen text similarity run, paired with one 001 MF run.
   Further seeds and shuffled controls are deferred by the user (2026-11-08).
 - Shared dataset: prepared Musical Instruments, 20,328 users, 9,145 items,
   131,588 / 22,685 / 23,075 train / validation / test interactions.
 - Protocol: [single-run v2 draft](../../eval_protocol_single_run.md). This changes
   the earlier tuning and seed plan; initial outputs are development evidence.
-- Next action: finish Modal source bundle and W&B secret, run the no-training
-  preflight, then resolve the pilot/full-run allowance and start the two runs.
-- Blocker: remote image/GPU/Volume behavior is not yet verified. GitHub push
-  requires account authorization and the intended repository. No training has run.
+- Next action: run one baseline pilot followed
+  by one MF and one MF-text run, with online W&B for the full runs.
+- Blocker: none for reviewed development execution. GitHub push separately
+  needs authorization and target repository.
 
 ## Decisions and resources
 
@@ -66,6 +66,57 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
   imports, checksum checks and CLI help only. It is not a training pilot.
 - Current GitHub state: no remote and no saved Git Credential Manager GitHub
   account. GitHub login to Modal does not authorize GitHub repository pushes.
+
+## Authorized execution budget and preflight evidence (2026-11-08)
+
+- User authorized spending from the $30 Modal credit balance without asking for
+  routine technical steps, then clarified this stage should cost only a few
+  dollars and preserve the remainder for future experiments. Stage cap: **$5**,
+  target $2–4, including setup, pilot and both requested runs. The $30 balance
+  is not a spending target. Stop rather than exhaust it.
+- Hardware: L40S, CPU request/limit 8 physical cores, memory request/hard limit
+  16 GiB, numerical-library threads capped at 8. CPU limits use Modal soft
+  throttling; spend must be monitored externally. One active invocation at a time.
+- Diagnostic allowance: one MF pilot, one epoch, maximum 300 seconds of the
+  ranking supervisor; no test evaluation and W&B disabled. No repeated tuning
+  pilots. Encoder loading/encoding is monitored in the single 002 run.
+- Requested full runs: seed 0 MF and seed 0 MF-text, at most 2700 seconds each,
+  cap 300 epochs / patience 10 as in the protocol. No additional seeds,
+  permutations, sweeps, EASE or other baselines in this stage.
+- Modal functions reserve 120 seconds beyond the ranking limit for checkout,
+  checks and persistence; startup/shutdown and image-build cost also consume
+  the $5 stage allowance. Allow at most one routine repair/retry total within
+  that same allowance; research-critical repairs require targeted review.
+- Stop on nonfinite state, confirmed failure, supervisor deadline, or remaining
+  budget insufficient for the next job. Keep failures and partial checkpoints.
+- Current [Modal list prices](https://modal.com/pricing), checked 2026-11-08:
+  L40S $0.000542/s, CPU $0.0000131/core/s, memory $0.00000222/GiB/s. At the
+  configured requests/limits this is about $2.46/hour. 5700 seconds of pilot/full
+  supervisor time plus three 120-second cleanup allowances is about $4.13;
+  keep the remainder for startup, preflight and image build. This is a bounded
+  estimate, not an invoice. No regional multiplier or non-preemptible premium.
+- Preflight source: commit `1d0c1f8fe19ec032560cb86481f5c0bb51889f8b`, frozen
+  image `im-J6WgH6WojhdeazXYXrlMcy`; image build completed in 32.21 seconds.
+- First app `ap-a8mV2FFcMCpd4CU1bzHejB` uploaded all five expected files, then
+  queued on unavailable L4 capacity. User supplied Modal's GPU_L4 queue message.
+  Orchestrator stopped this owned app; no L4 worker or training was started.
+- L40S preflight `ap-VtfXWA0Q3IFEEQBbD3gSTd` completed with exit 0. Actual
+  NVIDIA L40S CUDA arithmetic passed, Torch 2.6.0+cu124 / CUDA 12.4 and
+  Transformers 4.57.6 imported. Raw data, manifest and three split checksums
+  passed remotely; ranking CLI help passed. Volume round trip and secret
+  injection therefore succeeded. No model encoding/training or W&B run created.
+- W&B named secret `recsysup-wandb` creation succeeded. Local W&B API returned
+  an authenticated viewer object; a subsequent display-only `.get()` call on
+  that object failed because the SDK returns User rather than dict. Authentication
+  itself succeeded; no secret values were displayed.
+- Run links: [L4 queue attempt](https://modal.com/apps/et1141/main/ap-a8mV2FFcMCpd4CU1bzHejB),
+  [successful L40S preflight](https://modal.com/apps/et1141/main/ap-VtfXWA0Q3IFEEQBbD3gSTd).
+- Independent targeted review approved the 300-second pilot, then both bounded
+  development runs after inspection of pilot health and remaining budget. Reviewed
+  wrapper SHA-256 `b83234c96cf4491627ce1fa6526c00c809137d1b75a8618f94558529c67d44f6`;
+  Modal guide `1f2a3f675495aadaa0f0404450954a4df4a680c21c17006da11029842ed2635b`.
+  CPU soft throttling is an explicit limitation; no automatic full-budget retry.
+- Local setup evidence: `../001-pemf-cd-reproduction/artifacts/modal-preflight-20261108/preflight.json`.
 
 ## Implementation evidence (2026-11-08)
 

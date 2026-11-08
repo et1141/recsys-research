@@ -60,9 +60,19 @@ establish absence of overlap.
 
 ## Execution status
 
-Actual local hardware: Quadro M1200, 4 GB VRAM, PyTorch 2.6.0+cu124; CUDA
-arithmetic verified. Earlier RTX 4080 notes describe a possible future machine.
-Compute budget and local versus remote execution remain unresolved. No training
-or encoding pilot has been launched. The two-hour proposal assumed a 4080 and
-is not an approved M1200 budget. Initial diagnostic results cannot be promoted
-to official results without satisfying the repository's provenance gates.
+The user selected Modal; actual NVIDIA L40S preflight passed with Torch
+2.6.0+cu124, CUDA 12.4 and Transformers 4.57.6. The local Quadro M1200 is not
+the training target. L4 capacity was unavailable, so its queued preflight was
+stopped. Remote checksum and CUDA checks passed without training or encoding.
+
+Stage budget: maximum $5, target $2–4, preserving the rest of the user's $30
+credit balance. One 300-second baseline pilot (one epoch, no test, W&B disabled),
+then one 2700-second full run per variant, online W&B. Modal allows 120 seconds
+extra per invocation for preparation and persistence. Resource limits: one L40S,
+8 physical CPU cores and 16 GiB memory; numerical-library threads capped at 8.
+Modal CPU limiting uses soft throttling; the memory limit is hard. Spending
+requires stage-by-stage monitoring rather than relying on a strict billing cap.
+No extra trials, seeds or permutations. Budget calculation, stopping rules and
+all setup attempts are in [002 agent state](experiments/002-pemf-cd-text-similarity/agent.md).
+Initial diagnostic results cannot be promoted to official results without
+satisfying the repository's provenance gates.

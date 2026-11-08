@@ -4,11 +4,11 @@ Ticket: [001-pemf-cd-reproduction.md](001-pemf-cd-reproduction.md)
 
 ## Progress
 
-- Phase: single-run implementation reviewed; configuring Modal preflight.
+- Phase: Modal L40S preflight passed; preparing pilot and one BPR-MF run.
 - Current plan: run only the baselines of 001 now, then go to [002](../002-pemf-cd-text-similarity/002-pemf-cd-text-similarity.md). The personality model on TripAdvisor labels is rejected.
 - Done: official Musical Instruments 5-core downloaded, cleaned and split as `data/processed/amazon-instruments-v1-draft/`; independent preparation review found no blockers. Magazine draft retained as historical evidence.
-- Next action: finish Modal setup and no-training preflight, then resolve training allowance and launch a bounded pilot followed by one BPR-MF run paired with 002.
-- Blocker: remote image/GPU/Volume behavior is unverified; no training pilot or full training launched. User selected Modal; authenticated workspace is et1141, default GPU L4.
+- Next action: finalize resource bounds, then one short baseline pilot and one BPR-MF run paired with 002.
+- Blocker: no scientific blocker for development execution. L4 capacity was unavailable; L40S preflight passed on Modal workspace et1141. No training launched yet.
 
 ## Single-run scope update (2026-11-08)
 
@@ -28,6 +28,13 @@ development pretraining scope. No remaining implementation blocker; location,
 budget and encoder dependencies remain unresolved. Eighteen focused analytic and
 supervisor tests passed; no training was launched. Exact reviewed revisions and
 remaining verification limits are in [002 agent state](../002-pemf-cd-text-similarity/agent.md).
+
+User subsequently authorized execution from the Modal credit balance, clarified
+that this stage should use only a few dollars, and delegated routine steps.
+Combined 001+002 stage cap is $5 (target $2–4), with one 300-second MF pilot and
+one 2700-second full run per variant. Actual L40S preflight passed; exact price
+calculation, commands, setup attempts and stopping/retry rules are recorded in
+the linked 002 state. No extra seeds, shuffles or tuning are authorized here.
 
 ## 5-core counts (draft protocol, 2026-11-08)
 

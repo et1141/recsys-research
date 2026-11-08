@@ -1,14 +1,20 @@
 # Modal execution for 001 and 002
 
 This wrapper runs the existing `recsysup.training.ranking_run` entrypoint.
-It uses one L4 GPU by default, 8 physical CPU cores, 16 GiB requested memory,
-one container, and zero configured function retries. `--gpu L40S` is available.
+It uses one L40S GPU by default, with CPU request and limit both 8 physical
+cores and memory request and hard limit both 16 GiB. It permits one container,
+uses zero configured function retries, and scales idle containers down after
+two seconds. Training subprocesses set `OMP_NUM_THREADS`, `MKL_NUM_THREADS`
+and `OPENBLAS_NUM_THREADS` to 8. `--gpu L4` remains available.
 Each invocation runs one variant. Runs retain development status under
 `amazon-instruments-v2-draft`; see [the protocol](../research/eval_protocol_single_run.md).
 
 No cloud execution is implied by installing dependencies or importing the script.
 Authentication, an image build, GPU preflight, and training are separate actions.
-The wrapper has not yet been validated in an authenticated Modal container.
+An authenticated L40S preflight passed on source commit `1d0c1f8`, including
+CUDA arithmetic, imports and all frozen input hashes (PyTorch 2.6.0+cu124,
+CUDA 12.4). L40S was selected after the L4 invocation remained queued without
+an available GPU. That preflight preceded the explicit CPU/memory limits.
 
 ## Account and secret
 
@@ -102,22 +108,24 @@ applies to one ephemeral app, not to independent simultaneous CLI invocations.
 ## Pilot and one-variant training
 
 Run a one-epoch pilot first. This passes `--pilot`, so test evaluation is skipped.
-It uses the full fixed data; the text pilot can spend most of its budget encoding.
+It uses the full fixed data. The current execution plan uses one MF pilot;
+there is no separate text pilot, to avoid paying for duplicate review encoding.
 
 ```powershell
-& .venv/Scripts/modal.exe run scripts/modal_train.py --mode pilot --variant mf --max-seconds 600
-& .venv/Scripts/modal.exe run scripts/modal_train.py --mode pilot --variant mf-text --max-seconds 1200
+& .venv/Scripts/modal.exe run scripts/modal_train.py --mode pilot --variant mf --max-seconds 300
 ```
 
 After assessing the pilot evidence, run one variant with an explicit budget and
 online tracking:
 
 ```powershell
-& .venv/Scripts/modal.exe run scripts/modal_train.py --mode train --variant mf --max-seconds 6000 --wandb online
+& .venv/Scripts/modal.exe run scripts/modal_train.py --mode train --variant mf --max-seconds 2700 --wandb online
+& .venv/Scripts/modal.exe run scripts/modal_train.py --mode train --variant mf-text --max-seconds 2700 --wandb online
 ```
 
-Use `--variant mf-text` for experiment 002 in a separate invocation. The wrapper
-does not launch it automatically. Training uses the existing fixed settings,
+The second command runs experiment 002 in a separate invocation. Assess each
+completed stage before starting the next; the wrapper does not launch it
+automatically. Training uses the existing fixed settings,
 validation selection and one restored-checkpoint test evaluation. Every restart
 creates a new attempt; continuation/resume is not implemented.
 
@@ -125,7 +133,12 @@ creates a new attempt; continuation/resume is not implemented.
 training/encoding budget. The Modal function allows a further 120 seconds for
 checkout, data verification and artifact commit, with a maximum function timeout
 of two hours. Scheduling, image build and local upload time are outside this
-execution timeout. No runtime or monetary estimate is established before a pilot.
+execution timeout. The current stage budget is at most USD 5, with a USD 2–4
+target and USD 30 of the account balance reserved for future experiments.
+The 300-second MF pilot and two runs capped at 2700 seconds are runtime ceilings,
+not a billing enforcement mechanism. Check actual usage between stages and stop
+before exhausting the stage budget. Checkout, startup, storage, idle time and any
+platform retries can add charges.
 
 Download outputs without deleting cloud artifacts:
 
