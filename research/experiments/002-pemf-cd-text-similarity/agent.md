@@ -4,15 +4,15 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
 
 ## Progress
 
-- Phase: requested paired-run stage complete; independently accepted development results.
-- Scope: one seed-0 MF + frozen text similarity run, paired with one 001 MF run.
-  Further seeds and shuffled controls are deferred by the user (2026-11-08).
+- Phase: shuffled-control implementation reviewed; preparing its one training run.
+- Scope: completed seed-0 MF and real-text runs, plus one newly authorized
+  fixed shuffled-profile control. Further training seeds/permutations are deferred.
 - Shared dataset: prepared Musical Instruments, 20,328 users, 9,145 items,
   131,588 / 22,685 / 23,075 train / validation / test interactions.
 - Protocol: [single-run v2 draft](../../eval_protocol_single_run.md). This changes
   the earlier tuning and seed plan; initial outputs are development evidence.
-- Next action: review the proposed validation-only tuning and matched-control
-  follow-up. Both current runs are finished and reviewed in online W&B.
+- Next action: commit the reviewed cache/permutation path, run the fixed control,
+  then write the requested short three-model report. Tuning is deferred.
 - Blocker: none for reviewed development execution. GitHub push separately
   needs authorization and target repository.
 
@@ -207,6 +207,9 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
 
 ## Next-stage proposal after the paired results (not launched)
 
+**Superseded priority:** the user explicitly chose the shuffle first, before any
+of the tuning trials below. Keep these as future proposals, not an active batch.
+
 - User asked how to improve results and supplied
   `https://github.com/jame-RC/recsys-amazon-2023#readme` as numerical context.
   Its README reports Musical Instruments BPR 0.0211 and advanced BPR 0.0302;
@@ -228,6 +231,54 @@ Ticket: [002-pemf-cd-text-similarity.md](002-pemf-cd-text-similarity.md)
   $1–2, not a quote or approved new allocation. No additional jobs launched.
 - A stronger encoder is a later controlled variant; 005 can be adapted for
   profile/neighbour and user-gain analysis. These directions remain proposals.
+
+## User-authorized shuffle first (2026-11-08)
+
+- User: start with the shuffle to test the source of the gain, then write a
+  short concise report; only after that consider tuning or other experiments.
+- Scope: exactly one `mf-text-shuffled`, training seed 0 and permutation seed 0;
+  all real 002 hyperparameters and shared evaluation remain fixed. No tuning.
+- Source: accepted `a209efd3`; profile SHA-256
+  `6e71f06b6968132edde57b16cd3e7899c0006f61e112da7f4718ea27c6b17562`.
+  Validate cache/data/encoder/recipe/user-map identity and preserve original files.
+- Permute vectors plus donor counts uniformly among 20,325 profiled IDs only,
+  retain PAD and three unprofiled users, persist target-to-source mapping and
+  rebuild the same graph. Dedicated RNG seed 0; no forced derangement/reselection.
+- Independent protocol-assumption review found no blocker. Same v2 evaluation
+  ID is appropriate for this model/control extension; single-shuffle claims must
+  remain descriptive. Code/cache validation and full-size CPU dry run pending.
+- Reuse the verified training pilot. Additional diagnostic allowance: CPU-only
+  cache/permutation/graph check at most 60 seconds, analytic fixture tests;
+  no new GPU pilot. Full control deadline 2700 s, online W&B, same L40S limits.
+- Total stage cap remains $5 including the prior approximately $0.45. A maximum
+  full control costs around $1.84 plus overhead at configured rates; expected
+  cost based on real-model timing is around $0.2–0.3. No quality-based retry.
+- Implementation ownership is separate from independent review; final training
+  waits for code-review evidence covering the actual committed source.
+- Implementation verification: 35 focused cache/permutation/supervisor/profile
+  fixtures passed in 31.38 s; focused Pyright zero errors/warnings; Ruff checks
+  and format passed. Main Modal argument-forwarding/import smoke passed without
+  cloud execution. Existing training/encoder source files remain unchanged.
+- Independent pretraining review: approved for exactly one development control,
+  no blockers. Reviewer independently ran 28 passing fixtures and inspected
+  final code, protocol and Modal parameter forwarding. Full-size CPU dry run
+  passed in 22.187 s, including 19.516 s graph construction with four threads.
+- Diagnostic retention: the first 60-second watchdog attempt expired without
+  stage output (imports/checkpoint loading and concurrent local tests were inside
+  that allowance). No training/cloud work or source writes occurred. One isolated
+  NumPy-only retry was authorized and passed; no further retry was run.
+- CPU dry run verified 20,329 rows, 20,325 profiled real users, zeros fixed at
+  IDs [0, 2051, 9723, 12703], a bijection with donor counts, unchanged legacy
+  NumPy RNG state and one eligible fixed point. All 406,500 edges passed positivity,
+  row sums and no-self/PAD checks; eight anchors independently matched exact top-20.
+- Prespecified permutation SHA-256 (little-endian int64 source-index array):
+  `3d19e05d97547c566287de903e4afddb28a959b4990340b6ae5799fa4d53f2f1`.
+- Reviewed implementation SHA-256: profile cache
+  `f1c68b7cb8cd06bcba398e3ce4424a9f2ec9a77c6d24fb1bf68db0b048c132f5`;
+  ranking runner `c2e8b4b636a011290dabdd5dfb99d9a2741af1e352c805675f89090b33ba0d27`;
+  Modal wrapper `51dccc534c68626c9334fe3dc61b632511d9496806383b422fa5a9f7bf1ffb6e`.
+- Remote execution snapshot/cache identity, actual runtime and final results
+  remain post-run review requirements. Official/robustness claims are not approved.
 
 ## Implementation evidence (2026-11-08)
 

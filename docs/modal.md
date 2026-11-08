@@ -134,6 +134,19 @@ automatically. Training uses the existing fixed settings,
 validation selection and one restored-checkpoint test evaluation. Every restart
 creates a new attempt; continuation/resume is not implemented.
 
+The authorized single shuffled control reuses accepted run `a209efd3`'s cached
+profiles from the same Volume. This command pins the profile bytes and permutation
+seed; it performs no review encoding:
+
+```powershell
+& .venv/Scripts/modal.exe run scripts/modal_train.py --mode train --variant mf-text-shuffled --max-seconds 2700 --wandb online --profile-source-run a209efd3 --profile-source-sha256 6e71f06b6968132edde57b16cd3e7899c0006f61e112da7f4718ea27c6b17562 --shuffle-seed 0
+```
+
+The cache loader verifies source acceptance, data/config/encoder/recipe identity
+and exact user-token alignment. Profile vectors and donor counts are permuted
+only among profiled users; the mapping is saved and the same graph is rebuilt.
+See the [control contract](../research/eval_protocol_single_run.md).
+
 `--max-seconds` must be 1 through 7080. The existing supervisor enforces that
 training/encoding budget. The Modal function allows a further 120 seconds for
 checkout, data verification and artifact commit, with a maximum function timeout

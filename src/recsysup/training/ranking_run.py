@@ -26,6 +26,7 @@ import numpy as np
 import torch
 
 from recsysup.data.amazon_magazine import sha256
+from recsysup.data.profile_cache import load_profile_cache, shuffle_profiles
 from recsysup.data.text_profiles import (
     ENCODER,
     FrozenEncoder,
@@ -64,7 +65,12 @@ def snapshot(root: Path, output: Path):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--variant", choices=["mf", "mf-text"], required=True)
+    parser.add_argument(
+        "--variant", choices=["mf", "mf-text", "mf-text-shuffled"], required=True
+    )
+    parser.add_argument("--profile-source-run")
+    parser.add_argument("--profile-source-sha256")
+    parser.add_argument("--shuffle-seed", type=int, default=0)
     parser.add_argument("--max-seconds", type=int, required=True)
     parser.add_argument("--epochs", type=int, default=300)
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cuda")
@@ -83,6 +89,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.max_seconds < 1 or args.encoder_batch_size < 1:
         parser.error("budget and batch size must be positive")
+    if args.shuffle_seed < 0:
+        parser.error("shuffle seed must be nonnegative")
+    if args.variant == "mf-text-shuffled":
+        if not args.profile_source_run or not args.profile_source_sha256:
+            parser.error("shuffled profiles require source run and SHA256")
+    elif args.profile_source_run or args.profile_source_sha256 or args.shuffle_seed:
+        parser.error("profile source and shuffle seed apply only to mf-text-shuffled")
     root = repository_root(Path.cwd())
     if not args.worker:
         # A separate owning process enforces the deadline even during a model
@@ -200,7 +213,7 @@ def main(argv=None):
         train_batch_size=1024,
         device=args.device,
         epochs=args.epochs,
-        similarity_weight=0.01 if args.variant == "mf-text" else 0,
+        similarity_weight=0.01 if args.variant != "mf" else 0,
     )
     resolved = {
         **asdict(settings),
@@ -224,6 +237,32 @@ def main(argv=None):
         protocol_version="2-draft",
         run_class="development",
     )
+    benchmark = None
+    cache_provenance = {}
+    if args.variant == "mf-text-shuffled":
+        benchmark = load_benchmark(data, data.name, settings)
+        profiles, counts, cache_provenance = load_profile_cache(
+            artifacts,
+            args.profile_source_run,
+            args.profile_source_sha256,
+            user_tokens=benchmark.user_tokens,
+            manifest=manifest,
+            manifest_sha256=sha256(data / "manifest.json"),
+            protocol=PROTOCOL,
+            encoder_revision=ENCODER_REVISION,
+            recipe_path=root / "src/recsysup/data/text_profiles.py",
+        )
+        profiles, counts, permutation = shuffle_profiles(
+            profiles, counts, seed=args.shuffle_seed
+        )
+        cache_provenance.update(
+            shuffle_seed=args.shuffle_seed,
+            source_index_for_target=permutation.tolist(),
+            permutation_sha256=hashlib.sha256(
+                permutation.astype("<i8").tobytes()
+            ).hexdigest(),
+        )
+        resolved.update(cache_provenance)
     config_hash = hashlib.sha256(
         json.dumps(resolved, sort_keys=True).encode()
     ).hexdigest()
@@ -242,6 +281,7 @@ def main(argv=None):
         except PackageNotFoundError:
             packages[package] = None
     record = {
+        **cache_provenance,
         "run_id": run_id,
         "run_class": "development",
         "experiment_id": experiment,
@@ -303,7 +343,8 @@ def main(argv=None):
             "url": tracker.url if args.wandb == "online" else None,
         }
         heartbeat("load-data", run_id=run_id, output=str(output))
-        benchmark = load_benchmark(data, data.name, settings)
+        if benchmark is None:
+            benchmark = load_benchmark(data, data.name, settings)
         neighbours = None
         if args.variant == "mf-text":
             if sha256(raw) != manifest["source"]["sha256"]:
@@ -337,6 +378,11 @@ def main(argv=None):
             del encoder
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
+        if args.variant in {"mf-text", "mf-text-shuffled"}:
+            if args.variant == "mf-text-shuffled":
+                np.savez_compressed(
+                    output / "permutation.npz", source_index_for_target=permutation
+                )
             np.savez_compressed(
                 output / "profiles.npz",
                 profiles=profiles,
@@ -348,7 +394,9 @@ def main(argv=None):
             np.savez_compressed(
                 output / "neighbours.npz", indices=neighbours[0], weights=neighbours[1]
             )
-            heartbeat("graph-finished", profiled_users=int((counts > 0).sum()))
+            heartbeat(
+                "graph-finished", profiled_users=int(np.count_nonzero(counts > 0))
+            )
 
         def epoch_progress(metrics):
             heartbeat("epoch", **dict(metrics))

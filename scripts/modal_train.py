@@ -6,6 +6,7 @@ See docs/modal.md. Importing this module does not authenticate or launch work.
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -61,6 +62,29 @@ def validate_data(root):
     return MANIFEST_SHA256
 
 
+def control_arguments(variant, profile_source_run, profile_source_sha256, shuffle_seed):
+    if variant != "mf-text-shuffled":
+        if profile_source_run or profile_source_sha256 or shuffle_seed != 0:
+            raise ValueError(
+                "profile source and shuffle options require mf-text-shuffled"
+            )
+        return []
+    if not re.fullmatch(r"[a-z0-9]{8}", profile_source_run):
+        raise ValueError("shuffled control requires an eight-character source run ID")
+    if not re.fullmatch(r"[a-f0-9]{64}", profile_source_sha256):
+        raise ValueError("shuffled control requires the pinned source profile SHA-256")
+    if shuffle_seed < 0:
+        raise ValueError("shuffle seed must be nonnegative")
+    return [
+        "--profile-source-run",
+        profile_source_run,
+        "--profile-source-sha256",
+        profile_source_sha256,
+        "--shuffle-seed",
+        str(shuffle_seed),
+    ]
+
+
 @app.function(
     image=image,
     gpu="L40S",
@@ -73,12 +97,27 @@ def validate_data(root):
     volumes={"/persist": volume},
     secrets=[modal.Secret.from_name("recsysup-wandb", required_keys=["WANDB_API_KEY"])],
 )
-def execute(commit: str, mode: str, variant: str, max_seconds: int, wandb: str):
+def execute(
+    commit: str,
+    mode: str,
+    variant: str,
+    max_seconds: int,
+    wandb: str,
+    profile_source_run: str = "",
+    profile_source_sha256: str = "",
+    shuffle_seed: int = 0,
+):
     """Preflight, diagnostic pilot, or one run; never automatically launch both."""
     if mode not in {"preflight", "pilot", "train"}:
         raise ValueError("unknown execution mode")
-    if variant not in {"mf", "mf-text"} or not 1 <= max_seconds <= 7080:
+    if (
+        variant not in {"mf", "mf-text", "mf-text-shuffled"}
+        or not 1 <= max_seconds <= 7080
+    ):
         raise ValueError("invalid variant or budget (1..7080 seconds)")
+    extra = control_arguments(
+        variant, profile_source_run, profile_source_sha256, shuffle_seed
+    )
     volume.reload()
     with tempfile.TemporaryDirectory(prefix="recsysup-") as temporary:
         root = Path(temporary) / "source"
@@ -129,6 +168,7 @@ def execute(commit: str, mode: str, variant: str, max_seconds: int, wandb: str):
                 "--wandb",
                 wandb,
             ]
+            command += extra
             if mode == "pilot":
                 command += ["--pilot", "--epochs", "1"]
             result = subprocess.run(command, cwd=root, env=env, check=False)
@@ -154,11 +194,19 @@ def main(
     gpu: str = "L40S",
     wandb: str = "disabled",
     upload_data: bool = False,
+    profile_source_run: str = "",
+    profile_source_sha256: str = "",
+    shuffle_seed: int = 0,
 ):
     if mode not in {"preflight", "pilot", "train"}:
         raise ValueError("mode must be preflight, pilot, or train")
-    if gpu not in {"L4", "L40S"} or variant not in {"mf", "mf-text"}:
-        raise ValueError("choose L4/L40S and mf/mf-text")
+    if gpu not in {"L4", "L40S"} or variant not in {
+        "mf",
+        "mf-text",
+        "mf-text-shuffled",
+    }:
+        raise ValueError("choose L4/L40S and a supported MF variant")
+    control_arguments(variant, profile_source_run, profile_source_sha256, shuffle_seed)
     if not 1 <= max_seconds <= 7080:
         raise ValueError(
             "max-seconds must be 1..7080 (120 seconds reserved for cleanup)"
@@ -191,6 +239,13 @@ def main(
     timeout = 600 if mode == "preflight" else max_seconds + 120
     print(
         execute.with_options(gpu=gpu, timeout=timeout).remote(
-            commit, mode, variant, max_seconds, wandb
+            commit,
+            mode,
+            variant,
+            max_seconds,
+            wandb,
+            profile_source_run,
+            profile_source_sha256,
+            shuffle_seed,
         )
     )

@@ -1,5 +1,5 @@
 ---
-status: analyzing
+status: reviewing
 ---
 
 # Replace personality prediction with user similarity from review embeddings
@@ -8,8 +8,9 @@ Replace personality prediction with user similarity based on review embeddings f
 
 The first paired seed-0 comparison is complete and independently reviewed:
 test NDCG@10 0.023274 for MF and 0.027017 with text similarity (+16.09%).
-See [report](report.md). This is development evidence; shuffled controls and
-additional seeds are not completed. The proposed tuning follow-up is not launched.
+See [report](report.md). The user now authorized one fixed shuffled-profile
+control, followed by a short three-model report. Tuning, additional seeds and
+further permutations remain deferred. Current results are development evidence.
 
 - Model: BPR-MF with the user similarity penalty from [001](../001-pemf-cd-reproduction/001-pemf-cd-reproduction.md). Control: the same model with a shuffled similarity matrix.
 - Dataset: Amazon Musical Instruments (2018 official 5-core), with exactly the same cleaned cohort and fixed splits as 001.
