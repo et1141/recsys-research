@@ -24,3 +24,7 @@ format:
 # Run the test suite
 test *args:
     uv run pytest {{ args }}
+
+# Run training from a TOML configuration: [--mode development|official] [--wandb disabled|offline|online]
+train-config config *args:
+    uv run recsysup train-config {{ quote(config) }} {{ args }}
