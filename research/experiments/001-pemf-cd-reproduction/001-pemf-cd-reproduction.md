@@ -12,11 +12,11 @@ status: clarifying
 
 ## Pipeline
 
-TripAdvisor (source) provides review texts with Big Five personality scores. Amazon Magazine Subscriptions (target) provides the recommendation task. A text model trained on TripAdvisor predicts personality for Amazon users. The predicted personality gives the user similarity matrix. Results are measured on Amazon.
+TripAdvisor (source) provides review texts with Big Five personality scores. Amazon Musical Instruments (2018 official 5-core; target) provides the recommendation task. A text model trained on TripAdvisor predicts personality for Amazon users. The predicted personality gives the user similarity matrix. Results are measured on Amazon.
 
 ## Main task
 
-1. **Data.** Prepare both datasets ([sources](../../../docs/datasets.md)). Amazon data is not downloaded yet.
+1. **Data.** Prepare both datasets ([sources](../../../docs/datasets.md)). Use the official Musical Instruments 5-core for the shared 001/002 benchmark; see the [protocol](../../eval_protocol.md).
 2. **TripAdvisor EDA.** Audit Big Five score quality, user-profile similarity, and clustering before transfer ([report](tripadvisor-eda.md)).
 3. **MF baseline on Amazon.** Train and evaluate MF without the similarity term. This step does not need personality scores and can start first.
 4. **Personality transfer.** Train the personality model on TripAdvisor. Run the [model and cluster analysis](../005-pemf-cd-model-and-cluster-analysis/005-pemf-cd-model-and-cluster-analysis.md) on these models. Predict personality for Amazon users from training-split reviews only.

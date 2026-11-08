@@ -15,7 +15,39 @@ Each archive contains `dataset_description.txt` with the field definitions. Cita
 
 **Personality labels are predicted, not surveyed.** TWIN applied Mairesse’s Personality Recognizer (LIWC/MRC features → models trained on questionnaire-labelled essays) to review text; the released per-user scores are means over that user’s reviews, scaled to \[0, 1\] in this archive. See the [001 EDA](../research/experiments/001-pemf-cd-reproduction/tripadvisor-eda.md).
 
-## Amazon Magazine Subscriptions (Ni et al., 2019)
+## Amazon Musical Instruments (2018): selected for 001 and 002
+
+Source: [official Amazon Review Data (2018)](https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/).
+Downloaded 2026-11-08 from `https://mcauleylab.ucsd.edu/public_datasets/data/amazon_v2/categoryFilesSmall/Musical_Instruments_5.json.gz`
+to `data/raw/amazon-2018/Musical_Instruments_5.json.gz` (39,353,085 bytes).
+SHA-256: `e3ae8a3f0d70bf63242a49539a8847d30216a3aa2938c049c7f43d0473fef1bc`.
+
+Verified by reading the complete gzip: 231,392 reviews, 27,530 users, 10,620 items.
+Includes review text, user/item IDs, ratings and timestamps. Use the review JSON,
+since the ratings-only CSV cannot support 002.
+
+This is a practical middle size: Digital Music has 169,781 published 5-core rows,
+Musical Instruments 231,392, Video Games 497,577. Magazine has only 2,375,
+and our stricter preparation leaves 199 users / 1,415 interactions.
+Musical Instruments supports a substantially larger evaluation cohort without
+starting with millions of reviews. Size alone does not guarantee a similarity gain.
+
+Use the publisher's ready-made 5-core to avoid downloading the 1,512,530-row full
+category. Still deduplicate user-item pairs and reapply our unit-based core after
+grouping copied text. Publisher review counts do not guarantee five unique pairs
+or five distinct text units. This defines a cleaned subset of the publisher core;
+it need not equal processing the full category ourselves.
+
+Preparation: `.venv/Scripts/python.exe -m recsysup.cli prepare-amazon-instruments data/raw/amazon-2018/Musical_Instruments_5.json.gz data/processed/amazon-instruments-v1-draft`.
+Prepared cohort: **20,328 users, 9,145 items, 177,348 interactions**. Train / validation / test: 131,588 / 22,685 / 23,075.
+The output manifest records cleaning counts, fixed split counts, source/output
+hashes and code provenance. Both 001 and 002 use these same split files.
+No full training has started. EASE's dense item matrices and 002's user similarity
+construction require a bounded resource check before training.
+
+Citation: J. Ni, J. Li and J. McAuley (2019), "Justifying recommendations using distantly-labeled reviews and fine-grained aspects", EMNLP.
+
+## Amazon Magazine Subscriptions (Ni et al., 2019; historical draft)
 
 Direct HTTP download, no login: `Invoke-WebRequest -Uri "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_v2/categoryFiles/Magazine_Subscriptions.json.gz" -OutFile "data/raw/amazon-2018/Magazine_Subscriptions.json.gz"`.
 

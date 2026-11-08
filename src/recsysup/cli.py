@@ -56,6 +56,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     prepare.add_argument("raw", type=Path, help="Magazine_Subscriptions.json.gz")
     prepare.add_argument("out_dir", type=Path, help="output directory (must not exist)")
+    instruments = commands.add_parser(
+        "prepare-amazon-instruments",
+        help="prepare official Musical Instruments 5-core for amazon-instruments-v1",
+    )
+    instruments.add_argument("raw", type=Path, help="Musical_Instruments_5.json.gz")
+    instruments.add_argument(
+        "out_dir", type=Path, help="output directory (must not exist)"
+    )
     return parser
 
 
@@ -68,7 +76,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if args.command == "train-config":
         return _train_config(args, ["recsysup", *argv])
-    if args.command == "prepare-amazon-magazine":
+    if args.command in {"prepare-amazon-magazine", "prepare-amazon-instruments"}:
         return _prepare_amazon_magazine(args)
     parser.error(f"unknown command {args.command!r}")
 
@@ -99,8 +107,16 @@ def _train_config(args: argparse.Namespace, command: list[str]) -> int:
 def _prepare_amazon_magazine(args: argparse.Namespace) -> int:
     try:
         root = repository_root(Path.cwd())
+        metadata = (
+            {
+                "dataset": "Amazon Review Data (2018), Musical Instruments, official 5-core",
+                "protocol_id": "amazon-instruments-v1",
+            }
+            if args.command == "prepare-amazon-instruments"
+            else {}
+        )
         manifest = amazon_magazine.prepare(
-            args.raw, args.out_dir, code_version=git_state(root)
+            args.raw, args.out_dir, code_version=git_state(root), **metadata
         )
     except (FileExistsError, ProvenanceError) as error:
         print(f"error: {error}", file=sys.stderr)

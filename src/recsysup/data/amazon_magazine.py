@@ -176,7 +176,13 @@ def write_inter(path: Path, rows: list[Review]) -> None:
 
 
 def prepare(
-    raw_path: Path, out_dir: Path, *, seed: int = 0, code_version: dict[str, Any]
+    raw_path: Path,
+    out_dir: Path,
+    *,
+    seed: int = 0,
+    code_version: dict[str, Any],
+    dataset: str = "Amazon Review Data (2018), Magazine Subscriptions",
+    protocol_id: str = PROTOCOL_ID,
 ) -> dict[str, Any]:
     """Write RecBole benchmark files and manifest.json to out_dir, which must not exist."""
     if out_dir.exists():
@@ -200,9 +206,9 @@ def prepare(
         outputs[path.name] = sha256(path)
 
     manifest = {
-        "dataset": "Amazon Review Data (2018), Magazine Subscriptions",
+        "dataset": dataset,
         "source": {"file": raw_path.name, "sha256": sha256(raw_path)},
-        "protocol": {"id": PROTOCOL_ID, "status": "draft"},
+        "protocol": {"id": protocol_id, "status": "draft"},
         "preprocessing": {
             "dedup": "latest row per (user, item); equal times keep the larger text",
             "units": "rows of one user with the same non-empty normalized text",

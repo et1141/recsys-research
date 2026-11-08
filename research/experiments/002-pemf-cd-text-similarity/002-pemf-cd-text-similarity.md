@@ -7,6 +7,7 @@ status: draft
 Replace personality prediction with user similarity based on review embeddings from a newer text encoder.
 
 - Model: BPR-MF with the user similarity penalty from [001](../001-pemf-cd-reproduction/001-pemf-cd-reproduction.md). Control: the same model with a shuffled similarity matrix.
+- Dataset: Amazon Musical Instruments (2018 official 5-core), with exactly the same cleaned cohort and fixed splits as 001.
 - User profile: mean embedding of the user's training-split Amazon reviews, from a pretrained encoder (no fine-tuning).
 - Depends on the shared base from 001 (data, [evaluation protocol](../../eval_protocol.md), baselines).
 - When poor results: try other encoders. 
