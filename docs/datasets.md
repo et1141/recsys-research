@@ -14,3 +14,15 @@ Both files are on ResearchGate. Open the page, then use **File** / **Download**.
 Each archive contains `dataset_description.txt` with the field definitions. Citation: A. Roshchina, J. Cardiff and P. Rosso (2014), "TWIN: Personality-based Intelligent Recommender System", Journal of Intelligent & Fuzzy Systems, doi:10.3233/IFS-141484.
 
 **Personality labels are predicted, not surveyed.** TWIN applied Mairesse’s Personality Recognizer (LIWC/MRC features → models trained on questionnaire-labelled essays) to review text; the released per-user scores are means over that user’s reviews, scaled to \[0, 1\] in this archive. See the [001 EDA](../research/experiments/001-pemf-cd-reproduction/tripadvisor-eda.md).
+
+## Amazon Magazine Subscriptions (Ni et al., 2019)
+
+Direct HTTP download, no login: `Invoke-WebRequest -Uri "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_v2/categoryFiles/Magazine_Subscriptions.json.gz" -OutFile "data/raw/amazon-2018/Magazine_Subscriptions.json.gz"`.
+
+| File in `data/raw/` | Content | Source | SHA-256 |
+|---|---|---|---|
+| `amazon-2018/Magazine_Subscriptions.json.gz` | 89,689 reviews; fields include `reviewerID`, `asin`, `overall`, `unixReviewTime`, `reviewText`; `unixReviewTime` from 2001-10-26 to 2018-09-19 (UTC) | [Amazon Review Data (2018)](https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/) | `541cdb3cd1753d2a1afa87750b236c420344530be89ec0590b0c11cf8b2c9fe0` |
+
+Citation: J. Ni, J. Li and J. McAuley (2019), "Justifying recommendations using distantly-labeled reviews and fine-grained aspects", EMNLP.
+
+**Note:** older URLs (`datarepo.eng.ucsd.edu`, `jmcauley.ucsd.edu`) no longer work.
