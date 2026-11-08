@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Research workspace for recommender systems."
 readme = "README.md"
 requires-python = "==3.12.*"
-dependencies = []
+dependencies = [
+    "numpy>=2",
+]
 
 [project.scripts]
 recsysup = "recsysup.cli:main"
