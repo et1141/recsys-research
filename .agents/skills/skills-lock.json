@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "hypothesis-generation": {
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/hypothesis-generation/SKILL.md",
+      "computedHash": "f8733d86cd4c8f0a66542512ded7b4387682a497d89b00a5815037f4b1772f75"
+    },
+    "scientific-critical-thinking": {
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/scientific-critical-thinking/SKILL.md",
+      "computedHash": "fef09a739dd2da1baf21812fc853c4a381e111fd79ebbedf4e4142a5fed358d2"
+    }
+  }
+}

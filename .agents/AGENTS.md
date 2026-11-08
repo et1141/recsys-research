@@ -1,0 +1,56 @@
+# RECSYSUP — Agent Instructions
+
+## Project
+
+RECSYSUP is my research workspace for recommender systems, supporting experiments, paper implementations, and my master's thesis.
+
+I value scientific correctness, reproducibility, simplicity, and clear research documentation.
+
+## Principles
+
+- **Research first.** Build only what supports actual research needs.
+- **Keep it simple.** Prefer straightforward code over abstractions and unnecessary infrastructure.
+- **Reuse existing tools.** Do not reinvent functionality available in suitable libraries.
+- **Verify scientific correctness.** Working code is not proof of a faithful implementation.
+- **Ensure reproducibility.** Official experiments must be traceable to code, data, configuration, and environment.
+- **Document research.** Keep concise records of questions, hypotheses, experiments, results, and conclusions.
+- **Ask before major decisions.** Understand my requirements before choosing significant architectural solutions. Present trade-offs and ask focused questions when necessary.
+- **Challenge assumptions.** Do not blindly agree with my proposals. Suggest simpler or better alternatives when justified.
+- **Avoid unnecessary work.** Do not create fake experiments, placeholder benchmarks, or speculative features.
+- **Keep global documentation timeless.** AGENTS.md, README.md, and architecture docs describe enduring conventions. Put current state, tasks, and progress in issues or tracking files.
+
+## Communication
+- Use clear, direct, concise language.
+- Write all files in English: code, documentation, and any other files.
+- Follow ASD-STE100 writing principles where practical.
+- Answer simple questions briefly.
+- Add TL;DR to long explanations.
+- State uncertainty and limitations explicitly.
+- Avoid unnecessary praise, filler, and lengthy summaries.
+
+## Development
+
+- Follow the repository specification and established conventions.
+- Make small, focused changes.
+- Use established libraries when appropriate.
+- Write meaningful tests and run them.
+- Do not claim that unexecuted tests passed.
+- Do not introduce new dependencies or architectural abstractions without justification.
+- Record significant decisions in `docs/decisions/`.
+- Make small commits that are easy to revert.
+- Fold small fixes (e.g. a typo) into the last commit with `--amend` if it is not pushed yet. Keep pushed history unchanged.
+- Preserve reference implementations as evidence. Put maintained implementations in the project package; document necessary corrections and their source locations.
+
+## Agent collaboration
+
+- Use independent review for research-critical changes.
+- Delegate bounded tasks when separate context or expertise improves the outcome.
+- Do not use multiple agents for trivial tasks.
+- Report unresolved issues and verification results.
+
+## Experiment workflow
+
+- When asked to refine a research idea, execute an experiment ticket, or resume an experiment, read `.agents/skills/experiment-workflow/SKILL.md`.
+- Write experiment outputs as defined in `research/experiments/README.md`.
+- Keep the ticket short and readable for the researcher. Put agent working state (progress, decisions, reviews, runs) in `agent.md` beside the ticket.
+- When implementing tracking, launching runs, or reviewing results, read `docs/wandb-conventions.md`.

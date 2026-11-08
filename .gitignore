@@ -1,0 +1,19 @@
+**/.obsidian/
+references/
+.agents/disabled-skills/
+research/experiments/*/artifacts/
+research/notes
+
+# Data and tracking
+data/
+wandb/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
