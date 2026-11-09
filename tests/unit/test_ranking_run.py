@@ -21,7 +21,22 @@ def test_shuffled_cli_requires_source_identity(extra):
         )
 
 
-def test_shuffled_worker_uses_cache_and_rebuilds_graph(tmp_path, monkeypatch):
+@pytest.mark.parametrize(
+    ("variant", "weight", "validation_only", "shuffle_seed"),
+    [
+        ("mf-text-shuffled", 0.01, False, 0),
+        ("mf-text-shuffled", 0.01, False, 11),
+        ("mf-text-shuffled", 0.01, False, 42),
+        ("mf-text", 0.003, True, 0),
+        ("mf-text", 0.03, True, 0),
+        ("mf-text", 0.01, True, 0),
+        ("mf-text", 0.003, False, 0),
+        ("mf-text", 0.01, False, 0),
+    ],
+)
+def test_worker_uses_cache_and_rebuilds_graph(
+    tmp_path, monkeypatch, variant, weight, validation_only, shuffle_seed
+):
     data = tmp_path / "data/processed/amazon-instruments-v1-draft"
     data.mkdir(parents=True)
     (data / "manifest.json").write_text(json.dumps({"outputs": {}}))
@@ -34,18 +49,25 @@ def test_shuffled_worker_uses_cache_and_rebuilds_graph(tmp_path, monkeypatch):
     monkeypatch.setattr(ranking_run, "git_state", lambda _: {})
     monkeypatch.setattr(ranking_run, "environment", lambda _: {})
     monkeypatch.setattr(ranking_run, "snapshot", lambda *a: None)
-    monkeypatch.setattr(
-        ranking_run,
-        "load_profile_cache",
-        lambda *a, **k: (
+
+    def load_cache(*args, **kwargs):
+        assert kwargs["protocol"] == ranking_run.PROTOCOL
+        return (
             profiles.copy(),
             np.array([0, 2, 3, 4, 0]),
             {
                 "profile_source_run": "source",
                 "profile_source_sha256": "0" * 64,
             },
-        ),
-    )
+        )
+
+    monkeypatch.setattr(ranking_run, "load_profile_cache", load_cache)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("cached profiles must skip raw reviews and encoding")
+
+    monkeypatch.setattr(ranking_run, "training_texts", forbidden)
+    monkeypatch.setattr(ranking_run, "FrozenEncoder", forbidden)
     tracker = SimpleNamespace(
         id="target", summary={}, log=lambda _: None, finish=lambda **k: None
     )
@@ -53,10 +75,15 @@ def test_shuffled_worker_uses_cache_and_rebuilds_graph(tmp_path, monkeypatch):
 
     def train(*args, **kwargs):
         assert kwargs["benchmark"] is benchmark
-        assert kwargs["settings"].similarity_weight == 0.01
+        assert kwargs["settings"].similarity_weight == weight
+        assert kwargs["evaluate_test"] is not validation_only
         indices, weights = kwargs["neighbours"]
-        assert indices[2, 0] == 3 and indices[3, 0] == 2
-        np.testing.assert_array_equal(weights[[0, 1, 4]], 0)
+        if variant == "mf-text":
+            assert indices[1, 0] == 2 and indices[2, 0] == 1
+            np.testing.assert_array_equal(weights[[0, 3, 4]], 0)
+        elif shuffle_seed == 0:
+            assert indices[2, 0] == 3 and indices[3, 0] == 2
+            np.testing.assert_array_equal(weights[[0, 1, 4]], 0)
         return {"metrics": {"val/ndcg@10": 0.1}}
 
     monkeypatch.setattr(ranking_run, "train_bpr", train)
@@ -64,7 +91,7 @@ def test_shuffled_worker_uses_cache_and_rebuilds_graph(tmp_path, monkeypatch):
         ranking_run.main(
             [
                 "--variant",
-                "mf-text-shuffled",
+                variant,
                 "--profile-source-run",
                 "source",
                 "--profile-source-sha256",
@@ -73,23 +100,93 @@ def test_shuffled_worker_uses_cache_and_rebuilds_graph(tmp_path, monkeypatch):
                 "10",
                 "--worker",
                 "--run-id",
-                "target",
+                "abc01234",
                 "--device",
                 "cpu",
+                *(["--similarity-weight", str(weight)] if weight != 0.01 else []),
+                "--shuffle-seed",
+                str(shuffle_seed),
+                *(["--validation-only"] if validation_only else []),
             ]
         )
         == 0
     )
-    output = artifacts / "target"
+    output = artifacts / "abc01234"
     config = json.loads((output / "config.json").read_text())
     record = json.loads((output / "run.json").read_text())
-    assert config["source_index_for_target"] == [0, 3, 1, 2, 4]
-    assert record["source_index_for_target"] == config["source_index_for_target"]
-    assert record["shuffle_seed"] == 0
+    assert config["similarity_weight"] == weight
+    assert config["validation_only"] is validation_only
+    assert config["profile_source_run"] == "source"
+    assert config["profile_source_sha256"] == "0" * 64
+    assert config["protocol_id"] == (
+        ranking_run.TUNING_PROTOCOL
+        if validation_only or weight != 0.01
+        else ranking_run.PROTOCOL
+    )
+    assert f"lambda{weight:g}" in record["run_name"]
+    assert config["protocol_id"] in record["run_name"]
+    assert not list(output.glob("test*"))
+    assert not any(
+        key.startswith("test/")
+        for key in json.loads((output / "metrics.json").read_text())
+    )
     with np.load(output / "profiles.npz") as cache:
-        np.testing.assert_array_equal(cache["counts"], [0, 4, 2, 3, 0])
-    with np.load(output / "permutation.npz") as cache:
-        np.testing.assert_array_equal(cache["source_index_for_target"], [0, 3, 1, 2, 4])
+        if variant == "mf-text":
+            np.testing.assert_array_equal(cache["profiles"], profiles)
+            np.testing.assert_array_equal(cache["counts"], [0, 2, 3, 4, 0])
+            assert not (output / "permutation.npz").exists()
+            assert "shuffle_seed" not in config
+        else:
+            assert record["shuffle_seed"] == shuffle_seed
+            assert f"-p{shuffle_seed}-" in record["run_name"]
+            assert (
+                record["source_index_for_target"] == config["source_index_for_target"]
+            )
+            if shuffle_seed == 0:
+                assert config["source_index_for_target"] == [0, 3, 1, 2, 4]
+                np.testing.assert_array_equal(cache["counts"], [0, 4, 2, 3, 0])
+            with np.load(output / "permutation.npz") as permutation:
+                np.testing.assert_array_equal(
+                    permutation["source_index_for_target"],
+                    config["source_index_for_target"],
+                )
+
+
+@pytest.mark.parametrize("weight", ["nan", "inf", "-inf", "-0.003"])
+def test_invalid_similarity_weight_is_rejected(weight):
+    with pytest.raises(SystemExit):
+        ranking_run.main(
+            ["--variant", "mf", "--max-seconds", "10", f"--similarity-weight={weight}"]
+        )
+
+
+@pytest.mark.parametrize(
+    "run_id", ["target", "ABC01234", "abc0123", "abc012345", "abc0123g"]
+)
+def test_invalid_run_id_is_rejected(run_id):
+    with pytest.raises(SystemExit):
+        ranking_run.main(["--variant", "mf", "--max-seconds", "10", "--run-id", run_id])
+
+
+def test_parent_honors_explicit_run_id_and_rejects_existing_output(
+    tmp_path, monkeypatch
+):
+    commands = []
+
+    def launch(command, **kwargs):
+        commands.append(command)
+        return SimpleNamespace(wait=lambda **kwargs: 7)
+
+    monkeypatch.setattr(ranking_run, "repository_root", lambda _: tmp_path)
+    monkeypatch.setattr(ranking_run.subprocess, "Popen", launch)
+    argv = ["--variant", "mf", "--max-seconds", "10", "--run-id", "abc01234"]
+    assert ranking_run.main(argv) == 7
+    path = tmp_path / "research/experiments/001-pemf-cd-reproduction/artifacts/abc01234"
+    assert json.loads((path / "run.json").read_text())["run_id"] == "abc01234"
+    assert commands[0][-2:] == ["--run-id", "abc01234"]
+    with pytest.raises(FileExistsError):
+        ranking_run.main(argv)
+    assert len(commands) == 1
 
 
 def test_supervisor_retains_failure_before_worker_initialization(tmp_path, monkeypatch):

@@ -8,7 +8,9 @@ and the new reduced-run protocol have been frozen.
 import argparse
 import hashlib
 import json
+import math
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -39,6 +41,7 @@ from recsysup.training.ranking import BPRSettings, load_benchmark, train_bpr
 
 ENCODER_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 PROTOCOL = "amazon-instruments-v2-draft"
+TUNING_PROTOCOL = "amazon-instruments-v3-similarity-tuning-draft"
 
 
 def write_json(path, value):
@@ -71,6 +74,8 @@ def main(argv=None):
     parser.add_argument("--profile-source-run")
     parser.add_argument("--profile-source-sha256")
     parser.add_argument("--shuffle-seed", type=int, default=0)
+    parser.add_argument("--similarity-weight", type=float, default=0.01)
+    parser.add_argument("--validation-only", action="store_true")
     parser.add_argument("--max-seconds", type=int, required=True)
     parser.add_argument("--epochs", type=int, default=300)
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cuda")
@@ -91,16 +96,29 @@ def main(argv=None):
         parser.error("budget and batch size must be positive")
     if args.shuffle_seed < 0:
         parser.error("shuffle seed must be nonnegative")
-    if args.variant == "mf-text-shuffled":
-        if not args.profile_source_run or not args.profile_source_sha256:
-            parser.error("shuffled profiles require source run and SHA256")
-    elif args.profile_source_run or args.profile_source_sha256 or args.shuffle_seed:
-        parser.error("profile source and shuffle seed apply only to mf-text-shuffled")
+    if not math.isfinite(args.similarity_weight) or args.similarity_weight < 0:
+        parser.error("similarity weight must be finite and nonnegative")
+    if args.run_id is not None and re.fullmatch(r"[0-9a-f]{8}", args.run_id) is None:
+        parser.error("run ID must contain exactly eight lowercase hexadecimal digits")
+    if bool(args.profile_source_run) != bool(args.profile_source_sha256):
+        parser.error("profile source requires both run and SHA256")
+    if args.variant == "mf-text-shuffled" and not args.profile_source_run:
+        parser.error("shuffled profiles require source run and SHA256")
+    if args.variant == "mf" and args.profile_source_run:
+        parser.error("profile source applies only to text variants")
+    if args.variant != "mf-text-shuffled" and args.shuffle_seed:
+        parser.error("shuffle seed applies only to mf-text-shuffled")
+    protocol = (
+        TUNING_PROTOCOL
+        if args.validation_only or args.similarity_weight != 0.01
+        else PROTOCOL
+    )
+    similarity_weight = args.similarity_weight if args.variant != "mf" else 0
     root = repository_root(Path.cwd())
     if not args.worker:
         # A separate owning process enforces the deadline even during a model
         # download, CUDA call, graph construction or final evaluation.
-        run_id = secrets.token_hex(4)
+        run_id = args.run_id or secrets.token_hex(4)
         experiment = (
             "001-pemf-cd-reproduction"
             if args.variant == "mf"
@@ -200,8 +218,15 @@ def main(argv=None):
             r["attempt"]
             for r in previous
             if r.get("variant") == args.variant
-            and r.get("protocol_id") == PROTOCOL
+            and r.get("protocol_id") == protocol
             and r.get("seed") == 0
+            and r.get("similarity_weight", 0 if args.variant == "mf" else 0.01)
+            == similarity_weight
+            and r.get("validation_only", False) == args.validation_only
+            and (
+                args.variant != "mf-text-shuffled"
+                or r.get("shuffle_seed", 0) == args.shuffle_seed
+            )
         ),
         default=0,
     )
@@ -213,7 +238,7 @@ def main(argv=None):
         train_batch_size=1024,
         device=args.device,
         epochs=args.epochs,
-        similarity_weight=0.01 if args.variant != "mf" else 0,
+        similarity_weight=similarity_weight,
     )
     resolved = {
         **asdict(settings),
@@ -224,6 +249,7 @@ def main(argv=None):
         "neighbours": 20,
         "max_seconds": args.max_seconds,
         "pilot": args.pilot,
+        "validation_only": args.validation_only,
     }
     resolved.update(
         experiment_id=experiment,
@@ -233,13 +259,15 @@ def main(argv=None):
         dataset_id="amazon-instruments",
         dataset_version="v1-draft",
         split_identity=manifest["outputs"],
-        protocol_id=PROTOCOL,
-        protocol_version="2-draft",
+        protocol_id=protocol,
+        protocol_version="3-similarity-tuning-draft"
+        if protocol == TUNING_PROTOCOL
+        else "2-draft",
         run_class="development",
     )
     benchmark = None
     cache_provenance = {}
-    if args.variant == "mf-text-shuffled":
+    if args.profile_source_run:
         benchmark = load_benchmark(data, data.name, settings)
         profiles, counts, cache_provenance = load_profile_cache(
             artifacts,
@@ -252,16 +280,17 @@ def main(argv=None):
             encoder_revision=ENCODER_REVISION,
             recipe_path=root / "src/recsysup/data/text_profiles.py",
         )
-        profiles, counts, permutation = shuffle_profiles(
-            profiles, counts, seed=args.shuffle_seed
-        )
-        cache_provenance.update(
-            shuffle_seed=args.shuffle_seed,
-            source_index_for_target=permutation.tolist(),
-            permutation_sha256=hashlib.sha256(
-                permutation.astype("<i8").tobytes()
-            ).hexdigest(),
-        )
+        if args.variant == "mf-text-shuffled":
+            profiles, counts, permutation = shuffle_profiles(
+                profiles, counts, seed=args.shuffle_seed
+            )
+            cache_provenance.update(
+                shuffle_seed=args.shuffle_seed,
+                source_index_for_target=permutation.tolist(),
+                permutation_sha256=hashlib.sha256(
+                    permutation.astype("<i8").tobytes()
+                ).hexdigest(),
+            )
         resolved.update(cache_provenance)
     config_hash = hashlib.sha256(
         json.dumps(resolved, sort_keys=True).encode()
@@ -285,11 +314,17 @@ def main(argv=None):
         "run_id": run_id,
         "run_class": "development",
         "experiment_id": experiment,
-        "run_name": f"{experiment[:3]}-{args.variant}-s0-a{attempt}",
+        "run_name": (
+            f"{experiment[:3]}-{args.variant}"
+            + (f"-p{args.shuffle_seed}" if args.variant == "mf-text-shuffled" else "")
+            + f"-lambda{similarity_weight:g}-{protocol}-s0-a{attempt}"
+        ),
         "variant": args.variant,
         "seed": 0,
         "attempt": attempt,
-        "protocol_id": PROTOCOL,
+        "protocol_id": protocol,
+        "similarity_weight": similarity_weight,
+        "validation_only": args.validation_only,
         "review_status": "pending",
         "config_hash": config_hash,
         "command": [
@@ -334,7 +369,7 @@ def main(argv=None):
             tags=["dev"],
             dir=str(output),
             mode=args.wandb,
-            config={**resolved, "run_class": "development", "protocol_id": PROTOCOL},
+            config={**resolved, "run_class": "development", "protocol_id": protocol},
         )
         tracker.summary["review_status"] = "pending"
         record["wandb"] = {
@@ -346,7 +381,7 @@ def main(argv=None):
         if benchmark is None:
             benchmark = load_benchmark(data, data.name, settings)
         neighbours = None
-        if args.variant == "mf-text":
+        if args.variant == "mf-text" and not args.profile_source_run:
             if sha256(raw) != manifest["source"]["sha256"]:
                 raise ValueError("raw review checksum mismatch")
             pairs = {
@@ -412,7 +447,7 @@ def main(argv=None):
             benchmark=benchmark,
             on_epoch=epoch_progress,
             max_seconds=max(0.001, args.max_seconds - (monotonic() - started)),
-            evaluate_test=not args.pilot,
+            evaluate_test=not (args.pilot or args.validation_only),
         )
         tracker.log(result["metrics"])
         write_json(output / "metrics.json", result["metrics"])
