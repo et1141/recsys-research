@@ -170,8 +170,8 @@ def _check_json_values(value: Any, where: str) -> None:
     elif isinstance(value, float):
         if not math.isfinite(value):
             raise ConfigError(f"{where} must be a finite number")
-    elif not isinstance(value, str | int | bool):
+    elif value is not None and not isinstance(value, str | int | bool):
         raise ConfigError(
             f"{where} has unsupported type {type(value).__name__}; "
-            "use strings, numbers, booleans, arrays, or tables"
+            "use strings, numbers, booleans, null, arrays, or tables"
         )

@@ -5,6 +5,7 @@ import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 from recsysup.data import amazon_magazine
 from recsysup.tracking.provenance import ProvenanceError, git_state, repository_root
@@ -107,7 +108,7 @@ def _train_config(args: argparse.Namespace, command: list[str]) -> int:
 def _prepare_amazon_magazine(args: argparse.Namespace) -> int:
     try:
         root = repository_root(Path.cwd())
-        metadata = (
+        metadata: dict[str, Any] = (
             {
                 "dataset": "Amazon Review Data (2018), Musical Instruments, official 5-core",
                 "protocol_id": "amazon-instruments-v1",

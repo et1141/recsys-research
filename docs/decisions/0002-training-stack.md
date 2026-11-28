@@ -1,8 +1,10 @@
 ---
-status: accepted
+status: superseded
 ---
 
 # 0002 — Training stack: RecBole
+
+Superseded by [0003 - Native RecBole execution](0003-recbole-execution.md).
 
 ## Decision
 

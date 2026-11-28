@@ -1,0 +1,28 @@
+# Software integration fixture, never research evidence.
+experiment_id = "000-synthetic-fixture"
+variant = "bpr"
+seed = 0
+dataset_id = "synthetic-ranking"
+dataset_version = "1"
+dataset_path = "tests/fixtures/synthetic_ranking"
+protocol_id = "synthetic-fixture"
+protocol_version = "2-recbole"
+
+[model]
+name = "BPR"
+
+[model.params]
+benchmark_filename = ["train", "valid", "test"]
+load_col = {inter = ["user_id", "item_id"]}
+use_gpu = false
+reproducibility = true
+epochs = 2
+embedding_size = 4
+train_batch_size = 16
+eval_batch_size = 128
+stopping_step = 1
+metrics = ["NDCG", "Recall", "Hit", "MRR"]
+topk = [1, 3]
+valid_metric = "NDCG@3"
+eval_args = {mode = "full"}
+show_progress = false

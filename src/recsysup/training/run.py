@@ -13,20 +13,20 @@ Naming and tracking follow docs/wandb-conventions.md.
 import json
 import secrets
 import string
-from collections.abc import Callable, Sequence
+import traceback
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
 import wandb
 
-from recsysup.models import global_mean
 from recsysup.tracking import provenance
 from recsysup.training.config import RunConfig, config_hash, resolve_config
+from recsysup.training.recbole_run import resolve_model, train_recbole
 
 Mode = Literal["development", "official"]
 WandbMode = Literal["disabled", "offline", "online"]
-Trainer = Callable[[RunConfig, Path], dict[str, float]]
 
 WANDB_PROJECT = "recsysup"
 OFFICIAL_UNAVAILABLE = (
@@ -34,10 +34,6 @@ OFFICIAL_UNAVAILABLE = (
     "tree, dataset provenance, online W&B tracking) is not implemented. "
     "No run was started. Use --mode development."
 )
-
-TRAINERS: dict[str, Trainer] = {
-    "global-mean": global_mean.train,
-}
 
 _ID_ALPHABET = string.ascii_lowercase + string.digits
 
@@ -58,12 +54,10 @@ def execute_run(
     """Run training and evaluation. Return the run directory."""
     if mode == "official":
         raise RunError(OFFICIAL_UNAVAILABLE)
-    trainer = TRAINERS.get(config.model.name)
-    if trainer is None:
-        raise RunError(
-            f"unknown model {config.model.name!r}; available: "
-            + ", ".join(sorted(TRAINERS))
-        )
+    try:
+        resolve_model(config.model.name)
+    except (ValueError, ModuleNotFoundError) as error:
+        raise RunError(str(error)) from error
 
     resolved = resolve_config(config)
     digest = config_hash(resolved)
@@ -89,6 +83,7 @@ def execute_run(
         "started_at": _now(),
         "ended_at": None,
         "status": "running",
+        "review_status": "pending",
         "error": None,
         "git": provenance.git_state(root),
         "environment": provenance.environment(root),
@@ -121,8 +116,9 @@ def execute_run(
         manifest["wandb"] = _tracking_record(tracker, wandb_mode)
         _write_json(run_dir / "run.json", manifest)
 
-        metrics = trainer(config, root)
+        metrics = train_recbole(config, root, run_dir)
         _write_json(run_dir / "metrics.json", metrics)
+        manifest["checkpoint"] = "best.pt"
         tracker.log(metrics)
         tracker.summary["review_status"] = "pending"
         manifest["status"] = "finished"
@@ -133,11 +129,13 @@ def execute_run(
     except Exception as error:
         manifest["status"] = "failed"
         manifest["error"] = f"{type(error).__name__}: {error}"
+        (run_dir / "error.log").write_text(traceback.format_exc(), encoding="utf-8")
         raise
     finally:
         if tracker is not None:
             tracker.finish(exit_code=exit_code)
         manifest["ended_at"] = _now()
+        manifest["exit_code"] = exit_code
         _write_json(run_dir / "run.json", manifest)
     return run_dir
 

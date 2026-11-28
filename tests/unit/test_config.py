@@ -57,6 +57,14 @@ def test_resolved_config_contains_every_field() -> None:
     assert resolved == valid_data()
 
 
+def test_native_recbole_null_parameter_is_preserved() -> None:
+    data = valid_data()
+    data["model"]["params"] = {"train_neg_sample_args": None}
+    resolved = resolve_config(parse_config(data))
+    assert resolved["model"]["params"]["train_neg_sample_args"] is None
+    assert config_hash(resolved) == config_hash(data)
+
+
 @pytest.mark.parametrize("key", REQUIRED_KEYS)
 def test_missing_required_key_is_rejected(key: str) -> None:
     data = valid_data()

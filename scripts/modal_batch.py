@@ -199,9 +199,11 @@ def selected_test(root, winner):
     )
     data = root / "data/processed/amazon-instruments-v1-draft"
     benchmark = load_benchmark(data, data.name, settings)
-    from recbole.model.general_recommender.bpr import BPR
+    from recsysup.models.profile import ProfileBPR
 
-    model = BPR(benchmark.config, benchmark.dataset).to(settings.device)
+    model = ProfileBPR(benchmark.config, benchmark.train_loader.dataset).to(
+        settings.device
+    )
     load_checkpoint(directory / "best.pt", model, benchmark)
     with torch.no_grad():
         metrics = evaluate(

@@ -18,6 +18,11 @@ just                        # list all commands
 
 For remote GPU setup and bounded experiment execution, see [Modal execution](docs/modal.md).
 
+Training uses RecBole models, data loaders, sampling, training and standard metrics.
+Use your own datasets, preprocessing and user profiles.
+Add custom model code when a research method requires it.
+See [Training](docs/training.md) for configuration and model extensions.
+
 ## Structure
 
 ```text
