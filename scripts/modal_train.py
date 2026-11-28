@@ -5,12 +5,14 @@ See docs/modal.md. Importing this module does not authenticate or launch work.
 
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from time import monotonic
 
 import modal
 
@@ -18,7 +20,19 @@ ROOT = Path(__file__).resolve().parents[1]
 BUNDLE_DIR = ROOT / ".tools/modal-source"
 MANIFEST_SHA256 = "1d731847ea0f5ae6ef0693afe6972cec6c5ee7bb7bd0161010d24fadb64abb63"
 VOLUME_NAME = "recsysup-ranking"
-EXPERIMENTS = ("001-pemf-cd-reproduction", "002-pemf-cd-text-similarity")
+EXPERIMENTS = (
+    "001-pemf-cd-reproduction",
+    "002-pemf-cd-text-similarity",
+    "006-lightgcn-profile-baseline",
+)
+VARIANTS = {
+    "mf",
+    "mf-text",
+    "mf-text-shuffled",
+    "lightgcn",
+    "lightgcn-profile",
+    "lightgcn-profile-shuffled",
+}
 
 app = modal.App("recsysup-ranking")
 volume = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
@@ -62,11 +76,35 @@ def validate_data(root):
     return MANIFEST_SHA256
 
 
-def control_arguments(variant, profile_source_run, profile_source_sha256, shuffle_seed):
-    if variant != "mf-text-shuffled":
-        if profile_source_run or profile_source_sha256 or shuffle_seed != 0:
+def control_arguments(
+    variant,
+    profile_source_run,
+    profile_source_sha256,
+    shuffle_seed,
+    profile_source_graph_sha256="",
+    profile_threshold=0.0,
+):
+    if not math.isfinite(profile_threshold) or not 0 <= profile_threshold <= 1:
+        raise ValueError("profile threshold must be finite and in [0, 1]")
+    if profile_threshold and variant not in {
+        "lightgcn-profile",
+        "lightgcn-profile-shuffled",
+    }:
+        raise ValueError("profile threshold requires a LightGCN profile variant")
+    needs_profiles = variant in {
+        "mf-text-shuffled",
+        "lightgcn-profile",
+        "lightgcn-profile-shuffled",
+    }
+    if not needs_profiles:
+        if (
+            profile_source_run
+            or profile_source_sha256
+            or shuffle_seed != 0
+            or profile_source_graph_sha256
+        ):
             raise ValueError(
-                "profile source and shuffle options require mf-text-shuffled"
+                "profile source and shuffle options require a cached-profile variant"
             )
         return []
     if not re.fullmatch(r"[a-z0-9]{8}", profile_source_run):
@@ -75,7 +113,9 @@ def control_arguments(variant, profile_source_run, profile_source_sha256, shuffl
         raise ValueError("shuffled control requires the pinned source profile SHA-256")
     if shuffle_seed < 0:
         raise ValueError("shuffle seed must be nonnegative")
-    return [
+    if not variant.endswith("-shuffled") and shuffle_seed:
+        raise ValueError("shuffle seed requires a shuffled variant")
+    extra = [
         "--profile-source-run",
         profile_source_run,
         "--profile-source-sha256",
@@ -83,6 +123,19 @@ def control_arguments(variant, profile_source_run, profile_source_sha256, shuffl
         "--shuffle-seed",
         str(shuffle_seed),
     ]
+    if variant.startswith("lightgcn"):
+        if not re.fullmatch(r"[a-f0-9]{64}", profile_source_graph_sha256):
+            raise ValueError(
+                "LightGCN profile variants require pinned source graph SHA256"
+            )
+        extra += ["--profile-source-graph-sha256", profile_source_graph_sha256]
+    elif profile_source_graph_sha256:
+        raise ValueError(
+            "source graph SHA256 applies only to LightGCN profile variants"
+        )
+    if profile_threshold:
+        extra += ["--profile-threshold", str(profile_threshold)]
+    return extra
 
 
 @app.function(
@@ -106,18 +159,31 @@ def execute(
     profile_source_run: str = "",
     profile_source_sha256: str = "",
     shuffle_seed: int = 0,
+    seed: int = 0,
+    n_layers: int = 3,
+    profile_source_graph_sha256: str = "",
+    profile_threshold: float = 0.0,
 ):
     """Preflight, diagnostic pilot, or one run; never automatically launch both."""
+    started = monotonic()
     if mode not in {"preflight", "pilot", "train"}:
         raise ValueError("unknown execution mode")
-    if (
-        variant not in {"mf", "mf-text", "mf-text-shuffled"}
-        or not 1 <= max_seconds <= 7080
-    ):
+    if variant not in VARIANTS or not 1 <= max_seconds <= 7080:
         raise ValueError("invalid variant or budget (1..7080 seconds)")
     extra = control_arguments(
-        variant, profile_source_run, profile_source_sha256, shuffle_seed
+        variant,
+        profile_source_run,
+        profile_source_sha256,
+        shuffle_seed,
+        profile_source_graph_sha256,
+        profile_threshold,
     )
+    if (
+        seed < 0
+        or n_layers < 0
+        or (not variant.startswith("lightgcn") and (seed != 0 or n_layers != 3))
+    ):
+        raise ValueError("nonnegative seed/layer overrides require LightGCN")
     volume.reload()
     with tempfile.TemporaryDirectory(prefix="recsysup-") as temporary:
         root = Path(temporary) / "source"
@@ -160,7 +226,7 @@ def execute(
                 "--variant",
                 variant,
                 "--max-seconds",
-                str(max_seconds),
+                str(max(1, int(max_seconds - (monotonic() - started)))),
                 "--device",
                 "cuda",
                 "--encoder-device",
@@ -169,6 +235,8 @@ def execute(
                 wandb,
             ]
             command += extra
+            if variant.startswith("lightgcn"):
+                command += ["--seed", str(seed), "--n-layers", str(n_layers)]
             if mode == "pilot":
                 command += ["--pilot", "--epochs", "1"]
             result = subprocess.run(command, cwd=root, env=env, check=False)
@@ -197,16 +265,29 @@ def main(
     profile_source_run: str = "",
     profile_source_sha256: str = "",
     shuffle_seed: int = 0,
+    seed: int = 0,
+    n_layers: int = 3,
+    profile_source_graph_sha256: str = "",
+    profile_threshold: float = 0.0,
 ):
     if mode not in {"preflight", "pilot", "train"}:
         raise ValueError("mode must be preflight, pilot, or train")
-    if gpu not in {"L4", "L40S"} or variant not in {
-        "mf",
-        "mf-text",
-        "mf-text-shuffled",
-    }:
-        raise ValueError("choose L4/L40S and a supported MF variant")
-    control_arguments(variant, profile_source_run, profile_source_sha256, shuffle_seed)
+    if gpu not in {"L4", "L40S"} or variant not in VARIANTS:
+        raise ValueError("choose L4/L40S and a supported ranking variant")
+    if (
+        seed < 0
+        or n_layers < 0
+        or (not variant.startswith("lightgcn") and (seed != 0 or n_layers != 3))
+    ):
+        raise ValueError("nonnegative seed/layer overrides require LightGCN")
+    control_arguments(
+        variant,
+        profile_source_run,
+        profile_source_sha256,
+        shuffle_seed,
+        profile_source_graph_sha256,
+        profile_threshold,
+    )
     if not 1 <= max_seconds <= 7080:
         raise ValueError(
             "max-seconds must be 1..7080 (120 seconds reserved for cleanup)"
@@ -247,5 +328,9 @@ def main(
             profile_source_run,
             profile_source_sha256,
             shuffle_seed,
+            seed,
+            n_layers,
+            profile_source_graph_sha256,
+            profile_threshold,
         )
     )

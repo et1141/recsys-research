@@ -16,6 +16,7 @@ import subprocess
 import sys
 import traceback
 import zipfile
+from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
@@ -28,6 +29,7 @@ import numpy as np
 import torch
 
 from recsysup.data.amazon_magazine import sha256
+from recsysup.data.neighbour_threshold import threshold_neighbours
 from recsysup.data.profile_cache import load_profile_cache, shuffle_profiles
 from recsysup.data.text_profiles import (
     ENCODER,
@@ -37,15 +39,56 @@ from recsysup.data.text_profiles import (
     training_texts,
 )
 from recsysup.tracking.provenance import environment, git_state, repository_root
-from recsysup.training.ranking import BPRSettings, load_benchmark, train_bpr
+from recsysup.training.lightgcn import (
+    LightGCNSettings,
+    load_lightgcn_benchmark,
+    train_lightgcn,
+)
+from recsysup.training.ranking import (
+    BPRSettings,
+    load_benchmark,
+    train_bpr,
+    validate_neighbours,
+)
 
 ENCODER_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 PROTOCOL = "amazon-instruments-v2-draft"
 TUNING_PROTOCOL = "amazon-instruments-v3-similarity-tuning-draft"
+LIGHTGCN_EXPERIMENT = "006-lightgcn-profile-baseline"
 
 
 def write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+
+
+def fixed_profile_graph(
+    artifacts: Path, source_run: str, profiles: np.ndarray, expected_sha256: str
+):
+    """Reuse an immutable accepted graph after identity/structural checks.
+
+    The caller first validates source acceptance and profile token alignment.
+    Recomputing cosine top-k can change near ties across BLAS environments.
+    """
+    directory = artifacts / source_run
+    if not (directory / "profiles.npz").is_file():
+        directory = directory / source_run
+    graph_path = directory / "neighbours.npz"
+    digest = sha256(graph_path)
+    if digest != expected_sha256:
+        raise ValueError("profile source graph checksum mismatch")
+    with np.load(graph_path, allow_pickle=False) as graph:
+        indices, weights = graph["indices"].copy(), graph["weights"].copy()
+    validate_neighbours(indices, weights, len(profiles))
+    profiled = np.linalg.norm(profiles, axis=1) > 0
+    if (
+        indices.shape[1] != 20
+        or np.any(weights[~profiled] != 0)
+        or np.any(weights[~profiled[indices]] != 0)
+    ):
+        raise ValueError(
+            "profile graph includes missing profiles or wrong neighbour count"
+        )
+    return (indices, weights), digest
 
 
 def snapshot(root: Path, output: Path):
@@ -69,15 +112,30 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--variant", choices=["mf", "mf-text", "mf-text-shuffled"], required=True
+        "--variant",
+        choices=[
+            "mf",
+            "mf-text",
+            "mf-text-shuffled",
+            "lightgcn",
+            "lightgcn-profile",
+            "lightgcn-profile-shuffled",
+        ],
+        required=True,
     )
     parser.add_argument("--profile-source-run")
     parser.add_argument("--profile-source-sha256")
+    parser.add_argument("--profile-source-graph-sha256")
+    parser.add_argument("--profile-threshold", type=float, default=0.0)
     parser.add_argument("--shuffle-seed", type=int, default=0)
     parser.add_argument("--similarity-weight", type=float, default=0.01)
     parser.add_argument("--validation-only", action="store_true")
     parser.add_argument("--max-seconds", type=int, required=True)
     parser.add_argument("--epochs", type=int, default=300)
+    parser.add_argument("--seed", type=int, default=0, help="LightGCN training seed")
+    parser.add_argument(
+        "--n-layers", type=int, default=3, help="LightGCN propagation depth"
+    )
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cuda")
     parser.add_argument("--encoder-device", choices=["cpu", "cuda"], default="cuda")
     parser.add_argument("--encoder-batch-size", type=int, default=8)
@@ -92,6 +150,22 @@ def main(argv=None):
         "--wandb", choices=["disabled", "online", "offline"], default="disabled"
     )
     args = parser.parse_args(argv)
+    is_lightgcn = args.variant.startswith("lightgcn")
+    is_baseline = args.variant in {"mf", "lightgcn"}
+    is_shuffled = args.variant.endswith("-shuffled")
+    if (
+        not math.isfinite(args.profile_threshold)
+        or not 0 <= args.profile_threshold <= 1
+    ):
+        parser.error("profile threshold must be finite and in [0, 1]")
+    if "--profile-threshold" in [value.split("=")[0] for value in argv] and (
+        not is_lightgcn or is_baseline
+    ):
+        parser.error("profile threshold applies only to LightGCN profile variants")
+    if args.seed < 0 or args.n_layers < 0:
+        parser.error("seed and layer count must be nonnegative")
+    if not is_lightgcn and (args.seed != 0 or args.n_layers != 3):
+        parser.error("seed and layer overrides apply only to LightGCN")
     if args.max_seconds < 1 or args.encoder_batch_size < 1:
         parser.error("budget and batch size must be positive")
     if args.shuffle_seed < 0:
@@ -102,28 +176,40 @@ def main(argv=None):
         parser.error("run ID must contain exactly eight lowercase hexadecimal digits")
     if bool(args.profile_source_run) != bool(args.profile_source_sha256):
         parser.error("profile source requires both run and SHA256")
-    if args.variant == "mf-text-shuffled" and not args.profile_source_run:
-        parser.error("shuffled profiles require source run and SHA256")
-    if args.variant == "mf" and args.profile_source_run:
+    if (
+        is_shuffled or (is_lightgcn and not is_baseline)
+    ) and not args.profile_source_run:
+        parser.error("cached profile variants require source run and SHA256")
+    if is_lightgcn and not is_baseline:
+        if (
+            not args.profile_source_graph_sha256
+            or re.fullmatch(r"[0-9a-f]{64}", args.profile_source_graph_sha256) is None
+        ):
+            parser.error("LightGCN profiles require the source graph SHA256")
+    elif args.profile_source_graph_sha256:
+        parser.error("source graph SHA256 applies only to LightGCN profile variants")
+    if is_baseline and args.profile_source_run:
         parser.error("profile source applies only to text variants")
-    if args.variant != "mf-text-shuffled" and args.shuffle_seed:
-        parser.error("shuffle seed applies only to mf-text-shuffled")
+    if not is_shuffled and args.shuffle_seed:
+        parser.error("shuffle seed applies only to shuffled variants")
     protocol = (
         TUNING_PROTOCOL
         if args.validation_only or args.similarity_weight != 0.01
         else PROTOCOL
     )
-    similarity_weight = args.similarity_weight if args.variant != "mf" else 0
+    similarity_weight = args.similarity_weight if not is_baseline else 0
+    experiment = (
+        LIGHTGCN_EXPERIMENT
+        if is_lightgcn
+        else "001-pemf-cd-reproduction"
+        if is_baseline
+        else "002-pemf-cd-text-similarity"
+    )
     root = repository_root(Path.cwd())
     if not args.worker:
         # A separate owning process enforces the deadline even during a model
         # download, CUDA call, graph construction or final evaluation.
         run_id = args.run_id or secrets.token_hex(4)
-        experiment = (
-            "001-pemf-cd-reproduction"
-            if args.variant == "mf"
-            else "002-pemf-cd-text-similarity"
-        )
         output = root / "research/experiments" / experiment / "artifacts" / run_id
         output.mkdir(parents=True)
         write_json(
@@ -206,11 +292,6 @@ def main(argv=None):
     for name, digest in manifest["outputs"].items():
         if sha256(data / name) != digest:
             raise ValueError(f"dataset checksum mismatch: {name}")
-    experiment = (
-        "001-pemf-cd-reproduction"
-        if args.variant == "mf"
-        else "002-pemf-cd-text-similarity"
-    )
     artifacts = root / "research/experiments" / experiment / "artifacts"
     previous = [json.loads(p.read_text()) for p in artifacts.glob("*/run.json")]
     attempt = 1 + max(
@@ -219,26 +300,27 @@ def main(argv=None):
             for r in previous
             if r.get("variant") == args.variant
             and r.get("protocol_id") == protocol
-            and r.get("seed") == 0
+            and r.get("seed") == args.seed
+            and (not is_lightgcn or r.get("n_layers") == args.n_layers)
             and r.get("similarity_weight", 0 if args.variant == "mf" else 0.01)
             == similarity_weight
+            and r.get("profile_threshold", 0.0) == args.profile_threshold
             and r.get("validation_only", False) == args.validation_only
-            and (
-                args.variant != "mf-text-shuffled"
-                or r.get("shuffle_seed", 0) == args.shuffle_seed
-            )
+            and (not is_shuffled or r.get("shuffle_seed", 0) == args.shuffle_seed)
         ),
         default=0,
     )
     run_id = args.run_id or secrets.token_hex(4)
     output = artifacts / run_id
     output.mkdir(parents=True, exist_ok=args.worker)
-    settings = BPRSettings(
-        seed=0,
+    settings_type = LightGCNSettings if is_lightgcn else BPRSettings
+    settings = settings_type(
+        seed=args.seed,
         train_batch_size=1024,
         device=args.device,
         epochs=args.epochs,
         similarity_weight=similarity_weight,
+        **({"n_layers": args.n_layers} if is_lightgcn else {}),
     )
     resolved = {
         **asdict(settings),
@@ -247,6 +329,9 @@ def main(argv=None):
         "encoder_batch_size": args.encoder_batch_size,
         "encoder_device": args.encoder_device,
         "neighbours": 20,
+        "profile_threshold": args.profile_threshold,
+        "profile_threshold_metric": "raw-cosine-float64",
+        "profile_threshold_comparison": ">=",
         "max_seconds": args.max_seconds,
         "pilot": args.pilot,
         "validation_only": args.validation_only,
@@ -254,7 +339,7 @@ def main(argv=None):
     resolved.update(
         experiment_id=experiment,
         variant=args.variant,
-        seed=0,
+        seed=args.seed,
         attempt=attempt,
         dataset_id="amazon-instruments",
         dataset_version="v1-draft",
@@ -267,10 +352,31 @@ def main(argv=None):
     )
     benchmark = None
     cache_provenance = {}
+    cached_neighbours = None
+    if is_lightgcn:
+        resolved.update(
+            model="LightGCN",
+            graph_normalization="symmetric-degree-no-self-loops",
+            layer_combination="uniform-mean-including-layer-zero",
+            l2_representation="initial-id-embeddings",
+            l2_reduction="sampled-squared-sum-over-batch-no-half",
+            profile_representation="final-propagated-user-embeddings",
+            profile_use="neighbour-mean-regularization" if not is_baseline else "none",
+        )
+    # Both implementations expose the same runtime API; the settings subclass
+    # and callable are selected together above.
+    benchmark_loader: Callable = (
+        load_lightgcn_benchmark if is_lightgcn else load_benchmark
+    )
     if args.profile_source_run:
-        benchmark = load_benchmark(data, data.name, settings)
+        benchmark = benchmark_loader(data, data.name, settings)
+        source_artifacts = (
+            root / "research/experiments/002-pemf-cd-text-similarity/artifacts"
+            if is_lightgcn
+            else artifacts
+        )
         profiles, counts, cache_provenance = load_profile_cache(
-            artifacts,
+            source_artifacts,
             args.profile_source_run,
             args.profile_source_sha256,
             user_tokens=benchmark.user_tokens,
@@ -280,7 +386,15 @@ def main(argv=None):
             encoder_revision=ENCODER_REVISION,
             recipe_path=root / "src/recsysup/data/text_profiles.py",
         )
-        if args.variant == "mf-text-shuffled":
+        if is_lightgcn:
+            cached_neighbours, graph_sha256 = fixed_profile_graph(
+                source_artifacts,
+                args.profile_source_run,
+                profiles,
+                args.profile_source_graph_sha256,
+            )
+            cache_provenance["profile_source_graph_sha256"] = graph_sha256
+        if is_shuffled:
             profiles, counts, permutation = shuffle_profiles(
                 profiles, counts, seed=args.shuffle_seed
             )
@@ -291,6 +405,7 @@ def main(argv=None):
                     permutation.astype("<i8").tobytes()
                 ).hexdigest(),
             )
+            cached_neighbours = None
         resolved.update(cache_provenance)
     config_hash = hashlib.sha256(
         json.dumps(resolved, sort_keys=True).encode()
@@ -316,14 +431,21 @@ def main(argv=None):
         "experiment_id": experiment,
         "run_name": (
             f"{experiment[:3]}-{args.variant}"
-            + (f"-p{args.shuffle_seed}" if args.variant == "mf-text-shuffled" else "")
-            + f"-lambda{similarity_weight:g}-{protocol}-s0-a{attempt}"
+            + (f"-p{args.shuffle_seed}" if is_shuffled else "")
+            + (
+                f"-threshold{args.profile_threshold:g}"
+                if args.profile_threshold
+                else ""
+            )
+            + f"-lambda{similarity_weight:g}-{protocol}-s{args.seed}-a{attempt}"
         ),
         "variant": args.variant,
-        "seed": 0,
+        "seed": args.seed,
+        **({"n_layers": args.n_layers} if is_lightgcn else {}),
         "attempt": attempt,
         "protocol_id": protocol,
         "similarity_weight": similarity_weight,
+        "profile_threshold": args.profile_threshold,
         "validation_only": args.validation_only,
         "review_status": "pending",
         "config_hash": config_hash,
@@ -366,7 +488,7 @@ def main(argv=None):
             name=record["run_name"],
             id=run_id,
             job_type="train",
-            tags=["dev"],
+            tags=["dev", "smoke"] if args.pilot else ["dev"],
             dir=str(output),
             mode=args.wandb,
             config={**resolved, "run_class": "development", "protocol_id": protocol},
@@ -379,7 +501,7 @@ def main(argv=None):
         }
         heartbeat("load-data", run_id=run_id, output=str(output))
         if benchmark is None:
-            benchmark = load_benchmark(data, data.name, settings)
+            benchmark = benchmark_loader(data, data.name, settings)
         neighbours = None
         if args.variant == "mf-text" and not args.profile_source_run:
             if sha256(raw) != manifest["source"]["sha256"]:
@@ -413,8 +535,8 @@ def main(argv=None):
             del encoder
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
-        if args.variant in {"mf-text", "mf-text-shuffled"}:
-            if args.variant == "mf-text-shuffled":
+        if not is_baseline:
+            if is_shuffled:
                 np.savez_compressed(
                     output / "permutation.npz", source_index_for_target=permutation
                 )
@@ -425,10 +547,54 @@ def main(argv=None):
                 user_tokens=benchmark.user_tokens.astype(str),
             )
             heartbeat("graph-start")
-            neighbours = cosine_neighbours(profiles)
+            neighbours = cached_neighbours or cosine_neighbours(profiles)
+            original_weights = neighbours[1]
+            if args.profile_threshold > 0:
+                np.savez_compressed(
+                    output / "neighbours-unfiltered.npz",
+                    indices=neighbours[0],
+                    weights=neighbours[1],
+                )
+                record["neighbours_unfiltered_sha256"] = sha256(
+                    output / "neighbours-unfiltered.npz"
+                )
+            if args.profile_threshold > 0:
+                neighbours = threshold_neighbours(
+                    profiles, *neighbours, threshold=args.profile_threshold
+                )
+            graph_metadata = {
+                "profile_threshold": args.profile_threshold,
+                "metric": "raw-cosine-float64",
+                "comparison": ">=",
+                "max_neighbours": 20,
+                "candidate_graph": "rebuilt-shuffled-top20"
+                if is_shuffled
+                else "fixed-source-top20"
+                if cached_neighbours
+                else "rebuilt-top20",
+                "candidate_edges": int(np.count_nonzero(original_weights)),
+                "candidate_nonempty_rows": int(
+                    np.count_nonzero(original_weights.sum(axis=1))
+                ),
+                "candidate_profiled_empty_rows": int(
+                    np.count_nonzero((counts > 0) & (original_weights.sum(axis=1) == 0))
+                ),
+                "retained_edges": int(np.count_nonzero(neighbours[1])),
+                "nonempty_rows": int(np.count_nonzero(neighbours[1].sum(axis=1))),
+                "profiled_empty_rows": int(
+                    np.count_nonzero((counts > 0) & (neighbours[1].sum(axis=1) == 0))
+                ),
+            }
+            record["profile_graph"] = graph_metadata
             np.savez_compressed(
                 output / "neighbours.npz", indices=neighbours[0], weights=neighbours[1]
             )
+            record["neighbours_sha256"] = sha256(output / "neighbours.npz")
+            graph_metadata["filtered_sha256"] = record["neighbours_sha256"]
+            graph_metadata["unfiltered_sha256"] = record.get(
+                "neighbours_unfiltered_sha256", record["neighbours_sha256"]
+            )
+            write_json(output / "neighbours.json", graph_metadata)
             heartbeat(
                 "graph-finished", profiled_users=int(np.count_nonzero(counts > 0))
             )
@@ -438,7 +604,8 @@ def main(argv=None):
             tracker.log(dict(metrics))
 
         heartbeat("train-start")
-        result = train_bpr(
+        train: Callable = train_lightgcn if is_lightgcn else train_bpr
+        result = train(
             data,
             data.name,
             output,
