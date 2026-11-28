@@ -128,6 +128,33 @@ def _check_native_ranking(run_dir: Path, metrics: dict) -> None:
     assert metrics == pytest.approx(expected, abs=0.00005)
 
 
+def test_run_without_validation_finishes_and_saves_test_metrics(tmp_path: Path) -> None:
+    config = tmp_path / "no-validation.toml"
+    config.write_text(
+        FIXTURE.read_text(encoding="utf-8").replace(
+            "epochs = 2", "epochs = 1\neval_step = 0"
+        ),
+        encoding="utf-8",
+    )
+    output = tmp_path / "experiments"
+    assert train(config, output, "--wandb", "disabled") == 0
+    [run_dir] = run_dirs(output)
+    metrics = read_json(run_dir / "metrics.json")
+    assert set(metrics) == {
+        f"test/{metric}@{k}"
+        for metric in ("ndcg", "recall", "hit", "mrr")
+        for k in (1, 3)
+    }
+    assert all(math.isfinite(value) and 0 <= value <= 1 for value in metrics.values())
+    record = read_json(run_dir / "run.json")
+    assert record["status"] == "finished"
+    assert record["exit_code"] == 0
+    assert record["error"] is None
+    checkpoint = torch.load(run_dir / "best.pt", weights_only=False, map_location="cpu")
+    assert checkpoint["epoch"] == 0
+    assert checkpoint["optimizer"]["state"]
+
+
 def test_repeated_run_gets_new_id_and_next_attempt(tmp_path: Path) -> None:
     assert train(FIXTURE, tmp_path) == 0
     assert train(FIXTURE, tmp_path) == 0

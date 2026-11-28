@@ -81,6 +81,30 @@ def test_native_sampler_excludes_entire_train_but_not_heldout(tmp_path):
     assert set(values) == {items["d"], items["e"], items["f"]}
 
 
+def test_dense_heldout_history_does_not_prevent_training_sampling(tmp_path):
+    data = SimpleNamespace(
+        user_tokens=np.array(["[PAD]", "u1"]),
+        item_tokens=np.array(["[PAD]", "a", "b", "c", "d", "e"]),
+        train={1: [1, 2, 3]},
+        valid={1: 4},
+        test={1: 5},
+        manifest_sha256="dense-fixture",
+    )
+    native = load_recbole_sequential(data, tmp_path / "data", settings())
+    items = {str(token): i for i, token in enumerate(native.item_tokens)}
+    batch = next(iter(native.train_loader))
+    negatives = batch["neg_item_id"].tolist()
+    assert len(negatives) == 2
+    assert set(negatives) <= {items["d"], items["e"]}
+    for loader, excluded, target in (
+        (native.valid_loader, {"a", "b", "c"}, "d"),
+        (native.test_loader, {"a", "b", "c", "d"}, "e"),
+    ):
+        _, history, _, positive_i = next(iter(loader))
+        assert {str(native.item_tokens[i]) for i in history[1].tolist()} == excluded
+        assert positive_i.tolist() == [items[target]]
+
+
 def test_native_eval_masks_full_history_and_preserves_targets(tmp_path):
     native = load_recbole_sequential(
         benchmark(), tmp_path / "data", settings(max_length=2)

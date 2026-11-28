@@ -280,9 +280,9 @@ def load_recbole_sequential(benchmark, directory: Path, settings):
             }
         )
     )
-    sampler = Sampler(
-        ["train", "valid", "test"], [history_dataset, valid, test], "uniform"
-    )
+    # Only training negatives need a sampler. Held-out interactions must not
+    # affect its eligibility checks; full-sort evaluation uses explicit masks.
+    sampler = Sampler(["train"], [history_dataset], "uniform")
     train_loader = TrainDataLoader(
         config, train, sampler.set_phase("train"), shuffle=True
     )
@@ -307,15 +307,11 @@ def load_recbole_sequential(benchmark, directory: Path, settings):
             )
             return interaction, history, positive_u, positive_i
 
-    valid_loader = MaskedSequentialLoader(
-        config, valid, sampler.set_phase("valid"), mapped_train
-    )
+    valid_loader = MaskedSequentialLoader(config, valid, None, mapped_train)
     test_history = {
         u: set(history) | mapped_valid[u] for u, history in mapped_train.items()
     }
-    test_loader = MaskedSequentialLoader(
-        config, test, sampler.set_phase("test"), test_history
-    )
+    test_loader = MaskedSequentialLoader(config, test, None, test_history)
     return SimpleNamespace(
         config=config,
         dataset=dataset,

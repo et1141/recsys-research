@@ -182,7 +182,9 @@ def _fit(native, model, train_data, valid_data, test_data, run_dir):
                 test_data, load_best_model=False, show_progress=False
             )
             return {
-                **{f"valid/{key}": float(value) for key, value in valid.items()},
+                **{
+                    f"valid/{key}": float(value) for key, value in (valid or {}).items()
+                },
                 **{f"test/{key}": float(value) for key, value in test.items()},
             }
         finally:
