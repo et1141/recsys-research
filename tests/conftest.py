@@ -1,0 +1,21 @@
+"""Small atomic datasets for native RecBole integration checks."""
+
+import pytest
+
+
+@pytest.fixture
+def ranking_data(tmp_path):
+    directory = tmp_path / "fixture"
+    directory.mkdir()
+    rows = {
+        "train": [("a", f"i{i}") for i in range(1, 11)]
+        + [("b", f"i{i}") for i in range(11, 23)],
+        "valid": [("a", "i11"), ("b", "i1")],
+        "test": [("a", "cold"), ("b", "i2")],
+    }
+    for split, pairs in rows.items():
+        (directory / f"fixture.{split}.inter").write_text(
+            "user_id:token\titem_id:token\n" + "".join(f"{u}\t{i}\n" for u, i in pairs),
+            encoding="utf-8",
+        )
+    return directory

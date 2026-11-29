@@ -8,6 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import numpy as np
 import pytest
@@ -72,7 +73,7 @@ def test_worker_uses_cache_and_rebuilds_graph(
     monkeypatch.setattr(ranking_run, "snapshot", lambda *a: None)
 
     def load_cache(*args, **kwargs):
-        assert kwargs["protocol"] == ranking_run.PROTOCOL
+        assert kwargs["protocol"] == ranking_run.SOURCE_PROFILE_PROTOCOL
         assert (
             args[0]
             == tmp_path / "research/experiments/002-pemf-cd-text-similarity/artifacts"
@@ -475,7 +476,7 @@ def test_modal_control_arguments_propagate_profile_threshold(variant):
         for n in tree.body
         if isinstance(n, ast.FunctionDef) and n.name == "control_arguments"
     )
-    namespace = {"math": math, "re": re}
+    namespace: dict[str, Any] = {"math": math, "re": re}
     exec(  # noqa: S102 - compile only the local pure function, without Modal side effects.
         compile(ast.Module(body=[function], type_ignores=[]), str(path), "exec"),
         namespace,

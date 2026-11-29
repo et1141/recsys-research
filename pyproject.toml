@@ -7,8 +7,10 @@ requires-python = "==3.12.*"
 dependencies = [
     "kmeans-pytorch>=0.3",
     "numpy>=2",
+    # RecBole 1.2 uses Series.agg(len) for token sequences (pandas <3 semantics).
+    "pandas>=2,<3",
     "ray[tune]>=2.40",
-    "recbole>=1.2.0",
+    "recbole==1.2.0",
     "torch>=2.6.0",
     "transformers>=4.51,<5",
     "wandb>=0.31.0",

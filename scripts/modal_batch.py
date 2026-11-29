@@ -1,7 +1,9 @@
 """Bounded detached batch: shuffle 11, shuffle 42, and validation-only tuning."""
 
 import json
+import math
 import os
+import re
 import secrets
 import signal
 import subprocess
@@ -71,6 +73,23 @@ def run_directory(root, run_id):
     return directory
 
 
+def check_workspace_source(root):
+    """Ignore only the three volume links, then enforce clean source provenance."""
+    # Directory-only .gitignore patterns do not cover symlink entries.
+    with (root / ".git/info/exclude").open("a", encoding="utf-8") as stream:
+        stream.write(
+            "\n/data\n"
+            "/research/experiments/001-pemf-cd-reproduction/artifacts\n"
+            "/research/experiments/002-pemf-cd-text-similarity/artifacts\n"
+        )
+    if subprocess.check_output(
+        ["git", "status", "--porcelain", "--untracked-files=normal"],
+        cwd=root,
+        text=True,
+    ).strip():
+        raise ValueError("workspace source is dirty after linking operational volumes")
+
+
 @contextmanager
 def workspace(commit, batch_id, job):
     volume.reload()
@@ -104,6 +123,7 @@ def workspace(commit, batch_id, job):
                 (root / "research/experiments" / experiment / "artifacts").symlink_to(
                     target, target_is_directory=True
                 )
+            check_workspace_source(root)
             yield root, directory, state
             state["status"] = "finished"
     except BaseException as error:
@@ -173,12 +193,122 @@ def train(root, directory, run_id, variant, extra):
     return output, json.loads((output / "ranking.json").read_text())
 
 
+def tuning_candidate(root, run_id, coefficient, commit):
+    """Fail closed before scores can enter the validation comparison."""
+    from recsysup.training.ranking import BPRSettings
+    from recsysup.training.ranking_run import TUNING_PROTOCOL
+
+    if run_id == SOURCE_RUN or re.fullmatch(r"[0-9a-f]{8}", run_id) is None:
+        raise ValueError("tuning requires a fresh run ID")
+    directory = run_directory(root, run_id)
+    config = json.loads((directory / "config.json").read_text())
+    record = json.loads((directory / "run.json").read_text())
+    result = json.loads((directory / "ranking.json").read_text())
+    required = {
+        "protocol_id": TUNING_PROTOCOL,
+        "protocol_version": "4-recbole-tuning-draft",
+        "training_engine": "recbole",
+        "evaluation_protocol": "recbole-full-sort-v1",
+        "validation_only": True,
+        "pilot": False,
+        "variant": "mf-text",
+        "experiment_id": EXPERIMENT,
+        "profile_source_run": SOURCE_RUN,
+        "profile_source_sha256": PROFILE_SHA,
+        "similarity_weight": coefficient,
+    }
+    if any(config.get(key) != value for key, value in required.items()):
+        raise ValueError("incompatible tuning protocol/configuration")
+    for key in (
+        *BPRSettings.__dataclass_fields__,
+        "seed",
+        "split_identity",
+        "dataset_id",
+        "dataset_version",
+        "profile_source_config_hash",
+        "profile_recipe_sha256",
+        "config_hash",
+    ):
+        if key not in config or config[key] is None:
+            raise ValueError(f"missing tuning configuration: {key}")
+    if (
+        record.get("run_id") != run_id
+        or record.get("status") != "finished"
+        or record.get("exit_code") != 0
+        or record.get("git", {}).get("commit") != commit
+        or record.get("git", {}).get("dirty") is not False
+        or not record.get("manifest_sha256")
+    ):
+        raise ValueError("invalid tuning run provenance")
+    for key in (
+        "protocol_id",
+        "training_engine",
+        "evaluation_protocol",
+        "validation_only",
+        "variant",
+        "similarity_weight",
+        "config_hash",
+    ):
+        if record.get(key) != config[key]:
+            raise ValueError("tuning record/configuration mismatch")
+    metrics = result["metrics"]
+    score = metrics["valid/ndcg@10"]
+    if (
+        any(key.startswith("test/") for key in metrics)
+        or isinstance(score, bool)
+        or not isinstance(score, (int, float))
+        or not math.isfinite(score)
+        or not 0 <= score <= 1
+    ):
+        raise ValueError("invalid validation-only tuning metrics")
+    # Only the treatment and bookkeeping may differ across candidates.
+    identity = {
+        key: value
+        for key, value in config.items()
+        if key not in {"similarity_weight", "attempt", "config_hash"}
+    }
+    identity.update(code_commit=commit, manifest_sha256=record["manifest_sha256"])
+    return {
+        "run_id": run_id,
+        "similarity_weight": coefficient,
+        "validation_ndcg10": score,
+        "identity": identity,
+    }
+
+
 def choose(candidates):
-    """Stable ties retain the existing incumbent, listed first."""
+    """Stable ties prefer the freshly trained 0.01 candidate, listed first."""
+    if (
+        len(candidates) != 3
+        or len({candidate["run_id"] for candidate in candidates}) != 3
+        or {candidate["similarity_weight"] for candidate in candidates}
+        != {0.01, 0.003, 0.03}
+    ):
+        raise ValueError("exactly three distinct fresh tuning candidates required")
+    for candidate in candidates:
+        score = candidate["validation_ndcg10"]
+        if (
+            candidate["run_id"] == SOURCE_RUN
+            or not candidate.get("identity")
+            or candidate["identity"] != candidates[0]["identity"]
+            or isinstance(score, bool)
+            or not isinstance(score, (int, float))
+            or not math.isfinite(score)
+            or not 0 <= score <= 1
+        ):
+            raise ValueError("incompatible or malformed tuning candidate")
     return max(candidates, key=lambda candidate: candidate["validation_ndcg10"])
 
 
 def selected_test(root, winner):
+    commit = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=root, text=True
+    ).strip()
+    if (
+        tuning_candidate(root, winner["run_id"], winner["similarity_weight"], commit)
+        != winner
+    ):
+        raise ValueError("selected winner changed after validation selection")
     import torch
     import wandb
 
@@ -190,18 +320,17 @@ def selected_test(root, winner):
     )
 
     directory = run_directory(root, winner["run_id"])
-    if winner["run_id"] == SOURCE_RUN:
-        metrics = json.loads((directory / "metrics.json").read_text())
-        return {key: value for key, value in metrics.items() if key.startswith("test/")}
     config = json.loads((directory / "config.json").read_text())
     settings = BPRSettings(
         **{key: config[key] for key in BPRSettings.__dataclass_fields__}
     )
     data = root / "data/processed/amazon-instruments-v1-draft"
     benchmark = load_benchmark(data, data.name, settings)
-    from recbole.model.general_recommender.bpr import BPR
+    from recsysup.models.profile import ProfileBPR
 
-    model = BPR(benchmark.config, benchmark.dataset).to(settings.device)
+    model = ProfileBPR(benchmark.config, benchmark.train_loader.dataset).to(
+        settings.device
+    )
     load_checkpoint(directory / "best.pt", model, benchmark)
     with torch.no_grad():
         metrics = evaluate(
@@ -245,37 +374,30 @@ def shuffle_job(commit: str, batch_id: str, permutation_seed: int, run_id: str):
     return state
 
 
-@app.function(**RESOURCES, timeout=2400, max_containers=1)
+@app.function(**RESOURCES, timeout=3600, max_containers=1)
 def tuning_job(commit: str, batch_id: str, trial_ids: list[str]):
-    if len(trial_ids) != 2 or len(set(trial_ids)) != 2:
-        raise ValueError("exactly two distinct trial IDs required")
+    if (
+        len(trial_ids) != 3
+        or len(set(trial_ids)) != 3
+        or any(
+            not isinstance(run_id, str)
+            or re.fullmatch(r"[0-9a-f]{8}", run_id) is None
+            or run_id == SOURCE_RUN
+            for run_id in trial_ids
+        )
+    ):
+        raise ValueError("exactly three distinct fresh trial IDs required")
     with workspace(commit, batch_id, "similarity-tuning") as (root, directory, state):
-        source = run_directory(root, SOURCE_RUN)
-        anchor = json.loads((source / "ranking.json").read_text())
-        candidates = [
-            {
-                "run_id": SOURCE_RUN,
-                "similarity_weight": 0.01,
-                "validation_ndcg10": anchor["metrics"]["valid/ndcg@10"],
-            }
-        ]
-        for coefficient, run_id in zip((0.003, 0.03), trial_ids, strict=True):
-            _, result = train(
+        candidates = []
+        for coefficient, run_id in zip((0.01, 0.003, 0.03), trial_ids, strict=True):
+            train(
                 root,
                 directory,
                 run_id,
                 "mf-text",
                 ["--similarity-weight", str(coefficient), "--validation-only"],
             )
-            if any(key.startswith("test/") for key in result["metrics"]):
-                raise ValueError("tuning trial exposed test metrics before selection")
-            candidates.append(
-                {
-                    "run_id": run_id,
-                    "similarity_weight": coefficient,
-                    "validation_ndcg10": result["metrics"]["valid/ndcg@10"],
-                }
-            )
+            candidates.append(tuning_candidate(root, run_id, coefficient, commit))
             write_json(directory / "candidates.json", candidates)
         winner = choose(candidates)
         state.update(candidates=candidates, winner=winner, review_status="pending")
@@ -302,8 +424,10 @@ def submit(manifest_path):
         "status": "submitting",
         "created_at": datetime.now(UTC).isoformat(),
         "calls": [],
-        "run_ids": [secrets.token_hex(4) for _ in range(4)],
+        "run_ids": [secrets.token_hex(4) for _ in range(5)],
     }
+    if len(set(plan["run_ids"])) != 5 or SOURCE_RUN in plan["run_ids"]:
+        raise ValueError("submission requires five distinct fresh run IDs")
     # Never silently re-submit a partially accepted batch.
     with path.open("x", encoding="utf-8") as stream:
         json.dump(plan, stream, indent=2)

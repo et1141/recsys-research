@@ -52,8 +52,9 @@ from recsysup.training.ranking import (
 )
 
 ENCODER_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
-PROTOCOL = "amazon-instruments-v2-draft"
-TUNING_PROTOCOL = "amazon-instruments-v3-similarity-tuning-draft"
+SOURCE_PROFILE_PROTOCOL = "amazon-instruments-v2-draft"
+PROTOCOL = "amazon-instruments-v4-recbole-draft"
+TUNING_PROTOCOL = "amazon-instruments-v4-recbole-tuning-draft"
 LIGHTGCN_EXPERIMENT = "006-lightgcn-profile-baseline"
 
 
@@ -335,6 +336,11 @@ def main(argv=None):
         "max_seconds": args.max_seconds,
         "pilot": args.pilot,
         "validation_only": args.validation_only,
+        "training_engine": "recbole",
+        "evaluation_protocol": "recbole-full-sort-v1",
+        "tie_policy": "native-torch-topk",
+        "checkpoint_selection": "native-recbole-including-equal-validation-scores",
+        "profile_source_protocol": SOURCE_PROFILE_PROTOCOL,
     }
     resolved.update(
         experiment_id=experiment,
@@ -345,9 +351,9 @@ def main(argv=None):
         dataset_version="v1-draft",
         split_identity=manifest["outputs"],
         protocol_id=protocol,
-        protocol_version="3-similarity-tuning-draft"
+        protocol_version="4-recbole-tuning-draft"
         if protocol == TUNING_PROTOCOL
-        else "2-draft",
+        else "4-recbole-draft",
         run_class="development",
     )
     benchmark = None
@@ -382,7 +388,7 @@ def main(argv=None):
             user_tokens=benchmark.user_tokens,
             manifest=manifest,
             manifest_sha256=sha256(data / "manifest.json"),
-            protocol=PROTOCOL,
+            protocol=SOURCE_PROFILE_PROTOCOL,
             encoder_revision=ENCODER_REVISION,
             recipe_path=root / "src/recsysup/data/text_profiles.py",
         )
@@ -447,6 +453,11 @@ def main(argv=None):
         "similarity_weight": similarity_weight,
         "profile_threshold": args.profile_threshold,
         "validation_only": args.validation_only,
+        "training_engine": "recbole",
+        "evaluation_protocol": "recbole-full-sort-v1",
+        "tie_policy": "native-torch-topk",
+        "checkpoint_selection": "native-recbole-including-equal-validation-scores",
+        "profile_source_protocol": SOURCE_PROFILE_PROTOCOL,
         "review_status": "pending",
         "config_hash": config_hash,
         "command": [
@@ -457,7 +468,9 @@ def main(argv=None):
         ],
         "git": git_state(root),
         "environment": {**environment(root), "training_packages": packages},
-        "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+        "gpu": torch.cuda.get_device_name(0)
+        if args.device.startswith("cuda") and torch.cuda.is_available()
+        else None,
         "manifest_sha256": sha256(data / "manifest.json"),
         "manifest": manifest,
         "started_at": datetime.now(UTC).isoformat(),

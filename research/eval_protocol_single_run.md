@@ -1,5 +1,9 @@
 # Evaluation protocol `amazon-instruments-v2` (draft)
 
+This document preserves the historical v2 protocol and its execution allowance.
+For the maintained ranking entrypoint, use the [current RecBole v4 protocol](#current-recbole-v4-protocol)
+below. Historical resource allowances do not authorize new runs.
+
 The initial comparison ran one BPR-MF model for 001 and one BPR-MF with text
 similarity for 002. The user then authorized one fixed shuffled-profile control
 before tuning. Additional training seeds and further permutations remain deferred.
@@ -114,3 +118,45 @@ within the same remaining budget, without selecting a better-performing shuffle.
 Report the three fixed models concisely and distinguish real-vs-MF gain from
 real-vs-this-shuffle gain. This adds a model/control under the same v2 evaluation
 rules, without changing the split, relevance, metrics, tuning or training seed.
+
+## Current RecBole v4 protocol
+
+The maintained `recsysup.training.ranking_run` records
+`amazon-instruments-v4-recbole-draft`. It records
+`amazon-instruments-v4-recbole-tuning-draft` when `--validation-only` is set or
+the requested similarity weight differs from 0.01. These are development
+protocols; the tuning label also applies to baseline variants when these
+conditions hold. The evaluation implementation is `recbole-full-sort-v1`.
+
+The fixed cohort, manifest and split hashes above are unchanged. RecBole loads
+the prepared splits and verifies that their interactions are preserved. Full
+ranking excludes padding and training history for validation, and training plus
+validation history for test. Binary relevance and mean user NDCG, Recall,
+HitRate and MRR at 5, 10 and 20 remain in use.
+
+- Ranking ties use native `torch.topk`, including prediction exports. Tied
+  indices have no stable ordering guarantee; there is no seeded random key or
+  guaranteed item-ID order. The historical profile-neighbour cosine tie rule
+  is a separate graph-construction rule.
+- Validation runs every epoch and selects NDCG@10, reported to 12 decimal places.
+  RecBole 1.2.0 treats a score equal to the current best as an improvement:
+  it resets the patience counter and replaces the selected checkpoint.
+  With `stopping_step=10`, stopping occurs after 11 consecutive strictly worse
+  validations, unless the epoch limit (at most 300) or execution budget ends
+  the run first. This is not 11 validations without a strict improvement.
+- Evaluation restores the selected checkpoint; a normal run evaluates test once
+  without refitting. Pilot and validation-only runs skip test evaluation.
+- Compatible cached profiles can retain source protocol
+  `amazon-instruments-v2-draft`. The loader checks source acceptance, manifest,
+  configuration, encoder, recipe, hashes and exact user-token alignment. Source
+  profile identity does not change the current run's v4 evaluation identity or
+  establish equivalence of v2 and v4 results.
+
+Implementation evidence: [ranking identities and profile loading](../src/recsysup/training/ranking_run.py),
+[fixed benchmark settings](../src/recsysup/training/ranking.py), and
+[native Trainer adapter and checkpoint evaluation](../src/recsysup/training/engine.py).
+The stopping and tie behavior follows the installed RecBole 1.2.0
+`utils.utils.early_stopping`, `trainer.Trainer.fit`, and
+`evaluator.collector.Collector.eval_batch_collect` implementations.
+This section documents ranking-run behavior; it does not settle the separate
+SASRec objective and regularization choice.

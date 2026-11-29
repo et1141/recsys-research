@@ -2,6 +2,7 @@
 references/
 .agents/disabled-skills/
 research/experiments/*/artifacts/
+research/issues/*/artifacts/
 research/notes
 **/local/
 # Data and tracking
