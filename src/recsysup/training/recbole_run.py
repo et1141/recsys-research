@@ -136,11 +136,25 @@ def _load_neighbours(model, native, root: Path, dataset, run_dir: Path) -> None:
             raise ValueError(
                 "profile neighbour user_tokens differ from RecBole mapping"
             )
-        model.set_neighbours(graph["indices"], graph["weights"])
+        metadata = None
+        if "indptr" in graph:
+            from recsysup.data.profile_neighbours import validate_csr, validate_metadata
+
+            if "metadata" not in graph:
+                raise ValueError("compact graph requires metadata")
+            metadata = json.loads(str(graph["metadata"].item()))
+            arrays = validate_csr(
+                graph["indptr"], graph["indices"], graph["weights"], len(expected)
+            )
+            validate_metadata(metadata, arrays)
+            model.set_neighbours_csr(*arrays)
+        else:
+            model.set_neighbours(graph["indices"], graph["weights"])
     _write_json(
         run_dir / "profile-identity.json",
         {
             "path": str(graph_path),
+            "metadata": metadata,
             "sha256": hashlib.sha256(graph_path.read_bytes()).hexdigest(),
         },
     )
