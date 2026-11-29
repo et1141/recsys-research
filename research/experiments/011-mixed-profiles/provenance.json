@@ -1,0 +1,44 @@
+{
+  "historical_base_commit": "c5ec0d69a9b6d0500720fb2e97cc990b78e99990",
+  "raw_sha256": "e3ae8a3f0d70bf63242a49539a8847d30216a3aa2938c049c7f43d0473fef1bc",
+  "extraction_sqlite_sha256": "e31ee68199b867c9cc214a74cec948f92f7901b7377e8633390d83d3e7c96302",
+  "extraction_recipe": "b002ba05498e4f2b4febda73070cd28537e0d023739a17c283d9106c55478c40",
+  "split_manifest_sha256": "1d731847ea0f5ae6ef0693afe6972cec6c5ee7bb7bd0161010d24fadb64abb63",
+  "profile_sha256": "0a7c8c33e4f60763f2aeb00282cbfb82aed9f57462e3750ac3986328deb5040d",
+  "graph_sha256": {
+    "real-graph.npz": "72ecc8d62b2cf44d0967332a4b58e9fa9e8f5ca9ac19eb77c5bfc989530913a2",
+    "shuffled-graph.npz": "f92387fce3054b98c31d1c462cdc42f757c3757cb8bb0a73d332adbee264b087"
+  },
+  "run_code_sha256": {
+    "graph.py": "46bad5ada24e5d3f64cda725a73e8a7c898d16d347845c8c40a9d128c5c66143",
+    "runner.py": "01f3a24e77592da373c6c74ad64c88d830ddba0517b85a50133211683d3033eb",
+    "orchestrate.py": "e0c5644ac14c9b020b4620c1c7b1731cbd450eb281e538a3a8d2d524b780fba8"
+  },
+  "preparation_code_sha256": "858bf4503316b5608dd8f7e9b36ed56e03faa0acc2e9a6425ec6388ed28aedde",
+  "result_review_sha256": "b65ed5f3e350199decfdb93482d55fedb3635e4e6d8a33184c3a57d90e637b85",
+  "counts": {
+    "raw_rows": 231392,
+    "users": 20328,
+    "train_reviews": 131588,
+    "usable_train_reviews": 131539,
+    "train_units": 123973,
+    "train_unique_texts": 120079,
+    "train_windows": 122588,
+    "excluded_no_evidence_reviews": 49,
+    "feature_count": 18,
+    "incomplete_train_windows": 0,
+    "train_heldout_unit_overlap": 0
+  },
+  "execution": {
+    "jobs": [
+      "19919",
+      "19920"
+    ],
+    "gpu": "NVIDIA GeForce RTX 3080",
+    "allocated_gpu_seconds": 1907,
+    "run_class": "development",
+    "review": "accepted_descriptive_development_results"
+  },
+  "artifact_root": "/Ziob/333490/recsys-research/research/experiments/011-mixed-profiles/artifacts",
+  "archive_note": "Historical source, checkpoints, per-user rankings and reviews stay in the artifact archive. This PR ports the method without retraining."
+}

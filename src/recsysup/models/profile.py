@@ -19,6 +19,18 @@ def similarity_penalty(user_embeddings, users, indices, weights):
     return (user_embeddings[users] - means).square().sum(dim=1).mean()
 
 
+def pairwise_similarity_penalty(user_embeddings, users, indices, weights):
+    """Mean weighted squared distance over unique sampled users, including no edges.
+
+    Sum over latent dimensions and neighbours. Both endpoints receive gradients.
+    """
+    users = users.unique()
+    if users.numel() == 0:
+        return user_embeddings.sum() * 0
+    difference = user_embeddings[users, None, :] - user_embeddings[indices[users]]
+    return (difference.square().sum(dim=-1) * weights[users]).sum(dim=1).mean()
+
+
 class ProfileLoss(torch.nn.Module):
     """Non-trainable neighbour buffers are part of the native checkpoint."""
 
@@ -78,6 +90,19 @@ class ProfileBPR(ProfileLoss, BPR):
             super().calculate_loss(interaction)
             + self.l2 * regularizer
             + self.profile_loss(self.user_embedding.weight, users)
+        )
+
+
+class PairwiseProfileBPR(ProfileBPR):
+    """RecBole BPR with sampled L2 and a pairwise profile distance penalty."""
+
+    def profile_loss(self, embeddings, users):
+        if not self.profile_weight:
+            return embeddings.sum() * 0
+        if self.neighbour_indices.shape[1] == 0:
+            raise ValueError("similarity_weight requires neighbours")
+        return self.profile_weight * pairwise_similarity_penalty(
+            embeddings, users, self.neighbour_indices, self.neighbour_weights
         )
 
 
