@@ -1,0 +1,163 @@
+# Review feature extraction
+
+The extraction package uses Python 3.12 and the standard library. It does not import
+RecBole, train recommenders, or aggregate user profiles.
+
+## Definitions
+
+Supply a JSON object with a nonempty `features` list. Each feature has `id`, integer
+`version` (starting at 1), `description`, and `question`. A question has `type`
+(`noul`, `choice`, or `score`), `instructions`, and `criteria`. NOUL criteria have
+keys `true` and `false`. Choice criteria have 2 to 255 option IDs, each with
+a description. Score criteria are an ordered list of 2 to 10 distinct nonempty
+level descriptions, from lowest to highest. Mixed question types are
+supported in one request.
+
+Score definition template (replace placeholders):
+
+```json
+{
+  "features": [
+    {
+      "id": "<feature_id>",
+      "version": 1,
+      "description": "<description>",
+      "question": {
+        "type": "score",
+        "instructions": "<question>",
+        "criteria": ["<level_0_description>", "<level_1_description>", "<level_2_description>"]
+      }
+    }
+  ]
+}
+```
+
+The wire contract targets Clef on the JEV fleet's pinned llama.cpp b12676
+`/v1/systemone` endpoint. NOUL returns a probability. Choice returns a selected
+option and its distribution. For N levels, score returns the expected level index
+in `[0, N-1]`, its distribution keyed by string indices, and the level legend.
+The client preserves choice and score confidence when returned and validates it
+as a probability. Level order is part of the feature definition. Use a new
+feature version when that order changes. Define how to handle missing evidence in
+the question.
+
+The [pinned decision formatter](https://github.com/ggml-org/llama.cpp/blob/b12676/tools/server/server-decision.cpp#L1641-L1689)
+defines these fields. Other backends may use different response semantics, such as
+a median level. Local tests use synthetic responses. A live fleet smoke test
+remains pending.
+
+Provide a UTF-8 text file with the shared instruction. The client appends the review
+inside `<review>` delimiters. Define the intended subject and evidence policy in
+these instructions and feature questions. No beneficiary filter or implicit
+unknown category is added by the client.
+
+The operator supplies an immutable model ID for a specific model, quantization,
+and runtime configuration. All workers serving the run must use that configuration.
+Optional `--model-metadata` supplies a JSON object and becomes part of the recipe
+identity. Use a new model ID before changing that metadata within a store. Native
+response model and worker identity are kept as provenance. The client does not
+verify the deployed weights or runtime against the supplied ID or metadata.
+
+## Run
+
+From the repository root on a lab host, with code available locally or on the shared
+disk, set `PYTHONPATH=src`. No package installation or GPU dependencies are required.
+For a synthetic input, save this line as `reviews.jsonl`:
+
+```json
+{"review_id":"toy-1","text":"The instrument is easy to tune."}
+```
+
+Each line contains `review_id` (or `row_id`) and `text`. Prepare a feature file as
+above and a `state.txt` file with your shared instruction. For example,
+`model-metadata.json` can contain the following fields. Replace the placeholder
+with the deployed weights digest.
+
+```json
+{"weights_sha256":"<deployed GGUF digest>","quantization":"Q4_K_M","llama_cpp_build":"b12676"}
+```
+
+```bash
+PYTHONPATH=src python3.12 -m recsysup.extraction \
+  --input reviews.jsonl \
+  --dataset toy-reviews-v1 \
+  --features features.json \
+  --state-file state.txt \
+  --model-id clef-flash-q4km-llama-b12676-v1 \
+  --model-metadata model-metadata.json \
+  --url http://localhost:8080 \
+  --db /local/persistent/path/extraction.sqlite \
+  --concurrency 34
+```
+
+The API key defaults to `~/.config/jev-fleet/api_key`; it is never written to the
+database. Use `--select feature_id another_id` to select a subset. Use `--limit 10`
+for a small end-to-end check, then remove the limit and resume in the same database.
+Keep a long run alive with `tmux` or another supervisor on a lab host, not cymes.
+The local database directory must survive the intended run and resume interval;
+`/tmp` may be removed after reboot. Keep access to the database restricted as needed
+for the source data and derived attributes.
+
+## Identity and recovery
+
+- Review identity is `(dataset, review_id)`. Changing its text is rejected; use a
+  new dataset version for changed sources. Identical UTF-8 text shares inference
+  across reviews and datasets, while each source mapping remains present.
+- A recipe includes model ID, canonical model metadata, selected feature
+  definitions, the full joint question set, common instruction, window policy,
+  client version, and extraction source hashes. Changed feature definitions
+  require a new feature version.
+- Each window is identified by text hash, recipe ID, and character offsets.
+  A committed window and its per-feature JSON answers are atomic and immutable.
+  Full request/response JSON, native model, worker and completion time are retained.
+- An interrupted run with the same recipe resumes committed windows and persisted
+  overflow split trees. In-flight work may run again after a crash. A recipe
+  change, including a change to how its digest is computed, starts a new inference
+  identity. Existing snapshots and recipe records retain their original provenance.
+- Windows preserve original whitespace. Whitespace-only texts have source mappings
+  but no model answers. There is no synthetic zero or unknown answer.
+- Connection errors and HTTP 502/503 use bounded backoff. The pinned server's
+  whole-prompt context and physical batch limits trigger window bisection.
+  A limit on the fixed questions and options fails with the server diagnostic
+  and does not add a split for that window. Invalid responses fail validation.
+  Ordinary failures drain already submitted requests before exiting.
+  [Pinned server limits](https://github.com/ggml-org/llama.cpp/blob/b12676/tools/server/server-context.cpp#L3683-L3723)
+
+One client process owns writes to a local SQLite WAL database. Do not place the
+active file on NFS. The first invocation creates the database. Existing
+unversioned databases with tables are rejected. Any future import of legacy
+results must preserve their original recipe and response semantics.
+
+For a consistent backup while a run is active, use SQLite's backup mechanism:
+
+```bash
+python3.12 - <<'PY'
+import sqlite3
+from contextlib import closing
+with closing(sqlite3.connect('/local/persistent/path/extraction.sqlite')) as source:
+    with closing(sqlite3.connect('/path/to/backup.sqlite')) as target:
+        source.backup(target)
+PY
+```
+
+Verify the backup before copying it to shared storage. Copying only the main SQLite
+file while WAL writes are active is not a consistent backup.
+
+## Downstream snapshot
+
+Use a consistent SQLite snapshot as the downstream interface. Check
+`PRAGMA user_version` (currently `1`). Select the intended `reviews.dataset` and
+`windows.recipe_id` (printed when extraction starts). Join `reviews` to `windows`
+on `text_hash`, then join `answers.window_id` to `windows.id`. Inspect `features`
+by `(id, version)` for the definition of each typed JSON `answers.value`. The
+recipe and model tables retain inference identity. `windows` holds raw request
+and response JSON. The half-open character offsets `[start, end)` index the
+original text in `texts`. `splits` records parent spans and split points.
+
+Compare source mappings with the expected review IDs and verify that completed
+leaf spans cover each expected nonblank review with no gaps or overlaps. Verify
+the expected versioned answers for every completed leaf. A limited or interrupted
+run can produce a consistent snapshot with incomplete coverage. Whitespace-only
+reviews have a source mapping and no expected spans. Apply training-only
+filtering and profile aggregation downstream. W&B publication and recovery
+remain separate work.
