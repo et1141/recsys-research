@@ -32,6 +32,8 @@ Register the class in `training.recbole_run.resolve_model`.
 Change prediction methods only when the architecture requires it.
 
 - `ProfileBPR` adds sampled squared L2 and an optional profile penalty.
+- `PairwiseProfileBPR` adds the same L2 term and a penalty between user pairs.
+  It sends gradients to both ends of each pair. It does not change `ProfileBPR`.
 - `ProfileLightGCN` adds a profile penalty to propagated user vectors.
   Set `require_pow=true`. Set `reg_weight=2*l2` for the project's sampled squared L2 scale.
 
@@ -51,3 +53,7 @@ Run one trainer per process. TensorBoard writes relative to the run directory.
 Load only trusted checkpoints. Fixed runners verify model settings, ID maps and training data.
 Checkpoint loading restores evaluation weights. It does not provide exact training continuation.
 Use archived source for historical checkpoints and protocols.
+
+The [mixed-feature experiment](../research/experiments/011-mixed-profiles/README.md)
+shows how to build TRAIN-only profiles and a graph from ordinal and categorical
+probability distributions. Its runner maps graph tokens to RecBole user IDs.

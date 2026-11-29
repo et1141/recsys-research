@@ -32,7 +32,7 @@ def resolve_model(name: str) -> type:
         from recsysup.models.lightgcn import LightGCN
 
         return LightGCN
-    if name in {"ProfileBPR", "ProfileLightGCN"}:
+    if name in {"ProfileBPR", "PairwiseProfileBPR", "ProfileLightGCN"}:
         from recsysup.models import profile
 
         return getattr(profile, name)
@@ -76,6 +76,7 @@ def train_recbole(config: RunConfig, root: Path, run_dir: Path) -> dict[str, flo
         parameters["gpu_id"] = ""
     base_name = {
         "ProfileBPR": "BPR",
+        "PairwiseProfileBPR": "BPR",
         "ProfileLightGCN": "LightGCN",
     }.get(config.model.name)
     # Native defaults follow class names, so load the parent's YAML explicitly
