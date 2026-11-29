@@ -7,6 +7,7 @@ Each experiment has its own folder:
 - [003 — One BERT](003-pemf-cd-one-bert/003-pemf-cd-one-bert.md)
 - [004 — Clustering](004-pemf-cd-clustering/004-pemf-cd-clustering.md)
 - [005 — Model and cluster analysis](005-pemf-cd-model-and-cluster-analysis/005-pemf-cd-model-and-cluster-analysis.md)
+- [011 — Mixed review features](011-mixed-profiles/011-mixed-profiles.md)
 
 ## Files in an experiment folder
 
