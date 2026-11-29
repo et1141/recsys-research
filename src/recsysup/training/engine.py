@@ -60,14 +60,6 @@ def load_checkpoint(path, model, benchmark):
     for key in (
         "embedding_size",
         "n_layers",
-        "MAX_ITEM_LIST_LENGTH",
-        "hidden_size",
-        "n_heads",
-        "inner_size",
-        "hidden_act",
-        "layer_norm_eps",
-        "hidden_dropout_prob",
-        "attn_dropout_prob",
         "loss_type",
     ):
         if state["config"][key] != benchmark.config[key]:

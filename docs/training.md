@@ -34,7 +34,6 @@ Change prediction methods only when the architecture requires it.
 - `ProfileBPR` adds sampled squared L2 and an optional profile penalty.
 - `ProfileLightGCN` adds a profile penalty to propagated user vectors.
   Set `require_pow=true`. Set `reg_weight=2*l2` for the project's sampled squared L2 scale.
-- `ProfileSASRec` adds a user residual and an optional profile penalty. It supports BPR and CE.
 
 Set `profile_neighbours` to an NPZ file with `indices`, `weights` and `user_tokens`.
 Tokens must match the RecBole user map. Graph buffers are saved in the model checkpoint.
@@ -46,7 +45,7 @@ Use a trainer extension for scheduled profile updates.
 The fixed research runners use native full ranking with history masks.
 Native top-k handles ties. Fixed protocols report metrics to 12 decimal places.
 RecBole accepts equal validation scores and stops when the counter exceeds `stopping_step`.
-The sequential runner uses native SASRec with prefix BPR and right padding.
+The dedicated SASRec workflow is deferred to a separate review.
 
 Run one trainer per process. TensorBoard writes relative to the run directory.
 Load only trusted checkpoints. Fixed runners verify model settings, ID maps and training data.

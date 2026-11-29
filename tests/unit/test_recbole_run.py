@@ -1,4 +1,4 @@
-"""Native CLI configuration, profile alignment and sequential data checks."""
+"""Native CLI configuration, profile alignment and custom data checks."""
 
 from pathlib import Path
 from types import SimpleNamespace
@@ -32,13 +32,13 @@ def test_cli_routes_native_yaml_through_tracked_execute_run(tmp_path, monkeypatc
         recbole_run.main(
             [
                 "--model",
-                "SASRec",
+                "BPR",
                 "--config",
                 str(yaml),
                 "--experiment",
                 "000-synthetic-fixture",
                 "--variant",
-                "sasrec",
+                "bpr",
                 "--protocol",
                 "synthetic-fixture",
                 "--protocol-version",
@@ -51,7 +51,7 @@ def test_cli_routes_native_yaml_through_tracked_execute_run(tmp_path, monkeypatc
         )
         == 0
     )
-    assert captured["config"].model.name == "SASRec"
+    assert captured["config"].model.name == "BPR"
     assert captured["config"].model.params["train_neg_sample_args"] is None
     assert captured["config"].seed == 3
     assert captured["wandb_mode"] == "disabled"
@@ -120,61 +120,3 @@ def test_custom_local_dataset_preserves_added_profile_features(
     assert recbole_run.train_recbole(config, tmp_path, output) == {
         "custom-profiles": 1.0
     }
-
-
-@pytest.mark.parametrize("model_name", ["SASRec", "ProfileSASRec"])
-def test_native_sasrec_ce_builds_from_standard_atomic_data(
-    tmp_path, monkeypatch, model_name
-):
-    data = tmp_path / "sequence"
-    data.mkdir()
-    rows = ["user_id:token\titem_id:token\ttimestamp:float"]
-    for user in range(3):
-        rows.extend(f"u{user}\ti{user * 6 + event}\t{event}" for event in range(6))
-    (data / "sequence.inter").write_text("\n".join(rows) + "\n", encoding="utf-8")
-    output = tmp_path / "output"
-    output.mkdir()
-    params = {
-        "use_gpu": False,
-        "reproducibility": True,
-        "load_col": {"inter": ["user_id", "item_id", "timestamp"]},
-        "train_neg_sample_args": None,
-        "hidden_size": 8,
-        "inner_size": 16,
-        "n_layers": 1,
-        "n_heads": 2,
-        "MAX_ITEM_LIST_LENGTH": 4,
-        "metrics": ["NDCG"],
-        "topk": [3],
-        "valid_metric": "NDCG@3",
-        "eval_args": {
-            "split": {"RS": [0.6, 0.2, 0.2]},
-            "group_by": "user",
-            "order": "TO",
-            "mode": "full",
-        },
-    }
-    config = RunConfig(
-        "000-synthetic-fixture",
-        "sasrec",
-        0,
-        "sequence",
-        "1",
-        "sequence",
-        "fixture",
-        "1",
-        ModelConfig(model_name, params),
-    )
-
-    def inspect(native, model, train, valid, test, run_dir):
-        from recbole.model.sequential_recommender.sasrec import SASRec
-
-        assert isinstance(model, SASRec)
-        assert str(native["device"]) == "cpu"
-        assert native["loss_type"] == "CE"
-        assert train.dataset.inter_feat[model.ITEM_SEQ].shape[1] == 4
-        assert len(valid) > 0 and len(test) > 0
-        return {"construction": 1.0}
-
-    monkeypatch.setattr(recbole_run, "_fit", inspect)
-    assert recbole_run.train_recbole(config, tmp_path, output) == {"construction": 1.0}

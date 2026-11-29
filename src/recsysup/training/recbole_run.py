@@ -36,10 +36,6 @@ def resolve_model(name: str) -> type:
         from recsysup.models import profile
 
         return getattr(profile, name)
-    if name == "ProfileSASRec":
-        from recsysup.models.sasrec import ProfileSASRec
-
-        return ProfileSASRec
     return get_model(name)
 
 
@@ -81,7 +77,6 @@ def train_recbole(config: RunConfig, root: Path, run_dir: Path) -> dict[str, flo
     base_name = {
         "ProfileBPR": "BPR",
         "ProfileLightGCN": "LightGCN",
-        "ProfileSASRec": "SASRec",
     }.get(config.model.name)
     # Native defaults follow class names, so load the parent's YAML explicitly
     # for research subclasses that inherit a native baseline architecture.

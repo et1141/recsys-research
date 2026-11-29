@@ -6,8 +6,11 @@ cores and memory request and hard limit both 16 GiB. It permits one container,
 uses zero configured function retries, and scales idle containers down after
 two seconds. Training subprocesses set `OMP_NUM_THREADS`, `MKL_NUM_THREADS`
 and `OPENBLAS_NUM_THREADS` to 8. `--gpu L4` remains available.
-Each invocation runs one variant. Runs retain development status under
-`amazon-instruments-v2-draft`; see [the protocol](../research/eval_protocol_single_run.md).
+Each invocation runs one variant. Current ranking runs retain development status
+under `amazon-instruments-v4-recbole-draft`; validation-only runs or a nondefault
+similarity weight use `amazon-instruments-v4-recbole-tuning-draft`.
+See the [current RecBole protocol](../research/eval_protocol_single_run.md#current-recbole-v4-protocol).
+Historical v2 runs and compatible cached profile sources retain their v2 identity.
 
 No cloud execution is implied by installing dependencies or importing the script.
 Authentication, an image build, GPU preflight, and training are separate actions.
@@ -102,26 +105,27 @@ The checkout links these paths into the locations expected by `ranking_run`.
 Artifacts are committed to the Volume in a `finally` block. A hard container
 termination can prevent that final commit; inspect retained files after failures.
 Modal may reschedule crashed containers despite zero configured function retries.
-The one-container setting applies to one ephemeral app. A reviewed exception
-allows one `mf`/001 app and one `mf-text`/002 app concurrently: their output
+The one-container setting applies to one ephemeral app. The historical v2 plan
+allowed one `mf`/001 app and one `mf-text`/002 app concurrently because their output
 directories are disjoint, only 002 writes encoder caches, and fixed inputs stay
 immutable. Do not upload, clean up, or run overlapping attempts of the same
 variant during execution. Supervise aggregate spending across both apps.
 Modal supports concurrent modifications to distinct files; same-file writes
 use last-writer-wins semantics. Shared I/O can affect elapsed time.
 
-## Pilot and one-variant training
+## Historical v2 pilot and training examples
 
-Run a one-epoch pilot first. This passes `--pilot`, so test evaluation is skipped.
-It uses the full fixed data. The current execution plan uses one MF pilot;
-there is no separate text pilot, to avoid paying for duplicate review encoding.
+New runs require authorization and a budget in the current experiment ticket.
+The v2 plan used one one-epoch MF pilot on the full fixed data and omitted a
+separate text pilot to avoid duplicate review encoding. The pilot skips test
+evaluation.
 
 ```powershell
 & .venv/Scripts/modal.exe run scripts/modal_train.py --mode pilot --variant mf --max-seconds 300
 ```
 
-After assessing the pilot evidence, run one variant with an explicit budget and
-online tracking:
+The v2 plan called for reviewing the pilot before running each variant with
+an explicit budget and online tracking:
 
 ```powershell
 & .venv/Scripts/modal.exe run scripts/modal_train.py --mode train --variant mf --max-seconds 2700 --wandb online
@@ -134,9 +138,9 @@ automatically. Training uses the existing fixed settings,
 validation selection and one restored-checkpoint test evaluation. Every restart
 creates a new attempt; continuation/resume is not implemented.
 
-The authorized single shuffled control reuses accepted run `a209efd3`'s cached
-profiles from the same Volume. This command pins the profile bytes and permutation
-seed; it performs no review encoding:
+The v2 plan authorized one shuffled control with cached profiles from accepted
+run `a209efd3` on the same Volume. This command pins the profile bytes and
+permutation seed and skips review encoding:
 
 ```powershell
 & .venv/Scripts/modal.exe run scripts/modal_train.py --mode train --variant mf-text-shuffled --max-seconds 2700 --wandb online --profile-source-run a209efd3 --profile-source-sha256 6e71f06b6968132edde57b16cd3e7899c0006f61e112da7f4718ea27c6b17562 --shuffle-seed 0
@@ -151,8 +155,8 @@ See the [control contract](../research/eval_protocol_single_run.md).
 training/encoding budget. The Modal function allows a further 120 seconds for
 checkout, data verification and artifact commit, with a maximum function timeout
 of two hours. Scheduling, image build and local upload time are outside this
-execution timeout. The current stage budget is at most USD 5, with a USD 2–4
-target and USD 30 of the account balance reserved for future experiments.
+execution timeout. The historical v2 stage had a USD 5 budget, a USD 2–4
+target, and a USD 30 account reserve for future experiments.
 The 300-second MF pilot and two runs capped at 2700 seconds are runtime ceilings,
 not a billing enforcement mechanism. Check actual usage between stages and stop
 before exhausting the stage budget. Checkout, startup, storage, idle time and any
