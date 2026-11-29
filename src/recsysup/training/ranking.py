@@ -204,6 +204,10 @@ def validate_neighbours(
         raise ValueError("padding cannot be a weighted user or neighbour")
     if np.any(weights[indices == np.arange(n_users)[:, None]] != 0):
         raise ValueError("self-neighbours must have zero weight")
+    for row_indices, row_weights in zip(indices, weights, strict=True):
+        active = row_indices[row_weights > 0]
+        if len(np.unique(active)) != len(active):
+            raise ValueError("duplicate weighted neighbours")
     return torch.as_tensor(indices, dtype=torch.long), torch.as_tensor(
         weights, dtype=torch.float32
     )

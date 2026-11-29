@@ -17,6 +17,7 @@ from typing import Any, TextIO, cast
 import numpy as np
 import torch
 
+from recsysup.models.profile import ProfileLightGCN
 from recsysup.recbole_compat import apply_numpy2_compat
 
 apply_numpy2_compat()
@@ -77,6 +78,7 @@ class RunTrainer(Trainer):
         self.deadline = deadline
         self.export: TextIO | None = None
         self.benchmark: Any = None
+        self.loss_components: dict[str, float] = {}
 
     def check_budget(self):
         if self.deadline is not None and monotonic() >= self.deadline:
@@ -88,9 +90,25 @@ class RunTrainer(Trainer):
             loss_func or self.model.calculate_loss,
         )
 
+        # Accumulate on device until the epoch ends. Keep RecBole's scalar loss.
+        component_sums: dict[str, torch.Tensor] = {}
+        model = self.model
+        lightgcn = (
+            model if loss_func is None and isinstance(model, ProfileLightGCN) else None
+        )
+
         def checked_loss(interaction):
             self.check_budget()
-            loss = calculate_loss(interaction)
+            if lightgcn is not None:
+                loss, components = lightgcn.calculate_loss_with_components(interaction)
+                for name, component in components.items():
+                    value = component.detach().reshape(())
+                    if name not in component_sums:
+                        component_sums[name] = value.to(torch.float64, copy=True)
+                    else:
+                        component_sums[name].add_(value)
+            else:
+                loss = calculate_loss(interaction)
             total = cast(torch.Tensor, sum(loss)) if isinstance(loss, tuple) else loss
             if not torch.isfinite(total).all():
                 raise FloatingPointError("non-finite training loss")
@@ -100,6 +118,17 @@ class RunTrainer(Trainer):
             train_data, epoch_idx, checked_loss, show_progress
         )
         self.check_budget()
+        self.loss_components = (
+            dict(
+                zip(
+                    component_sums,
+                    torch.stack(list(component_sums.values())).tolist(),
+                    strict=True,
+                )
+            )
+            if component_sums
+            else {}
+        )
         return result
 
     def _full_sort_batch_eval(self, batched_data):
@@ -205,6 +234,7 @@ def fit_model(
                         "epoch": epoch + 1,
                         "elapsed_seconds": monotonic() - started,
                         "train/loss": trainer.train_loss_dict[epoch],
+                        **trainer.loss_components,
                         "valid/ndcg@10": float(score),
                     }
                     log.write(json.dumps(record) + "\n")

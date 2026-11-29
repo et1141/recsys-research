@@ -8,6 +8,12 @@ Each experiment has its own folder:
 - [004 — Clustering](004-pemf-cd-clustering/004-pemf-cd-clustering.md)
 - [005 — Model and cluster analysis](005-pemf-cd-model-and-cluster-analysis/005-pemf-cd-model-and-cluster-analysis.md)
 
+- [006 — LightGCN with user profiles](006-lightgcn-profile-baseline/006-lightgcn-profile-baseline.md)
+- [010 — JEV profile training](010-jev-profile-training/010-jev-profile-training.md)
+- [011 — Profile-neighbour selection and weighting](../011-neighbour-selection/011-neighbour-selection.md)
+
+[LightGCN method overview](lightgcn-profile.md)
+
 ## Files in an experiment folder
 
 - `<NNN-slug>.md` — the ticket, written for the researcher: status, TL;DR, question, steps, compared variants, optional controls, done criteria, and references. Keep it short. Do not add agent bookkeeping, such as compute details, review records, run IDs, or reference-code issues.
