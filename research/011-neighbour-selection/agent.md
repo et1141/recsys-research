@@ -7,6 +7,13 @@
 - Worktree: `C:/Users/adria/recsys-research-lightgcn`. Preserve unrelated changes in the main workspace. Keep this note in the researcher's current `research/011-neighbour-selection` location.
 - Next action: finish the cluster run contract and queue its finite variant list after CUDA pilot review. The researcher has authorized university-cluster training, requested no financial estimate, and requested local results without W&B uploads. Use W&B offline to retain later sync support. Grid agreed 2026-11-29 (122 runs, seed 0): λ∈{0.01,0.03} × K∈{10,20,50}, τ∈{0.6,0.7,0.8}, all selection/weighting combinations for MF and LightGCN (120) plus one no-profile baseline per model (2). Queue order: baselines, threshold-only, top-K only, top-K+threshold; each λ=0.03 run follows its λ=0.01 pair. This batch is a single-seed screen, not evidence: confirm 3-4 validation-selected variants plus baselines on seeds 1-4 and a shuffled control before any claim. Profile source: 002 `a209efd3` MiniLM `profiles.npz` (SHA-256 `6e71f06b6968132edde57b16cd3e7899c0006f61e112da7f4718ea27c6b17562`); dataset `amazon-instruments-v1-draft`.
 
+## Runs
+
+- 2026-11-29: Queued on `opus` from clean checkout `c761e9e` at `/Ziob/333490/recsys-research-011` (data in its ignored `data/processed`). Outputs, graphs, configs, logs: `/Ziob/333490/recsys-research/research/experiments/011-neighbour-selection/`. Graph job `19924` (student-cpu), training array `19925_[0-121%2]` (student-nvidia, 1 GPU, 3 h cap per task, afterok on graphs). W&B offline; no automatic retries; no active supervision after the session ended.
+- No separate CUDA pilot ran; array tasks 0-1 (baselines) are the first GPU check. Setup ran `uv sync --frozen` and `plan.py` on the login node because of a submission quoting error; no training ran there.
+- Hyperparameters: bpr.yaml base (lr 0.001, batch 1024, max 300 epochs, patience 10, valid NDCG@10), embedding 64, MF `l2=1e-4`, LightGCN 3 layers with `require_pow=true`, `reg_weight=2e-4`.
+- Graph statistics: τ=0.6 cosine has 43.0M edges, median degree 1251, max 11319, 457 isolated users, 517 MB CSR. τ=0.8 has 0.30M edges and 13200 of 20328 users isolated.
+
 ## Protocol review
 
 - 2026-11-29: Independent read-only review approved the implementation-only phase against target source `10aa018` and the original local 011 draft. No tests or training were run during that review.
