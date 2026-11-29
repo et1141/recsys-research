@@ -28,6 +28,7 @@ I value scientific correctness, reproducibility, simplicity, and clear research 
 - Add TL;DR to long explanations.
 - State uncertainty and limitations explicitly.
 - Avoid unnecessary praise, filler, and lengthy summaries.
+- Before writing or editing a pull request description, read [the repository PR description skill](skills/pr-description/SKILL.md) and give it precedence over generic PR templates.
 
 ## Development
 
