@@ -45,6 +45,13 @@ Use a trainer extension for scheduled profile updates.
 The fixed research runners use native full ranking with history masks.
 Native top-k handles ties. Fixed protocols report metrics to 12 decimal places.
 RecBole accepts equal validation scores and stops when the counter exceeds `stopping_step`.
+Fixed-split LightGCN reports `train/bpr` and `train/l2_weighted` in `epochs.jsonl`
+and the epoch callback. With an active profile penalty it also reports
+`train/profile_raw` and `train/profile_weighted`.
+Each value sums the batch means for that epoch, as RecBole does for `train/loss`.
+The BPR, weighted L2 and weighted profile values add up to `train/loss`
+up to floating-point rounding.
+
 The dedicated SASRec workflow is deferred to a separate review.
 
 Run one trainer per process. TensorBoard writes relative to the run directory.

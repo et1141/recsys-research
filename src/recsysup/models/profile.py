@@ -44,9 +44,12 @@ class ProfileLoss(torch.nn.Module):
     def profile_loss(self, embeddings, users):
         if not self.profile_weight:
             return embeddings.sum() * 0
+        return self.profile_weight * self._raw_profile_loss(embeddings, users)
+
+    def _raw_profile_loss(self, embeddings, users):
         if self.neighbour_indices.shape[1] == 0:
             raise ValueError("similarity_weight requires neighbours")
-        return self.profile_weight * similarity_penalty(
+        return similarity_penalty(
             embeddings, users, self.neighbour_indices, self.neighbour_weights
         )
 
@@ -89,8 +92,37 @@ class ProfileLightGCN(ProfileLoss, LightGCN):
         self.init_profiles(config)
 
     def calculate_loss(self, interaction):
-        loss = super().calculate_loss(interaction)
         if not self.profile_weight:
-            return loss
-        user_embeddings, _ = self.forward()
-        return loss + self.profile_loss(user_embeddings, interaction[self.USER_ID])
+            return super().calculate_loss(interaction)
+        loss, _ = self.calculate_loss_with_components(interaction)
+        return loss
+
+    def calculate_loss_with_components(self, interaction):
+        """Use one propagation for the loss and report its named batch means."""
+        self.restore_user_e, self.restore_item_e = None, None
+        users = interaction[self.USER_ID]
+        positive = interaction[self.ITEM_ID]
+        negative = interaction[self.NEG_ITEM_ID]
+        user_embeddings, item_embeddings = self.forward()
+        anchors = user_embeddings[users]
+
+        # RecBole 1.2's LightGCN selects BPR and regularization samples separately.
+        bpr = self.mf_loss(
+            (anchors * item_embeddings[positive]).sum(dim=1),
+            (anchors * item_embeddings[negative]).sum(dim=1),
+        )
+        l2 = self.reg_weight * self.reg_loss(
+            self.user_embedding(users),
+            self.item_embedding(positive),
+            self.item_embedding(negative),
+            require_pow=self.require_pow,
+        )
+        loss = bpr + l2
+        components = {"train/bpr": bpr, "train/l2_weighted": l2}
+        if self.profile_weight:
+            raw_profile = self._raw_profile_loss(user_embeddings, users)
+            weighted_profile = self.profile_weight * raw_profile
+            loss = loss + weighted_profile
+            components["train/profile_raw"] = raw_profile
+            components["train/profile_weighted"] = weighted_profile
+        return loss, components
