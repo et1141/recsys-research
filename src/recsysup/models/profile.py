@@ -3,6 +3,7 @@
 from collections import OrderedDict
 
 import torch
+import torch.nn.functional as F
 
 from recsysup.models.lightgcn import LightGCN
 from recsysup.recbole_compat import apply_numpy2_compat
@@ -11,13 +12,29 @@ apply_numpy2_compat()
 from recbole.model.general_recommender.bpr import BPR
 
 
-def similarity_penalty(user_embeddings, users, indices, weights):
+def similarity_penalty(user_embeddings, users, indices, weights, loss_type="mean"):
     """Unique profiled batch users; gradients also reach their neighbours."""
     users = users.unique()
     users = users[weights[users].sum(dim=1) > 0]
     if users.numel() == 0:
         return user_embeddings.sum() * 0
-    means = (user_embeddings[indices[users]] * weights[users, :, None]).sum(dim=1)
+    if loss_type == "pairwise_cosine":
+        normalized = F.normalize(user_embeddings, dim=1, eps=1e-8)
+        means = (normalized[indices[users]] * weights[users, :, None]).sum(dim=1)
+        return (1 - (normalized[users] * means).sum(dim=1)).mean()
+    neighbours = user_embeddings[indices[users]]
+    means = (neighbours * weights[users, :, None]).sum(dim=1)
+    if loss_type == "pairwise_l2":
+        return (
+            (
+                (user_embeddings[users, None, :] - neighbours).square().sum(dim=2)
+                * weights[users]
+            )
+            .sum(dim=1)
+            .mean()
+        )
+    if loss_type != "mean":
+        raise ValueError(f"Unsupported profile_loss_type: {loss_type!r}")
     return (user_embeddings[users] - means).square().sum(dim=1).mean()
 
 
@@ -30,6 +47,28 @@ class ProfileLoss(torch.nn.Module):
     neighbour_weights: torch.Tensor
 
     def init_profiles(self, config):
+        # RecBole Config supports membership and indexing, but not dict.get.
+        self.profile_loss_type = (
+            config["profile_loss_type"] if "profile_loss_type" in config else "mean"  # noqa: SIM401
+        )
+        self.profile_embedding_level = (
+            config["profile_embedding_level"]  # noqa: SIM401
+            if "profile_embedding_level" in config
+            else "final"
+        )
+        if self.profile_loss_type not in ("mean", "pairwise_l2", "pairwise_cosine"):
+            raise ValueError(
+                f"Unsupported profile_loss_type: {self.profile_loss_type!r}"
+            )
+        if self.profile_embedding_level not in ("final", "initial"):
+            raise ValueError(
+                f"Unsupported profile_embedding_level: {self.profile_embedding_level!r}"
+            )
+        if (
+            self.profile_loss_type == "pairwise_cosine"
+            and self.profile_embedding_level != "final"
+        ):
+            raise ValueError("pairwise_cosine requires profile_embedding_level='final'")
         self.profile_weight = float(config["similarity_weight"] or 0)
         self.register_buffer(
             "neighbour_indices", torch.zeros(self.n_users, 0, dtype=torch.long)
@@ -73,12 +112,32 @@ class ProfileLoss(torch.nn.Module):
                 device=embeddings.device,
             )
             # Sparse mm stores O(edges + users * dimensions), never edges * dimensions.
+            if self.profile_loss_type == "pairwise_cosine":
+                normalized = F.normalize(embeddings, dim=1, eps=1e-8)
+                means = torch.sparse.mm(graph, normalized)
+                return (1 - (normalized[users] * means[users]).sum(dim=1)).mean()
+            if self.profile_loss_type == "pairwise_l2":
+                squared_norms = embeddings.square().sum(dim=1, keepdim=True)
+                moments = torch.sparse.mm(
+                    graph, torch.cat((embeddings, squared_norms), dim=1)
+                )
+                # E_w ||x-y||^2 = ||x||^2 - 2 x.E_w[y] + E_w[||y||^2].
+                # Do not detach the neighbour moments: both endpoints are trained.
+                return (
+                    squared_norms[users, 0]
+                    - 2 * (embeddings[users] * moments[users, :-1]).sum(dim=1)
+                    + moments[users, -1]
+                ).mean()
             means = torch.sparse.mm(graph, embeddings)
             return (embeddings[users] - means[users]).square().sum(dim=1).mean()
         if self.neighbour_indices.shape[1] == 0:
             raise ValueError("similarity_weight requires neighbours")
         return similarity_penalty(
-            embeddings, users, self.neighbour_indices, self.neighbour_weights
+            embeddings,
+            users,
+            self.neighbour_indices,
+            self.neighbour_weights,
+            self.profile_loss_type,
         )
 
     def load_state_dict(self, state_dict, strict=True, assign=False):
@@ -123,6 +182,8 @@ class ProfileBPR(ProfileLoss, BPR):
         super().__init__(config, dataset)
         self.l2 = float(config["l2"] or 0)
         self.init_profiles(config)
+        if self.profile_loss_type != "mean" or self.profile_embedding_level != "final":
+            raise ValueError("ProfileBPR supports only mean/final profile options")
 
     def calculate_loss(self, interaction):
         users = interaction[self.USER_ID]
@@ -139,7 +200,7 @@ class ProfileBPR(ProfileLoss, BPR):
 
 
 class ProfileLightGCN(ProfileLoss, LightGCN):
-    """Native LightGCN loss plus a penalty on final propagated user vectors."""
+    """Native LightGCN loss plus a configured user-profile penalty."""
 
     def __init__(self, config, dataset):
         super().__init__(config, dataset)
@@ -174,7 +235,12 @@ class ProfileLightGCN(ProfileLoss, LightGCN):
         loss = bpr + l2
         components = {"train/bpr": bpr, "train/l2_weighted": l2}
         if self.profile_weight:
-            raw_profile = self._raw_profile_loss(user_embeddings, users)
+            profile_embeddings = (
+                self.user_embedding.weight
+                if self.profile_embedding_level == "initial"
+                else user_embeddings
+            )
+            raw_profile = self._raw_profile_loss(profile_embeddings, users)
             weighted_profile = self.profile_weight * raw_profile
             loss = loss + weighted_profile
             components["train/profile_raw"] = raw_profile

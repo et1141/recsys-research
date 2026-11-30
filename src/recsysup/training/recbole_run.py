@@ -7,6 +7,7 @@ Use ``python -m recsysup.training.recbole_run --help`` for the entry point.
 import argparse
 import hashlib
 import json
+import logging
 import sys
 from collections.abc import Sequence
 from contextlib import chdir
@@ -91,6 +92,7 @@ def train_recbole(config: RunConfig, root: Path, run_dir: Path) -> dict[str, flo
         config_file_list=base_files,
         config_dict=parameters,
     )
+    _evaluate_test(native)
     init_seed(native["seed"], native["reproducibility"])
     dataset = create_dataset(native)
     train_data, valid_data, test_data = cast(
@@ -177,6 +179,11 @@ def _fit(native, model, train_data, valid_data, test_data, run_dir):
             _, valid = trainer.fit(
                 train_data, valid_data, saved=True, show_progress=False
             )
+            valid_metrics = {
+                f"valid/{key}": float(value) for key, value in (valid or {}).items()
+            }
+            if not _evaluate_test(native):
+                return valid_metrics
             # This is the checkpoint just written by this process. RecBole 1.2
             # checkpoints contain Config objects, requiring explicit trust on
             # PyTorch >=2.6. Never use this for an untrusted downloaded pickle.
@@ -191,13 +198,19 @@ def _fit(native, model, train_data, valid_data, test_data, run_dir):
                 test_data, load_best_model=False, show_progress=False
             )
             return {
-                **{
-                    f"valid/{key}": float(value) for key, value in (valid or {}).items()
-                },
+                **valid_metrics,
                 **{f"test/{key}": float(value) for key, value in test.items()},
             }
         finally:
             trainer.tensorboard.close()
+
+
+def _evaluate_test(native) -> bool:
+    """Allow validation-only screens; historical runs evaluate test by default."""
+    value = native["evaluate_test"]
+    if value is not None and not isinstance(value, bool):
+        raise ValueError("evaluate_test must be a boolean")
+    return value is not False
 
 
 def _write_json(path: Path, value: Any) -> None:
@@ -211,6 +224,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     from recsysup.training.config import ModelConfig, parse_config
     from recsysup.training.run import execute_run
 
+    logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--model", required=True, help="RecBole model or profile extension"

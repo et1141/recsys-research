@@ -11,6 +11,7 @@ Each experiment has its own folder:
 - [006 — LightGCN with user profiles](006-lightgcn-profile-baseline/006-lightgcn-profile-baseline.md)
 - [010 — JEV profile training](010-jev-profile-training/010-jev-profile-training.md)
 - [011 — Profile-neighbour selection and weighting](../011-neighbour-selection/011-neighbour-selection.md)
+- [012 — LightGCN profile-loss geometry and placement](012-lightgcn-profile-loss/012-lightgcn-profile-loss.md)
 
 [LightGCN method overview](lightgcn-profile.md)
 
