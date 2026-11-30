@@ -23,17 +23,6 @@ def test_method_keeps_profile_and_baseline_in_one_family(model, family):
     assert run._method(model) == family
 
 
-def test_input_identity_ignores_json_layout_but_detects_changed_split_file(tmp_path):
-    path = tmp_path / "data-identity.json"
-    assert run._data_identity_hash(tmp_path) is None
-    path.write_text('{"train.inter":"aaa", "test.inter":"bbb"}', encoding="utf-8")
-    expected = run._data_identity_hash(tmp_path)
-    path.write_text('{"test.inter": "bbb",\n"train.inter": "aaa"}', encoding="utf-8")
-    assert run._data_identity_hash(tmp_path) == expected
-    path.write_text('{"test.inter":"ccc","train.inter":"aaa"}', encoding="utf-8")
-    assert run._data_identity_hash(tmp_path) != expected
-
-
 @pytest.fixture
 def tracked_run(tmp_path, monkeypatch):
     config = RunConfig(
@@ -91,12 +80,7 @@ def test_success_mirrors_filter_fields_and_final_metrics(tracked_run, monkeypatc
     run_dir = execute()
     manifest = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     expected = {
-        "tracking_schema_version": 1,
         "method": "mf",
-        "model_class": "ProfileBPR",
-        "git_commit": "a" * 40,
-        "git_dirty": True,
-        "data_identity_sha256": run._data_identity_hash(run_dir),
     }
     for key, value in expected.items():
         assert manifest[key] == tracker.config[key] == value
@@ -108,9 +92,7 @@ def test_success_mirrors_filter_fields_and_final_metrics(tracked_run, monkeypatc
     assert capture["finish"] == {"exit_code": 0}
 
 
-def test_failed_training_retains_pending_review_and_no_data_identity(
-    tracked_run, monkeypatch
-):
+def test_failed_training_retains_pending_review(tracked_run, monkeypatch):
     _, tracker, capture, execute = tracked_run
 
     def fail(*args):
@@ -123,6 +105,4 @@ def test_failed_training_retains_pending_review_and_no_data_identity(
     manifest = json.loads((capture["dir"] / "run.json").read_text(encoding="utf-8"))
     assert manifest["status"] == "failed"
     assert manifest["review_status"] == tracker.summary["review_status"] == "pending"
-    assert "data_identity_sha256" not in tracker.config
-    assert "data_identity_sha256" not in manifest
     assert capture["finish"] == {"exit_code": 1}

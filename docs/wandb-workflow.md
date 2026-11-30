@@ -1,100 +1,66 @@
 # W&B workflow
 
-**TL;DR:** Keep results in the `recsysup` project. Filter by method and variant,
-use tags for status, and reuse existing results. Use W&B Sweeps for every new
-hyperparameter search.
+Keep runs in the `recsysup` project. Use W&B to inspect runs and a short Report
+to explain an experiment's result. Reuse existing results; do not retrain to
+change names, tags, or charts.
 
-## Use W&B in the browser
+## Read an experiment
 
-A workspace is a saved page with charts, a run table, and filters. You can create
-and edit it in the W&B UI. A script is optional.
+Start its Report with the question, the main result, and the baseline comparison.
+Show a small table with readable variant names, metric values, and percentage
+change. Link each row to its original run. Put detailed configurations below
+the result, not before it.
 
-Keep two saved views:
+For higher-is-better metrics, percentage improvement is
+`100 * (variant / baseline - 1)`. Name the metric and state whether it is
+validation or test. When the baseline is zero, show the absolute difference.
+For lower-is-better metrics, use `100 * (1 - variant / baseline)`.
 
-- **Results:** select an experiment and matching dataset version, input files,
-  split, and evaluation protocol. Default to official, finished, accepted runs,
-  excluding `invalid`, `superseded`, and `smoke` tags. For development runs, use
-  a separately named development view. Pin method, variant, seed, attempt, review status, and final
-  test metrics in the table. Add a bar chart for each main metric, such as
-  `test/ndcg@10` and `test/recall@10`. Search views use validation metrics instead;
-  a validation-only search has no test score to display.
-- **Diagnostics:** include all runs and states. Use the same result columns and
-  add training/validation curves where the runner logged them. An empty curve
-  means that history is unavailable; it does not mean zero.
+Use the run table to explore. Start with experiment, method, variant, seed,
+and the metrics that answer the question. Add a parameter column when needed.
+Do not make code revisions, hashes, or execution-mode fields routine filters.
+These belong in the run's technical record.
 
-Use config fields `method` (`mf`, `lightgcn`, `sasrec`, etc.), `variant`,
-`experiment_id`, and `seed` to filter results. Keep full parameters in config.
-Use tags `dev`, `official`, `smoke`, `invalid`, and `superseded` for status.
-Use `imported` for historical runs synchronized from another machine.
-`review_status` is a summary field: `pending`, `accepted`, or `invalid`.
-A finished run still needs scientific review.
+A workspace is the W&B page with charts and a run table. Edit it in the browser
+when needed; no repository-wide dashboard generator is required. Use charts
+only when they make a comparison clearer. A small labelled table can be better
+than a bar chart with many narrow bars.
 
-## Existing results and new runs
+## Log runs
 
-Reuse existing W&B runs and results saved on other machines. Add verified missing
-metadata to the original run ID. Import local-only results with their original
-run ID when available, source paths, code/config identity, and recorded metrics.
-Record gaps in the evidence. Keep historical manual searches labelled as such;
-importing their results does not make them W&B Sweeps. Do not retrain to change
-names, tags, or panels, and do not invent missing history or provenance.
+Use the experiment folder as the run group. Record method, variant, seed, and
+the actual parameters in config. Keep names short, for example
+`012-mean-final-s0-a1`. Use tags such as `smoke`, `invalid`, and `superseded`
+to keep disposable or excluded attempts out of normal comparisons.
 
-For new runs, use the maintained [training entry point](training.md) with
-`--wandb online` and the same `WANDB_ENTITY` on each machine. Use the experiment
-folder as the group. Names follow `<experiment-number>-<variant>-s<seed>-a<attempt>`.
-Keep exact run URLs in the report. Ordinary tests use `--wandb disabled`.
-
-The maintained entry point adds method, model class, Git revision, and input-file
-hash fields. `data_identity_sha256` identifies input files, not a generated split;
-also check split settings and seed. It records final `valid/*` and `test/*`
-metrics, but does not yet forward native epoch curves. Official execution is
-currently unavailable; new runs remain development runs. Changing tags does not
-make them official.
+Use `--wandb online` for remote experiments and `--wandb disabled` for tests.
+If runs were deliberately offline, synchronize their existing W&B records.
+Keep their original IDs, configurations, metrics, and code provenance. Missing
+metadata can be filled from recorded evidence; missing results cannot.
 
 ## Hyperparameter searches
 
-Define the search as a W&B Sweep with a validation metric as its objective.
-Record the search space, seed policy, trial/time budget, and maximum concurrent
-runs in the experiment ticket before starting. Each trial runs through a W&B
-agent and logs the sweep-provided configuration. A cluster scheduler can allocate
-resources and start those agents; it must not choose parameters in a separate
-custom search loop. Use test results only to assess the configuration selected
-on validation data.
+Use W&B Sweeps for every new parameter search. Define the parameter space and
+validation objective, then set the trial/time budget and concurrency before
+launching W&B agents. SLURM allocates resources and starts agents; W&B manages
+the parameter search. Keep previous manual searches labelled as manual searches.
+Do not repeat completed training to put it inside a Sweep.
 
-## Baseline and improvement
+## Compare results fairly
 
-For a quick difference, select a baseline in the W&B run table. For a reported
-improvement, pair each variant with its baseline using the same seed, method,
-data, split, protocol, and settings outside the tested change. Keep exact run URLs.
-Use variant minus baseline for higher-is-better metrics and baseline minus variant
-for lower-is-better metrics. Leave missing or incompatible pairs missing.
-
-Choose one valid attempt per configuration and seed using the ticket's rule;
-test scores must not choose retries. Report the mean, sample standard deviation,
-and independent seed or pair count. Different retries are not independent seeds.
-
-## Optional view script
-
-[`scripts/wandb_workspace.py`](../scripts/wandb_workspace.py) can recreate a saved
-view. Preview its settings without credentials or training:
-
-```bash
-python scripts/wandb_workspace.py --entity YOUR_ENTITY --view diagnostics --metric test/ndcg@10 --metric test/recall@10
-```
-
-Use `--help` for comparison filters. To create a new saved view, run the same
-arguments with `--publish` in an environment with `wandb-workspaces==0.4.13`
-and W&B credentials. Reuse the returned URL; each publication creates another
-view. The script does not train models or import results.
+Compare runs that used the same data, split, and evaluation protocol. Pair a
+variant with the baseline for that method and seed, keeping settings other than
+the tested change equal. Select configurations and
+checkpoints using validation, then assess the fixed selection on test data.
+Report a single-seed validation screen as such. Multiple retries or parameter
+settings are not independent seeds.
 
 ## Keep valuable files
 
-Metric logging does not upload checkpoints or inputs. Keep selected checkpoints,
-costly profiles/graphs, config, input hashes, metrics, and necessary logs in W&B
-Artifacts or another durable store linked from the report. Use exact versions and
-verify a downloaded copy before removing originals. Keep large files outside Git.
-Automatic artifact transfer and recovery are separate work; they are not required
-to arrange panels or show existing metrics.
+Retain selected checkpoints, costly profiles/graphs, config, metrics, and input
+hashes in durable storage linked from the report. W&B metric logging does not
+automatically back up these files. Verify a downloaded copy before removing
+valuable originals. Keep large files outside Git.
 
-See [run conventions](wandb-conventions.md) for identity and retention details,
-[W&B Sweeps](https://docs.wandb.ai/models/sweeps) for search setup, and the optional
-[official W&B skill](https://github.com/wandb/skills/tree/main/skills/wandb-primary).
+See [run conventions](wandb-conventions.md), [W&B Reports](https://site.wandb.ai/reports/),
+and [W&B Sweeps](https://docs.wandb.ai/models/sweeps).

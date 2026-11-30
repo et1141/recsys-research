@@ -65,16 +65,9 @@ def execute_run(
     attempt = next_attempt(artifacts_dir, config)
     run_id = "".join(secrets.choice(_ID_ALPHABET) for _ in range(8))
     run_name = f"{config.experiment_number}-{config.variant}-s{config.seed}-a{attempt}"
-    git = provenance.git_state(root)
-    tracking_identity = {
-        "tracking_schema_version": 1,
-        "method": _method(config.model.name),
-        "model_class": config.model.name,
-        "git_commit": git["commit"],
-        "git_dirty": git["dirty"],
-    }
+    method = _method(config.model.name)
     manifest: dict[str, Any] = {
-        **tracking_identity,
+        "method": method,
         "run_id": run_id,
         "run_name": run_name,
         "run_class": mode,
@@ -94,7 +87,7 @@ def execute_run(
         "status": "running",
         "review_status": "pending",
         "error": None,
-        "git": git,
+        "git": provenance.git_state(root),
         "environment": provenance.environment(root),
         "wandb": {"mode": wandb_mode, "project": WANDB_PROJECT},
     }
@@ -115,7 +108,7 @@ def execute_run(
             tags=["dev"],
             config={
                 **resolved,
-                **tracking_identity,
+                "method": method,
                 "config_hash": digest,
                 "run_class": mode,
                 "attempt": attempt,
@@ -128,10 +121,6 @@ def execute_run(
         _write_json(run_dir / "run.json", manifest)
 
         metrics = train_recbole(config, root, run_dir)
-        data_identity = _data_identity_hash(run_dir)
-        if data_identity is not None:
-            manifest["data_identity_sha256"] = data_identity
-            tracker.config.update({"data_identity_sha256": data_identity})
         _write_json(run_dir / "metrics.json", metrics)
         manifest["checkpoint"] = "best.pt"
         tracker.log(metrics)
@@ -163,18 +152,6 @@ def _method(model_class: str) -> str:
         "LightGCN": "lightgcn",
         "ProfileLightGCN": "lightgcn",
     }.get(model_class, model_class.lower())
-
-
-def _data_identity_hash(run_dir: Path) -> str | None:
-    """Hash the atomic input manifest, not random split membership.
-
-    Benchmark split files are included by the training path. For generated
-    splits, comparisons also need the seed and evaluation configuration.
-    """
-    path = run_dir / "data-identity.json"
-    if not path.is_file():
-        return None
-    return config_hash(json.loads(path.read_text(encoding="utf-8")))
 
 
 def next_attempt(artifacts_dir: Path, config: RunConfig) -> int:
