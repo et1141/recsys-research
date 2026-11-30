@@ -108,13 +108,36 @@ def main(experiment_dir):
             run_dir / "best.pt", map_location=native["device"], weights_only=False
         )
         model.load_state_dict(checkpoint["state_dict"])
+        for name, value in model.state_dict().items():
+            torch.testing.assert_close(
+                value, checkpoint["state_dict"][name], rtol=0, atol=0
+            )
         with torch.no_grad():
             expected = tuple(x.clone() for x in model.forward())
             model.user_embedding.weight.add_(0.1)
             model.load_state_dict(checkpoint["state_dict"])
+            for name, value in model.state_dict().items():
+                torch.testing.assert_close(
+                    value, checkpoint["state_dict"][name], rtol=0, atol=0
+                )
+            forward_max_abs = 0.0
             for actual, saved in zip(model.forward(), expected, strict=True):
-                torch.testing.assert_close(actual, saved, rtol=0, atol=0)
-        cell.update(metrics=metrics, parameter_updates=True, checkpoint_restore=True)
+                # CUDA sparse reductions need not reproduce their summation order.
+                # Parameters above must restore exactly; compare FP32 forwards
+                # with an explicit tolerance, rather than a bitwise rank claim.
+                torch.testing.assert_close(actual, saved, rtol=1e-5, atol=1e-7)
+                forward_max_abs = max(
+                    forward_max_abs, float((actual - saved).abs().max())
+                )
+        cell.update(
+            metrics=metrics,
+            parameter_updates=True,
+            checkpoint_restore=True,
+            checkpoint_state_exact=True,
+            forward_rtol=1e-5,
+            forward_atol=1e-7,
+            forward_max_abs=forward_max_abs,
+        )
         report["cells"].append(cell)
         print(json.dumps(cell), flush=True)
         return metrics

@@ -3,7 +3,7 @@
 ## Progress
 
 - 2026-11-30: User requested implementation of all five discussed losses, literal coefficients {0.001, 0.01}, a separate branch based on PR #3, and submission to SLURM.
-- Phase: reviewed for pilot; full submission awaits the bounded CUDA pilot and its independent review.
+- Phase: CUDA pilot running; full submission awaits its independent review.
 - Branch: `exp/012-lightgcn-profile-loss`; isolated worktree `C:/Users/adria/recsys-research-012`.
 - Base: live PR #3 head `be27594f20b9625185571f355f517d613665eda2`, verified through `git ls-remote origin refs/pull/3/head`. Preserve PR #3 and other worktrees.
 
@@ -31,7 +31,13 @@
 
 - Protocol review before implementation: approved the five-cell screen, fixed graph/reductions and literal coefficients. Required test deferral, independent gradient checks, CUDA pilot, and explicit full-plus-pilot accounting before launch.
 - Independent implementation review approved the bounded CUDA pilot with no blockers. Reviewer executed 131 checks (37 new loss/validation tests, 94 graph/LightGCN/runner/plan checks); root executed the combined 170-test regression suite. Default loss/native baseline gradients, legacy/CSR checkpoint restoration, all five treatments, eleven-cell grid, and held-out deferral passed. Ruff check/format, targeted Pyright (0 errors/warnings) and whitespace checks passed. CUDA and full-array approval remain pending.
+- Reviewed and deployed source commit: `0168d02b09575611896a52fd17eee7f25475c52e`; clean local and remote trees. Branch pushed to origin. Remote environment is a read-only reuse of 011's `.venv`; PYTHONPATH explicitly selects 012's `src`. The environment symlink is excluded only through remote `.git/info/exclude`.
+- Independent deployment checks verified all eleven actual YAMLs, unchanged hyperparameters and test deferral. Frozen graph SHA-256: `a899460fcd75debfa2842586205dfbe47797f3e73ea67207aa967cd6764e23c7`. Run list SHA-256: `c7ffac7ec68c3304fb0d30bbd16106168d137d3cafd4c5154574667ce6ff4120`. Plan SHA-256: `9890dc0c284292824351ee1831065a673ffd0117c988a576693d58a54903a9de`.
 
 ## Runs
 
-- Not submitted yet. Record pilot and array job IDs after scheduler acceptance, with source revision, graph hash and log paths.
+- Pilot `20081`: FAILED exit 1 after 44 seconds, before any training. A trailing CR introduced by PowerShell SSH script transport malformed the experiment-path argument. Source and generated configs were unchanged. Retained log: `<output>/logs/pilot-20081.log`; retained empty output is in a sibling directory whose name ends in a literal CR. No checkpoint or pilot receipt was created.
+- Independent targeted review verified the transport-only failure and approved one same-source replacement through validated LF-only/base64 command transport. The requested replacement limit was 00:09:15; scheduler accounting reports 00:10:00. Subsequent submissions must use whole-minute limits and verify the scheduler's actual accepted limit. Actual diagnostic GPU consumption remains bounded by 600 seconds across attempts.
+- Replacement pilot `20082`: FAILED exit 1 after 80 seconds at the baseline checkpoint-output comparison. A one-epoch baseline completed and saved; repeated CUDA sparse propagation differed by at most 2.98e-8, failing an inappropriate bitwise forward assertion. Raw failure receipt `<output>/artifacts/pilot-20082/pilot.json` and log remain unchanged. No treatment cell was completed. Total diagnostic allocation consumed: 124 GPU-seconds.
+- Bounded diagnostic repair: keep exact checkpoint-state equality, but compare repeated FP32 CUDA sparse forwards with explicit rtol 1e-5/atol 1e-7 and record maximum absolute difference. Loss/model/config coefficients remain unchanged. A replacement requires independent targeted review, a whole-minute limit of 00:07:00 and verification of that limit in SLURM, so 124 + 420 = 544 seconds is below the original 600-second allowance. No full-training retries are authorized.
+- Full CLI deployment correction: processed data now resides physically inside checkout 012 instead of a symlink outside the repository. All four files (6,520,795 bytes) match 011's relative paths and SHA-256 values; receipt `<output>/data-deployment.json`. This preserves the dataset while satisfying the CLI's repository-containment check.
