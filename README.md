@@ -22,6 +22,8 @@ Training uses RecBole models, data loaders, sampling, training and standard metr
 Use your own datasets, preprocessing and user profiles.
 Add custom model code when a research method requires it.
 See [Training](docs/training.md) for configuration and model extensions.
+See [W&B workflow](docs/wandb-workflow.md) for run naming, filters, repeatable
+panels, baseline comparisons, and selective artifact retention.
 
 ## Review feature extraction
 
