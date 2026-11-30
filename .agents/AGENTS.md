@@ -56,3 +56,4 @@ I value scientific correctness, reproducibility, simplicity, and clear research 
 - Write experiment outputs as defined in `research/experiments/README.md`.
 - Keep the ticket short and readable for the researcher. Put agent working state (progress, decisions, reviews, runs) in `agent.md` beside the ticket.
 - When implementing tracking, launching runs, or reviewing results, read `docs/wandb-conventions.md`.
+- Use W&B Sweeps for every new hyperparameter search. Before launching a search, read `docs/wandb-workflow.md#hyperparameter-searches`; define the validation objective, budget, and concurrency, then run trials through W&B agents. Schedulers allocate resources; W&B selects trial parameters.

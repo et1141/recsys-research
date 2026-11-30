@@ -93,3 +93,29 @@ def test_sdk_workspace_windows_url_normalizes_for_readback():
     assert normalize(r"https://wandb.ai/local-test\recsysup?nw=view-id") == (
         "https://wandb.ai/local-test/recsysup?nw=view-id"
     )
+
+
+@pytest.mark.parametrize(
+    ("sdk_url", "expected"),
+    [
+        (
+            "https://forge.coreweave.com/local-test/recsysup?nw=view-id",
+            "https://wandb.ai/local-test/recsysup/workspace?nw=view-id",
+        ),
+        (
+            "https://wandb.ai/local-test/recsysup/workspace?nw=view-id",
+            "https://wandb.ai/local-test/recsysup/workspace?nw=view-id",
+        ),
+        (
+            r"https://forge.coreweave.com/local-test\recsysup?nw=view-id",
+            "https://wandb.ai/local-test/recsysup/workspace?nw=view-id",
+        ),
+        (
+            "https://tracking.example.com/local-test/recsysup?nw=view-id",
+            "https://tracking.example.com/local-test/recsysup?nw=view-id",
+        ),
+    ],
+)
+def test_browser_workspace_url_preserves_view_query(sdk_url, expected):
+    browser_url = runpy.run_path(str(SCRIPT))["browser_workspace_url"]
+    assert browser_url(sdk_url) == expected

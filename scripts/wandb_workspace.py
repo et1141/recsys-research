@@ -191,6 +191,26 @@ def normalize_workspace_url(url: str) -> str:
     return parts._replace(path=parts.path.replace("\\", "/")).geturl()
 
 
+def browser_workspace_url(url: str) -> str:
+    parts = urlsplit(normalize_workspace_url(url))
+    if parts.netloc not in {"forge.coreweave.com", "wandb.ai"}:
+        return parts.geturl()
+
+    # The SDK omits Forge's /wandb mount. W&B's canonical route redirects
+    # to the mounted workspace and preserves the saved view query.
+    segments = parts.path.strip("/").split("/")
+    if (
+        parts.netloc == "forge.coreweave.com"
+        and len(segments) >= 3
+        and segments[0] == "wandb"
+    ):
+        segments = segments[1:]
+    if len(segments) == 2:
+        segments.append("workspace")
+    path = "/" + "/".join(segments)
+    return parts._replace(scheme="https", netloc="wandb.ai", path=path).geturl()
+
+
 def main() -> None:
     args = parse_args()
     plan = workspace_plan(args)
@@ -207,9 +227,9 @@ def main() -> None:
 
     expected = view_signature(workspace)
     workspace.save()
-    url = normalize_workspace_url(workspace.url)
-    print(url, flush=True)
-    published = type(workspace).from_url(url)
+    sdk_url = normalize_workspace_url(workspace.url)
+    print(browser_workspace_url(sdk_url), flush=True)
+    published = type(workspace).from_url(sdk_url)
     if view_signature(published) != expected:
         raise SystemExit("Saved workspace settings differ from the requested settings.")
 

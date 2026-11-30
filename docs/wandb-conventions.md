@@ -23,7 +23,7 @@ Use lowercase hyphenated variant names. Include a short dataset/protocol discrim
 - `name` is a readable label. Use an independently generated unique run ID; record entity, project, ID, and URL locally.
 - `job_type` describes the process: `train`, `eval`, or `preprocess`. Combined training/evaluation uses `train`. Separate evaluation records the source training run and checkpoint and may append `-eval` to its display name.
 - Config records `experiment_id` (full folder slug), `variant`, `seed`, `attempt`, `dataset_id`, `dataset_version`, split identity, `protocol_id`, `protocol_version`, resolved hyperparameters, `config_hash`, and `run_class` (`official` or `development`).
-- Use a small tag vocabulary: `official`, `dev`, `smoke`, `invalid`, `superseded`. Class tags agree with `run_class`.
+- Use a small tag vocabulary: `official`, `dev`, `smoke`, `invalid`, `superseded`, `imported`. Class tags agree with `run_class`; `imported` records synchronization of historical runs from another machine.
 - Filter methods and variants with structured config fields, not tags. New shared-path runs include `method`, `model_class`, and `tracking_schema_version=1`. Keep method details and resolved hyperparameters in config.
 - Summary field `review_status` is `pending`, `accepted`, or `invalid`. Keep scientific review separate from execution state; a finished run is not automatically valid.
 
