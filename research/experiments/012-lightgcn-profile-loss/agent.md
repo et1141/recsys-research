@@ -3,7 +3,7 @@
 ## Progress
 
 - 2026-11-30: User requested implementation of all five discussed losses, literal coefficients {0.001, 0.01}, a separate branch based on PR #3, and submission to SLURM.
-- Phase: CUDA pilot running; full submission awaits its independent review.
+- Phase: full screening array queued; initial task health verification in progress. Full results and confirmation stage remain outstanding.
 - Branch: `exp/012-lightgcn-profile-loss`; isolated worktree `C:/Users/adria/recsys-research-012`.
 - Base: live PR #3 head `be27594f20b9625185571f355f517d613665eda2`, verified through `git ls-remote origin refs/pull/3/head`. Preserve PR #3 and other worktrees.
 
@@ -41,3 +41,24 @@
 - Replacement pilot `20082`: FAILED exit 1 after 80 seconds at the baseline checkpoint-output comparison. A one-epoch baseline completed and saved; repeated CUDA sparse propagation differed by at most 2.98e-8, failing an inappropriate bitwise forward assertion. Raw failure receipt `<output>/artifacts/pilot-20082/pilot.json` and log remain unchanged. No treatment cell was completed. Total diagnostic allocation consumed: 124 GPU-seconds.
 - Bounded diagnostic repair: keep exact checkpoint-state equality, but compare repeated FP32 CUDA sparse forwards with explicit rtol 1e-5/atol 1e-7 and record maximum absolute difference. Loss/model/config coefficients remain unchanged. A replacement requires independent targeted review, a whole-minute limit of 00:07:00 and verification of that limit in SLURM, so 124 + 420 = 544 seconds is below the original 600-second allowance. No full-training retries are authorized.
 - Full CLI deployment correction: processed data now resides physically inside checkout 012 instead of a symlink outside the repository. All four files (6,520,795 bytes) match 011's relative paths and SHA-256 values; receipt `<output>/data-deployment.json`. This preserves the dataset while satisfying the CLI's repository-containment check.
+- Targeted independent review approved the diagnostic checkpoint repair; Ruff/Pyright passed. Source revision `56ab94324deddba428daabbda0bc56d8e3777aa3` is committed, pushed and deployed clean through a fast-forward. No loss/config/graph changes. Reviewer also verified physical data containment, all frozen data hashes and finite tensors in the retained failed baseline checkpoint.
+- Pilot `20083`: COMPLETED exit 0 in 150 seconds; actual `TimeLimit=00:07:00` verified through `scontrol`/accounting. All eleven cells passed finite CUDA loss/gradient checks, parameter updates, exact checkpoint state restoration and tolerance-based sparse forward checks. Initial penalties had zero direct item gradient; final penalties had nonzero item gradients. Maximum observed forward absolute difference: 1.192e-7; no bitwise forward/rank reproduction claim.
+- Pilot receipt: `<output>/artifacts/pilot-20083/pilot.json`, SHA-256 `2aa3c26f56775f6d7d75eb0939f556b4d8a27537f2ea692b695c8b632e18bd00`; log `<output>/logs/pilot-20083.log`. All metrics were validation-only. Weighted-profile/BPR gradient-norm ratios ranged from about 0.001598 to 4.577 across cells; literal coefficients were not changed. Equal lambda is not equal effective regularization.
+- Total pilot GPU allocation consumed: 44 + 80 + 150 = 274 seconds (4m34s), below the original 600-second allowance.
+- Final independent pilot review approved the full frozen eleven-run screen at source `56ab943`, three hours per task, explicit `--array=0-10%2`. Reviewer programmatically reconciled all pilot native configs with TSV/YAML, graph/data identities, literal coefficients, intended gradient paths, validation-only metrics and checkpoint receipts. No implementation/pilot blockers remained. Full scheduler task count, throttle and actual limits must be verified after acceptance.
+- Full array `20084`: accepted on 2026-11-30 at scheduler time 08:24:23. `scontrol` verified all eleven tasks `0-10%2`, throttle 2, actual time limit 03:00:00, partition student-nvidia, 1 GPU/4 CPUs/24 GiB per task. Runtime source remains the clean reviewed `56ab943` checkout. Logs: `<output>/logs/train-20084-<task>.log`; run manifests/checkpoints/metrics: `<output>/artifacts/<run-id>/`. No automatic full-training retries.
+
+## Reproduction and monitoring
+
+Run from `/Ziob/333490/recsys-research-012`, with PYTHONPATH set to its `src`. The frozen generated plan/configs reside in the output directory, separately from committed source.
+
+```bash
+CODE=/Ziob/333490/recsys-research-012
+EXP=/Ziob/333490/recsys-research/research/experiments/012-lightgcn-profile-loss
+squeue -j 20084
+sacct -j 20084 --format=JobID,State,ExitCode,Elapsed,Timelimit
+PYTHONPATH="$CODE/src" "$CODE/.venv/bin/python" \
+  "$CODE/research/experiments/012-lightgcn-profile-loss/cluster/summary.py" "$EXP"
+```
+
+The summary lists existing run manifests. Reconcile it with all eleven `runs.tsv` rows before reporting completion. Finished execution is not independent scientific acceptance; run `review_status` remains pending until result review.

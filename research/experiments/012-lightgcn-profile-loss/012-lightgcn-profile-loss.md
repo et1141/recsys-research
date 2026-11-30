@@ -1,5 +1,5 @@
 ---
-status: implementing
+status: running
 ---
 
 # 012 — LightGCN profile-loss geometry and placement
