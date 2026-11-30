@@ -16,3 +16,8 @@ Each experiment has its own folder:
 - `artifacts/` — local machine outputs such as checkpoints, predictions, and W&B files. This directory is ignored by Git. Link important artifacts to durable storage in the report.
 
 Create files and subfolders only when needed.
+
+Use the [W&B workflow](../../docs/wandb-workflow.md) to log and compare runs from
+different machines. Local `artifacts/` is working state. Keep a verified durable
+copy of retained checkpoints, costly inputs, and necessary evidence, with exact
+references in the report. W&B metric logging alone does not back up these files.

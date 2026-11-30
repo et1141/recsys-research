@@ -65,7 +65,9 @@ def execute_run(
     attempt = next_attempt(artifacts_dir, config)
     run_id = "".join(secrets.choice(_ID_ALPHABET) for _ in range(8))
     run_name = f"{config.experiment_number}-{config.variant}-s{config.seed}-a{attempt}"
+    method = _method(config.model.name)
     manifest: dict[str, Any] = {
+        "method": method,
         "run_id": run_id,
         "run_name": run_name,
         "run_class": mode,
@@ -106,6 +108,7 @@ def execute_run(
             tags=["dev"],
             config={
                 **resolved,
+                "method": method,
                 "config_hash": digest,
                 "run_class": mode,
                 "attempt": attempt,
@@ -113,6 +116,7 @@ def execute_run(
             dir=run_dir,
             mode=wandb_mode,
         )
+        tracker.summary["review_status"] = "pending"
         manifest["wandb"] = _tracking_record(tracker, wandb_mode)
         _write_json(run_dir / "run.json", manifest)
 
@@ -120,7 +124,7 @@ def execute_run(
         _write_json(run_dir / "metrics.json", metrics)
         manifest["checkpoint"] = "best.pt"
         tracker.log(metrics)
-        tracker.summary["review_status"] = "pending"
+        tracker.summary.update(metrics)
         manifest["status"] = "finished"
         exit_code = 0
     except KeyboardInterrupt:
@@ -138,6 +142,16 @@ def execute_run(
         manifest["exit_code"] = exit_code
         _write_json(run_dir / "run.json", manifest)
     return run_dir
+
+
+def _method(model_class: str) -> str:
+    """Keep baseline and profile extensions in the same filterable family."""
+    return {
+        "BPR": "mf",
+        "ProfileBPR": "mf",
+        "LightGCN": "lightgcn",
+        "ProfileLightGCN": "lightgcn",
+    }.get(model_class, model_class.lower())
 
 
 def next_attempt(artifacts_dir: Path, config: RunConfig) -> int:
