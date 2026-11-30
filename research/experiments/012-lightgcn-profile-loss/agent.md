@@ -3,7 +3,7 @@
 ## Progress
 
 - 2026-11-30: User requested implementation of all five discussed losses, literal coefficients {0.001, 0.01}, a separate branch based on PR #3, and submission to SLURM.
-- Phase: full screening array queued; initial task health verification in progress. Full results and confirmation stage remain outstanding.
+- Phase: full screening array running; initial task health verified and monitoring handed back to the researcher. Full results and confirmation stage remain outstanding.
 - Branch: `exp/012-lightgcn-profile-loss`; isolated worktree `C:/Users/adria/recsys-research-012`.
 - Base: live PR #3 head `be27594f20b9625185571f355f517d613665eda2`, verified through `git ls-remote origin refs/pull/3/head`. Preserve PR #3 and other worktrees.
 
@@ -47,6 +47,7 @@
 - Total pilot GPU allocation consumed: 44 + 80 + 150 = 274 seconds (4m34s), below the original 600-second allowance.
 - Final independent pilot review approved the full frozen eleven-run screen at source `56ab943`, three hours per task, explicit `--array=0-10%2`. Reviewer programmatically reconciled all pilot native configs with TSV/YAML, graph/data identities, literal coefficients, intended gradient paths, validation-only metrics and checkpoint receipts. No implementation/pilot blockers remained. Full scheduler task count, throttle and actual limits must be verified after acceptance.
 - Full array `20084`: accepted on 2026-11-30 at scheduler time 08:24:23. `scontrol` verified all eleven tasks `0-10%2`, throttle 2, actual time limit 03:00:00, partition student-nvidia, 1 GPU/4 CPUs/24 GiB per task. Runtime source remains the clean reviewed `56ab943` checkout. Logs: `<output>/logs/train-20084-<task>.log`; run manifests/checkpoints/metrics: `<output>/artifacts/<run-id>/`. No automatic full-training retries.
+- Initial health handoff: tasks 0 and 1 running, nine pending `JobArrayTaskLimit`; both completed epoch 0 with finite training losses and saved `best.pt`. Baseline run `pqesynzz`, mean-final lambda 0.001 run `uwqszwpb`. Both manifests verify clean `56ab943`, 012 CWD/source, seed 0, 300 epochs, `evaluate_test=false`, offline W&B and pending scientific review. Data hashes match the copied inputs; treatment graph identity matches `a899460...`. Active agent supervision ended after this check; SLURM limits remain in force. No completion/result claim or automatic retry.
 
 ## Reproduction and monitoring
 
