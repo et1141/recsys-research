@@ -1,4 +1,4 @@
-# SASRec ? audit draft for the supervisor report
+# SASRec - audit draft for the supervisor report
 
 Draft for researcher approval. Do not copy this section into `research/update_2.md` without approval.
 
@@ -10,17 +10,17 @@ We compared plain SASRec with two regularizers on Amazon Musical Instruments: co
 
 Means and sample standard deviations are across three training seeds. Percentage changes are ratios of means relative to plain SASRec, not percentage-point changes.
 
-| Variant | TEST NDCG@10 mean ? sample SD | Change from plain | TEST Recall@10 mean |
+| Variant | TEST NDCG@10 mean +/- sample SD | Change from plain | TEST Recall@10 mean |
 | --- | ---: | ---: | ---: |
-| Plain SASRec | 0.01981918 ? 0.00090214 | reference | 0.03937425 |
-| Query consistency, real profiles | 0.02384805 ? 0.00068042 | +20.3% | 0.04643548 |
-| Query consistency, shuffled profiles | 0.02348419 ? 0.00040518 | +18.5% | 0.04536059 |
-| Target-margin consistency, real profiles | 0.02176604 ? 0.00100005 | +9.8% | 0.04412032 |
-| Target-margin consistency, shuffled profiles | 0.01868530 ? 0.00125450 | -5.7% | 0.03793554 |
+| Plain SASRec | 0.01981918 +/- 0.00090214 | reference | 0.03937425 |
+| Query consistency, real profiles | 0.02384805 +/- 0.00068042 | +20.3% | 0.04643548 |
+| Query consistency, shuffled profiles | 0.02348419 +/- 0.00040518 | +18.5% | 0.04536059 |
+| Target-margin consistency, real profiles | 0.02176604 +/- 0.00100005 | +9.8% | 0.04412032 |
+| Target-margin consistency, shuffled profiles | 0.01868530 +/- 0.00125450 | -5.7% | 0.03793554 |
 
 The additional NDCG@10 gain from real versus shuffled profiles is 1.55% for query consistency and 16.49% for target-margin consistency. Both real-profile treatments beat their same-seed plain baseline and shuffled control in all three seeds. For query consistency, much of the observed benefit can therefore arise from regularization that survives random profile assignment; the specific contribution of the text-neighbour graph is small in this test. For target-margin consistency, the real/shuffled comparison is more favourable to the intended neighbour assignment. Three seeds do not establish statistical significance or a general causal explanation. Only one fixed profile permutation was tested; training seeds do not estimate variability across graph shuffles.
 
-All 15 fresh fits and 15 TEST evaluations completed. The maximum training budget was 150 epochs, with native RecBole patience 8; actual fits stopped after 16?81 epochs. None reached the epoch or time cap. Validation NDCG@10 selected each best checkpoint. All 15 checkpoint hashes were frozen before the new TEST stage. There are no omitted or retried seeds.
+All 15 fresh fits and 15 TEST evaluations completed. The maximum training budget was 150 epochs, with native RecBole patience 8; actual fits stopped after 16-81 epochs. None reached the epoch or time cap. Validation NDCG@10 selected each best checkpoint. All 15 checkpoint hashes were frozen before the new TEST stage. There are no omitted or retried seeds.
 
 These are development comparisons with W&B disabled. The earlier quick TEST scores had already been inspected, so this extension is not a pristine confirmatory test. The protocol is retrospective and transductive: coarse timestamp ties use deterministic ordering, and full TRAIN profiles/neighbour contexts can postdate individual TRAIN targets. The two penalty values have different scales, so equal numerical lambda values do not imply equal intervention strength.
 

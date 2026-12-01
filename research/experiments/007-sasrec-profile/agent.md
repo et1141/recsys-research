@@ -311,9 +311,9 @@ The short human report is report.md; full-precision values are in results.csv.
 No additional experiments or resource allocations were started. The quick
 scope is done. A later extension needs a separate user request.
 
-## Overnight amendment ? 2026-12-01
+## Overnight amendment - 2026-12-01
 
-Authority: the researcher requested fresh full overnight training, 2?3 seeds,
+Authority: the researcher requested fresh full overnight training, 2-3 seeds,
 LightGCN-style shuffle, Slurm submission, a new PR, and a separate Markdown
 SASRec audit draft before any integration into the supervisor report.
 `research/update_2.md` must remain byte-identical.
@@ -372,7 +372,7 @@ SHA256 before launch is
 `703fafc9cb38d3fb3b7f3b58cdfb759635d652c6bf78cb3730caa647d5258c75`.
 
 Launch confirmed at 2026-12-01 00:24:43 UTC. Detached supervisor PID 3018732,
-timeout PID 3018740, owned fit array 20146 (indices 0?14, concurrency cap 4).
+timeout PID 3018740, owned fit array 20146 (indices 0-14, concurrency cap 4).
 Initial placement: tasks 0/1 on opus2; remaining tasks queue for resources.
 The 12-hour elapsed guard gives an effective hard stop at 12:24:43 UTC; TERM is
 issued at 12:24:13 UTC to reserve cleanup before that stop. Launch command,
@@ -388,7 +388,7 @@ its unfinished arrays, retains outputs and writes an incomplete audit.
 
 Runtime gate passed at 00:27:39 UTC: plain completed four finite epochs and query
 two finite epochs on distinct physical RTX 3080 GPUs. Both RecBole masks stayed
-unchanged (0?0 and 1?1). The other 13 fits remained queued. Exact UUIDs,
+unchanged (0->0 and 1->1). The other 13 fits remained queued. Exact UUIDs,
 process IDs, all 15 run/config IDs, and epoch observations are in `launch.json`.
 No failed attempt or automatic retry has occurred in this extension.
 
@@ -399,11 +399,11 @@ must inspect all intended runs, frozen checkpoints, prediction exports and the
 generated audit. The local transfer also makes one final attempt after wake if
 sleep passes its 13:00 UTC polling deadline.
 
-## Result collection diagnosis ? 2026-12-01 07:25 UTC
+## Result collection diagnosis - 2026-12-01 07:25 UTC
 
 No jobs remain. Slurm arrays 20146 (fit) and 20164 (evaluation) report all 15
 tasks completed with exit 0. Every checkpoint, ranking export and evaluation
-task record is now present. All fits stopped early after 16?81 epochs.
+task record is now present. All fits stopped early after 16-81 epochs.
 
 The controller failed at 03:04:03 UTC because the last evaluation task record
 was not visible on its login-host filesystem view. The record now shows a
@@ -419,7 +419,7 @@ and a separate one-shot finalizer. A fresh independent result reviewer checks
 all fifteen fixed arms, manifest/freeze lineage, split labels/history masks,
 metric recomputation, seed aggregation and recovery outputs before acceptance.
 
-## Overnight completion ? 2026-12-01
+## Overnight completion - 2026-12-01
 
 The reviewed one-shot CPU-only finalizer completed at 07:35 UTC. Its new
 `recovered-operation.json` is finished/exit 0 with arrays 20146/20164 completed;
@@ -442,13 +442,13 @@ Both reviews accepted their scope with no blockers. Reviewer independently ran
 ranking rows against independent split labels, catalogue and history masks.
 Maximum metric discrepancy: 4.971e-13. Checkpoint sidecars and selection maxima
 were verified. All fits preceded the 02:58:39 UTC freeze and all TEST calls
-followed it. All fits stopped through native patience (16?81 epochs; best 7?72),
+followed it. All fits stopped through native patience (16-81 epochs; best 7-72),
 not epoch/time caps. No global-convergence claim is made.
 
-Accepted mean NDCG@10 ? sample SD: plain 0.01981918 ? 0.00090214; query real
-0.02384805 ? 0.00068042; query shuffled 0.02348419 ? 0.00040518; target real
-0.02176604 ? 0.00100005; target shuffled 0.01868530 ? 0.00125450. Query
-real-minus-shuffle is +0.000363867 ? 0.000376036; target is +0.003080748 ?
+Accepted mean NDCG@10 +/- sample SD: plain 0.01981918 +/- 0.00090214; query real
+0.02384805 +/- 0.00068042; query shuffled 0.02348419 +/- 0.00040518; target real
+0.02176604 +/- 0.00100005; target shuffled 0.01868530 +/- 0.00125450. Query
+real-minus-shuffle is +0.000363867 +/- 0.000376036; target is +0.003080748 +/-
 0.002149324, each positive in all three seeds. Claims remain limited to fixed
 weights, three training seeds and one shuffle realization, development class,
 prior TEST exposure and retrospective coarse-time boundaries.
