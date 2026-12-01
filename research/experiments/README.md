@@ -8,6 +8,8 @@ Each experiment has its own folder:
 - [004 — Clustering](004-pemf-cd-clustering/004-pemf-cd-clustering.md)
 - [005 — Model and cluster analysis](005-pemf-cd-model-and-cluster-analysis/005-pemf-cd-model-and-cluster-analysis.md)
 
+- [007 ? SASRec with text-profile neighbours](007-sasrec-profile/007-sasrec-profile.md)
+
 ## Files in an experiment folder
 
 - `<NNN-slug>.md` — the ticket, written for the researcher: status, TL;DR, question, steps, compared variants, optional controls, done criteria, and references. Keep it short. Do not add agent bookkeeping, such as compute details, review records, run IDs, or reference-code issues.
