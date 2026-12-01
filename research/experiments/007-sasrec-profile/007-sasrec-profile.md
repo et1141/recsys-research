@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 ---
 
 # 007 — SASRec profile regularization
@@ -7,7 +7,7 @@ status: running
 TL;DR: Extend the completed quick screen with full-budget training, three seeds,
 and shuffled-profile controls for both sequence regularizers.
 
-Result: the first comparison is complete. Query consistency improved test
+First-comparison result: the first comparison is complete. Query consistency improved test
 NDCG@10 by 25.2%; shared-pair margin consistency improved it by 10.2%.
 Independent review accepted the results as preliminary development evidence.
 See [report.md](report.md). The researcher authorized the overnight extension
@@ -80,3 +80,16 @@ Write only the SASRec audit draft to a separate `research/update_2_sasrec_audit.
 for researcher approval. Do not edit `research/update_2.md` or other report sections.
 The extension is done after all planned fits/evaluations and independent result
 review; a partial allocation must be reported as incomplete.
+
+## Overnight result
+
+All fifteen fits and evaluations completed and passed independent development
+result review. Mean NDCG@10: plain 0.019819; query real 0.023848 (+20.3%),
+query shuffled 0.023484 (+18.5%); target real 0.021766 (+9.8%), target shuffled
+0.018685 (-5.7%). No run reached the 150-epoch cap.
+
+Query consistency gives the highest mean score, but most of its gain survives
+profile shuffle. Target-margin consistency has the larger real-minus-shuffle
+difference. These three-seed development results do not establish significance.
+See the [separate supervisor audit draft](../../../update_2_sasrec_audit.md).
+The supervisor report remains unchanged.

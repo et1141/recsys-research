@@ -1,6 +1,7 @@
 # Experiment record
 
-Phase: the user-authorized overnight extension is running in Slurm. The first comparison
+Phase: complete. All fifteen overnight fits/evaluations and the separately
+recovered collection outputs passed independent development result review. The first comparison
 remains complete and independently reviewed. Static/residual variants and lambda
 search remain out of scope. See the dated overnight amendment below.
 
@@ -397,3 +398,64 @@ completion or scientific acceptance of new results. Final independent review
 must inspect all intended runs, frozen checkpoints, prediction exports and the
 generated audit. The local transfer also makes one final attempt after wake if
 sleep passes its 13:00 UTC polling deadline.
+
+## Result collection diagnosis ? 2026-12-01 07:25 UTC
+
+No jobs remain. Slurm arrays 20146 (fit) and 20164 (evaluation) report all 15
+tasks completed with exit 0. Every checkpoint, ranking export and evaluation
+task record is now present. All fits stopped early after 16?81 epochs.
+
+The controller failed at 03:04:03 UTC because the last evaluation task record
+was not visible on its login-host filesystem view. The record now shows a
+successful end at 03:03:50 UTC. This is consistent with shared-filesystem
+visibility delay; no numerical or GPU failure is observed. Original failed
+operation, supervisor state, logs and incomplete audit are retained unchanged.
+The ordinary local transfer copied that incomplete audit as designed.
+
+Bounded recovery uses CPU-only validation of retained outputs; no training or
+evaluation is rerun, no checkpoint/config/metric is changed, and no new GPU
+budget is allocated. Implementer owns the missing-record polling regression
+and a separate one-shot finalizer. A fresh independent result reviewer checks
+all fifteen fixed arms, manifest/freeze lineage, split labels/history masks,
+metric recomputation, seed aggregation and recovery outputs before acceptance.
+
+## Overnight completion ? 2026-12-01
+
+The reviewed one-shot CPU-only finalizer completed at 07:35 UTC. Its new
+`recovered-operation.json` is finished/exit 0 with arrays 20146/20164 completed;
+`recovered-results.json` and `recovered-audit.md` contain all fifteen fixed runs.
+All 161 retained original-file hashes stayed unchanged. The original controller
+and supervisor still correctly record their collection failure; do not rewrite
+those historical records or reuse their attempt IDs. No training/evaluation
+was rerun. Original run metadata also stays unchanged; final acceptance is
+recorded separately in `independent-results-review.json`.
+
+Recovery source commit: `48a6538`. Controller/audit/finalizer LF hashes are
+`b3e1b2683860a0ffd6798bef1e8e3f1caf8e684187b27f393400e066d9bef254`,
+`1562aadafa6c0c8db106b1c9634e0d2117a12e474c3da3571bea96d1d1d3917b`,
+`ab5644bcd9e059e53c5cfbda199fa57204f731513aa35c0bd6ed2e093b56ea88`.
+Recovery review SHA256: `4769b9bcdeb97044de362708d59d3e118048dd2536e2522c5cc6e05596417fb8`.
+Independent final result review SHA256:
+`65a578ed4a310ae3ee297073930e81fd43ed73fc6c8b54d398f0ffc38e48ba86`.
+Both reviews accepted their scope with no blockers. Reviewer independently ran
+65 recovery/controller tests and reconstructed all 180 metrics from 302,355
+ranking rows against independent split labels, catalogue and history masks.
+Maximum metric discrepancy: 4.971e-13. Checkpoint sidecars and selection maxima
+were verified. All fits preceded the 02:58:39 UTC freeze and all TEST calls
+followed it. All fits stopped through native patience (16?81 epochs; best 7?72),
+not epoch/time caps. No global-convergence claim is made.
+
+Accepted mean NDCG@10 ? sample SD: plain 0.01981918 ? 0.00090214; query real
+0.02384805 ? 0.00068042; query shuffled 0.02348419 ? 0.00040518; target real
+0.02176604 ? 0.00100005; target shuffled 0.01868530 ? 0.00125450. Query
+real-minus-shuffle is +0.000363867 ? 0.000376036; target is +0.003080748 ?
+0.002149324, each positive in all three seeds. Claims remain limited to fixed
+weights, three training seeds and one shuffle realization, development class,
+prior TEST exposure and retrospective coarse-time boundaries.
+
+The incomplete local audit was preserved in primary ignored artifacts as
+`audit-incomplete-before-recovery.md`. The separate human-readable draft
+`research/update_2_sasrec_audit.md` now contains accepted summaries, per-seed
+values, interpretation, limits and recovery evidence. It is also included in
+PR #6. It is not approval to edit the supervisor report: `research/update_2.md`
+remains byte-identical to the pre-launch SHA256 recorded above.
