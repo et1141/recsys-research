@@ -1,6 +1,6 @@
 # Experiment record
 
-Phase: preparing the user-authorized overnight extension. The first comparison
+Phase: the user-authorized overnight extension is running in Slurm. The first comparison
 remains complete and independently reviewed. Static/residual variants and lambda
 search remain out of scope. See the dated overnight amendment below.
 
@@ -343,3 +343,57 @@ Independent protocol review found no scientific blocker for this bounded
 development extension; exact implementation/deadline review is pending.
 Output: generated separate `audit.md`, then bounded local synchronization to
 `research/update_2_sasrec_audit.md`; never write the supervisor report.
+
+Independent overnight launch review accepted the exact bounded development
+protocol, with no blockers. Reviewer executed 56 controller/audit tests and 42
+native objective/adapter/GPU/training tests. It independently reconstructed
+profile shuffle and sampled graph rows, checked every native source hash, and
+recomputed the previous 60,471 exported prediction rows against independent
+split labels/history masks. New final results are not yet accepted.
+
+Review artifact: `overnight-launch-review.json`, SHA256
+`459f7dcd3623b82e93e46923040fa9ce21aa4ee27029d878759d498c56b62e49`.
+Controller SHA256: `aff79a41c690addbb2414169504a65a08c9a39c8562a2b72f7d8bc745ecd7f09`.
+Audit SHA256: `9296e352d8b3c196313361a3aa0ae6062355b0f241b2382f4fde3401d8da731f`.
+Supervisor SHA256: `66d9d4339765f28b52c251c5423ef2acc68d788c25821c622c4f019c181c54c4`.
+The controller/audit bytes match source commit `c656a7f`; native worker source
+remains the separately preserved earlier snapshot. Git pre-commit Ruff format
+and check passed. Hard stop: 2026-12-01 12:30 UTC, additionally capped to 12
+elapsed hours from launch, with the supervisor reserving 30 seconds for cleanup.
+
+PR: https://github.com/et1141/recsys-research/pull/6 (draft pending results).
+A hidden local PowerShell transfer polls only the new remote audit and writes
+`research/update_2_sasrec_audit.md` in the primary workspace until 13:00 UTC.
+It records transfer state under primary experiment artifacts. This transfer
+requires the workstation to remain awake and connected; remote computation
+and its generated audit do not depend on the workstation. The supervisor report
+SHA256 before launch is
+`703fafc9cb38d3fb3b7f3b58cdfb759635d652c6bf78cb3730caa647d5258c75`.
+
+Launch confirmed at 2026-12-01 00:24:43 UTC. Detached supervisor PID 3018732,
+timeout PID 3018740, owned fit array 20146 (indices 0?14, concurrency cap 4).
+Initial placement: tasks 0/1 on opus2; remaining tasks queue for resources.
+The 12-hour elapsed guard gives an effective hard stop at 12:24:43 UTC; TERM is
+issued at 12:24:13 UTC to reserve cleanup before that stop. Launch command,
+source/review hashes, environment and process IDs are in `launch.json` and
+`supervisor-status.json` under the new remote artifact root.
+
+Do not launch duplicates or resume these development attempts. Inspect
+`parallel-operation.json`, `supervisor-status.json`, `controller.log` and the
+owned Slurm arrays before taking further action. Controller owns job signals.
+It will wait for all healthy fits, freeze all 15 checkpoints, run all held-out
+evaluations, validate them and generate `audit.md`. On failure it cancels only
+its unfinished arrays, retains outputs and writes an incomplete audit.
+
+Runtime gate passed at 00:27:39 UTC: plain completed four finite epochs and query
+two finite epochs on distinct physical RTX 3080 GPUs. Both RecBole masks stayed
+unchanged (0?0 and 1?1). The other 13 fits remained queued. Exact UUIDs,
+process IDs, all 15 run/config IDs, and epoch observations are in `launch.json`.
+No failed attempt or automatic retry has occurred in this extension.
+
+Live agent monitoring ended after this verified gate; sole child-job signals
+belong to the detached controller. This is a monitored launch handoff, not
+completion or scientific acceptance of new results. Final independent review
+must inspect all intended runs, frozen checkpoints, prediction exports and the
+generated audit. The local transfer also makes one final attempt after wake if
+sleep passes its 13:00 UTC polling deadline.

@@ -16,7 +16,7 @@ $reportHash = if (Test-Path -LiteralPath $reportPath) { (Get-FileHash -LiteralPa
 $syncState = @{ status = 'polling'; started_utc = [datetime]::UtcNow.ToString('o'); remote_root = $RemoteRoot; audit_path = $AuditPath; report_sha256 = $reportHash }
 
 try {
-    while ([datetime]::UtcNow -lt $DeadlineUtc.ToUniversalTime()) {
+    while ($true) {
         $ErrorActionPreference = 'Continue'
         & scp -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=2 "opus:${RemoteRoot}/audit.md" $temporaryPath 2>> $logPath
         $downloadExitCode = $LASTEXITCODE
@@ -37,6 +37,8 @@ try {
         }
         $syncState.last_poll_utc = [datetime]::UtcNow.ToString('o')
         $syncState | ConvertTo-Json | Set-Content -LiteralPath $statePath -Encoding UTF8
+        # Attempt one final transfer after wake, even if sleep passed the deadline.
+        if ([datetime]::UtcNow -ge $DeadlineUtc.ToUniversalTime()) { break }
         Start-Sleep -Seconds 45
     }
     if ($syncState.status -eq 'polling') { $syncState.status = 'deadline-without-audit' }
