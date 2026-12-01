@@ -135,7 +135,7 @@ def load_cohort(root, state):
     return labels, masks, catalog
 
 
-def verify_lineage(root, state, frozen):
+def verify_lineage(root, state, frozen, *, recovery=False):
     if state["protocol"] != "sasrec007-overnight-v1":
         raise ValueError("wrong audit protocol")
     native = root / "source-manifest.json"
@@ -148,7 +148,39 @@ def verify_lineage(root, state, frozen):
             or sha256(path) != checksum
         ):
             raise ValueError("native source changed")
-    controller_hash = sha256(Path(__file__).with_name("sasrec_parallel.py"))
+    code_root = root / "controller/scripts" if recovery else Path(__file__).parent
+    controller_hash = sha256(code_root / "sasrec_parallel.py")
+    audit_hash = sha256(code_root / "sasrec_audit.py")
+    if recovery:
+        origin = root / "parallel-operation.json"
+        lineage = state["recovery"]
+        if (
+            sha256(origin) != lineage["original_operation_sha256"]
+            or read(origin).get("status") != "failed"
+            or lineage["audit_sha256"] != sha256(__file__)
+        ):
+            raise ValueError(
+                "recovery is not bound to retained failed operation and audit"
+            )
+        expected_state = read(origin)
+        expected_state.update(
+            status="finished",
+            exit_code=0,
+            completed_arrays=list(expected_state["owned_arrays"]),
+        )
+        if {k: v for k, v in state.items() if k != "recovery"} != expected_state:
+            raise ValueError("recovery changed original operation provenance")
+        recovery_review = read(lineage["review_path"])
+        if (
+            sha256(lineage["review_path"]) != lineage["review_sha256"]
+            or recovery_review.get("accepted") is not True
+            or recovery_review.get("approved_protocol")
+            != "sasrec007-readonly-finalize-v1"
+            or recovery_review.get("audit_sha256") != sha256(__file__)
+            or recovery_review.get("original_operation_sha256") != sha256(origin)
+            or recovery_review.get("blocking_findings") != []
+        ):
+            raise ValueError("recovery audit is not independently reviewed")
     if state["controller_sha256"] != controller_hash:
         raise ValueError("controller changed")
     selection = root / "parallel-selection.json"
@@ -195,7 +227,7 @@ def verify_lineage(root, state, frozen):
             "accepted": True,
             "approved_protocol": state["protocol"],
             "controller_sha256": controller_hash,
-            "audit_sha256": sha256(__file__),
+            "audit_sha256": audit_hash,
             "native_source_manifest_sha256": sha256(native),
             "max_concurrent_gpus": 4,
             "epochs": 150,
@@ -223,9 +255,9 @@ def verify_lineage(root, state, frozen):
     return manifests
 
 
-def write_audit(root, output, state=None):
+def write_audit(root, output, state=None, *, recovery=False):
     root, output = Path(root).resolve(), Path(output).resolve()
-    if output != root / "audit.md":
+    if output != root / ("recovered-audit.md" if recovery else "audit.md"):
         raise ValueError("audit output must be the explicit artifact-root audit.md")
     state = state or read(root / "parallel-operation.json")
     lines = [
@@ -240,6 +272,15 @@ def write_audit(root, output, state=None):
         ),
         "",
     ]
+    if recovery:
+        lines += [
+            "Recovery validates retained completed fits and TEST exports after a controller "
+            "file-visibility failure. No training or evaluation was rerun. The original "
+            "failed operation and audit remain unchanged. Original operation SHA256: "
+            + state["recovery"]["original_operation_sha256"]
+            + ".",
+            "",
+        ]
     problems, rows = [], []
     freeze_path = root / "parallel-frozen-selection.json"
     freeze = read(freeze_path) if freeze_path.exists() else {}
@@ -248,7 +289,7 @@ def write_audit(root, output, state=None):
     if state.get("status") == "finished":
         try:
             cohort = load_cohort(root, state)
-            manifests = verify_lineage(root, state, freeze)
+            manifests = verify_lineage(root, state, freeze, recovery=recovery)
         except (OSError, ValueError, KeyError, TypeError) as error:
             problems.append(
                 f"Audit provenance/cohort check: {type(error).__name__}: {error}"

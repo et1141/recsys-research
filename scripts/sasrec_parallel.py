@@ -460,7 +460,11 @@ def wait_array(job_id, path, deadline, poll_seconds=20):
         remaining(deadline)
         for row in manifest["rows"]:
             record_path = task_record_path(manifest, row)
-            if record_path.exists() and read(record_path).get("status") == "failed":
+            try:
+                status = read(record_path)
+            except FileNotFoundError:
+                continue
+            if status.get("status") == "failed":
                 raise RuntimeError(f"owned worker failed: {row['run_id']}")
         response = command(
             [
@@ -476,30 +480,48 @@ def wait_array(job_id, path, deadline, poll_seconds=20):
         )
         if accounting(response, job_id, len(manifest["rows"])):
             records = []
+            pending = False
             for row in manifest["rows"]:
-                status = read(task_record_path(manifest, row))
+                try:
+                    status = read(task_record_path(manifest, row))
+                except FileNotFoundError:
+                    # Accounting and NFS metadata have independent visibility.
+                    pending = True
+                    continue
                 if (
-                    status.get("status") != "finished"
-                    or status.get("exit_code") != 0
-                    or status.get("manifest_sha256") != digest(path)
+                    status.get("manifest_sha256") != digest(path)
                     or status.get("config_sha256") != row["config_sha256"]
+                    or status.get("status") == "failed"
+                    or (
+                        status.get("status") == "finished"
+                        and status.get("exit_code") != 0
+                    )
                 ):
                     raise ValueError(
                         "terminal array lacks a successful bound worker record"
                     )
-                config = read(row["config_path"])
-                if manifest["phase"] == "fit":
-                    records.append(
-                        validate_fit(Path(manifest["artifact_root"]), config)
-                    )
-                else:
-                    metrics = read(
-                        Path(row["config_path"]).parent / "test-metrics.json"
-                    )
-                    if not finite_metrics(metrics, "test/"):
-                        raise ValueError("invalid TEST metrics")
-                    records.append({**config, "metrics": metrics})
-            return records
+                if status.get("status") == "running":
+                    pending = True
+                    continue
+                if status.get("status") != "finished":
+                    raise ValueError("invalid worker status")
+                try:
+                    config = read(row["config_path"])
+                    if manifest["phase"] == "fit":
+                        records.append(
+                            validate_fit(Path(manifest["artifact_root"]), config)
+                        )
+                    else:
+                        metrics = read(
+                            Path(row["config_path"]).parent / "test-metrics.json"
+                        )
+                        if not finite_metrics(metrics, "test/"):
+                            raise ValueError("invalid TEST metrics")
+                        records.append({**config, "metrics": metrics})
+                except FileNotFoundError:
+                    pending = True
+            if not pending:
+                return records
         time.sleep(min(poll_seconds, remaining(deadline)))
 
 

@@ -936,3 +936,207 @@ def test_audit_reads_independent_manifest_hashed_split(tmp_path, monkeypatch):
     (split / "test.inter").write_text("changed")
     with pytest.raises(ValueError, match="split file changed"):
         audit.load_cohort(root, state)
+
+
+@pytest.mark.parametrize("delayed", ["missing", "running", "metrics"])
+def test_completed_accounting_waits_for_delayed_files(prepared, monkeypatch, delayed):
+    root, args, clock = prepared
+    quick_args(args)
+    scheduler = FakeScheduler(monkeypatch, root)
+    original_command = scheduler.command
+    pending = {}
+    polls = []
+
+    def command(argv, deadline):
+        result = original_command(argv, deadline)
+        if argv[0] == "sbatch" and scheduler.submissions[-1][2]["phase"] == "eval":
+            manifest = scheduler.submissions[-1][2]
+            row = manifest["rows"][-1]
+            path = parallel.task_record_path(manifest, row)
+            if delayed == "metrics":
+                path = Path(row["config_path"]).parent / "test-metrics.json"
+            pending["path"], pending["value"] = path, path.read_text()
+            if delayed == "running":
+                status = json.loads(pending["value"])
+                status.update(status="running", exit_code=None)
+                parallel.save(path, status)
+            else:
+                path.unlink()
+        if argv[0] == "sacct" and pending:
+            polls.append(True)
+            if len(polls) == 2:
+                pending["path"].write_text(pending["value"])
+        return result
+
+    monkeypatch.setattr(parallel, "command", command)
+    parallel.controller(args)
+    assert len(polls) == 2
+    assert parallel.read(root / "parallel-operation.json")["status"] == "finished"
+    assert clock[0] == 1020
+    assert scheduler.cancelled == []
+
+
+def test_completed_accounting_still_rejects_bad_record_hash(prepared, monkeypatch):
+    root, args, _ = prepared
+    quick_args(args)
+    scheduler = FakeScheduler(monkeypatch, root)
+    original_command = scheduler.command
+
+    def command(argv, deadline):
+        result = original_command(argv, deadline)
+        if argv[0] == "sbatch":
+            manifest = scheduler.submissions[-1][2]
+            path = parallel.task_record_path(manifest, manifest["rows"][0])
+            status = parallel.read(path)
+            status["manifest_sha256"] = "wrong"
+            parallel.save(path, status)
+        return result
+
+    monkeypatch.setattr(parallel, "command", command)
+    with pytest.raises(ValueError, match="bound worker record"):
+        parallel.controller(args)
+
+
+def finalizer_fixture(prepared, monkeypatch):
+    import shutil
+    from datetime import UTC, datetime
+
+    root, args, clock = prepared
+    overnight_args(args)
+    monkeypatch.setattr(
+        parallel, "timestamp", lambda: datetime.fromtimestamp(clock[0], UTC).isoformat()
+    )
+    audit = parallel.audit_module()
+    cohort = ({"u": "b"}, {"u": set()}, {"a", "b", *[f"i{i}" for i in range(18)]})
+    monkeypatch.setattr(audit, "load_cohort", lambda *_: cohort)
+    monkeypatch.setattr(parallel, "audit_module", lambda: audit)
+    FakeScheduler(monkeypatch, root)
+    parallel.controller(args)
+    original = parallel.read(root / "parallel-operation.json")
+    original.update(
+        status="failed",
+        exit_code=1,
+        completed_arrays=["8000"],
+        error="FileNotFoundError: task-eval.json",
+    )
+    parallel.save(root / "parallel-operation.json", original)
+    original_code = root / "controller/scripts"
+    original_code.mkdir(parents=True)
+    for name in ("sasrec_parallel.py", "sasrec_audit.py"):
+        shutil.copy(Path(parallel.__file__).with_name(name), original_code / name)
+    frozen = parallel.read(root / "parallel-frozen-selection.json")
+    for fit in frozen["runs"]:
+        directory = root / "runs" / fit["run_id"]
+        (directory / "best.identity.json").write_text("{}")
+        for phase in ("fit", "eval"):
+            path = directory / f"task-{phase}.json"
+            task = parallel.read(path)
+            task.update(
+                started_at=parallel.timestamp(),
+                ended_at=parallel.timestamp(),
+                controller_sha256=original["controller_sha256"],
+                native_source_manifest_sha256=original["native_source_manifest_sha256"],
+            )
+            parallel.save(path, task)
+    spec = importlib.util.spec_from_file_location(
+        "sasrec_finalize", Path(parallel.__file__).with_name("sasrec_finalize.py")
+    )
+    finalizer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(finalizer)
+    monkeypatch.setattr(
+        finalizer,
+        "load_module",
+        lambda path, name: parallel if "original" in name else audit,
+    )
+    review = root / "recovery-review.json"
+    parallel.save(
+        review,
+        {
+            "accepted": True,
+            "approved_protocol": finalizer.PROTOCOL,
+            "original_operation_sha256": parallel.digest(
+                root / "parallel-operation.json"
+            ),
+            "original_controller_sha256": original["controller_sha256"],
+            "finalizer_sha256": parallel.digest(finalizer.__file__),
+            "controller_sha256": parallel.digest(parallel.__file__),
+            "audit_sha256": parallel.digest(audit.__file__),
+            "blocking_findings": [],
+        },
+    )
+
+    def accounting(argv, **kwargs):
+        assert argv[0] == "sacct"
+        job = argv[argv.index("--jobs") + 1]
+        return SimpleNamespace(
+            stdout="".join(f"{job}_{i}|COMPLETED|0:0\n" for i in range(15)),
+            returncode=0,
+        )
+
+    monkeypatch.setattr(finalizer.subprocess, "run", accounting)
+    return root, finalizer, review
+
+
+def test_readonly_finalizer_retains_originals_and_rejects_second_attempt(
+    prepared, monkeypatch
+):
+    root, finalizer, review = finalizer_fixture(prepared, monkeypatch)
+    original = (root / "parallel-operation.json").read_bytes()
+    old_audit = (root / "audit.md").read_bytes()
+    state = finalizer.finalize(root, review)
+    assert state["status"] == "finished"
+    assert len(parallel.read(root / "recovered-results.json")) == 15
+    assert (
+        "No training or evaluation was rerun"
+        in (root / "recovered-audit.md").read_text()
+    )
+    assert (root / "parallel-operation.json").read_bytes() == original
+    assert (root / "audit.md").read_bytes() == old_audit
+    with pytest.raises(FileExistsError):
+        finalizer.finalize(root, review)
+
+
+@pytest.mark.parametrize("case", ["accounting", "checkpoint", "review"])
+def test_finalizer_rejects_incomplete_or_altered_evidence(prepared, monkeypatch, case):
+    root, finalizer, review = finalizer_fixture(prepared, monkeypatch)
+    if case == "accounting":
+        monkeypatch.setattr(
+            finalizer.subprocess,
+            "run",
+            lambda *_a, **_kw: SimpleNamespace(stdout="", returncode=0),
+        )
+    elif case == "checkpoint":
+        fit = parallel.read(root / "parallel-frozen-selection.json")["runs"][0]
+        (root / "runs" / fit["run_id"] / "best.pt").write_bytes(b"changed")
+    else:
+        value = parallel.read(review)
+        value["audit_sha256"] = "changed"
+        parallel.save(review, value)
+    with pytest.raises(ValueError):
+        finalizer.finalize(root, review)
+    assert not (root / "recovered-results.json").exists()
+
+
+def test_completed_accounting_missing_record_times_out_and_cancels(
+    prepared, monkeypatch
+):
+    root, args, clock = prepared
+    quick_args(args)
+    scheduler = FakeScheduler(monkeypatch, root)
+    original_command = scheduler.command
+
+    def command(argv, deadline):
+        result = original_command(argv, deadline)
+        if argv[0] == "sbatch":
+            manifest = scheduler.submissions[-1][2]
+            parallel.task_record_path(manifest, manifest["rows"][-1]).unlink()
+        return result
+
+    monkeypatch.setattr(parallel, "command", command)
+    monkeypatch.setattr(
+        parallel.time, "sleep", lambda seconds: clock.__setitem__(0, clock[0] + 21600)
+    )
+    with pytest.raises(TimeoutError):
+        parallel.controller(args)
+    assert scheduler.cancelled == ["8000"]
+    assert not (root / "parallel-frozen-selection.json").exists()
