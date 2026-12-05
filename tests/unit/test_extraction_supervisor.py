@@ -1,7 +1,12 @@
 """Supervisor backup: a consistent copy of a live WAL database."""
 
 import importlib.util
+import json
+import os
+import signal
 import sqlite3
+import subprocess
+import sys
 from contextlib import closing
 from pathlib import Path
 
@@ -25,6 +30,43 @@ def test_backup_includes_uncheckpointed_wal_rows(tmp_path):
     with closing(sqlite3.connect(target)) as copy:
         assert copy.execute("SELECT COUNT(*) FROM t").fetchone()[0] == 100
     assert not target.with_name(target.name + ".part").exists()
+
+
+def test_sigterm_stops_client_and_writes_final_backup(tmp_path):
+    fake = tmp_path / "fake" / "recsysup" / "extraction"
+    fake.mkdir(parents=True)
+    (fake.parent / "__init__.py").write_text("")
+    (fake / "__init__.py").write_text("")
+    (fake / "__main__.py").write_text(
+        "import sqlite3, sys, time\n"
+        "db = sqlite3.connect(sys.argv[sys.argv.index('--db') + 1])\n"
+        "db.execute('CREATE TABLE IF NOT EXISTS t(x)'); db.commit()\n"
+        "print('ready', flush=True)\n"
+        "time.sleep(60)\n"
+    )
+    shared = tmp_path / "shared" / "run.sqlite"
+    process = subprocess.Popen(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--db",
+            str(tmp_path / "live.sqlite"),
+            "--backup",
+            str(shared),
+            "--",
+            "--input",
+            "unused",
+        ],
+        env={**os.environ, "PYTHONPATH": str(tmp_path / "fake")},
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    assert process.stdout.readline().strip() == "ready"
+    process.send_signal(signal.SIGTERM)
+    assert process.wait(timeout=20) != 0
+    status = json.loads(shared.with_name("run.status.json").read_text())
+    assert status["state"] == "stopped"
+    assert shared.exists()
 
 
 def test_backup_without_source_is_a_no_op(tmp_path):

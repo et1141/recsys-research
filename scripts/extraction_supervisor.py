@@ -15,6 +15,7 @@ Example (lab host, repository on the shared disk):
 import argparse
 import json
 import os
+import signal
 import sqlite3
 import subprocess
 import sys
@@ -68,6 +69,7 @@ def main():
         "--db",
         str(args.db),
     ]
+    args.backup.parent.mkdir(parents=True, exist_ok=True)
     status = args.backup.with_name(args.backup.stem + ".status.json")
     host = os.uname().nodename
     stop = threading.Event()
@@ -90,25 +92,37 @@ def main():
                 print(json.dumps({"stage": "backup", "time": time.time()}), flush=True)
 
     threading.Thread(target=periodic, daemon=True).start()
+    child = None
+
+    def terminate(signum, _frame):
+        # Slurm sends SIGTERM before its time limit: stop cleanly and back up.
+        stop.set()
+        if child and child.poll() is None:
+            child.terminate()
+        print(json.dumps({"stage": "signal", "signal": signum}), flush=True)
+
+    signal.signal(signal.SIGTERM, terminate)
+    signal.signal(signal.SIGINT, terminate)
     restarts = 0
     while True:
         write_status(
             status, state="running", host=host, restarts=restarts, started=time.time()
         )
-        code = subprocess.run(command, check=False).returncode
-        if code == 0:
+        child = subprocess.Popen(command)
+        code = child.wait()
+        if code == 0 or stop.is_set():
             break
         restarts += 1
         print(
             json.dumps({"stage": "client_exit", "code": code, "restarts": restarts}),
             flush=True,
         )
-        if restarts > args.max_restarts:
+        if restarts > args.max_restarts or stop.wait(args.restart_delay):
             break
-        time.sleep(args.restart_delay)
+    stopped = stop.is_set() and code != 0
     stop.set()
     safe_backup()
-    state = "complete" if code == 0 else "failed"
+    state = "complete" if code == 0 else "stopped" if stopped else "failed"
     write_status(
         status, state=state, host=host, restarts=restarts, finished=time.time()
     )
