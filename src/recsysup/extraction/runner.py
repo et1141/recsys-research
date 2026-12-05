@@ -166,7 +166,7 @@ def run(args):
         "words": args.words,
         "segmentation": "contiguous-word-windows-overflow-character-bisection-v1",
     }
-    saved = reused = splits = 0
+    saved = reused = splits = failed = 0
     with (
         Store(args.db) as store,
         ThreadPoolExecutor(max_workers=args.concurrency) as pool,
@@ -274,7 +274,23 @@ def run(args):
                     )
                     splits += 1
                 except Exception as error:  # noqa: BLE001 -- preserve other completed windows before re-raising
-                    failure = error
+                    if failed < args.max_failures:
+                        # Nothing is stored for this window, so a later resume retries it.
+                        failed += 1
+                        print(
+                            json.dumps(
+                                {
+                                    "stage": "failed_window",
+                                    "text_hash": window.text_hash,
+                                    "start": window.start,
+                                    "end": window.end,
+                                    "error": f"{type(error).__name__}: {error}"[:500],
+                                }
+                            ),
+                            flush=True,
+                        )
+                    else:
+                        failure = error
             if failure and not pending:
                 raise failure
     result = {
@@ -282,6 +298,7 @@ def run(args):
         "saved_windows": saved,
         "reused_windows": reused,
         "split_windows": splits,
+        "failed_windows": failed,
     }
     print(json.dumps(result), flush=True)
     return result
@@ -319,6 +336,12 @@ def parser():
     result.add_argument("--retries", type=int, default=5)
     result.add_argument("--timeout", type=float, default=600)
     result.add_argument(
+        "--max-failures",
+        type=int,
+        default=0,
+        help="Windows with a non-retryable error to log and skip before stopping",
+    )
+    result.add_argument(
         "--limit", type=int, default=0, help="Maximum source rows; zero means all"
     )
     return result
@@ -329,10 +352,11 @@ def main(argv=None):
     args = cli.parse_args(argv)
     if (
         min(args.words, args.concurrency, args.timeout) <= 0
-        or min(args.retries, args.limit) < 0
+        or min(args.retries, args.limit, args.max_failures) < 0
     ):
         cli.error(
-            "Words, concurrency and timeout must be positive; retries and limit nonnegative"
+            "Words, concurrency and timeout must be positive; "
+            "retries, limit and max failures nonnegative"
         )
     run(args)
     return 0

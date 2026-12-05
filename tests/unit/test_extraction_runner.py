@@ -374,3 +374,42 @@ def test_windows_preserve_whitespace_and_trailing_text():
     spans = list(windows(text, 1))
     assert "".join(text[start:end] for start, end in spans) == text
     assert list(windows("  \n ", 400)) == []
+
+
+def test_max_failures_skips_bad_window_and_resume_retries_it(tmp_path):
+    rows = [{"row_id": i, "text": f"review {i}"} for i in range(3)]
+    args = arguments(tmp_path, rows)
+    args.max_failures = 1
+
+    def flaky(_url, _key, payload, *_args):
+        if "review 1" in payload["state"]:
+            raise RuntimeError("JEV HTTP 500: invalid answer")
+        return response(), "lab01"
+
+    with patch("recsysup.extraction.runner.decide", side_effect=flaky):
+        result = run(args)
+    assert result["failed_windows"] == 1
+    assert result["saved_windows"] == 2
+    with closing(sqlite3.connect(args.db)) as db:
+        assert db.execute("SELECT COUNT(*) FROM windows").fetchone()[0] == 2
+        assert db.execute("SELECT COUNT(*) FROM answers").fetchone()[0] == 2
+    with patch(
+        "recsysup.extraction.runner.decide", return_value=(response(), "lab01")
+    ) as request:
+        result = run(args)
+    assert request.call_count == 1
+    assert result["saved_windows"] == 1
+
+
+def test_failures_beyond_limit_stop_the_run(tmp_path):
+    rows = [{"row_id": i, "text": f"review {i}"} for i in range(3)]
+    args = arguments(tmp_path, rows)
+    args.max_failures = 1
+    with (
+        patch(
+            "recsysup.extraction.runner.decide",
+            side_effect=RuntimeError("JEV HTTP 500: invalid answer"),
+        ),
+        pytest.raises(RuntimeError, match="invalid answer"),
+    ):
+        run(args)
