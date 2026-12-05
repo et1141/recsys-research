@@ -1,0 +1,57 @@
+filters:
+  and:
+    - note.type == "paper"
+properties:
+  file.name:
+    displayName: Citekey
+  note.title:
+    displayName: Title
+  note.authors:
+    displayName: Authors
+  note.year:
+    displayName: Year
+  note.venue:
+    displayName: Venue
+  note.status:
+    displayName: Status
+  note.tags:
+    displayName: Tags
+  note.experiments:
+    displayName: Experiments
+  note.local_files:
+    displayName: Local files
+  note.code:
+    displayName: Code
+  note.url:
+    displayName: URL
+views:
+  - type: table
+    name: All Papers
+    order:
+      - file.name
+      - year
+      - venue
+      - status
+      - title
+      - authors
+      - tags
+      - experiments
+      - local_files
+      - code
+      - url
+    sort:
+      - property: year
+        direction: DESC
+  - type: table
+    name: By Status
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - year
+      - venue
+      - title
+      - tags
+      - experiments
+      - local_files
