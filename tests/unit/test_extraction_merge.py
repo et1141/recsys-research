@@ -74,6 +74,22 @@ def test_coverage_lists_each_feature_per_dataset_and_model(tmp_path):
     ]
 
 
+def test_rename_puts_two_source_names_under_one_dataset(tmp_path):
+    a = tmp_path / "a.sqlite"
+    b = tmp_path / "b.sqlite"
+    central = tmp_path / "central.sqlite"
+    make_run(a, "memorycd-long", [("1", "good")], [feature("x")])
+    make_run(b, "memorycd-short", [("1", "good"), ("2", "bad")], [feature("y")])
+    merge(central, [a, b], {"memorycd-short": "memorycd-long"})
+    with closing(sqlite3.connect(central)) as db:
+        datasets = db.execute("SELECT DISTINCT dataset FROM reviews").fetchall()
+        rows = db.execute(
+            "SELECT feature_id, reviews_with_answers, dataset_reviews FROM coverage"
+        ).fetchall()
+    assert datasets == [("memorycd-long",)]
+    assert sorted(rows) == [("x", 1, 2), ("y", 2, 2)]
+
+
 def test_changed_feature_definition_is_rejected(tmp_path):
     a = tmp_path / "a.sqlite"
     b = tmp_path / "b.sqlite"

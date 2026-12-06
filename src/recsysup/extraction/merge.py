@@ -51,12 +51,17 @@ FROM features;
 
 
 def conflicts(db, query):
-    rows = db.execute(query).fetchmany(5)
+    # fetchall closes the statement, so the source can be detached afterwards.
+    rows = db.execute(query + " LIMIT 5").fetchall()
     return [tuple(row) for row in rows]
 
 
+DATASET = "COALESCE((SELECT new FROM temp.renames WHERE old = s.dataset), s.dataset)"
+
+
 def merge_one(db, source):
-    uri = f"file:{quote(str(Path(source).resolve()))}?mode=ro"
+    # Sources are finished snapshots or backups: open them read-only and immutable.
+    uri = f"file:{quote(str(Path(source).resolve()))}?mode=ro&immutable=1"
     db.execute("ATTACH DATABASE ? AS src", (uri,))
     try:
         version = db.execute("PRAGMA src.user_version").fetchone()[0]
@@ -65,7 +70,7 @@ def merge_one(db, source):
         checks = {
             "model": "SELECT s.id FROM src.models s JOIN models m USING (id) WHERE s.metadata != m.metadata",
             "feature": "SELECT s.id, s.version FROM src.features s JOIN features f USING (id, version) WHERE s.definition != f.definition",
-            "review": "SELECT s.dataset, s.review_id FROM src.reviews s JOIN reviews r USING (dataset, review_id) WHERE s.text_hash != r.text_hash",
+            "review": f"SELECT s.dataset, s.review_id FROM src.reviews s JOIN reviews r ON r.dataset = {DATASET} AND r.review_id = s.review_id WHERE s.text_hash != r.text_hash",
         }
         for name, query in checks.items():
             found = conflicts(db, query)
@@ -75,15 +80,12 @@ def merge_one(db, source):
                 )
         before = db.execute("SELECT COUNT(*) FROM windows").fetchone()[0]
         with db:
-            for table in (
-                "models",
-                "features",
-                "recipes",
-                "texts",
-                "reviews",
-                "splits",
-            ):
+            for table in ("models", "features", "recipes", "texts", "splits"):
                 db.execute(f"INSERT OR IGNORE INTO {table} SELECT * FROM src.{table}")
+            db.execute(
+                "INSERT OR IGNORE INTO reviews "
+                f"SELECT {DATASET}, s.review_id, s.text_hash FROM src.reviews s"
+            )
             db.execute(
                 "INSERT OR IGNORE INTO windows(text_hash,recipe_id,start,end,request,response,worker,completed_at) "
                 "SELECT text_hash,recipe_id,start,end,request,response,worker,completed_at FROM src.windows"
@@ -105,13 +107,17 @@ def merge_one(db, source):
         db.execute("DETACH DATABASE src")
 
 
-def merge(target, sources):
+def merge(target, sources, renames=None):
+    """Merge sources; `renames` maps a source dataset name to its central name."""
     with Store(target):
         pass  # Create or validate the schema.
     # URI filenames let ATTACH open each source read-only.
     target = quote(str(Path(target).resolve()))
     with closing(sqlite3.connect(f"file:{target}", uri=True, timeout=30)) as db:
         db.execute("PRAGMA foreign_keys=ON")
+        db.execute("CREATE TEMP TABLE renames(old TEXT PRIMARY KEY, new TEXT NOT NULL)")
+        db.executemany("INSERT INTO temp.renames VALUES (?,?)", (renames or {}).items())
+        db.commit()  # An open transaction would block DETACH.
         results = [merge_one(db, source) for source in sources]
         db.executescript(COVERAGE)
         db.commit()
@@ -121,9 +127,19 @@ def merge(target, sources):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--into", type=Path, required=True, help="Central store")
+    parser.add_argument(
+        "--rename",
+        action="append",
+        default=[],
+        metavar="OLD=NEW",
+        help="Store reviews of source dataset OLD under the central name NEW",
+    )
     parser.add_argument("sources", nargs="+", type=Path, help="Run databases")
     args = parser.parse_args(argv)
-    for result in merge(args.into, args.sources):
+    if any("=" not in item for item in args.rename):
+        parser.error("Use --rename OLD=NEW")
+    renames = dict(item.split("=", 1) for item in args.rename)
+    for result in merge(args.into, args.sources, renames):
         print(json.dumps(result), flush=True)
     return 0
 
