@@ -4,9 +4,9 @@ from dataclasses import replace
 
 import pytest
 
-from recsysup import launch
+from recsysup import launch, run
 from recsysup import spec as spec_module
-from recsysup.run import LocalIndex, write_json
+from recsysup.run import write_json
 from recsysup.spec import SpecError, load_spec
 
 SPEC = """
@@ -44,17 +44,6 @@ class Guarded(dict):
         return super().get(key, default)
 
 
-class Index:
-    def __init__(self, records):
-        self._records = records
-
-    def records(self, experiment):
-        return self._records
-
-    def done_keys(self, experiment):
-        return {k for k, r in self._records.items() if r["status"] == "done"}
-
-
 def stage1_records(spec, score, best_epoch=lambda cell: 3):
     return {
         c.run_key: {
@@ -76,7 +65,7 @@ def test_select_best_mean_valid_and_median_epochs(spec):
 
     epochs = {0: 3, 1: 4}
     selection = launch.select(
-        spec, Index(stage1_records(spec, score, lambda c: epochs[c.seed]))
+        spec, stage1_records(spec, score, lambda c: epochs[c.seed])
     )
     assert set(selection["variants"]) == {"mf", "mf+text"}
     for variant in selection["variants"].values():
@@ -97,10 +86,10 @@ def test_select_refuses_incomplete_or_test_metrics(spec):
     records = stage1_records(spec, lambda c: 0.1)
     first = spec.stage1_cells()[0].run_key
     with pytest.raises(SpecError, match="not done"):
-        launch.select(spec, Index({**records, first: {"status": "failed"}}))
+        launch.select(spec, {**records, first: {"status": "failed"}})
     records[first]["summary"] = Guarded({"valid/ndcg@10": 0.1, "test/ndcg@10": 0.9})
     with pytest.raises(SpecError, match="TEST"):
-        launch.select(spec, Index(records))
+        launch.select(spec, records)
     assert not spec.selection_path.exists()
 
 
@@ -129,8 +118,8 @@ def test_status_and_idempotent_local_launch(spec, tmp_path, monkeypatch, capsys)
     write_record(root, cells[1], "failed", False)
     write_record(root, replace(cells[2], explore=True), "finished", True)
     write_record(root, replace(cells[3], smoke=True), "finished", True)
-    index = LocalIndex(root)
-    states = [state for _, state in launch.status(cells, index, spec.experiment)]
+    records = run.local_records(spec.experiment, root)
+    states = [state for _, state in launch.status(cells, records)]
     assert states == ["done", "failed"] + ["missing"] * (len(cells) - 2)
 
     calls = []
@@ -142,7 +131,12 @@ def test_status_and_idempotent_local_launch(spec, tmp_path, monkeypatch, capsys)
         ),
     )
     keys = launch.launch(
-        spec, cells, "local", wandb_mode="disabled", index=index, runs_root=root
+        spec,
+        cells,
+        "local",
+        wandb_mode="disabled",
+        done=run.done_keys(records),
+        runs_root=root,
     )
     assert keys == [c.run_key for c in cells[1:]]
     assert [c[c.index("--key") + 1] for c in calls] == keys
@@ -153,7 +147,7 @@ def test_status_and_idempotent_local_launch(spec, tmp_path, monkeypatch, capsys)
         cells,
         "local",
         wandb_mode="disabled",
-        index=index,
+        done=run.done_keys(records),
         runs_root=root,
         smoke=True,
         dry_run=True,
@@ -177,7 +171,7 @@ def test_slurm_render_and_dry_run(spec, tmp_path, monkeypatch):
         cells,
         "slurm",
         wandb_mode="online",
-        index=Index({}),
+        done=set(),
         runs_root=root,
         dry_run=True,
     )
@@ -214,7 +208,7 @@ def test_remote_executors_refuse_dirty_tree(spec, tmp_path, monkeypatch):
             spec.stage1_cells(),
             "slurm",
             wandb_mode="online",
-            index=Index({}),
+            done=set(),
             runs_root=tmp_path,
         )
     with pytest.raises(SpecError, match="clean tree"):
@@ -223,7 +217,7 @@ def test_remote_executors_refuse_dirty_tree(spec, tmp_path, monkeypatch):
             spec.stage1_cells(),
             "modal",
             wandb_mode="online",
-            index=Index({}),
+            done=set(),
             runs_root=tmp_path,
         )
 
@@ -236,7 +230,7 @@ def test_modal_needs_online_wandb(spec, tmp_path, monkeypatch):
             spec.stage1_cells(),
             "modal",
             wandb_mode="offline",
-            index=Index({}),
+            done=set(),
             runs_root=tmp_path,
             dry_run=True,
         )

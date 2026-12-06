@@ -4,6 +4,7 @@ import json
 import math
 import random
 import sys
+from contextlib import chdir
 from dataclasses import replace
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import pytest
 import torch
 
 from recsysup.core import PROTOCOL, Row, Split
-from recsysup.training.engine import evaluate
+from recsysup.training.engine import RunTrainer
 from recsysup.views import build_view, train_contexts
 
 SASREC = {"MAX_ITEM_LIST_LENGTH": 3, "n_layers": 1, "hidden_size": 8, "inner_size": 8}
@@ -282,14 +283,13 @@ def test_multi_target_metrics_identical_between_kinds(tmp_path):
             model,
             params,
         )
-        native.test_loader = native.eval_loader
         out = tmp_path / f"{kind}.jsonl"
-        summaries[kind] = evaluate(
-            FixedScores(native.item_tokens, table),
-            native,
-            split="test",
-            output_path=out,
-        )
+        # The evaluation that engine.fit runs after restoring a checkpoint.
+        with chdir(tmp_path / kind):
+            native.config["checkpoint_dir"] = str(tmp_path / kind)
+            trainer = RunTrainer(native.config, FixedScores(native.item_tokens, table))
+            summaries[kind] = trainer.evaluate_split(native, "test", out)
+            trainer.tensorboard.close()
         per_user[kind] = {
             x["user_id"]: x for x in map(json.loads, out.read_text().splitlines())
         }

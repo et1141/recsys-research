@@ -4,8 +4,8 @@ Record ``<runs_root>/<experiment>/<run_key>/record.json`` (written atomically):
 ``{"run_key", "job_type": train|explore, "status": running|finished|failed,
 "config": <flat W&B config>,
 "summary": <flat W&B summary>, "wandb": {mode, id, url} | null, "started_at",
-"ended_at", "error"}``. A W&B run carries the same config and summary, so a
-``RunIndex`` returns one record shape from either source. A run is done when it
+"ended_at", "error"}``. A W&B run carries the same config and summary, so
+``local_records`` and ``wandb_records`` return one record shape. A run is done when it
 finished, ``summary.done`` is true, its job type is ``train`` and it is not a
 smoke run (``recsysup train`` writes ``explore`` runs; they are never done).
 """
@@ -17,16 +17,18 @@ import re
 import sys
 import tempfile
 import traceback
-from contextlib import contextmanager
 from datetime import UTC, datetime
 from importlib import metadata
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any
 
+from recsysup.datasets import DATASETS, load_split
 from recsysup.methods import METHODS, model_class
+from recsysup.profiles import build_graph
 from recsysup.spec import Cell
 from recsysup.tracking import provenance
 from recsysup.training import engine
+from recsysup.views import build_view, train_contexts
 
 ROOT = Path(__file__).resolve().parents[2]
 EXCLUDED_TAGS = {"invalid", "legacy", "smoke", "explore"}
@@ -34,37 +36,6 @@ EXCLUDED_TAGS = {"invalid", "legacy", "smoke", "explore"}
 
 def runs_root() -> Path:
     return Path(os.environ.get("RECSYSUP_RUNS") or ROOT / "runs")
-
-
-# Boundaries to the data and profile modules (lazy; replaced by fakes in tests).
-def load_split(name):
-    from recsysup.datasets import load_split
-
-    return load_split(name)
-
-
-def dataset_entry(name):
-    from recsysup.datasets import DATASETS
-
-    return DATASETS[name]
-
-
-def build_view(stage, kind, directory, model, params):
-    from recsysup.views import build_view
-
-    return build_view(stage, kind, directory, model, params)
-
-
-def train_contexts(native, max_len):
-    from recsysup.views import train_contexts
-
-    return train_contexts(native, max_len)
-
-
-def build_graph(profile, stage, entry, *, cache_dir, device):
-    from recsysup.profiles import build_graph
-
-    return build_graph(profile, stage, entry, cache_dir=cache_dir, device=device)
 
 
 def write_json(path: Path, value: Any) -> None:
@@ -143,16 +114,6 @@ def slurm_gpu() -> str | None:
     return visible
 
 
-@contextmanager
-def hidden_argv():
-    """RecBole 1.2 Config reads ``--key=value`` from sys.argv with top priority."""
-    argv, sys.argv = sys.argv, sys.argv[:1]
-    try:
-        yield
-    finally:
-        sys.argv = argv
-
-
 def check_parameters(model, initial: dict) -> None:
     for name, parameter in model.named_parameters():
         if not parameter.detach().isfinite().all():
@@ -213,7 +174,7 @@ def run_cell(
             graph = build_graph(
                 cell.profile_spec,
                 stage,
-                dataset_entry(cell.dataset),
+                DATASETS[cell.dataset],
                 cache_dir=Path(runs_root) / "cache",
                 device=device,
             )
@@ -226,14 +187,13 @@ def run_cell(
             runtime["gpu_id"] = visible  # RecBole rewrites CUDA_VISIBLE_DEVICES
         with tempfile.TemporaryDirectory(dir=run_dir) as view_dir:
             engine.seed(cell.seed)
-            with hidden_argv():
-                native = build_view(
-                    stage,
-                    method.view,
-                    Path(view_dir),
-                    method.base,
-                    {**cell.params, **runtime},
-                )
+            native = build_view(
+                stage,
+                method.view,
+                Path(view_dir),
+                method.base,
+                {**cell.params, **runtime},
+            )
             if visible is not None and os.environ["CUDA_VISIBLE_DEVICES"] != visible:
                 raise RuntimeError("RecBole changed the Slurm GPU allocation")
             engine.seed(cell.seed)
@@ -241,7 +201,7 @@ def run_cell(
             model = model.to(native.config["device"])
             if graph is not None:
                 model.set_neighbours(*graph.aligned(native.user_tokens))
-                if method.sequential:
+                if method.view == "sequences":
                     length = native.config["MAX_ITEM_LIST_LENGTH"]
                     model.set_train_contexts(*train_contexts(native, length))
             engine.seed(cell.seed)
@@ -326,80 +286,60 @@ def run_cell(
     return record
 
 
-class RunIndex(Protocol):
-    def records(self, experiment: str) -> dict[str, dict]:
-        """run_key -> record with keys config, summary, status (done|running|failed)."""
-        ...
-
-    def done_keys(self, experiment: str) -> set[str]: ...
-
-
-def _done_keys(index: RunIndex, experiment: str) -> set[str]:
-    return {k for k, r in index.records(experiment).items() if r["status"] == "done"}
-
-
-class LocalIndex:
-    def __init__(self, root: Path):
-        self.root = Path(root)
-
-    def records(self, experiment: str) -> dict[str, dict]:
-        out = {}
-        for path in sorted((self.root / experiment).glob("*/record.json")):
-            record = json.loads(path.read_text(encoding="utf-8"))
-            if record.get("job_type") != "train" or record["config"].get("smoke"):
-                continue
-            done = record["status"] == "finished" and record["summary"].get("done")
-            status = "done" if done else record["status"]
-            out[record["run_key"]] = {**record, "status": status}
-        return out
-
-    def done_keys(self, experiment: str) -> set[str]:
-        return _done_keys(self, experiment)
+def local_records(experiment: str, root: Path | None = None) -> dict[str, dict]:
+    """Train records under ``<root>/<experiment>``: run_key -> record whose
+    status is done, running or failed."""
+    out = {}
+    for path in sorted((Path(root or runs_root()) / experiment).glob("*/record.json")):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if record.get("job_type") != "train" or record["config"].get("smoke"):
+            continue
+        done = record["status"] == "finished" and record["summary"].get("done")
+        out[record["run_key"]] = {
+            **record,
+            "status": "done" if done else record["status"],
+        }
+    return out
 
 
-class WandbIndex:
-    """Finished W&B runs of the experiment group (needs ``--wandb online``)."""
+def wandb_records(experiment: str, api=None) -> dict[str, dict]:
+    """The same records from the W&B runs of the experiment group."""
+    if api is None:
+        import wandb
 
-    def __init__(self, api=None, project: str | None = None):
-        self.api = api
-        self.project = project or os.environ.get("WANDB_PROJECT", "recsysup")
-
-    def records(self, experiment: str) -> dict[str, dict]:
-        if self.api is None:
-            import wandb
-
-            self.api = wandb.Api(timeout=60)
-        api = self.api
-        entity = os.environ.get("WANDB_ENTITY")
-        path = f"{entity}/{self.project}" if entity else self.project
-        out: dict[str, dict] = {}
-        for run in api.runs(path, filters={"group": experiment}):
-            key = run.config.get("run_key")
-            if (
-                not key
-                or run.job_type != "train"
-                or set(run.tags or ()) & EXCLUDED_TAGS
-            ):
-                continue
-            summary = dict(run.summary_metrics)
-            if run.state == "finished" and summary.get("done") is True:
-                status = "done"
-            else:
-                status = "running" if run.state == "running" else "failed"
-            if key in out and out[key]["status"] == "done":
-                continue  # runs are newest first; keep the newest done run
-            out[key] = {
-                "run_key": key,
-                "status": status,
-                "config": dict(run.config),
-                "summary": summary,
-                "wandb": {"id": run.id, "url": run.url},
-            }
-        return out
-
-    def done_keys(self, experiment: str) -> set[str]:
-        return _done_keys(self, experiment)
+        api = wandb.Api(timeout=60)
+    project = os.environ.get("WANDB_PROJECT", "recsysup")
+    entity = os.environ.get("WANDB_ENTITY")
+    out: dict[str, dict] = {}
+    for run in api.runs(
+        f"{entity}/{project}" if entity else project, filters={"group": experiment}
+    ):
+        key = run.config.get("run_key")
+        if not key or run.job_type != "train" or set(run.tags or ()) & EXCLUDED_TAGS:
+            continue
+        summary = dict(run.summary_metrics)
+        if run.state == "finished" and summary.get("done") is True:
+            status = "done"
+        else:
+            status = "running" if run.state == "running" else "failed"
+        if key in out and out[key]["status"] == "done":
+            continue  # runs are newest first; keep the newest done run
+        out[key] = {
+            "run_key": key,
+            "status": status,
+            "config": dict(run.config),
+            "summary": summary,
+            "wandb": {"id": run.id, "url": run.url},
+        }
+    return out
 
 
-def index_for(wandb_mode: str, root: Path | None = None) -> RunIndex:
-    return WandbIndex() if wandb_mode == "online" else LocalIndex(root or runs_root())
+def records(experiment: str, wandb_mode: str) -> dict[str, dict]:
+    """The done index: W&B when online, else the local records."""
+    if wandb_mode == "online":
+        return wandb_records(experiment)
+    return local_records(experiment)
+
+
+def done_keys(records: dict[str, dict]) -> set[str]:
+    return {key for key, record in records.items() if record["status"] == "done"}

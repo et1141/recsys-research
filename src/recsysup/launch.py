@@ -16,7 +16,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from recsysup.core import SELECTION_METRIC, stable_hash
-from recsysup.run import ROOT, RunIndex, write_json
+from recsysup.run import ROOT, write_json
 from recsysup.spec import Cell, Spec, SpecError
 
 METRIC = f"valid/{SELECTION_METRIC}"
@@ -30,9 +30,8 @@ SCRATCH = {
 }
 
 
-def select(spec: Spec, index: RunIndex) -> dict:
+def select(spec: Spec, records: dict[str, dict]) -> dict:
     """Best cell per variant by mean VALID metric over stage-1 seeds; write it."""
-    records = index.records(spec.experiment)
     cells = spec.stage1_cells()
     if missing := [
         c.run_key
@@ -79,8 +78,7 @@ def select(spec: Spec, index: RunIndex) -> dict:
     return selection
 
 
-def status(cells: list[Cell], index: RunIndex, experiment: str) -> list[tuple]:
-    records = index.records(experiment)
+def status(cells: list[Cell], records: dict[str, dict]) -> list[tuple]:
     return [
         (c, records[c.run_key]["status"] if c.run_key in records else "missing")
         for c in cells
@@ -102,15 +100,14 @@ def launch(
     executor: str,
     *,
     wandb_mode: str,
-    index: RunIndex,
+    done: set[str],
     smoke: bool = False,
     dry_run: bool = False,
     runs_root: Path,
     slurm: dict | None = None,
 ) -> list[str]:
     """Dispatch cells that are not done (smoke: all cells); return their keys."""
-    done = set() if smoke else index.done_keys(spec.experiment)
-    keys = [c.run_key for c in cells if c.run_key not in done]
+    keys = [c.run_key for c in cells if smoke or c.run_key not in done]
     path = spec.path
     if executor == "modal":  # the remote checkout lives at another path
         if not path.is_relative_to(ROOT):

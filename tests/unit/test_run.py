@@ -10,7 +10,6 @@ import torch
 
 from recsysup import run
 from recsysup.core import Graph, Row, Split
-from recsysup.run import LocalIndex, WandbIndex
 from recsysup.spec import Cell
 
 ROWS = [Row(u, f"i{k}", k, f"{u}{k}") for u in "ab" for k in range(4)]
@@ -82,7 +81,7 @@ def fakes(monkeypatch):
 
     monkeypatch.setitem(sys.modules, "wandb", types.SimpleNamespace(init=init))
     monkeypatch.setattr(run, "load_split", lambda name: SPLIT)
-    monkeypatch.setattr(run, "dataset_entry", lambda name: None)
+    monkeypatch.setitem(run.DATASETS, "toy", None)
 
     def build_view(stage, kind, directory, model, params):
         state["views"].append((stage, kind, model, params))
@@ -215,7 +214,7 @@ def test_smoke_runs_one_epoch_with_tag(fakes, tmp_path):
     run.run_cell(cell(smoke=True), runs_root=tmp_path, wandb_mode="disabled")
     assert fakes["runs"][0].kwargs["tags"] == ["smoke"]
     assert fakes["views"][0][3]["epochs"] == 1
-    assert LocalIndex(tmp_path).records("013-demo") == {}
+    assert run.local_records("013-demo", tmp_path) == {}
 
 
 def test_failure_is_recorded_and_previous_attempt_kept(fakes, tmp_path, monkeypatch):
@@ -232,9 +231,7 @@ def test_failure_is_recorded_and_previous_attempt_kept(fakes, tmp_path, monkeypa
     assert record["status"] == "failed" and "non-finite" in record["error"]
     assert fakes["runs"][-1].exit_code == 1
     assert len(list(directory.glob("record-*.json"))) == 1
-    assert (
-        LocalIndex(tmp_path).records("013-demo")[cell().run_key]["status"] == "failed"
-    )
+    assert run.local_records("013-demo", tmp_path)[cell().run_key]["status"] == "failed"
 
 
 def test_parameters_must_update(fakes, tmp_path, monkeypatch):
@@ -264,9 +261,8 @@ def test_slurm_requires_single_gpu(monkeypatch):
 
 def test_local_index_done_keys(fakes, tmp_path):
     run.run_cell(cell(), runs_root=tmp_path, wandb_mode="disabled")
-    index = LocalIndex(tmp_path)
-    assert index.done_keys("013-demo") == {cell().run_key}
-    assert index.done_keys("other") == set()
+    assert run.done_keys(run.local_records("013-demo", tmp_path)) == {cell().run_key}
+    assert run.local_records("other", tmp_path) == {}
 
 
 def fake_run(key, state="finished", done=True, tags=(), run_id="r", job="train"):
@@ -298,8 +294,7 @@ def test_wandb_index_with_fake_api():
                 fake_run(None),
             ]
 
-    index = WandbIndex(api=Api(), project="recsysup")
-    records = index.records("013-demo")
+    records = run.wandb_records("013-demo", api=Api())
     assert {k: r["status"] for k, r in records.items()} == {
         "a": "done",
         "b": "failed",
@@ -307,12 +302,13 @@ def test_wandb_index_with_fake_api():
         "g": "failed",
     }
     assert records["a"]["wandb"]["id"] == "new"
-    assert index.done_keys("013-demo") == {"a"}
+    assert run.done_keys(records) == {"a"}
 
 
-def test_index_for_mode(tmp_path):
-    assert isinstance(run.index_for("online"), WandbIndex)
-    assert isinstance(run.index_for("offline", tmp_path), LocalIndex)
+def test_offline_records_are_local(tmp_path, monkeypatch):
+    monkeypatch.setenv("RECSYSUP_RUNS", str(tmp_path))
+    monkeypatch.setattr(run, "wandb_records", lambda experiment: 1 / 0)
+    assert run.records("013-demo", "offline") == {}
 
 
 def synthetic_split() -> Split:
@@ -346,7 +342,7 @@ def test_end_to_end_both_stages(method, weight, tmp_path, monkeypatch):
     """Real views, models, engine and W&B (disabled) on tiny synthetic data."""
     split = synthetic_split()
     monkeypatch.setattr(run, "load_split", lambda name: split)
-    monkeypatch.setattr(run, "dataset_entry", lambda name: None)
+    monkeypatch.setitem(run.DATASETS, "synthetic", None)
     users = np.array(sorted({r.user for r in split.train}))
     ring = Graph(
         users,

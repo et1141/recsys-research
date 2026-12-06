@@ -29,6 +29,7 @@ from typing import Any
 
 from recsysup.core import PROTOCOL, stable_hash
 from recsysup.methods import METHODS
+from recsysup.profiles.spec import parse_profile
 
 PROFILES = Path(__file__).resolve().parents[2] / "configs" / "profiles.toml"
 
@@ -191,12 +192,6 @@ def check_selection(spec: Spec, selection: dict) -> None:
         raise SpecError("selection belongs to another experiment")
     if selection["stage1_run_keys"] != sorted(c.run_key for c in spec.stage1_cells()):
         raise SpecError("spec changed after selection; run stage 1 and select again")
-
-
-def parse_profile(name: str, raw: dict) -> dict:
-    from recsysup.profiles import parse_profile
-
-    return parse_profile(name, raw)
 
 
 def resolve_profile(name: str) -> dict:

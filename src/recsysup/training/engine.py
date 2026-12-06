@@ -10,7 +10,6 @@ writer uses the working directory.
 import json
 from contextlib import chdir
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from time import monotonic
 
 import torch
@@ -142,19 +141,6 @@ class RunTrainer(Trainer):
                 stream.close()
 
 
-def evaluate(model, native, *, split, output_path=None):
-    """Evaluate ``model`` on the view's eval loader (no training)."""
-    output_path = Path(output_path).resolve() if output_path else None
-    with TemporaryDirectory(prefix="recsysup-eval-") as directory, chdir(directory):
-        native.config["checkpoint_dir"] = directory
-        trainer = RunTrainer(native.config, model)
-        try:
-            trainer.eval_collector.data_collect(native.train_loader)
-            return trainer.evaluate_split(native, split, output_path)
-        finally:
-            trainer.tensorboard.close()
-
-
 def fit(
     native, model, run_dir, *, stage, on_epoch=None, max_seconds=None, export=False
 ):
@@ -206,7 +192,6 @@ def fit(
                 "truncated": stage == 1
                 and best_epoch > epochs - native.config["stopping_step"],
                 "elapsed_seconds": monotonic() - started,
-                "history": trainer.history,
             }
         finally:
             trainer.tensorboard.close()

@@ -9,19 +9,18 @@ class Method:
     model: str  # "module:Class"
     base: str  # native RecBole model whose defaults the view merges
     view: str  # "interactions" | "sequences"
-    sequential: bool
 
 
 METHODS: dict[str, Method] = {
-    "mf": Method("recsysup.models.profile:ProfileBPR", "BPR", "interactions", False),
+    "mf": Method("recsysup.models.profile:ProfileBPR", "BPR", "interactions"),
     "lightgcn": Method(
-        "recsysup.models.profile:ProfileLightGCN", "LightGCN", "interactions", False
+        "recsysup.models.profile:ProfileLightGCN", "LightGCN", "interactions"
     ),
     "sasrec": Method(
-        "recsysup.models.sequential:NeighbourSASRec", "SASRec", "sequences", True
+        "recsysup.models.sequential:NeighbourSASRec", "SASRec", "sequences"
     ),
     "gru4rec": Method(
-        "recsysup.models.sequential:NeighbourGRU4Rec", "GRU4Rec", "sequences", True
+        "recsysup.models.sequential:NeighbourGRU4Rec", "GRU4Rec", "sequences"
     ),
 }
 

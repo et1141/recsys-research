@@ -112,7 +112,7 @@ def test_train_builds_explore_cell(env):
     _, calls = env
     args = ["train", "--method", "mf", "--dataset", "toy", "--profile", "text"]
     args += ["--param", "similarity_weight=0.1", "--param", "learning_rate=1e-3"]
-    assert cli.main([*args, "--epochs", "5", "--seed", "1"]) == 0
+    assert cli.main([*args, "--param", "epochs=5", "--seed", "1"]) == 0
     cell = calls[0][0]
     assert (cell.stage, cell.seed, cell.explore, cell.experiment) == (
         1,

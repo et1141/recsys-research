@@ -62,7 +62,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="model parameter; value is a TOML literal (repeatable)",
     )
     train.add_argument("--seed", type=int, default=0)
-    train.add_argument("--epochs", type=int, help="maximum epochs")
     train.add_argument("--experiment", default="explore", help="W&B group label")
     train.add_argument("--max-seconds", type=float)
     train.add_argument("--export", action="store_true", help="write per-user top-k")
@@ -124,21 +123,20 @@ def main(argv: Sequence[str] | None = None) -> int:
 def experiment(args) -> int:
     from dataclasses import replace
 
-    from recsysup import launch
-    from recsysup.run import index_for, runs_root
+    from recsysup import launch, run
     from recsysup.spec import filter_cells, load_spec
 
     spec = load_spec(args.spec)
-    index = index_for(args.wandb)
+    records = run.records(spec.experiment, args.wandb)
     if args.action == "select":
-        selection = launch.select(spec, index)
+        selection = launch.select(spec, records)
         print(json.dumps(selection["variants"], indent=2))
         return 0
     cells = filter_cells(spec.stage_cells(args.stage), args.only)
     if args.smoke:
         cells = [replace(c, smoke=True) for c in cells]
     if args.action in ("plan", "status"):
-        rows = launch.status(cells, index, spec.experiment)
+        rows = launch.status(cells, records)
         for cell, state in rows:
             if args.action == "plan":
                 profile = cell.profile_name
@@ -159,10 +157,10 @@ def experiment(args) -> int:
         cells,
         args.executor,
         wandb_mode=args.wandb,
-        index=index,
+        done=run.done_keys(records),
         smoke=args.smoke,
         dry_run=args.dry_run,
-        runs_root=runs_root(),
+        runs_root=run.runs_root(),
         slurm=slurm_options(args),
     )
     print(f"{len(keys)} pending of {len(cells)} runs")
@@ -183,8 +181,6 @@ def train(args) -> int:
         if not sep or not key:
             raise SpecError(f"--param needs key=value, got {item!r}")
         params[key] = literal(text)
-    if args.epochs is not None:
-        params["epochs"] = args.epochs
     cell = explore_cell(
         args.method, args.dataset, params, args.profile, args.seed, args.experiment
     )
@@ -204,7 +200,6 @@ def train(args) -> int:
     task = ["train", "--method", args.method, "--dataset", args.dataset]
     task += ["--profile", args.profile] if args.profile else []
     task += [f"--param={item}" for item in args.param]
-    task += ["--epochs", str(args.epochs)] if args.epochs is not None else []
     task += ["--seed", str(args.seed), "--experiment", args.experiment]
     task += ["--max-seconds", str(args.max_seconds)] if args.max_seconds else []
     task += ["--export"] if args.export else []
@@ -231,7 +226,7 @@ def run_cell(args) -> int:
     cell = spec.find(args.key)
     if args.smoke:
         cell = replace(cell, smoke=True)
-    elif cell.run_key in run.index_for(args.wandb).done_keys(spec.experiment):
+    elif cell.run_key in run.done_keys(run.records(spec.experiment, args.wandb)):
         print(f"{cell.run_key} is already done")
         return 0
     record = run.run_cell(
