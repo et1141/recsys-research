@@ -21,6 +21,7 @@ reads (encoder identity or feature table sha256), so new data never reuses
 old runs.
 """
 
+import difflib
 import itertools
 import json
 import math
@@ -32,23 +33,37 @@ from typing import Any
 
 from recsysup.core import PROTOCOL, SpecError, check_keys, stable_hash
 from recsysup.datasets import DATASETS, DatasetEntry
-from recsysup.methods import METHODS
+from recsysup.methods import METHODS, recbole_keys
 from recsysup.profiles.graph import input_identity
 from recsysup.profiles.spec import parse_profile
 
 PROFILES = Path(__file__).resolve().parents[2] / "configs" / "profiles.toml"
 
 SEEDS = (0, 1, 42, 7, 123, 2024, 31337, 4242, 99, 5)
-# Runtime keys owned by the pipeline; a spec can never set them.
+# RecBole keys owned by the protocol, the views or the runtime; never in a spec.
 FORBIDDEN = set(PROTOCOL) | {
     "seed",
     "dataset",
+    "model",
     "data_path",
     "checkpoint_dir",
     "gpu_id",
     "use_gpu",
     "device",
-    "model",
+    "state",
+    "reproducibility",
+    "worker",
+    "shuffle",
+    "show_progress",
+    "save_dataset",
+    "dataset_save_path",
+    "save_dataloaders",
+    "dataloaders_save_path",
+    "log_wandb",
+    "wandb_project",
+    "eval_args",
+    "repeatable",
+    "valid_metric_bigger",
 }
 PROFILE_ONLY = {"neighbour_mode"}  # meaningless without a profile penalty
 SHUFFLE = "+shuffle"
@@ -237,6 +252,40 @@ def dataset_entry(name: str) -> DatasetEntry:
     return entry
 
 
+def check_params(method: str, params: dict) -> dict:
+    """Canonical params: RecBole overall keys, the native model's keys and the
+    method extras (defaults filled in, numbers as floats); no pipeline-owned keys."""
+    entry = METHODS[method]
+    if bad := sorted(set(params) & FORBIDDEN):
+        raise SpecError(f"{method} params set pipeline-owned keys: {bad}")
+    allowed = sorted(
+        (
+            recbole_keys("overall")
+            | recbole_keys(f"model/{entry.base}")
+            | {*entry.extras}
+        )
+        - FORBIDDEN
+    )
+    for key in sorted(set(params) - set(allowed)):
+        close = difflib.get_close_matches(key, allowed, n=1)
+        hint = f"; did you mean {close[0]!r}?" if close else ""
+        raise SpecError(f"unknown parameter {key!r} for {method}{hint}")
+    defaults = {k: v for k, v in entry.extras.items() if v is not None}
+    params = {**defaults, **params}
+    for key, default in defaults.items():
+        value = params[key]
+        if isinstance(default, float):
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, int | float)
+                or not math.isfinite(value)
+                or value < 0
+            ):
+                raise SpecError(f"{key} must be a finite number >= 0")
+            params[key] = float(value)
+    return dict(sorted(params.items()))
+
+
 def make_cells(
     experiment: str, dataset: str, method: str, params: dict, profiles: list[str]
 ) -> list[Cell]:
@@ -244,14 +293,8 @@ def make_cells(
     if method not in METHODS:
         raise SpecError(f"unknown method {method!r}; choose from {sorted(METHODS)}")
     entry = dataset_entry(dataset)
-    _params(params, method)
-    weight = params.get("similarity_weight", 0)
-    if isinstance(weight, bool) or not isinstance(weight, int | float):
-        raise SpecError("similarity_weight must be a number")
-    if not math.isfinite(weight) or weight < 0:
-        raise SpecError("similarity_weight must be finite and >= 0")
-    params = dict(sorted({**params, "similarity_weight": float(weight)}.items()))
-    if weight == 0:
+    params = check_params(method, params)
+    if params["similarity_weight"] == 0:
         params = {k: v for k, v in params.items() if k not in PROFILE_ONLY}
         return [
             Cell(
@@ -317,13 +360,15 @@ def load_spec(path: Path | str) -> Spec:
     if set(confirm) & set(seeds):
         raise SpecError("confirm_seeds must be disjoint from seeds")
     shared = raw.get("params", {})
-    _params(shared, "[params]")
+    if not isinstance(shared, dict):
+        raise SpecError("[params] must be a table")
     cells: dict[str, Cell] = {}
     for arm in raw["arm"]:
         check_keys("[[arm]]", arm, {"method"}, {"params", "profile"})
         method = arm.get("method")
         own = arm.get("params", {})
-        _params(own, f"[[arm]] {method}")
+        if not isinstance(own, dict):
+            raise SpecError(f"arm {method}: params must be a table")
         if overlap := sorted(set(own) & set(shared)):
             raise SpecError(f"arm {method} repeats shared params: {overlap}")
         names = arm.get("profile", [])
@@ -351,10 +396,3 @@ def _seeds(value: Any, pool: tuple[int, ...], key: str) -> tuple[int, ...]:
     ):
         raise SpecError(f"{key} must be distinct integers >= 0")
     return tuple(value)
-
-
-def _params(params: Any, where: str) -> None:
-    if not isinstance(params, dict):
-        raise SpecError(f"{where} params must be a table")
-    if bad := sorted(set(params) & FORBIDDEN):
-        raise SpecError(f"{where} sets pipeline-owned keys: {bad}")

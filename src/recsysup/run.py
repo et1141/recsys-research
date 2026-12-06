@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from recsysup.datasets import DATASETS, load_split
-from recsysup.methods import METHODS, model_class
+from recsysup.methods import METHODS, model_class, recbole_keys
 from recsysup.profiles import build_graph
 from recsysup.spec import Cell
 from recsysup.tracking import provenance
@@ -83,12 +83,9 @@ TRAINING_KEYS = ("epochs", "train_batch_size", "learning_rate", "weight_decay")
 
 
 def hparams(config, base: str, params: dict) -> dict[str, Any]:
-    """Resolved values of the native model's keys, training keys and spec params."""
-    import recbole
-    import yaml
-
-    path = Path(recbole.__file__).parent / "properties" / "model" / f"{base}.yaml"
-    keys = {*(yaml.safe_load(path.read_text()) or {}), *TRAINING_KEYS, *params}
+    """Resolved values of the native model's keys, training keys and cell params
+    (which include the method extras)."""
+    keys = {*recbole_keys(f"model/{base}"), *TRAINING_KEYS, *params}
     return {f"hparams.{key}": config[key] for key in sorted(keys) if key in config}
 
 

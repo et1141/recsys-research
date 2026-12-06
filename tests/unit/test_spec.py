@@ -77,6 +77,36 @@ def test_invalid_seeds(tmp_path, seeds, confirm):
         load_spec(write(tmp_path, text + MF))
 
 
+def test_params_take_overall_model_and_method_keys(tmp_path):
+    arm = """
+[[arm]]
+method = "sasrec"
+profile = "text"
+[arm.params]
+n_heads = 2
+hidden_dropout_prob = 0.2
+similarity_weight = 1
+neighbour_mode = "query"
+[[arm]]
+method = "mf"
+params = { embedding_size = 8, l2 = [0, 1e-4] }
+"""
+    cells = load_spec(write(tmp_path, BASE + arm)).cells
+    assert cells[0].params == {
+        "epochs": 50,
+        "hidden_dropout_prob": 0.2,
+        "n_heads": 2,
+        "neighbour_mode": "query",
+        "similarity_weight": 1.0,
+    }
+    # l2 = 0 is the default, so it does not form a second baseline.
+    mf = load_spec(write(tmp_path, BASE + arm.replace("[0, 1e-4]", "0"))).cells
+    assert [c.params["l2"] for c in cells[1:]] == [0.0, 1e-4]
+    assert mf[1].cell_id == cells[1].cell_id
+    with pytest.raises(SpecError, match="unknown parameter 'n_heads' for mf"):
+        load_spec(write(tmp_path, BASE + arm.replace("embedding_size", "n_heads")))
+
+
 def test_zero_weight_is_one_shared_baseline(tmp_path):
     plain = '\n[[arm]]\nmethod = "mf"\nparams = { learning_rate = [0.001, 0.01] }\n'
     spec = load_spec(write(tmp_path, BASE + MF + plain))
@@ -141,6 +171,10 @@ profile = "text"
         (BASE + MF.replace('profile = ["text", "noul"]', ""), "needs a profile"),
         (BASE + MF.replace('"text", "noul"', '"text", "x"'), "unknown profile"),
         (BASE + MF.replace("[0, 0.1]", "[-1]"), ">= 0"),
+        (BASE + MF.replace("learning_rate", "learning_rat"), "'learning_rate'"),
+        (BASE + MF.replace("learning_rate", "MAX_ITEM_LIST_LENGTH"), "unknown param"),
+        (BASE + MF.replace("learning_rate", "neighbour_mode"), "unknown param"),
+        (BASE.replace("epochs = 50", "eval_args = {}") + MF, "pipeline-owned"),
         (BASE + MF.replace("[0.001, 0.01]", "[]"), "empty axis"),
         (BASE.replace('dataset = "toy-l2o-v1"', "") + MF, "misses keys"),
         (BASE + MF + "[profiles.text]\nsource = 'minilm'\n", "unknown keys"),
@@ -231,7 +265,10 @@ def test_explore_cell():
     assert cell.experiment == "explore"
     assert cell.variant == "mf+text" and cell.profile_spec == {"source": "minilm"}
     plain = explore_cell("mf", "toy", {}, experiment="try-lr")
-    assert plain.profile_spec is None and plain.params == {"similarity_weight": 0.0}
+    assert plain.profile_spec is None and plain.params == {
+        "l2": 0.0,
+        "similarity_weight": 0.0,
+    }
     with pytest.raises(SpecError, match="unknown profile"):
         explore_cell("mf", "toy", {"similarity_weight": 0.1}, "nope")
     with pytest.raises(SpecError, match="similarity_weight"):

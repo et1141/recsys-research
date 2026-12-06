@@ -108,7 +108,7 @@ def test_run_cell_skips_done_keys(env, tmp_path, capsys):
     assert calls[0][0] == other and calls[0][1]["executor"] == "local"
 
 
-def test_train_builds_explore_cell(env):
+def test_train_builds_explore_cell(env, capsys):
     _, calls = env
     args = ["train", "--method", "mf", "--dataset", "toy", "--profile", "text"]
     args += ["--param", "similarity_weight=0.1", "--param", "learning_rate=1e-3"]
@@ -122,6 +122,7 @@ def test_train_builds_explore_cell(env):
     )
     assert cell.params == {
         "epochs": 5,
+        "l2": 0.0,
         "learning_rate": 0.001,
         "similarity_weight": 0.1,
     }
@@ -131,6 +132,8 @@ def test_train_builds_explore_cell(env):
         == 2
     )
     assert cli.main([*args[:5], "--param", "topk=[5]"]) == 2
+    assert cli.main([*args[:5], "--param", "learning_rat=0.1"]) == 2
+    assert "did you mean 'learning_rate'" in capsys.readouterr().err
 
 
 def test_train_on_slurm_renders_remote_task(env, tmp_path, capsys):
