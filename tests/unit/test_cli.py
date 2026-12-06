@@ -85,7 +85,7 @@ def test_run_only_and_smoke(env, tmp_path, capsys):
     path, _ = env
     cells = load_spec(path).stage1_cells()
     done(tmp_path / "runs", cells[0])
-    args = ["exp", "run", str(path), "--dry-run", "--only", "group=mf"]
+    args = ["exp", "run", str(path), "--dry-run", "--only", "variant=mf"]
     assert cli.main(args) == 0
     out = capsys.readouterr().out.splitlines()
     assert out[-1] == "3 pending of 4 runs"
@@ -125,7 +125,7 @@ def test_train_builds_explore_cell(env):
         "learning_rate": 0.001,
         "similarity_weight": 0.1,
     }
-    assert cell.profile == {"source": "minilm"}
+    assert cell.profile_spec == {"source": "minilm"}
     assert (
         cli.main([*args[:5], "--profile", "nope", "--param", "similarity_weight=1"])
         == 2

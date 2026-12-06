@@ -14,7 +14,7 @@ profile = ["minilm"]       # names in configs/profiles.toml; used when similarit
 
 A list in arm params is a grid axis. ``similarity_weight = 0`` cells have no
 profile and no profile-only params, so they are one shared baseline per method
-(group = method). Other cells have group ``<method>+<profile>`` and carry the
+(variant = method). Other cells have variant ``<method>+<profile>`` and carry the
 resolved profile dict, so editing a registry entry changes their run keys.
 """
 
@@ -56,10 +56,10 @@ class SpecError(ValueError):
 class Cell:
     experiment: str
     method: str
-    group: str
+    variant: str
     dataset: str
     params: dict
-    profile: dict | None
+    profile_spec: dict | None
     seed: int = 0
     stage: int = 1
     epochs: int | None = None  # stage 2: fixed epochs from the selection
@@ -73,10 +73,10 @@ class Cell:
             [
                 self.experiment,
                 self.method,
-                self.group,
+                self.variant,
                 self.dataset,
                 self.params,
-                self.profile,
+                self.profile_spec,
             ],
             16,
         )
@@ -89,11 +89,11 @@ class Cell:
 
     @property
     def profile_name(self) -> str:
-        return self.group.partition("+")[2] or "none"
+        return self.variant.partition("+")[2] or "none"
 
     @property
     def name(self) -> str:
-        return f"{self.group}-{self.cell_id[:6]}-st{self.stage}-s{self.seed}"
+        return f"{self.variant}-{self.cell_id[:6]}-st{self.stage}-s{self.seed}"
 
 
 @dataclass(frozen=True)
@@ -117,13 +117,13 @@ class Spec:
         by_id = {c.cell_id: c for c in self.cells}
         return [
             replace(
-                by_id[group["cell_id"]],
+                by_id[variant["cell_id"]],
                 stage=2,
                 seed=seed,
-                epochs=group["epochs"],
+                epochs=variant["epochs"],
                 selection=selection["sha256"],
             )
-            for group in selection["groups"].values()
+            for variant in selection["variants"].values()
             for seed in self.confirm_seeds
         ]
 
@@ -151,16 +151,16 @@ class Spec:
 
 
 def filter_cells(cells: list[Cell], only: list[str] = ()) -> list[Cell]:
-    """Keep cells matching every ``key=value`` (group, method, profile, seed,
+    """Keep cells matching every ``key=value`` (variant, method, profile, seed,
     params.<name>); values are TOML literals."""
     wanted = []
     for item in only:
         key, sep, text = item.partition("=")
         if not sep or not (
-            key in {"group", "method", "profile", "seed"} or key.startswith("params.")
+            key in {"variant", "method", "profile", "seed"} or key.startswith("params.")
         ):
             raise SpecError(
-                f"--only needs group|method|profile|seed|params.<name>=value, got {item!r}"
+                f"--only needs variant|method|profile|seed|params.<name>=value, got {item!r}"
             )
         wanted.append((key, literal(text)))
 

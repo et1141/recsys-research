@@ -42,7 +42,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         metavar="KEY=VALUE",
-        help="keep cells with group|method|profile|seed|params.<name>=value (repeatable)",
+        help="keep cells with variant|method|profile|seed|params.<name>=value (repeatable)",
     )
     exp.add_argument(
         "--smoke", action="store_true", help="1 epoch, tag smoke, never done"
@@ -132,7 +132,7 @@ def experiment(args) -> int:
     index = index_for(args.wandb)
     if args.action == "select":
         selection = launch.select(spec, index)
-        print(json.dumps(selection["groups"], indent=2))
+        print(json.dumps(selection["variants"], indent=2))
         return 0
     cells = filter_cells(spec.stage_cells(args.stage), args.only)
     if args.smoke:
@@ -143,7 +143,7 @@ def experiment(args) -> int:
             if args.action == "plan":
                 profile = cell.profile_name
                 print(
-                    f"{cell.group}\t{cell.cell_id[:6]}\ts{cell.seed}\t{state}\t"
+                    f"{cell.variant}\t{cell.cell_id[:6]}\ts{cell.seed}\t{state}\t"
                     f"profile={profile}\t{json.dumps(cell.params, sort_keys=True)}"
                 )
         counts: dict[str, int] = {}

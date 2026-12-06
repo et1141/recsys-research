@@ -31,7 +31,7 @@ SCRATCH = {
 
 
 def select(spec: Spec, index: RunIndex) -> dict:
-    """Best cell per group by mean VALID metric over stage-1 seeds; write it."""
+    """Best cell per variant by mean VALID metric over stage-1 seeds; write it."""
     records = index.records(spec.experiment)
     cells = spec.stage1_cells()
     if missing := [
@@ -40,11 +40,13 @@ def select(spec: Spec, index: RunIndex) -> dict:
         if c.run_key not in records or records[c.run_key]["status"] != "done"
     ]:
         raise SpecError(f"{len(missing)} stage-1 runs are not done: {missing[:5]}")
-    by_group: dict[str, dict[str, list[Cell]]] = {}
+    by_variant: dict[str, dict[str, list[Cell]]] = {}
     for cell in cells:
-        by_group.setdefault(cell.group, {}).setdefault(cell.cell_id, []).append(cell)
-    groups, candidates = {}, {}
-    for group, by_cell in by_group.items():
+        by_variant.setdefault(cell.variant, {}).setdefault(cell.cell_id, []).append(
+            cell
+        )
+    variants, candidates = {}, {}
+    for variant, by_cell in by_variant.items():
         means = {}
         for cell_id, runs in by_cell.items():
             summaries = [records[c.run_key]["summary"] for c in runs]
@@ -54,8 +56,8 @@ def select(spec: Spec, index: RunIndex) -> dict:
         best = max(means, key=means.__getitem__)  # ties: first cell in spec order
         runs = by_cell[best]
         best_epochs = [records[c.run_key]["summary"]["best_epoch"] for c in runs]
-        candidates[group] = means
-        groups[group] = {
+        candidates[variant] = means
+        variants[variant] = {
             "cell_id": best,
             "mean": means[best],
             "n": len(runs),
@@ -66,9 +68,9 @@ def select(spec: Spec, index: RunIndex) -> dict:
     selection = {
         "experiment": spec.experiment,
         "metric": METRIC,
-        "rule": "max mean over stage-1 seeds per group; ties keep spec order",
+        "rule": "max mean over stage-1 seeds per variant; ties keep spec order",
         "epochs_rule": "ceil(median(best_epoch of the selected cell's runs))",
-        "groups": groups,
+        "variants": variants,
         "candidates": candidates,
         "stage1_run_keys": sorted(c.run_key for c in cells),
     }

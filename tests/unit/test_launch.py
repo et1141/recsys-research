@@ -78,12 +78,12 @@ def test_select_best_mean_valid_and_median_epochs(spec):
     selection = launch.select(
         spec, Index(stage1_records(spec, score, lambda c: epochs[c.seed]))
     )
-    assert set(selection["groups"]) == {"mf", "mf+text"}
-    for group in selection["groups"].values():
-        chosen = next(c for c in spec.cells if c.cell_id == group["cell_id"])
+    assert set(selection["variants"]) == {"mf", "mf+text"}
+    for variant in selection["variants"].values():
+        chosen = next(c for c in spec.cells if c.cell_id == variant["cell_id"])
         assert chosen.params["learning_rate"] == 0.01
-        assert group["mean"] == pytest.approx(0.2)
-        assert group["best_epochs"] == [3, 4] and group["epochs"] == 4  # ceil(3.5)
+        assert variant["mean"] == pytest.approx(0.2)
+        assert variant["best_epochs"] == [3, 4] and variant["epochs"] == 4  # ceil(3.5)
     saved = json.loads(spec.selection_path.read_text())
     assert saved == json.loads(json.dumps(selection))
     assert saved["stage1_run_keys"] == sorted(c.run_key for c in spec.stage1_cells())

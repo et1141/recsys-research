@@ -95,7 +95,7 @@ def wandb_config(cell: Cell, identities: dict) -> dict[str, Any]:
         "dataset": cell.dataset,
         "stage": cell.stage,
         "method": cell.method,
-        "group": cell.group,
+        "variant": cell.variant,
         "profile": cell.profile_name,
         "cell_id": cell.cell_id,
         "run_key": cell.run_key,
@@ -105,7 +105,7 @@ def wandb_config(cell: Cell, identities: dict) -> dict[str, Any]:
     if cell.stage == 2:
         config.update(selection_sha=cell.selection, epochs=cell.epochs)
     config.update(flatten(cell.params, "params"))
-    config.update(flatten(cell.profile or {}, "profile_spec"))
+    config.update(flatten(cell.profile_spec or {}, "profile_spec"))
     return {**config, **identities}
 
 
@@ -209,9 +209,9 @@ def run_cell(
         stage = split.stage(cell.stage)
         device = "cuda" if torch.cuda.is_available() else "cpu"
         graph = None
-        if cell.profile is not None:
+        if cell.profile_spec is not None:
             graph = build_graph(
-                cell.profile,
+                cell.profile_spec,
                 stage,
                 dataset_entry(cell.dataset),
                 cache_dir=Path(runs_root) / "cache",

@@ -27,7 +27,7 @@ COMMON = {
     "dataset",
     "stage",
     "method",
-    "group",
+    "variant",
     "profile",
     "cell_id",
     "run_key",
@@ -175,9 +175,9 @@ def test_stage1_record_and_flat_wandb_config(fakes, tmp_path):
 
 def test_stage2_config_and_fixed_epochs(fakes, tmp_path):
     baseline = cell(
-        group="sasrec",
+        variant="sasrec",
         params={"similarity_weight": 0.0},
-        profile=None,
+        profile_spec=None,
         stage=2,
         epochs=7,
         selection="s" * 64,
@@ -366,8 +366,8 @@ def test_end_to_end_both_stages(method, weight, tmp_path, monkeypatch):
     }
     if method in ("sasrec", "gru4rec") and weight:
         params["neighbour_mode"] = "query"
-    group, profile = (f"{method}+ring", {"x": 1}) if weight else (method, None)
-    stage1 = Cell("e2e", method, group, "synthetic", params, profile)
+    variant, profile = (f"{method}+ring", {"x": 1}) if weight else (method, None)
+    stage1 = Cell("e2e", method, variant, "synthetic", params, profile)
     record = run.run_cell(stage1, runs_root=tmp_path, wandb_mode="disabled")
     summary = record["summary"]
     assert record["status"] == "finished" and summary["done"] is True

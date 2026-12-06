@@ -60,7 +60,7 @@ def test_tiny_spec_defaults(tmp_path):
     spec = load_spec(write(tmp_path, 'dataset = "toy"\n[[arm]]\nmethod = "mf"\n'))
     assert spec.seeds == (0, 1, 42)
     assert spec.confirm_seeds == (7, 123, 2024)
-    assert len(spec.cells) == 1 and spec.cells[0].group == "mf"
+    assert len(spec.cells) == 1 and spec.cells[0].variant == "mf"
 
 
 @pytest.mark.parametrize(
@@ -78,27 +78,27 @@ def test_invalid_seeds(tmp_path, seeds, confirm):
 def test_zero_weight_is_one_shared_baseline(tmp_path):
     plain = '\n[[arm]]\nmethod = "mf"\nparams = { learning_rate = [0.001, 0.01] }\n'
     spec = load_spec(write(tmp_path, BASE + MF + plain))
-    groups = sorted(c.group for c in spec.cells)
+    variants = sorted(c.variant for c in spec.cells)
     # 2 learning rates x (baseline + 2 profiles); the plain arm adds nothing.
-    assert groups == ["mf"] * 2 + ["mf+noul"] * 2 + ["mf+text"] * 2
-    baseline = [c for c in spec.cells if c.group == "mf"]
-    assert all(c.profile is None for c in baseline)
+    assert variants == ["mf"] * 2 + ["mf+noul"] * 2 + ["mf+text"] * 2
+    baseline = [c for c in spec.cells if c.variant == "mf"]
+    assert all(c.profile_spec is None for c in baseline)
     assert all(c.params["similarity_weight"] == 0.0 for c in baseline)
     assert len(spec.stage1_cells()) == 6 * 2
 
 
 def test_profile_names_resolve_from_registry(tmp_path, registry):
     spec = load_spec(write(tmp_path, BASE + MF))
-    by_group = {c.group: c.profile for c in spec.cells}
-    assert by_group["mf+text"] == {"source": "minilm"}
-    assert by_group["mf+noul"] == {"source": "features"}
-    before = {c.run_key for c in spec.stage1_cells() if c.group == "mf+text"}
+    by_variant = {c.variant: c.profile_spec for c in spec.cells}
+    assert by_variant["mf+text"] == {"source": "minilm"}
+    assert by_variant["mf+noul"] == {"source": "features"}
+    before = {c.run_key for c in spec.stage1_cells() if c.variant == "mf+text"}
     # Editing a registry entry changes the run keys that use it, nothing else.
     registry.write_text(REGISTRY.replace('"minilm"', '"minilm"\nshuffle_seed = 1'))
     edited = load_spec(write(tmp_path, BASE + MF))
-    after = {c.run_key for c in edited.stage1_cells() if c.group == "mf+text"}
+    after = {c.run_key for c in edited.stage1_cells() if c.variant == "mf+text"}
     assert not before & after
-    same = {c.run_key for c in spec.stage1_cells() if c.group != "mf+text"}
+    same = {c.run_key for c in spec.stage1_cells() if c.variant != "mf+text"}
     assert same <= {c.run_key for c in edited.stage1_cells()}
 
 
@@ -110,7 +110,7 @@ params = { similarity_weight = [0, 0.1], neighbour_mode = ["query", "target"] }
 profile = "text"
 """
     spec = load_spec(write(tmp_path, BASE + arm))
-    baseline = [c for c in spec.cells if c.group == "sasrec"]
+    baseline = [c for c in spec.cells if c.variant == "sasrec"]
     assert [c.params.get("neighbour_mode") for c in baseline] == [None]
     assert len(spec.cells) == 3
 
@@ -159,13 +159,13 @@ def test_identities_are_stable_and_content_based(tmp_path):
 
 def test_filter_cells(tmp_path):
     cells = load_spec(write(tmp_path, BASE + MF)).stage1_cells()
-    assert {c.group for c in filter_cells(cells, ["group=mf+text"])} == {"mf+text"}
+    assert {c.variant for c in filter_cells(cells, ["variant=mf+text"])} == {"mf+text"}
     kept = filter_cells(cells, ["profile=none", "params.learning_rate=1e-3"])
-    assert {(c.group, c.params["learning_rate"]) for c in kept} == {("mf", 0.001)}
+    assert {(c.variant, c.params["learning_rate"]) for c in kept} == {("mf", 0.001)}
     assert len(kept) == 2
     assert {c.seed for c in filter_cells(cells, ["seed=1"])} == {1}
     assert filter_cells(cells, ["method=mf", "profile=noul", "seed=0"]) == [
-        c for c in cells if c.group == "mf+noul" and c.seed == 0
+        c for c in cells if c.variant == "mf+noul" and c.seed == 0
     ]
     assert filter_cells(cells, ["params.missing=1"]) == []
     with pytest.raises(SpecError):
@@ -178,9 +178,9 @@ def test_explore_cell():
     )
     assert (cell.stage, cell.seed, cell.explore) == (1, 3, True)
     assert cell.experiment == "explore"
-    assert cell.group == "mf+text" and cell.profile == {"source": "minilm"}
+    assert cell.variant == "mf+text" and cell.profile_spec == {"source": "minilm"}
     plain = explore_cell("mf", "toy", {}, experiment="try-lr")
-    assert plain.profile is None and plain.params == {"similarity_weight": 0.0}
+    assert plain.profile_spec is None and plain.params == {"similarity_weight": 0.0}
     with pytest.raises(SpecError, match="unknown profile"):
         explore_cell("mf", "toy", {"similarity_weight": 0.1}, "nope")
     with pytest.raises(SpecError, match="similarity_weight"):
@@ -190,10 +190,10 @@ def test_explore_cell():
 
 
 def selection_for(spec, epochs=4):
-    cell = next(c for c in spec.cells if c.group == "mf")
+    cell = next(c for c in spec.cells if c.variant == "mf")
     body = {
         "experiment": spec.experiment,
-        "groups": {"mf": {"cell_id": cell.cell_id, "epochs": epochs}},
+        "variants": {"mf": {"cell_id": cell.cell_id, "epochs": epochs}},
         "stage1_run_keys": sorted(c.run_key for c in spec.stage1_cells()),
     }
     return {**body, "sha256": stable_hash(body)}
@@ -209,14 +209,14 @@ def test_stage2_cells_carry_selection(tmp_path):
     }
     other = spec.stage2_cells(selection_for(spec, epochs=5))
     assert not {c.run_key for c in cells} & {c.run_key for c in other}
-    assert cells[0].cell_id == next(c for c in spec.cells if c.group == "mf").cell_id
+    assert cells[0].cell_id == next(c for c in spec.cells if c.variant == "mf").cell_id
 
 
 def test_stage2_rejects_modified_or_stale_selection(tmp_path):
     spec = load_spec(write(tmp_path, BASE + MF))
     selection = selection_for(spec)
     with pytest.raises(SpecError, match="modified"):
-        spec.stage2_cells({**selection, "groups": {}})
+        spec.stage2_cells({**selection, "variants": {}})
     grown = load_spec(write(tmp_path, BASE + MF + '\n[[arm]]\nmethod = "gru4rec"\n'))
     with pytest.raises(SpecError, match="select again"):
         grown.stage2_cells(selection)
