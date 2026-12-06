@@ -1,3 +1,4 @@
+import json
 import shlex
 import subprocess
 import sys
@@ -248,6 +249,23 @@ def test_train_on_slurm_renders_remote_task(env, tmp_path, capsys):
     assert calls[0][0].job_type == "explore" and calls[0][1]["executor"] == "slurm"
     assert calls[0][1]["max_seconds"] == 28200
     assert calls[0][1]["save_topk"] is True
+
+
+def test_train_on_queue_submits_a_remote_task(env, tmp_path, monkeypatch):
+    _, calls = env
+    monkeypatch.setenv("RECSYSUP_SCRATCH", str(tmp_path / "scratch"))
+    args = ["train", "--method", "mf", "--dataset", "toy", "--experiment", "try-lr"]
+    args += ["--executor", "queue", "--dry-run", "--wandb", "disabled"]
+    assert cli.main(args) == 0
+    assert calls == []
+    [path] = (tmp_path / "runs" / "try-lr" / "queue").glob("*/jobs.json")
+    [job] = json.loads(path.read_text())
+    task = shlex.split(job["cmd"])
+    assert task[:3] == [".venv-lab/bin/python", "-m", "recsysup"]
+    assert task[-5:] == ["--wandb", "disabled", "--executor", "queue", "--remote"]
+    # The submitted task runs the same command in-process on the lab host.
+    assert cli.main(task[3:]) == 0
+    assert calls[0][0].job_type == "explore" and calls[0][1]["executor"] == "queue"
 
 
 def test_export_features_expands_groups(toy_datasets, tmp_path, monkeypatch):

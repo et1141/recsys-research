@@ -2,15 +2,16 @@
 
 Executors run one ``recsysup`` command per task (``run-cell <spec> --key <key>``
 or ``train ... --remote``): ``local`` (one subprocess per task), ``slurm`` (one
-rendered array job over a tasks file) or ``modal`` (``.map`` in
-``recsysup.modal_app``). Slurm and Modal
-refuse a dirty Git tree, so every remote run is traceable to a commit. A
-Slurm job pins HEAD in ``RECSYSUP_COMMIT``; ``run_cell`` refuses another or a
-dirty checkout. Slurm tasks get ``--max-seconds`` = ``--time`` - 10 minutes,
+rendered array job over a tasks file), ``queue`` (one job per task in the lab
+queue ``q``) or ``modal`` (``.map`` in ``recsysup.modal_app``). Remote executors
+refuse a dirty Git tree, so every remote run is traceable to a commit. Slurm
+and queue jobs pin HEAD in ``RECSYSUP_COMMIT``; ``run_cell`` refuses another or
+a dirty checkout. Slurm tasks get ``--max-seconds`` = ``--time`` - 10 minutes,
 so a timeout ends as a failed run, not as one left running.
 """
 
 import math
+import os
 import re
 import shlex
 import statistics
@@ -34,6 +35,9 @@ SCRATCH = {
     "TORCH_HOME": "torch",
     "XDG_CACHE_HOME": "cache",
 }
+PASSED = ("RECSYSUP_DATA", "RECSYSUP_RUNS", "WANDB_PROJECT", "WANDB_ENTITY")
+QUEUE = "/Ziob/333490/queue"  # the q project on cymes; override: RECSYSUP_QUEUE
+LAB_PYTHON = ".venv-lab/bin/python"  # q convention: the lab venv in the checkout
 
 
 def select(spec: Spec, records: dict[str, dict]) -> dict:
@@ -193,6 +197,20 @@ def dispatch(
         print(script)
         if not dry_run:
             subprocess.run(["sbatch", str(script)], check=True)
+    elif executor == "queue":
+        commit = None if dry_run else require_clean()
+        jobs = queue_jobs(tasks, label, commit=commit)
+        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
+        path = runs_root / label / "queue" / stamp / "jobs.json"
+        write_json(path, jobs)
+        submit = [f"{os.environ.get('RECSYSUP_QUEUE', QUEUE)}/.venv-cymes/bin/q"]
+        submit += ["submit", str(path)]
+        print("\n".join(job["cmd"] for job in jobs))
+        print(shlex.join(submit))
+        if not dry_run:
+            for directory in {job["env"][name] for job in jobs for name in SCRATCH}:
+                Path(directory).mkdir(parents=True, exist_ok=True)
+            subprocess.run(submit, check=True)
     elif executor == "modal":
         if wandb_mode != "online":
             raise SpecError("modal runs need --wandb online (records live in W&B)")
@@ -201,6 +219,38 @@ def dispatch(
             dispatch_modal(tasks, require_clean())
     else:
         raise SpecError(f"unknown executor {executor!r}")
+
+
+def queue_jobs(
+    tasks: list[list[str]],
+    label: str,
+    *,
+    commit: str | None,
+    environ: dict | None = None,
+) -> list[dict]:
+    """Jobs in the q ``jobs.json`` format; q runs each ``cmd`` in ``workdir``
+    (this checkout) on a lab host and rewrites ``/Ziob`` to ``/ziob``.
+
+    ``commit`` (None only for dry runs) becomes ``RECSYSUP_COMMIT``.
+    """
+    environ = os.environ if environ is None else environ
+    scratch = environ.get("RECSYSUP_SCRATCH")
+    if not scratch:
+        raise SpecError("set RECSYSUP_SCRATCH to a scratch directory (not /home)")
+    env = {name: environ[name] for name in PASSED if environ.get(name)}
+    env |= {name: f"{scratch}/{sub}" for name, sub in SCRATCH.items()}
+    env |= {"RECSYSUP_COMMIT": commit} if commit else {}
+    return [
+        {
+            "name": f"{label}/{task[task.index('--key') + 1]}"
+            if "--key" in task
+            else label,
+            "cmd": shlex.join([LAB_PYTHON, "-m", "recsysup", *task]),
+            "workdir": str(ROOT),
+            "env": env,
+        }
+        for task in tasks
+    ]
 
 
 def dispatch_modal(tasks: list[list[str]], commit: str) -> None:
@@ -249,8 +299,6 @@ def render_sbatch(
 
     ``commit`` (None only for dry runs) becomes ``RECSYSUP_COMMIT``.
     """
-    import os
-
     environ = os.environ if environ is None else environ
     pinned = (
         f"export RECSYSUP_COMMIT={commit}\n"
@@ -259,7 +307,7 @@ def render_sbatch(
     )
     passed = "".join(
         f"export {name}={shlex.quote(environ[name])}\n"
-        for name in ("RECSYSUP_DATA", "RECSYSUP_RUNS", "WANDB_PROJECT", "WANDB_ENTITY")
+        for name in PASSED
         if environ.get(name)
     )
     caches = "".join(

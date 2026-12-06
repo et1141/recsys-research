@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 WANDB = ("disabled", "offline", "online")
-EXECUTORS = ("local", "slurm", "modal")
+EXECUTORS = ("local", "slurm", "queue", "modal")
 
 
 def add_execution(parser: argparse.ArgumentParser) -> None:

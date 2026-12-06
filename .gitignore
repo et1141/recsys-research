@@ -19,6 +19,7 @@ log_tensorboard/
 
 # Python
 .venv/
+.venv-lab/
 __pycache__/
 *.py[cod]
 .pytest_cache/

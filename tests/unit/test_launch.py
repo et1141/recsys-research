@@ -257,6 +257,101 @@ def test_slurm_job_pins_the_clean_head(spec, tmp_path, monkeypatch):
     assert tasks.count(f"--max-seconds {24 * 3600 + 30 * 60 - 600}") == 8
 
 
+# Fields accepted by q's ``Job.from_dict`` (/Ziob/333490/queue/src/q/job.py).
+QUEUE_FIELDS = {"cmd", "workdir", "name", "env"}
+QUEUE_ALLOWED = QUEUE_FIELDS | {
+    "ping_interval_sec",
+    "gpu_busy_cooldown_sec",
+    "priority",
+}
+
+
+def test_queue_dry_run_writes_jobs_only(spec, tmp_path, monkeypatch, capsys):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("dry run must not call git or q")
+
+    monkeypatch.setattr(launch.subprocess, "run", forbidden)
+    monkeypatch.setattr(launch.subprocess, "check_output", forbidden)
+    monkeypatch.setenv("RECSYSUP_SCRATCH", "/Ziob/scratch")
+    monkeypatch.setenv("RECSYSUP_RUNS", "/Ziob/runs")
+    monkeypatch.delenv("RECSYSUP_DATA", raising=False)
+    monkeypatch.delenv("RECSYSUP_QUEUE", raising=False)
+    root = tmp_path / "runs"
+    keys = launch.launch(
+        spec,
+        spec.stage1_cells(),
+        "queue",
+        wandb_mode="online",
+        done=set(),
+        runs_root=root,
+        dry_run=True,
+    )
+    [path] = (root / spec.experiment / "queue").glob("*/jobs.json")
+    jobs = json.loads(path.read_text())
+    assert all(set(job) == QUEUE_FIELDS <= QUEUE_ALLOWED for job in jobs)
+    tasks = [shlex.split(job["cmd"]) for job in jobs]
+    assert [task[task.index("--key") + 1] for task in tasks] == keys
+    assert tasks[0][:9] == [
+        ".venv-lab/bin/python",
+        "-m",
+        "recsysup",
+        "run-cell",
+        str(spec.path),
+        "--wandb",
+        "online",
+        "--executor",
+        "queue",
+    ]
+    assert "--max-seconds" not in tasks[0]  # q has no time limit to undercut
+    assert {job["workdir"] for job in jobs} == {str(launch.ROOT)}
+    assert jobs[0]["name"] == f"{spec.experiment}/{keys[0]}"
+    env = jobs[0]["env"]
+    assert env["RECSYSUP_RUNS"] == "/Ziob/runs"
+    assert "RECSYSUP_DATA" not in env and "RECSYSUP_COMMIT" not in env
+    assert {env[name] for name in launch.SCRATCH} == {
+        f"/Ziob/scratch/{sub}" for sub in launch.SCRATCH.values()
+    }
+    out = capsys.readouterr().out
+    assert f"/Ziob/333490/queue/.venv-cymes/bin/q submit {path}" in out
+
+
+def test_queue_submits_jobs_pinned_to_the_clean_head(spec, tmp_path, monkeypatch):
+    submitted = []
+    monkeypatch.setattr(launch, "require_clean", lambda: "abc123")
+    monkeypatch.setattr(
+        launch.subprocess, "run", lambda command, check: submitted.append(command)
+    )
+    monkeypatch.setenv("RECSYSUP_SCRATCH", str(tmp_path / "scratch"))
+    monkeypatch.setenv("RECSYSUP_QUEUE", "/opt/q")
+    launch.launch(
+        spec,
+        spec.stage1_cells(),
+        "queue",
+        wandb_mode="online",
+        done=set(),
+        runs_root=tmp_path,
+    )
+    [path] = (tmp_path / spec.experiment / "queue").glob("*/jobs.json")
+    assert submitted == [["/opt/q/.venv-cymes/bin/q", "submit", str(path)]]
+    jobs = json.loads(path.read_text())
+    assert len(jobs) == 8
+    assert {job["env"]["RECSYSUP_COMMIT"] for job in jobs} == {"abc123"}
+    assert all((tmp_path / "scratch" / sub).is_dir() for sub in launch.SCRATCH.values())
+
+
+def test_queue_needs_a_scratch_directory(spec, tmp_path, monkeypatch):
+    monkeypatch.delenv("RECSYSUP_SCRATCH", raising=False)
+    with pytest.raises(SpecError, match="RECSYSUP_SCRATCH"):
+        launch.dispatch(
+            [["run-cell", "--key", "k"]],
+            "queue",
+            label="x",
+            wandb_mode="online",
+            dry_run=True,
+            runs_root=tmp_path,
+        )
+
+
 @pytest.mark.parametrize("time", ["00:10:00", "8h", "1:00"])
 def test_slurm_time_must_leave_a_training_budget(spec, tmp_path, time):
     with pytest.raises(SpecError, match="time"):
@@ -280,6 +375,15 @@ def test_remote_executors_refuse_dirty_tree(spec, tmp_path, monkeypatch):
             spec,
             spec.stage1_cells(),
             "slurm",
+            wandb_mode="online",
+            done=set(),
+            runs_root=tmp_path,
+        )
+    with pytest.raises(SpecError, match="clean tree"):
+        launch.launch(
+            spec,
+            spec.stage1_cells(),
+            "queue",
             wandb_mode="online",
             done=set(),
             runs_root=tmp_path,

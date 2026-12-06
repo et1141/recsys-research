@@ -89,11 +89,15 @@ recsysup exp run  research/experiments/013-example/spec.toml --stage 2
 
 ## Executors
 
-`--executor local|slurm|modal` on `exp run` and `train`. Default: local.
+`--executor local|slurm|queue|modal` on `exp run` and `train`. Default: local.
 
 - `local`: one subprocess per run on this machine.
 - `slurm`: renders and submits one sbatch array (`%2`, partition `student-nvidia`). Use `--dry-run`
   to see the script. Set `RECSYSUP_DATA`, `RECSYSUP_RUNS`, `RECSYSUP_SCRATCH` on `/Ziob`.
+- `queue`: one job per run in the lab-PC queue `q` (`$RECSYSUP_QUEUE`, default
+  `/Ziob/333490/queue`). Run it on cymes from a clean checkout on `/Ziob`; jobs run
+  `.venv-lab/bin/python -m recsysup ...` in that checkout, pinned to its HEAD.
+  Set the same variables as for `slurm`. `--dry-run` writes and prints `jobs.json` only.
 - `modal`: one Modal function per run from a git bundle. Requires `--wandb online`,
   a clean tree, the Modal secret `recsysup-wandb` and data in the Modal volume.
 
