@@ -63,6 +63,7 @@ def wandb_config(cell: Cell, identities: dict) -> dict[str, Any]:
     config = {
         "experiment": cell.experiment,
         "dataset": cell.dataset,
+        "manifest_sha256": cell.manifest_sha256,
         "stage": cell.stage,
         "method": cell.method,
         "variant": cell.variant,
@@ -74,6 +75,7 @@ def wandb_config(cell: Cell, identities: dict) -> dict[str, Any]:
     if cell.stage == 2:
         config.update(selection_sha=cell.selection, epochs=cell.epochs)
     config.update(flatten(cell.profile_spec or {}, "profile_spec"))
+    config.update(flatten(cell.profile_inputs or {}, "profile_inputs"))
     return {**config, **identities}
 
 
@@ -164,6 +166,8 @@ def run_cell(
     try:
         visible = slurm_gpu()
         split = load_split(cell.dataset)
+        if split.manifest_sha256 != cell.manifest_sha256:
+            raise ValueError("the prepared split differs from the cell's manifest")
         stage = split.stage(cell.stage)
         device = "cuda" if torch.cuda.is_available() else "cpu"
         graph = None
@@ -176,6 +180,8 @@ def run_cell(
                 cache_dir=Path(runs_root) / "cache",
                 device=device,
             )
+            if graph.info["source"] != cell.profile_inputs:
+                raise ValueError("profile inputs differ from the cell's identity")
         runtime: dict[str, Any] = {"seed": cell.seed}
         if cell.stage == 2:
             runtime["epochs"] = cell.epochs
@@ -206,7 +212,6 @@ def run_cell(
             initial = {n: p.detach().clone() for n, p in model.named_parameters()}
             git = provenance.git_state(ROOT)
             identities = {
-                "manifest_sha256": split.manifest_sha256,
                 "eval_identity": native.eval_identity,
                 "graph_sha256": graph and graph.info["graph_hash"],
                 "git_commit": git["commit"],

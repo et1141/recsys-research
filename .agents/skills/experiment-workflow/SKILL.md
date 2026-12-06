@@ -34,7 +34,7 @@ Delegate Runner with `experiment-running`: diagnostic pilot first, then authoriz
 
 ## 4. Interpret and close
 
-Follow `docs/wandb-conventions.md` for result eligibility and comparisons. Have Runner update `review_status` from independent review evidence. Keep failed planned attempts visible in reports; aggregate independent seeds rather than retries. Organize views through filters and apply the documented cleanup authorization rules.
+Follow `docs/training.md` and `docs/wandb-conventions.md` for result eligibility and comparisons. The experiment is one `spec.toml` beside the ticket. Have Runner tag runs `invalid` only from independent review evidence. Keep failed planned attempts visible in reports; aggregate independent seeds rather than retries. Organize views through filters and apply the documented cleanup authorization rules.
 
 Researcher interprets results against the original question, including negative or inconclusive findings. Reviewer verifies metric provenance and claim scope. Orchestrator writes `report.md` beside the ticket when warranted: TL;DR answer, comparison table, useful plots, interpretation, deviations, limitations, and reproduction commands with artifact links. All files are English.
 

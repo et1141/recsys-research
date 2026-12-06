@@ -21,7 +21,7 @@ profile = ["text"]
 
 
 @pytest.fixture
-def spec(tmp_path, monkeypatch):
+def spec(tmp_path, monkeypatch, toy_datasets):
     registry = tmp_path / "profiles.toml"
     registry.write_text('[text]\nsource = "minilm"\n', encoding="utf-8")
     monkeypatch.setattr(spec_module, "PROFILES", registry)

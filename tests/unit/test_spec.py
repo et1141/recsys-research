@@ -4,6 +4,7 @@ import pytest
 
 from recsysup import spec as spec_module
 from recsysup.core import stable_hash
+from recsysup.datasets import DATASETS
 from recsysup.spec import SEEDS, SpecError, explore_cell, filter_cells, load_spec
 
 BASE = """
@@ -24,11 +25,12 @@ REGISTRY = """
 source = "minilm"
 [noul]
 source = "features"
+table = "t"
 """
 
 
 @pytest.fixture(autouse=True)
-def registry(tmp_path, monkeypatch):
+def registry(tmp_path, monkeypatch, toy_datasets):
     path = tmp_path / "profiles.toml"
     path.write_text(REGISTRY, encoding="utf-8")
     monkeypatch.setattr(spec_module, "PROFILES", path)
@@ -91,7 +93,7 @@ def test_profile_names_resolve_from_registry(tmp_path, registry):
     spec = load_spec(write(tmp_path, BASE + MF))
     by_variant = {c.variant: c.profile_spec for c in spec.cells}
     assert by_variant["mf+text"] == {"source": "minilm"}
-    assert by_variant["mf+noul"] == {"source": "features"}
+    assert by_variant["mf+noul"] == {"source": "features", "table": "t"}
     before = {c.run_key for c in spec.stage1_cells() if c.variant == "mf+text"}
     # Editing a registry entry changes the run keys that use it, nothing else.
     registry.write_text(REGISTRY.replace('"minilm"', '"minilm"\nunit_dedup = true'))
@@ -168,6 +170,42 @@ def test_identities_are_stable_and_content_based(tmp_path):
         c.run_key for c in grown.stage1_cells()
     }
     assert len(cell.cell_id) == len(cell.run_key) == 16
+
+
+def test_cell_ids_cover_manifest_and_profile_inputs(tmp_path, monkeypatch):
+    path = write(tmp_path, BASE + MF)
+    before = {c.variant: c.cell_id for c in load_spec(path).cells}
+    entry = DATASETS["toy-l2o-v1"]
+    monkeypatch.setitem(
+        DATASETS, "toy-l2o-v1", replace(entry, feature_tables={"t": "g" * 64})
+    )
+    table = {c.variant: c.cell_id for c in load_spec(path).cells}
+    assert table["mf+noul"] != before["mf+noul"]  # new feature table
+    assert table["mf+text"] == before["mf+text"] and table["mf"] == before["mf"]
+    monkeypatch.setitem(DATASETS, "toy-l2o-v1", replace(entry, manifest_sha256="n"))
+    manifest = {c.variant: c.cell_id for c in load_spec(path).cells}
+    assert not set(manifest.values()) & set(before.values())  # new split
+
+
+@pytest.mark.parametrize(
+    "change, message",
+    [
+        ({"manifest_sha256": None}, "prepare-split toy-l2o-v1"),
+        ({"feature_tables": {}}, "no feature table 't'"),
+    ],
+)
+def test_unprepared_inputs_fail_at_plan_time(tmp_path, monkeypatch, change, message):
+    entry = DATASETS["toy-l2o-v1"]
+    monkeypatch.setitem(DATASETS, "toy-l2o-v1", replace(entry, **change))
+    with pytest.raises(SpecError, match=message):
+        load_spec(write(tmp_path, BASE + MF))
+
+
+def test_unknown_dataset(tmp_path):
+    with pytest.raises(SpecError, match="unknown dataset"):
+        load_spec(write(tmp_path, BASE.replace("toy-l2o-v1", "nope") + MF))
+    with pytest.raises(SpecError, match="unknown dataset"):
+        explore_cell("mf", "nope", {})
 
 
 def test_filter_cells(tmp_path):

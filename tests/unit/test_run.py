@@ -100,6 +100,7 @@ def fakes(monkeypatch):
         np.array([[1.0], [1.0]], dtype=np.float32),
         {
             "graph_hash": "g" * 64,
+            "source": {"encoder": "e"},
             "stats": {"edges": 2, "users_with_evidence": 2},
             "future_leakage": {"edges": 0.5, "weight": 0.25},
         },
@@ -139,8 +140,10 @@ def cell(**changes):
         "sasrec",
         "sasrec+text",
         "toy",
+        "m" * 64,
         {"similarity_weight": 0.1, "neighbour_mode": "query"},
         {"source": "minilm", "graph": {"k": 20}},
+        {"encoder": "e"},
         seed=0,
     )
     return replace(base, **changes)
@@ -154,6 +157,7 @@ def test_stage1_record_and_flat_wandb_config(fakes, tmp_path):
     assert set(config) == COMMON | {
         "profile_spec.source",
         "profile_spec.graph.k",
+        "profile_inputs.encoder",
     }
     assert config["profile"] == "text" and config["stage"] == 1
     assert tracker.kwargs["group"] == "013-demo"
@@ -181,6 +185,7 @@ def test_stage2_config_and_fixed_epochs(fakes, tmp_path):
         variant="sasrec",
         params={"similarity_weight": 0.0},
         profile_spec=None,
+        profile_inputs=None,
         stage=2,
         epochs=7,
         selection="s" * 64,
@@ -235,6 +240,11 @@ def test_failure_is_recorded_and_previous_attempt_kept(fakes, tmp_path, monkeypa
     assert fakes["runs"][-1].exit_code == 1
     assert len(list(directory.glob("record-*.json"))) == 1
     assert run.local_records("013-demo", tmp_path)[cell().run_key]["status"] == "failed"
+
+
+def test_split_must_match_the_cell_manifest(fakes, tmp_path):
+    with pytest.raises(ValueError, match="manifest"):
+        run.run_cell(cell(manifest_sha256="n" * 64), runs_root=tmp_path)
 
 
 def test_parameters_must_update(fakes, tmp_path, monkeypatch):
@@ -351,7 +361,12 @@ def test_end_to_end_both_stages(method, weight, tmp_path, monkeypatch):
         users,
         ((np.arange(len(users)) + 1) % len(users))[:, None],
         np.ones((len(users), 1), dtype=np.float32),
-        {"graph_hash": "g", "stats": {"edges": len(users)}, "future_leakage": {}},
+        {
+            "graph_hash": "g",
+            "source": None,
+            "stats": {"edges": len(users)},
+            "future_leakage": {},
+        },
     )
     monkeypatch.setattr(run, "build_graph", lambda *a, **k: ring)
     params = {
@@ -366,7 +381,7 @@ def test_end_to_end_both_stages(method, weight, tmp_path, monkeypatch):
     if method in ("sasrec", "gru4rec") and weight:
         params["neighbour_mode"] = "query"
     variant, profile = (f"{method}+ring", {"x": 1}) if weight else (method, None)
-    stage1 = Cell("e2e", method, variant, "synthetic", params, profile)
+    stage1 = Cell("e2e", method, variant, "synthetic", "m" * 64, params, profile, None)
     record = run.run_cell(stage1, runs_root=tmp_path, wandb_mode="disabled")
     summary = record["summary"]
     assert record["status"] == "finished" and summary["done"] is True

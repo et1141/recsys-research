@@ -16,6 +16,9 @@ A list in arm params is a grid axis. ``similarity_weight = 0`` cells have no
 profile and no profile-only params, so they are one shared baseline per method
 (variant = method). Other cells have variant ``<method>+<profile>`` and carry the
 resolved profile dict, so editing a registry entry changes their run keys.
+The cell id also covers the dataset's pinned manifest and what the profile
+reads (encoder identity or feature table sha256), so new data never reuses
+old runs.
 """
 
 import itertools
@@ -28,7 +31,9 @@ from pathlib import Path
 from typing import Any
 
 from recsysup.core import PROTOCOL, SpecError, check_keys, stable_hash
+from recsysup.datasets import DATASETS, DatasetEntry
 from recsysup.methods import METHODS
+from recsysup.profiles.graph import input_identity
 from recsysup.profiles.spec import parse_profile
 
 PROFILES = Path(__file__).resolve().parents[2] / "configs" / "profiles.toml"
@@ -45,8 +50,8 @@ FORBIDDEN = set(PROTOCOL) | {
     "device",
     "model",
 }
-PROFILE_ONLY = {"neighbour_mode"}
-SHUFFLE = "+shuffle"  # meaningless without a profile penalty
+PROFILE_ONLY = {"neighbour_mode"}  # meaningless without a profile penalty
+SHUFFLE = "+shuffle"
 NAME = re.compile(r"[a-z0-9][a-z0-9_-]*")
 
 
@@ -56,8 +61,10 @@ class Cell:
     method: str
     variant: str
     dataset: str
+    manifest_sha256: str  # pinned split of the dataset
     params: dict
     profile_spec: dict | None
+    profile_inputs: dict | None  # encoder identity or feature table sha256
     seed: int = 0
     stage: int = 1
     epochs: int | None = None  # stage 2: fixed epochs from the selection
@@ -74,8 +81,10 @@ class Cell:
                 self.method,
                 self.variant,
                 self.dataset,
+                self.manifest_sha256,
                 self.params,
                 self.profile_spec,
+                self.profile_inputs,
             ],
             16,
         )
@@ -216,12 +225,25 @@ def resolve_profile(name: str) -> dict:
     return {**profile, "shuffle": True} if name != base else profile
 
 
+def dataset_entry(name: str) -> DatasetEntry:
+    if name not in DATASETS:
+        raise SpecError(f"unknown dataset {name!r}; registered: {sorted(DATASETS)}")
+    entry = DATASETS[name]
+    if entry.manifest_sha256 is None:
+        raise SpecError(
+            f"dataset {name} has no pinned manifest: run `recsysup prepare-split "
+            f"{name}` and pin its sha256 in recsysup.datasets"
+        )
+    return entry
+
+
 def make_cells(
     experiment: str, dataset: str, method: str, params: dict, profiles: list[str]
 ) -> list[Cell]:
     """Cells of one parameter point: the baseline if weight 0, else one per profile."""
     if method not in METHODS:
         raise SpecError(f"unknown method {method!r}; choose from {sorted(METHODS)}")
+    entry = dataset_entry(dataset)
     _params(params, method)
     weight = params.get("similarity_weight", 0)
     if isinstance(weight, bool) or not isinstance(weight, int | float):
@@ -231,20 +253,38 @@ def make_cells(
     params = dict(sorted({**params, "similarity_weight": float(weight)}.items()))
     if weight == 0:
         params = {k: v for k, v in params.items() if k not in PROFILE_ONLY}
-        return [Cell(experiment, method, method, dataset, params, None)]
+        return [
+            Cell(
+                experiment,
+                method,
+                method,
+                dataset,
+                entry.manifest_sha256,
+                params,
+                None,
+                None,
+            )
+        ]
     if not profiles:
         raise SpecError(f"{method}: similarity_weight > 0 needs a profile")
-    return [
-        Cell(
-            experiment,
-            method,
-            f"{method}+{name}",
-            dataset,
-            params,
-            resolve_profile(name),
+    cells = []
+    for name in profiles:
+        profile = resolve_profile(name)
+        variant = f"{method}+{name}"
+        inputs = input_identity(profile, entry)
+        cells.append(
+            Cell(
+                experiment,
+                method,
+                variant,
+                dataset,
+                entry.manifest_sha256,
+                params,
+                profile,
+                inputs,
+            )
         )
-        for name in profiles
-    ]
+    return cells
 
 
 def explore_cell(

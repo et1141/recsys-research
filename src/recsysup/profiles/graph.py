@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from recsysup.core import Graph, StageData, canonical_json, stable_hash
+from recsysup.core import Graph, SpecError, StageData, canonical_json, stable_hash
 from recsysup.profiles.features import feature_profiles, load_table
 from recsysup.profiles.text import IDENTITY, cache_path, default_encoder, text_profiles
 
@@ -112,6 +112,16 @@ def future_leakage(graph: Graph, stage: StageData, latest: np.ndarray) -> dict:
     }
 
 
+def input_identity(profile: dict, entry) -> dict:
+    """What a profile reads besides the split: the encoder or a pinned feature table."""
+    if profile["source"] == "minilm":
+        return dict(IDENTITY)
+    name = profile["table"]
+    if name not in entry.feature_tables:
+        raise SpecError(f"dataset {entry.name} has no feature table {name!r}")
+    return {"table": name, "table_sha256": entry.feature_tables[name]}
+
+
 def build_graph(
     profile: dict,
     stage: StageData,
@@ -147,21 +157,15 @@ def build_graph(
             path=cache_path(cache_dir, stage.manifest_sha256, device),
             encode=encoder or default_encoder(device),
         )
-        identity = dict(IDENTITY)
     else:
         if root is None:
             from recsysup.datasets import data_root
 
             root = data_root()
-        name = profile["table"]
-        if name not in entry.feature_tables:
-            raise ValueError(f"dataset {entry.name} has no feature table {name}")
-        sha = entry.feature_tables[name]
-        table = load_table(
-            Path(root) / entry.directory / "features" / f"{name}.npz", sha
-        )
+        identity = input_identity(profile, entry)
+        path = Path(root) / entry.directory / "features" / f"{identity['table']}.npz"
+        table = load_table(path, identity["table_sha256"])
         built = feature_profiles(profile, rows, users, table)
-        identity = {"table": name, "table_sha256": sha}
     # Builders see only stage.train; the held-out mutation tests guard that.
     profiles, layout, inputs = built
     position = {user: i for i, user in enumerate(users)}
@@ -192,7 +196,7 @@ def build_graph(
             )
         ),
         "graph_hash": digest.hexdigest(),
-        "source": identity,
+        "source": input_identity(profile, entry),
         "shuffle_seed": seed if profile["shuffle"] else None,
         "stats": {
             "users": len(users),
