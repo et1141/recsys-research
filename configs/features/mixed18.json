@@ -1,0 +1,307 @@
+{
+  "features": [
+    {
+      "id": "values_play",
+      "version": 1,
+      "description": "Importance of intrinsic enjoyment, entertainment and pleasure derived from interacting with products.",
+      "question": {
+        "type": "score",
+        "instructions": "How strongly does the review indicate that its author values enjoyment, amusement, entertainment or fun derived from using the product or engaging in the associated activity? Consider the pleasure of the activity itself rather than only its practical outcomes. Distinguish the author's own enjoyment from enjoyment experienced exclusively by other people.",
+        "criteria": [
+          "No meaningful evidence that intrinsic enjoyment matters.",
+          "Weak or incidental enjoyment of the product or associated activity.",
+          "Clear appreciation of the enjoyment provided by the activity itself.",
+          "Strong emphasis on fun, entertainment or pleasurable interaction.",
+          "Intrinsic enjoyment is a central or decisive source of value for the author."
+        ]
+      }
+    },
+    {
+      "id": "values_aesthetics",
+      "version": 1,
+      "description": "Importance of visual beauty, appearance, style and aesthetic design to the review author.",
+      "question": {
+        "type": "score",
+        "instructions": "How strongly does the review indicate that its author values visual appearance, beauty, style or aesthetic design? Consider aesthetic appreciation, purchase motivations, design preferences and dissatisfaction with appearance. Distinguish the author's own aesthetic judgments from neutral descriptions, marketing claims and other people's opinions.",
+        "criteria": [
+          "No meaningful evidence that aesthetics matter to the author, or aesthetics are explicitly dismissed.",
+          "Weak or incidental appreciation of appearance.",
+          "Clear appreciation of visual appearance or design.",
+          "Strong emphasis on beauty, style or aesthetic qualities.",
+          "Visual aesthetics are a central priority or decisive factor in the author's evaluation or purchase."
+        ]
+      }
+    },
+    {
+      "id": "values_sensory_experience",
+      "version": 1,
+      "description": "Importance of non-visual sensory experiences, including taste, smell, texture, touch and sound.",
+      "question": {
+        "type": "score",
+        "instructions": "How strongly does the review indicate that its author values non-visual sensory qualities? Consider taste, smell, fragrance, texture, tactile sensations, sound and other sensory experiences. Include both appreciation of pleasant sensations and dissatisfaction with unpleasant ones. Distinguish the author's own sensory evaluation from technical descriptions and other people's experiences.",
+        "criteria": [
+          "No meaningful evidence that non-visual sensory experiences matter.",
+          "Weak or incidental sensory appreciation.",
+          "Clear appreciation or evaluation of sensory qualities.",
+          "Strong emphasis on sensory experience as a source of satisfaction or dissatisfaction.",
+          "Non-visual sensory experience is a central priority or decisive factor in the author's evaluation."
+        ]
+      }
+    },
+    {
+      "id": "values_durability",
+      "version": 1,
+      "description": "Importance of product durability to the review author.",
+      "question": {
+        "type": "score",
+        "instructions": "How strongly does the review indicate that its author values long product lifetime and resistance to wear or breakage? Consider purchase motivations, expectations of longevity, long-term usage experiences, appreciation of robustness and dissatisfaction with premature failure. Distinguish the author's priorities from neutral product descriptions, manufacturer claims and preferences of other people.",
+        "criteria": [
+          "No meaningful evidence that durability matters to the author.",
+          "Weak or incidental appreciation of durability.",
+          "Clear evidence that durability is a relevant consideration.",
+          "Strong emphasis on longevity, robustness or resistance to damage.",
+          "Durability is a central priority or decisive factor in the author's purchasing or evaluation decisions."
+        ]
+      }
+    },
+    {
+      "id": "values_environmental_concern",
+      "version": 1,
+      "description": "Importance of environmental sustainability and reducing ecological harm to the review author.",
+      "question": {
+        "type": "score",
+        "instructions": "How strongly does the review suggest that its author values environmental sustainability? Consider purchase motivations, environmental concerns, appreciation of reusable or recyclable materials, reduced waste, resource conservation and criticism of environmentally harmful practices. Distinguish personally valued environmental benefits from incidental product properties and other people's preferences.",
+        "criteria": [
+          "No meaningful evidence that environmental sustainability matters.",
+          "Weak or incidental appreciation of environmental benefits.",
+          "Clear concern about environmental impact or appreciation of sustainability.",
+          "Strong emphasis on environmentally responsible consumption.",
+          "Environmental sustainability is a central priority or decisive factor in the author's consumer decisions."
+        ]
+      }
+    },
+    {
+      "id": "lifestyle_physical_activity",
+      "version": 1,
+      "description": "Estimated habitual level of physical activity of the review author.",
+      "question": {
+        "type": "choice",
+        "instructions": "Estimate the review author's usual level of physical activity using direct statements and indirect evidence from exercise routines, sports participation, physically demanding activities and recurring product usage. Distinguish the author's actual activities from intended future activities and those of other people. Equipment ownership alone is insufficient. Select unknown when there is no meaningful evidence.",
+        "criteria": {
+          "inactive": "The evidence suggests predominantly sedentary routines or little habitual physical activity.",
+          "occasionally_active": "The evidence suggests occasional physical activity without an established frequent routine.",
+          "regularly_active": "The evidence suggests regular exercise or recurring physically active routines.",
+          "highly_active": "The evidence suggests frequent, intensive or particularly demanding physical activity or training.",
+          "unknown": "Insufficient evidence to meaningfully estimate the author's habitual activity level."
+        }
+      }
+    },
+    {
+      "id": "lifestyle_travel_frequency",
+      "version": 1,
+      "description": "Estimated habitual frequency of personal or professional travel by the review author.",
+      "question": {
+        "type": "choice",
+        "instructions": "Estimate how frequently the review author travels away from their normal residential area. Consider direct statements and indirect evidence from recurring trips, travel routines, professional travel and accumulated travel experience. Distinguish the author's travel from other people's travel. A single trip or purchase of travel equipment is weak evidence of habitual frequency.",
+        "criteria": {
+          "rare": "The evidence suggests that the author rarely travels or generally remains within their usual residential area.",
+          "occasional": "The evidence suggests intermittent personal or professional trips.",
+          "frequent": "The evidence suggests regular, frequent or habitual travel.",
+          "unknown": "Insufficient evidence to meaningfully estimate the author's travel frequency."
+        }
+      }
+    },
+    {
+      "id": "demographics_age_group",
+      "version": 1,
+      "description": "Estimated age range of the review author at the time of writing.",
+      "question": {
+        "type": "choice",
+        "instructions": "Estimate the most likely age range of the review author using direct statements and indirect contextual evidence, including life experiences, elapsed periods of time, educational history, employment history, family circumstances and references to life stages. Combine relevant signals without relying solely on writing style, product preferences or age stereotypes. Distinguish the author's age from the ages of other people and from the author's age at a past event.",
+        "criteria": {
+          "under_18": "The evidence suggests that the author is younger than 18.",
+          "18_24": "The evidence suggests an age between 18 and 24.",
+          "25_34": "The evidence suggests an age between 25 and 34.",
+          "35_44": "The evidence suggests an age between 35 and 44.",
+          "45_54": "The evidence suggests an age between 45 and 54.",
+          "55_64": "The evidence suggests an age between 55 and 64.",
+          "65_plus": "The evidence suggests an age of 65 or older.",
+          "unknown": "Insufficient evidence to meaningfully estimate the author's age range."
+        }
+      }
+    },
+    {
+      "id": "demographics_relationship_status",
+      "version": 1,
+      "description": "Estimated current romantic relationship or marital status of the review author.",
+      "question": {
+        "type": "choice",
+        "instructions": "Estimate the review author's current relationship status using direct statements and indirect contextual evidence, including references to their spouse, romantic partner, shared experiences and relationship history. Distinguish current relationships from former relationships, hypothetical situations and relationships involving other people. When several statuses apply, prioritize an established current romantic relationship over a historical status.",
+        "criteria": {
+          "single": "The evidence suggests that the author is currently single without a more specific established relationship status.",
+          "partnered": "The evidence suggests a current romantic relationship without established marriage.",
+          "married": "The evidence suggests that the author is currently married.",
+          "separated": "The evidence suggests separation from a spouse without an established new relationship.",
+          "divorced": "The evidence suggests divorce without an established new relationship or marriage.",
+          "widowed": "The evidence suggests widowhood without an established new relationship or marriage.",
+          "other": "Another identifiable current relationship arrangement is supported.",
+          "unknown": "Insufficient evidence to meaningfully estimate current relationship status."
+        }
+      }
+    },
+    {
+      "id": "demographics_parenthood",
+      "version": 1,
+      "description": "Estimated parental status of the review author.",
+      "question": {
+        "type": "choice",
+        "instructions": "Estimate whether the review author is a parent using direct statements and indirect contextual evidence, including references to their children, parental responsibilities, parenting experiences and recurring family routines. Distinguish the author's own children and parental role from grandchildren, nieces, nephews, students, professional childcare responsibilities and children belonging to other people. Purchasing children's products alone is insufficient.",
+        "criteria": {
+          "parent": "The evidence suggests that the author has children or occupies an established parental role.",
+          "not_parent": "The evidence suggests that the author does not have children and does not occupy a parental role.",
+          "unknown": "Insufficient evidence to meaningfully estimate parental status."
+        }
+      }
+    },
+    {
+      "id": "demographics_occupation_sector",
+      "version": 1,
+      "description": "Estimated broad occupational sector of the review author.",
+      "question": {
+        "type": "choice",
+        "instructions": "Estimate the review author's current occupational sector using direct statements and indirect contextual evidence from work-related activities, responsibilities, professional environments, specialized tasks and occupational experiences. Distinguish professional work from hobbies, product categories and occupations of other people. Prefer the current primary occupational sector over historical employment. Select unknown when professional context is insufficient.",
+        "criteria": {
+          "technology": "The evidence suggests work in information technology, software, computing or telecommunications.",
+          "healthcare": "The evidence suggests work in healthcare, medicine, nursing or clinical services.",
+          "education_research": "The evidence suggests work in education, academia or scientific research.",
+          "business_finance": "The evidence suggests work in business administration, management, banking, insurance or finance.",
+          "retail_hospitality": "The evidence suggests work in retail, customer service, hospitality, food services or tourism.",
+          "engineering_manufacturing": "The evidence suggests work in engineering, industrial production or manufacturing.",
+          "construction_trades": "The evidence suggests work in construction, maintenance or skilled manual trades.",
+          "transport_logistics": "The evidence suggests work in transportation, delivery, warehousing or logistics.",
+          "arts_media": "The evidence suggests work in arts, design, entertainment, journalism or media.",
+          "public_services": "The evidence suggests work in government administration, emergency services or other public services.",
+          "agriculture": "The evidence suggests work in agriculture, forestry or related activities.",
+          "other": "The evidence suggests another identifiable occupational sector.",
+          "not_employed": "The evidence suggests that the author is currently not employed.",
+          "unknown": "Insufficient evidence to meaningfully estimate the author's current occupational sector."
+        }
+      }
+    },
+    {
+      "id": "demographics_household_size",
+      "version": 1,
+      "description": "Estimated number of people regularly living in the review author's household.",
+      "question": {
+        "type": "choice",
+        "instructions": "Estimate the number of people regularly living in the review author's household, including the author. Consider direct statements and indirect contextual evidence from shared living arrangements, household routines, family composition, shared purchases and descriptions of domestic activities. Distinguish household members from guests, non-resident relatives and other product users. Do not automatically assume that all mentioned family members live together. Exclude pets.",
+        "criteria": {
+          "one": "The evidence suggests that the author lives alone.",
+          "two": "The evidence suggests a household of two people.",
+          "three_four": "The evidence suggests a household of three or four people.",
+          "five_plus": "The evidence suggests a household of at least five people.",
+          "unknown": "Insufficient evidence to meaningfully estimate total household size."
+        }
+      }
+    },
+    {
+      "id": "demographics_life_stage",
+      "version": 1,
+      "description": "Estimated primary current life stage of the review author.",
+      "question": {
+        "type": "choice",
+        "instructions": "Estimate the review author's primary current life stage using direct statements and indirect contextual evidence from educational activities, employment history, household circumstances, independence, parenting responsibilities and retirement-related experiences. Consider combinations of signals and distinguish the author's life circumstances from those of other people. Do not assign a life stage solely from age stereotypes or product ownership.",
+        "criteria": {
+          "education": "The evidence suggests that formal education is the author's primary current life stage.",
+          "early_independent_adulthood": "The evidence suggests transition into independent adult life, establishment of a first household or early career development.",
+          "established_adulthood": "The evidence suggests established independent adult life without a more specifically identifiable parenting, education or retirement stage.",
+          "raising_children": "The evidence suggests that raising dependent children is a central current life circumstance.",
+          "empty_nest": "The evidence suggests a life stage following the departure of children from the household.",
+          "retirement": "The evidence suggests that the author is retired.",
+          "other": "The evidence suggests another identifiable primary life stage.",
+          "unknown": "Insufficient evidence to meaningfully estimate a primary life stage."
+        }
+      }
+    },
+    {
+      "id": "expertise_technical_knowledge",
+      "version": 1,
+      "description": "Level of technical or specialized knowledge demonstrated by the review author in the relevant product domain.",
+      "question": {
+        "type": "score",
+        "instructions": "Assess the level of technical or specialized knowledge demonstrated by the review author. Consider domain-specific terminology, explanations of mechanisms, practical experience, informed comparisons, diagnostic reasoning and demonstrated problem-solving ability. Distinguish the author's own understanding from copied specifications, manufacturer claims, quoted explanations and knowledge attributed to other people. Do not equate linguistic sophistication with technical expertise.",
+        "criteria": [
+          "No meaningful technical or specialized knowledge is demonstrated.",
+          "Basic familiarity with relevant concepts or terminology is demonstrated.",
+          "Competent practical understanding of relevant product characteristics or mechanisms is demonstrated.",
+          "Advanced specialized knowledge, informed reasoning or substantial domain experience is demonstrated.",
+          "Expert-level understanding is demonstrated through highly informed analysis, specialized reasoning or sophisticated practical problem-solving."
+        ]
+      }
+    },
+    {
+      "id": "review_detail_level",
+      "version": 1,
+      "description": "Level of substantive detail provided by the review author.",
+      "question": {
+        "type": "score",
+        "instructions": "Assess how much substantive detail the review author provides about the product, its characteristics, usage circumstances or personal experiences. Consider specificity, breadth and depth of information rather than word count alone. Exclude repetition, copied product descriptions, irrelevant narratives and quoted material. Information reported about other people's experiences may count when meaningfully described by the author.",
+        "criteria": [
+          "No substantive detail; primarily a generic verdict or expression of satisfaction or dissatisfaction.",
+          "Limited detail; a small number of specific observations with minimal elaboration.",
+          "Moderate detail; several concrete observations or a developed description of the experience.",
+          "High detail; multiple relevant characteristics or experiences are described with examples, context or explanations.",
+          "Exceptional detail; comprehensive, precise and extensively developed coverage of relevant characteristics and experiences."
+        ]
+      }
+    },
+    {
+      "id": "review_analyticity",
+      "version": 1,
+      "description": "Degree of analytical reasoning demonstrated by the review author.",
+      "question": {
+        "type": "score",
+        "instructions": "Assess the extent to which the review author employs analytical reasoning when evaluating the product or experience. Consider explanations, causal reasoning, evaluation criteria, logical arguments, evidence, trade-offs and systematic examination of alternatives. Evaluate reasoning performed by the author rather than copied explanations, technical vocabulary or reasoning attributed exclusively to other people.",
+        "criteria": [
+          "No analytical reasoning; primarily unsupported conclusions, feelings or observations.",
+          "Minimal analytical reasoning; a simple reason or explanation supports an evaluation.",
+          "Moderate analytical reasoning; evaluations are supported by developed explanations or relevant criteria.",
+          "Strong analytical reasoning; the author examines causal relationships, trade-offs, alternatives or multiple evaluation criteria.",
+          "Highly developed analytical reasoning; the author systematically evaluates evidence, relationships, competing explanations or complex trade-offs."
+        ]
+      }
+    },
+    {
+      "id": "review_emotional_intensity",
+      "version": 1,
+      "description": "Intensity of emotional expression demonstrated by the review author.",
+      "question": {
+        "type": "score",
+        "instructions": "Assess how intensely the review author expresses their own emotions. Consider emotional wording, emphasis, enthusiasm, affection, frustration, disappointment, anger and other emotional expressions independently of positive or negative sentiment. Distinguish emotions expressed by the author from emotions merely attributed to other people, quoted material and neutral descriptions of emotionally charged events.",
+        "criteria": [
+          "Emotionally neutral; no discernible emotional expression.",
+          "Mild emotional expression; restrained satisfaction, dissatisfaction or other feelings.",
+          "Moderate emotional expression; clear and noticeable feelings without strong emotional emphasis.",
+          "Strong emotional expression; pronounced enthusiasm, frustration, affection, anger or other intense feelings.",
+          "Extremely intense emotional expression; exceptionally emphatic, passionate or emotionally charged language."
+        ]
+      }
+    },
+    {
+      "id": "review_comparativeness",
+      "version": 1,
+      "description": "Degree to which the review author evaluates products through comparisons with alternatives.",
+      "question": {
+        "type": "score",
+        "instructions": "Assess the extent to which the review author uses comparisons when evaluating the product or experience. Consider comparisons with competing products, previous versions, earlier purchases, alternative solutions and relevant prior experiences. Evaluate comparisons meaningfully incorporated into the author's reasoning rather than product names mentioned without comparison or copied manufacturer claims.",
+        "criteria": [
+          "No meaningful comparisons with alternatives or previous experiences.",
+          "Minimal comparativeness; a vague or isolated comparison without elaboration.",
+          "Moderate comparativeness; at least one meaningful comparison involving specific differences.",
+          "Strong comparativeness; developed comparisons covering multiple characteristics or alternatives.",
+          "Systematic comparative evaluation; extensive comparisons across several relevant criteria, alternatives or trade-offs."
+        ]
+      }
+    }
+  ]
+}
