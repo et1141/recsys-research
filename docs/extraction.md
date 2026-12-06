@@ -196,6 +196,11 @@ just merge-features /path/to/features.sqlite run-a.sqlite run-b.sqlite
 just features-ui /path/to/features.sqlite
 ```
 
+Do not merge a backup that a running supervisor may replace: on NFS, a replaced
+file fails the reader with "disk I/O error". Copy it to local disk first with the
+SQLite backup API (as in the backup example above) and merge the copy. Each source
+merges in its own transaction, so a failed source leaves the others merged.
+
 The merge opens sources read-only, rejects a changed feature definition, model
 metadata or review text under an existing key, and skips windows that the store
 already holds. `--rename OLD=NEW` stores a source dataset under its central name.
