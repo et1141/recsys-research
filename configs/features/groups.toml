@@ -1,0 +1,87 @@
+# Feature groups by feature id, referenced in profile specs as "group:<name>".
+# noul30.json: 30 NOUL features (sha256 9b0cd4efff7ca52c5de7ae0e8494c85f51a36e902f79d25582e048a023484568).
+# mixed18.json: 18 score/choice features (sha256 a77a954ed59587722cd5238e8d6acd3eacdd8574a2338c9b37c050792f63e2a7).
+# Both copied read-only from experiment 009-broad-profiles on the cluster.
+
+noul30 = [
+  "simplicity",
+  "low_effort",
+  "time_saving",
+  "low_purchase_price",
+  "value_for_money",
+  "low_ongoing_cost",
+  "durability",
+  "reliability",
+  "lasting_effect",
+  "physical_comfort",
+  "portability",
+  "space_saving",
+  "aesthetics",
+  "organization",
+  "easy_maintenance",
+  "versatility",
+  "customization",
+  "compatibility",
+  "ready_to_use",
+  "self_sufficiency",
+  "safety_protection",
+  "sensory_experience",
+  "resource_waste_reduction",
+  "ethical_production",
+  "practical_learning",
+  "information_depth",
+  "novelty_discovery",
+  "familiar_trusted",
+  "emotional_effect",
+  "support_recourse",
+]
+
+holbrook_values5 = [
+  "values_play",
+  "values_aesthetics",
+  "values_sensory_experience",
+  "values_durability",
+  "values_environmental_concern",
+]
+
+review_style4 = [
+  "review_detail_level",
+  "review_analyticity",
+  "review_emotional_intensity",
+  "review_comparativeness",
+]
+
+demographics6 = [
+  "demographics_age_group",
+  "demographics_relationship_status",
+  "demographics_parenthood",
+  "demographics_occupation_sector",
+  "demographics_household_size",
+  "demographics_life_stage",
+]
+
+lifestyle2 = [
+  "lifestyle_physical_activity",
+  "lifestyle_travel_frequency",
+]
+
+mixed18 = [
+  "values_play",
+  "values_aesthetics",
+  "values_sensory_experience",
+  "values_durability",
+  "values_environmental_concern",
+  "lifestyle_physical_activity",
+  "lifestyle_travel_frequency",
+  "demographics_age_group",
+  "demographics_relationship_status",
+  "demographics_parenthood",
+  "demographics_occupation_sector",
+  "demographics_household_size",
+  "demographics_life_stage",
+  "expertise_technical_knowledge",
+  "review_detail_level",
+  "review_analyticity",
+  "review_emotional_intensity",
+  "review_comparativeness",
+]
