@@ -373,13 +373,28 @@ def load_spec(path: Path | str) -> Spec:
             raise SpecError(f"arm {method} repeats shared params: {overlap}")
         names = arm.get("profile", [])
         names = [names] if isinstance(names, str) else names
+        if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+            raise SpecError(f"arm {method}: profile must be a name or a list of names")
         axes = {k: v for k, v in own.items() if isinstance(v, list)}
         if any(not values for values in axes.values()):
             raise SpecError(f"arm {method} has an empty axis")
-        for point in itertools.product(*axes.values()):
-            params = {**shared, **own, **dict(zip(axes, point, strict=True))}
-            for cell in make_cells(experiment, raw["dataset"], method, params, names):
-                cells.setdefault(cell.cell_id, cell)
+        made = [
+            cell
+            for point in itertools.product(*axes.values())
+            for cell in make_cells(
+                experiment,
+                raw["dataset"],
+                method,
+                {**shared, **own, **dict(zip(axes, point, strict=True))},
+                names,
+            )
+        ]
+        if names and all(cell.profile_spec is None for cell in made):
+            raise SpecError(
+                f"arm {method} lists profiles but has no similarity_weight > 0 cell"
+            )
+        for cell in made:
+            cells.setdefault(cell.cell_id, cell)
     return Spec(path, experiment, raw["dataset"], seeds, confirm, tuple(cells.values()))
 
 

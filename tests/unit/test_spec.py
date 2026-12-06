@@ -169,6 +169,8 @@ profile = "text"
         (BASE.replace("epochs = 50", "seed = 1") + MF, "pipeline-owned"),
         (BASE + MF.replace("learning_rate", "epochs"), "repeats shared"),
         (BASE + MF.replace('profile = ["text", "noul"]', ""), "needs a profile"),
+        (BASE + MF.replace("[0, 0.1]", "0"), "no similarity_weight > 0"),
+        (BASE + MF.replace('["text", "noul"]', "1"), "list of names"),
         (BASE + MF.replace('"text", "noul"', '"text", "x"'), "unknown profile"),
         (BASE + MF.replace("[0, 0.1]", "[-1]"), ">= 0"),
         (BASE + MF.replace("learning_rate", "learning_rat"), "'learning_rate'"),
