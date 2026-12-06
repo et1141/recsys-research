@@ -12,7 +12,7 @@ Reports are built in the W&B UI from the logged keys.
 | dataset | Registered split in `src/recsysup/datasets.py`, e.g. `instruments-2018-l2o-v1`. The name includes the split. |
 | method | Entry in `src/recsysup/methods.py`: `mf`, `lightgcn`, `sasrec`, `gru4rec`. |
 | profile | Named entry in `configs/profiles.toml`. `<name>+shuffle` is its shuffle control. |
-| variant | `method` (baseline, `similarity_weight = 0`) or `method+profile`. Selection picks one cell per variant. |
+| variant | `method` (baseline, `similarity_weight = 0`), `method+profile`, or for sequential models `method-<neighbour_mode>+profile` (e.g. `sasrec-query+minilm`). Selection picks one cell per variant. |
 | cell | One configuration: method, dataset, params, profile. `cell_id` hashes it with the data and profile identities. |
 | run | One cell with one seed and one stage. `run_key` identifies it. |
 | stage | 1: train on TRAIN, early stopping on VALID. 2: refit on TRAIN+VALID for fixed epochs, evaluate TEST once. |
@@ -24,6 +24,7 @@ Reports are built in the W&B UI from the logged keys.
 - One evaluation for all methods: one query per user, full-catalogue ranking,
   the user's training items masked. Metrics NDCG, Recall, Hit, MRR at 5/10/20.
   Selection metric: VALID NDCG@10. Patience 10 epochs.
+- The frozen MiniLM encoder runs on CUDA, Apple MPS or CPU; embeddings are cached per device type.
 - Sequential models train with BPR and one uniform negative (native default is CE),
   so the `target` penalty is defined.
 - Profiles and neighbour graphs use only the stage's training rows. Stage 2
@@ -38,7 +39,8 @@ recsysup train --method mf --dataset instruments-2018-l2o-v1
 recsysup train --method mf --dataset instruments-2018-l2o-v1 --profile minilm \
   --param similarity_weight=0.1 --param learning_rate=0.001
 recsysup train --method sasrec --dataset instruments-2018-l2o-v1 --profile minilm \
-  --param similarity_weight=0.1 --param neighbour_mode='"query"' --experiment 013-ideas
+  --param similarity_weight=0.1 --param neighbour_mode='"query"' \
+  --param MAX_ITEM_LIST_LENGTH=50 --experiment 013-ideas
 ```
 
 One run, seed 0, VALID only. W&B `job_type=explore`. Explore runs never count as

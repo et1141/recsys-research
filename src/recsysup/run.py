@@ -130,6 +130,13 @@ def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
+def encoder_device(torch) -> str:
+    """Device for the frozen text encoder; Apple GPUs speed up laptop runs."""
+    if torch.cuda.is_available():
+        return "cuda"
+    return "mps" if torch.backends.mps.is_available() else "cpu"
+
+
 def run_cell(
     cell: Cell,
     *,
@@ -178,7 +185,6 @@ def run_cell(
         if split.manifest_sha256 != cell.manifest_sha256:
             raise ValueError("the prepared split differs from the cell's manifest")
         stage = split.stage(cell.stage)
-        device = "cuda" if torch.cuda.is_available() else "cpu"
         graph = None
         if cell.profile_spec is not None:
             graph = build_graph(
@@ -187,7 +193,7 @@ def run_cell(
                 DATASETS[cell.dataset],
                 seed=cell.seed,
                 cache_dir=Path(runs_root) / "cache",
-                device=device,
+                device=encoder_device(torch),
             )
             if graph.info["source"] != cell.profile_inputs:
                 raise ValueError("profile inputs differ from the cell's identity")

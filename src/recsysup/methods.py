@@ -35,13 +35,13 @@ METHODS: dict[str, Method] = {
         "recsysup.models.sequential:NeighbourSASRec",
         "SASRec",
         "sequences",
-        {"similarity_weight": 0.0, "neighbour_mode": None},
+        {"similarity_weight": 0.0, "neighbour_mode": None, "MAX_ITEM_LIST_LENGTH": 50},
     ),
     "gru4rec": Method(
         "recsysup.models.sequential:NeighbourGRU4Rec",
         "GRU4Rec",
         "sequences",
-        {"similarity_weight": 0.0, "neighbour_mode": None},
+        {"similarity_weight": 0.0, "neighbour_mode": None, "MAX_ITEM_LIST_LENGTH": 50},
     ),
 }
 

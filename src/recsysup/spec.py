@@ -287,6 +287,10 @@ def check_params(method: str, params: dict) -> dict:
             ):
                 raise SpecError(f"{key} must be a finite number >= 0")
             params[key] = float(value)
+        elif isinstance(default, int) and (
+            isinstance(value, bool) or not isinstance(value, int) or value < 1
+        ):
+            raise SpecError(f"{key} must be an integer >= 1")
     return dict(sorted(params.items()))
 
 
@@ -314,10 +318,18 @@ def make_cells(
         ]
     if not profiles:
         raise SpecError(f"{method}: similarity_weight > 0 needs a profile")
+    label = method
+    if "neighbour_mode" in METHODS[method].extras:
+        mode = params.get("neighbour_mode")
+        if mode not in ("query", "target"):
+            raise SpecError(
+                f"{method}: similarity_weight > 0 needs neighbour_mode 'query' or 'target'"
+            )
+        label = f"{method}-{mode}"  # each penalty is its own variant
     cells = []
     for name in profiles:
         profile = resolve_profile(name)
-        variant = f"{method}+{name}"
+        variant = f"{label}+{name}"
         inputs = input_identity(profile, entry)
         cells.append(
             Cell(

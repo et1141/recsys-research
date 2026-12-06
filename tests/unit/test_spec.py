@@ -92,7 +92,9 @@ method = "mf"
 params = { embedding_size = 8, l2 = [0, 1e-4] }
 """
     cells = load_spec(write(tmp_path, BASE + arm)).cells
+    assert cells[0].variant == "sasrec-query+text"
     assert cells[0].params == {
+        "MAX_ITEM_LIST_LENGTH": 50,
         "epochs": 50,
         "hidden_dropout_prob": 0.2,
         "n_heads": 2,
@@ -310,3 +312,20 @@ def test_stage2_rejects_modified_or_stale_selection(tmp_path):
     grown = load_spec(write(tmp_path, BASE + MF + '\n[[arm]]\nmethod = "gru4rec"\n'))
     with pytest.raises(SpecError, match="select again"):
         grown.stage2_cells(selection)
+
+
+def test_sequential_penalty_needs_mode_and_names_the_variant(tmp_path):
+    arm = """
+[[arm]]
+method = "gru4rec"
+profile = "text"
+params = { similarity_weight = 0.1, MAX_ITEM_LIST_LENGTH = [20, 50] }
+"""
+    with pytest.raises(SpecError, match="neighbour_mode"):
+        load_spec(write(tmp_path, BASE + arm))
+    arm = arm.replace("0.1,", '0.1, neighbour_mode = ["query", "target"],')
+    cells = load_spec(write(tmp_path, BASE + arm)).cells
+    assert {c.variant for c in cells} == {"gru4rec-query+text", "gru4rec-target+text"}
+    assert {c.params["MAX_ITEM_LIST_LENGTH"] for c in cells} == {20, 50}
+    with pytest.raises(SpecError, match="integer"):
+        load_spec(write(tmp_path, BASE + arm.replace("[20, 50]", "0")))
