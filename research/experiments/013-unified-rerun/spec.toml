@@ -1,0 +1,29 @@
+# 013: all methods on the shared leave-last-two split, with MiniLM profiles
+# and their shuffle controls. Stage 1 tunes on VALID; stage 2 refits the
+# selected cell per variant on TRAIN+VALID and evaluates TEST once.
+dataset = "instruments-2018-l2o-v1"
+seeds = 3
+confirm_seeds = 3
+
+[params]
+epochs = 300
+
+[[arm]]
+method = "mf"
+params = { learning_rate = [1e-3, 1e-2], l2 = [0, 1e-4], similarity_weight = [0, 0.01, 0.1, 1] }
+profile = ["minilm", "minilm+shuffle"]
+
+[[arm]]
+method = "lightgcn"
+params = { reg_weight = [1e-5, 1e-4], similarity_weight = [0, 0.01, 0.1, 1] }
+profile = ["minilm", "minilm+shuffle"]
+
+[[arm]]
+method = "sasrec"
+params = { hidden_dropout_prob = [0.2, 0.5], similarity_weight = [0, 0.1, 1], neighbour_mode = ["query", "target"] }
+profile = ["minilm", "minilm+shuffle"]
+
+[[arm]]
+method = "gru4rec"
+params = { dropout_prob = [0.1, 0.3], similarity_weight = [0, 0.1, 1], neighbour_mode = ["query", "target"] }
+profile = ["minilm", "minilm+shuffle"]
