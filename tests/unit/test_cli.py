@@ -97,6 +97,34 @@ def test_run_only_and_smoke(env, tmp_path, capsys):
     assert cli.main([*args[:4], "--only", "lambda=1"]) == 2
 
 
+def test_select_prints_warnings_and_commit_reminder(env, tmp_path, capsys):
+    path, _ = env
+    for k, cell in enumerate(load_spec(path).stage1_cells()):
+        write_json(
+            tmp_path / "runs" / cell.experiment / cell.run_key / "record.json",
+            {
+                "run_key": cell.run_key,
+                "job_type": "train",
+                "status": "finished",
+                "config": {"git_commit": f"c{k % 2}", "git_dirty": False},
+                "summary": {
+                    "valid/ndcg@10": 0.1,
+                    "best_epoch": 3,
+                    "truncated": k == 0,
+                    "done": True,
+                },
+            },
+        )
+    assert cli.main(["exp", "select", str(path), "--wandb", "disabled"]) == 0
+    out = capsys.readouterr().out
+    assert "WARNING: mf mixes commits ['c0', 'c1']" in out
+    assert "WARNING: mf has 1 truncated runs" in out
+    assert (
+        out.splitlines()[-1]
+        == f"commit {path.parent / 'selection.json'} before stage 2"
+    )
+
+
 def test_run_cell_skips_done_keys(env, tmp_path, capsys):
     path, calls = env
     cell = load_spec(path).stage1_cells()[0]

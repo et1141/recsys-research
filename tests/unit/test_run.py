@@ -189,6 +189,7 @@ def test_stage2_config_and_fixed_epochs(fakes, tmp_path):
         stage=2,
         epochs=7,
         selection="s" * 64,
+        n_cells_tuned=4,
         seed=42,
     )
     run.run_cell(baseline, runs_root=tmp_path, wandb_mode="disabled")
@@ -197,7 +198,9 @@ def test_stage2_config_and_fixed_epochs(fakes, tmp_path):
     assert set(config) == COMMON | {
         "selection_sha",
         "epochs",
+        "n_cells_tuned",
     }
+    assert config["n_cells_tuned"] == 4
     assert config["profile"] == "none" and config["graph_sha256"] is None
     assert "test/ndcg@10" in tracker.summary
     assert not any(k.startswith("valid/") for k in tracker.summary)

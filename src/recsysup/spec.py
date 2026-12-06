@@ -84,6 +84,7 @@ class Cell:
     stage: int = 1
     epochs: int | None = None  # stage 2: fixed epochs from the selection
     selection: str | None = None  # stage 2: selection sha256
+    n_cells_tuned: int | None = None  # stage 2: cells compared in stage 1
     # W&B job type: train (spec runs), smoke (one epoch) or explore
     # (`recsysup train`). Only train runs can be done.
     job_type: str = "train"
@@ -145,6 +146,7 @@ class Spec:
                 seed=seed,
                 epochs=variant["epochs"],
                 selection=selection["sha256"],
+                n_cells_tuned=variant["n_cells"],
             )
             for variant in selection["variants"].values()
             for seed in self.confirm_seeds

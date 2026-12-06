@@ -44,12 +44,18 @@ class Guarded(dict):
         return super().get(key, default)
 
 
-def stage1_records(spec, score, best_epoch=lambda cell: 3):
+def stage1_records(spec, score, best_epoch=lambda cell: 3, commit=lambda cell: "c"):
     return {
         c.run_key: {
             "status": "done",
+            "config": {"git_commit": commit(c), "git_dirty": False},
             "summary": Guarded(
-                {"valid/ndcg@10": score(c), "best_epoch": best_epoch(c), "done": True}
+                {
+                    "valid/ndcg@10": score(c),
+                    "best_epoch": best_epoch(c),
+                    "truncated": best_epoch(c) == 9,
+                    "done": True,
+                }
             ),
         }
         for c in spec.stage1_cells()
@@ -80,6 +86,30 @@ def test_select_best_mean_valid_and_median_epochs(spec):
     assert len(stage2) == 2 * 3
     assert {c.selection for c in stage2} == {saved["sha256"]}
     assert {c.seed for c in stage2} == set(spec.confirm_seeds)
+
+
+def test_select_records_commits_cells_and_truncated_runs(spec):
+    records = stage1_records(
+        spec,
+        lambda c: 0.1,
+        best_epoch=lambda c: 9 if c.seed == 0 else 3,
+        commit=lambda c: "b" if c.variant == "mf+text" and c.seed == 1 else "a",
+    )
+    variants = launch.select(spec, records)["variants"]
+    assert variants["mf"]["git_commits"] == ["a"]
+    assert variants["mf+text"]["git_commits"] == ["a", "b"]
+    assert variants["mf"]["n_cells"] == variants["mf+text"]["n_cells"] == 2
+    assert variants["mf"]["truncated_runs"] == 2  # seed 0 of both cells
+
+
+@pytest.mark.parametrize("dirty", [True, None])
+def test_select_refuses_runs_from_a_dirty_tree(spec, dirty):
+    records = stage1_records(spec, lambda c: 0.1)
+    first = spec.stage1_cells()[0].run_key
+    records[first]["config"]["git_dirty"] = dirty
+    with pytest.raises(SpecError, match="dirty"):
+        launch.select(spec, records)
+    assert not spec.selection_path.exists()
 
 
 def test_select_refuses_incomplete_or_test_metrics(spec):

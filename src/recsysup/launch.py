@@ -31,7 +31,12 @@ SCRATCH = {
 
 
 def select(spec: Spec, records: dict[str, dict]) -> dict:
-    """Best cell per variant by mean VALID metric over stage-1 seeds; write it."""
+    """Best cell per variant by mean VALID metric over stage-1 seeds; write it.
+
+    Every stage-1 run must be done and come from a clean Git tree. Per variant
+    the selection records the commits used and the truncated runs (training
+    ended by the epoch budget), which ``exp select`` reports as warnings.
+    """
     cells = spec.stage1_cells()
     if missing := [
         c.run_key
@@ -39,6 +44,14 @@ def select(spec: Spec, records: dict[str, dict]) -> dict:
         if c.run_key not in records or records[c.run_key]["status"] != "done"
     ]:
         raise SpecError(f"{len(missing)} stage-1 runs are not done: {missing[:5]}")
+    if dirty := [
+        c.run_key
+        for c in cells
+        if records[c.run_key]["config"].get("git_dirty") is not False
+    ]:
+        raise SpecError(
+            f"{len(dirty)} stage-1 runs used a dirty or unknown Git tree: {dirty[:5]}"
+        )
     by_variant: dict[str, dict[str, list[Cell]]] = {}
     for cell in cells:
         by_variant.setdefault(cell.variant, {}).setdefault(cell.cell_id, []).append(
@@ -55,14 +68,18 @@ def select(spec: Spec, records: dict[str, dict]) -> dict:
         best = max(means, key=means.__getitem__)  # ties: first cell in spec order
         runs = by_cell[best]
         best_epochs = [records[c.run_key]["summary"]["best_epoch"] for c in runs]
+        every = [records[c.run_key] for runs in by_cell.values() for c in runs]
         candidates[variant] = means
         variants[variant] = {
             "cell_id": best,
             "mean": means[best],
             "n": len(runs),
+            "n_cells": len(by_cell),
             "best_epochs": best_epochs,
             "epochs": math.ceil(statistics.median(best_epochs)),
             "run_keys": [c.run_key for c in runs],
+            "git_commits": sorted({r["config"]["git_commit"] for r in every}),
+            "truncated_runs": sum(r["summary"].get("truncated") is True for r in every),
         }
     selection = {
         "experiment": spec.experiment,

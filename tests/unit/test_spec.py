@@ -283,7 +283,7 @@ def selection_for(spec, epochs=4):
     cell = next(c for c in spec.cells if c.variant == "mf")
     body = {
         "experiment": spec.experiment,
-        "variants": {"mf": {"cell_id": cell.cell_id, "epochs": epochs}},
+        "variants": {"mf": {"cell_id": cell.cell_id, "epochs": epochs, "n_cells": 2}},
         "stage1_run_keys": sorted(c.run_key for c in spec.stage1_cells()),
     }
     return {**body, "sha256": stable_hash(body)}
@@ -294,8 +294,8 @@ def test_stage2_cells_carry_selection(tmp_path):
     selection = selection_for(spec)
     cells = spec.stage2_cells(selection)
     assert [c.seed for c in cells] == list(spec.confirm_seeds)
-    assert {(c.stage, c.epochs, c.selection) for c in cells} == {
-        (2, 4, selection["sha256"])
+    assert {(c.stage, c.epochs, c.selection, c.n_cells_tuned) for c in cells} == {
+        (2, 4, selection["sha256"], 2)
     }
     other = spec.stage2_cells(selection_for(spec, epochs=5))
     assert not {c.run_key for c in cells} & {c.run_key for c in other}

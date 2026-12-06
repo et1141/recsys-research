@@ -131,6 +131,18 @@ def experiment(args) -> int:
     if args.action == "select":
         selection = launch.select(spec, records)
         print(json.dumps(selection["variants"], indent=2))
+        for name, variant in selection["variants"].items():
+            if len(variant["git_commits"]) > 1:
+                print(f"WARNING: {name} mixes commits {variant['git_commits']}")
+            if variant["truncated_runs"]:
+                print(
+                    f"WARNING: {name} has {variant['truncated_runs']} truncated runs "
+                    "(epoch budget ran out before early stopping)"
+                )
+        path = spec.selection_path
+        if path.is_relative_to(run.ROOT):
+            path = path.relative_to(run.ROOT)
+        print(f"commit {path} before stage 2")
         return 0
     cells = filter_cells(spec.stage_cells(args.stage), args.only)
     if args.smoke:

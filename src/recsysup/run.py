@@ -73,7 +73,11 @@ def wandb_config(cell: Cell, identities: dict) -> dict[str, Any]:
         "seed": cell.seed,
     }
     if cell.stage == 2:
-        config.update(selection_sha=cell.selection, epochs=cell.epochs)
+        config.update(
+            selection_sha=cell.selection,
+            epochs=cell.epochs,
+            n_cells_tuned=cell.n_cells_tuned,
+        )
     config.update(flatten(cell.profile_spec or {}, "profile_spec"))
     config.update(flatten(cell.profile_inputs or {}, "profile_inputs"))
     return {**config, **identities}
