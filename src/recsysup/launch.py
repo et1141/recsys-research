@@ -4,10 +4,14 @@ Executors run one ``recsysup`` command per task (``run-cell <spec> --key <key>``
 or ``train ... --remote``): ``local`` (one subprocess per task), ``slurm`` (one
 rendered array job over a tasks file) or ``modal`` (``.map`` in
 ``recsysup.modal_app``). Slurm and Modal
-refuse a dirty Git tree, so every remote run is traceable to a commit.
+refuse a dirty Git tree, so every remote run is traceable to a commit. A
+Slurm job pins HEAD in ``RECSYSUP_COMMIT``; ``run_cell`` refuses another or a
+dirty checkout. Slurm tasks get ``--max-seconds`` = ``--time`` - 10 minutes,
+so a timeout ends as a failed run, not as one left running.
 """
 
 import math
+import re
 import shlex
 import statistics
 import subprocess
@@ -20,6 +24,8 @@ from recsysup.run import ROOT, write_json
 from recsysup.spec import Cell, Spec, SpecError
 
 METRIC = f"valid/{SELECTION_METRIC}"
+SLURM_TIME = "08:00:00"
+SLURM_MARGIN = 600  # seconds between the training deadline and Slurm's kill
 SCRATCH = {
     "WANDB_DIR": "wandb",
     "WANDB_CACHE_DIR": "wandb-cache",
@@ -167,15 +173,22 @@ def dispatch(
         if failed:
             print(f"{failed} of {len(tasks)} runs failed", file=sys.stderr)
     elif executor == "slurm":
-        if not dry_run:
-            require_clean()
+        slurm = {"time": SLURM_TIME, **(slurm or {})}
+        budget = slurm_seconds(slurm["time"]) - SLURM_MARGIN
+        if budget <= 0:
+            raise SpecError("Slurm --time must exceed 10 minutes")
+        tasks = [
+            task if "--max-seconds" in task else [*task, "--max-seconds", str(budget)]
+            for task in tasks
+        ]
+        commit = None if dry_run else require_clean()
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
         directory = runs_root / label / "slurm" / stamp
         directory.mkdir(parents=True, exist_ok=True)
         lines = "".join(shlex.join(task) + "\n" for task in tasks)
         (directory / "tasks.txt").write_text(lines, encoding="utf-8")
         script = directory / "job.sbatch"
-        text = render_sbatch(label, directory, len(tasks), **(slurm or {}))
+        text = render_sbatch(label, directory, len(tasks), commit=commit, **slurm)
         script.write_text(text, encoding="utf-8")
         print(script)
         if not dry_run:
@@ -211,6 +224,15 @@ def dispatch_modal(tasks: list[list[str]], commit: str) -> None:
         print(f"{len(failed)} of {len(tasks)} Modal runs failed", file=sys.stderr)
 
 
+def slurm_seconds(time: str) -> int:
+    """Seconds of a Slurm time limit in ``[D-]HH:MM:SS`` form."""
+    match = re.fullmatch(r"(?:(\d+)-)?(\d+):(\d\d):(\d\d)", time)
+    if not match:
+        raise SpecError(f"Slurm --time must be [D-]HH:MM:SS, got {time!r}")
+    days, hours, minutes, seconds = (int(part or 0) for part in match.groups())
+    return ((days * 24 + hours) * 60 + minutes) * 60 + seconds
+
+
 def render_sbatch(
     label: str,
     directory: Path,
@@ -218,14 +240,23 @@ def render_sbatch(
     *,
     parallel: int = 2,
     partition: str = "student-nvidia",
-    time: str = "08:00:00",
+    time: str = SLURM_TIME,
+    commit: str | None = None,
     python: str = sys.executable,
     environ: dict | None = None,
 ) -> str:
-    """One array job; task i runs line i+1 of tasks.txt (``recsysup`` arguments)."""
+    """One array job; task i runs line i+1 of tasks.txt (``recsysup`` arguments).
+
+    ``commit`` (None only for dry runs) becomes ``RECSYSUP_COMMIT``.
+    """
     import os
 
     environ = os.environ if environ is None else environ
+    pinned = (
+        f"export RECSYSUP_COMMIT={commit}\n"
+        if commit
+        else "# dry run: no commit pinned\n"
+    )
     passed = "".join(
         f"export {name}={shlex.quote(environ[name])}\n"
         for name in ("RECSYSUP_DATA", "RECSYSUP_RUNS", "WANDB_PROJECT", "WANDB_ENTITY")
@@ -244,7 +275,7 @@ def render_sbatch(
 #SBATCH --output={directory}/slurm-%A_%a.out
 set -euo pipefail
 : "${{RECSYSUP_SCRATCH:?set RECSYSUP_SCRATCH to a scratch directory (not /home)}}"
-{passed}{caches}mkdir -p {" ".join(f'"${name}"' for name in SCRATCH)}
+{pinned}{passed}{caches}mkdir -p {" ".join(f'"${name}"' for name in SCRATCH)}
 cd {shlex.quote(str(ROOT))}
 ARGS=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" {tasks})
 eval "exec {shlex.quote(python)} -m recsysup $ARGS"

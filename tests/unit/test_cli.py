@@ -205,7 +205,16 @@ def test_train_on_slurm_renders_remote_task(env, tmp_path, capsys):
     task = shlex.split(tasks.read_text())
     assert task[:5] == ["train", "--method", "mf", "--dataset", "toy"]
     assert "--param=learning_rate=1e-3" in task
-    assert task[-5:] == ["--wandb", "disabled", "--executor", "slurm", "--remote"]
+    assert task[-7:] == [
+        "--wandb",
+        "disabled",
+        "--executor",
+        "slurm",
+        "--remote",
+        "--max-seconds",
+        "28200",
+    ]
     # The rendered task runs the same command in-process on the node.
     assert cli.main(task) == 0
     assert calls[0][0].job_type == "explore" and calls[0][1]["executor"] == "slurm"
+    assert calls[0][1]["max_seconds"] == 28200

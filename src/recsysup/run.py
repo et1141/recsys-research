@@ -143,6 +143,14 @@ def run_cell(
     import torch
     import wandb
 
+    if pinned := os.environ.get("RECSYSUP_COMMIT"):
+        git = provenance.git_state(ROOT)
+        if git["commit"] != pinned or git["dirty"]:
+            raise RuntimeError(
+                f"the job pins commit {pinned}; checkout {ROOT} is at "
+                f"{git['commit']}{' (dirty)' if git['dirty'] else ''}"
+            )
+
     if cell.job_type != "train" and cell.stage != 1:
         raise ValueError(f"{cell.job_type} runs evaluate VALID only (stage 1)")
     method = METHODS[cell.method]

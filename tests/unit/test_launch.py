@@ -206,9 +206,13 @@ def test_slurm_render_and_dry_run(spec, tmp_path, monkeypatch):
         dry_run=True,
     )
     [directory] = (root / spec.experiment / "slurm").iterdir()
-    lines = (directory / "tasks.txt").read_text().splitlines()
-    assert [shlex.split(line)[-1] for line in lines] == keys
-    assert shlex.split(lines[0])[:6] == [
+    tasks = [
+        shlex.split(line) for line in (directory / "tasks.txt").read_text().splitlines()
+    ]
+    assert [task[task.index("--key") + 1] for task in tasks] == keys
+    # 8 h Slurm limit minus 10 minutes: a timeout ends as a failed run.
+    assert all(task[-2:] == ["--max-seconds", "28200"] for task in tasks)
+    assert tasks[0][:6] == [
         "run-cell",
         str(spec.path),
         "--wandb",
@@ -226,6 +230,45 @@ def test_slurm_render_and_dry_run(spec, tmp_path, monkeypatch):
     assert "RECSYSUP_DATA" not in script
     assert 'sed -n "$((SLURM_ARRAY_TASK_ID + 1))p"' in script
     assert 'eval "exec ' in script and "-m recsysup $ARGS" in script
+    assert "RECSYSUP_COMMIT" not in script.replace("# dry run: no commit pinned", "")
+
+
+def test_slurm_job_pins_the_clean_head(spec, tmp_path, monkeypatch):
+    submitted = []
+    monkeypatch.setattr(launch, "require_clean", lambda: "abc123")
+    monkeypatch.setattr(
+        launch.subprocess, "run", lambda command, check: submitted.append(command)
+    )
+    launch.launch(
+        spec,
+        spec.stage1_cells(),
+        "slurm",
+        wandb_mode="online",
+        done=set(),
+        runs_root=tmp_path,
+        slurm={"time": "1-00:30:00"},
+    )
+    [script] = (tmp_path / spec.experiment / "slurm").glob("*/job.sbatch")
+    assert submitted == [["sbatch", str(script)]]
+    text = script.read_text()
+    assert "export RECSYSUP_COMMIT=abc123\n" in text
+    assert "#SBATCH --time=1-00:30:00" in text
+    tasks = (script.parent / "tasks.txt").read_text()
+    assert tasks.count(f"--max-seconds {24 * 3600 + 30 * 60 - 600}") == 8
+
+
+@pytest.mark.parametrize("time", ["00:10:00", "8h", "1:00"])
+def test_slurm_time_must_leave_a_training_budget(spec, tmp_path, time):
+    with pytest.raises(SpecError, match="time"):
+        launch.dispatch(
+            [["run-cell"]],
+            "slurm",
+            label="x",
+            wandb_mode="online",
+            dry_run=True,
+            runs_root=tmp_path,
+            slurm={"time": time},
+        )
 
 
 def test_remote_executors_refuse_dirty_tree(spec, tmp_path, monkeypatch):

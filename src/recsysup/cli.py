@@ -25,7 +25,9 @@ def add_execution(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--dry-run", action="store_true", help="print or render only")
     parser.add_argument("--parallel", type=int, default=2, help="Slurm array limit")
     parser.add_argument("--partition", default="student-nvidia")
-    parser.add_argument("--time", default="08:00:00", help="Slurm time per task")
+    parser.add_argument(
+        "--time", default="08:00:00", help="Slurm time per task, [D-]HH:MM:SS"
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:

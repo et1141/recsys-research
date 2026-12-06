@@ -278,6 +278,23 @@ def test_tracker_finish_failure_still_writes_the_record(
     assert run.done_keys(run.local_records("013-demo", tmp_path)) == set()
 
 
+@pytest.mark.parametrize(
+    "state", [{"commit": "d" * 40, "dirty": False}, {"commit": "c" * 40, "dirty": True}]
+)
+def test_pinned_job_refuses_another_or_dirty_checkout(
+    fakes, tmp_path, monkeypatch, state
+):
+    monkeypatch.setenv("RECSYSUP_COMMIT", "c" * 40)
+    monkeypatch.setattr(run.provenance, "git_state", lambda root: state)
+    with pytest.raises(RuntimeError, match="pins commit"):
+        run.run_cell(cell(), runs_root=tmp_path)
+    assert not (tmp_path / "013-demo").exists()  # refused before any record
+    monkeypatch.setattr(
+        run.provenance, "git_state", lambda root: {"commit": "c" * 40, "dirty": False}
+    )
+    assert run.run_cell(cell(), runs_root=tmp_path)["status"] == "finished"
+
+
 def test_parameters_must_update(fakes, tmp_path, monkeypatch):
     fit = run.engine.fit
 
