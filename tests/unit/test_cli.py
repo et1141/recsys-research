@@ -139,6 +139,14 @@ def test_select_prints_warnings_and_commit_reminder(env, tmp_path, capsys):
     )
 
 
+def test_run_checks_the_split_once_before_dispatch(env, tmp_path, capsys, monkeypatch):
+    path, _ = env
+    monkeypatch.setenv("RECSYSUP_DATA", str(tmp_path / "nowhere"))
+    assert cli.main(["exp", "run", str(path), "--wandb", "disabled"]) == 2
+    error = capsys.readouterr().err
+    assert error.startswith("error: ") and "prepare-split toy-l2o-v1" in error
+
+
 def test_run_cell_skips_done_keys(env, tmp_path, capsys):
     path, calls = env
     cell = load_spec(path).stage1_cells()[0]

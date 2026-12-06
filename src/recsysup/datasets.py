@@ -206,6 +206,11 @@ def load_split(name: str) -> Split:
         raise ValueError(
             f"{name} has no pinned manifest; prepare it and pin the sha256"
         )
+    if not (directory / "manifest.json").exists():
+        raise FileNotFoundError(
+            f"{directory / 'manifest.json'} not found: set $RECSYSUP_DATA to the "
+            f"data root (now {data_root()}) or run `recsysup prepare-split {name}`"
+        )
     if sha256(directory / "manifest.json") != entry.manifest_sha256:
         raise ValueError(f"{name}: manifest.json differs from the pinned sha256")
     manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))

@@ -117,7 +117,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             return 0
         return export_features(args)
-    except (SpecError, FileExistsError) as error:
+    except (SpecError, FileExistsError, FileNotFoundError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 
@@ -168,6 +168,10 @@ def experiment(args) -> int:
             f"cells: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
         )
         return 0
+    if args.executor != "modal" and not args.dry_run:
+        from recsysup.datasets import load_split
+
+        load_split(spec.dataset)  # fail once here, not in every run (Modal: volume)
     keys = launch.launch(
         spec,
         cells,

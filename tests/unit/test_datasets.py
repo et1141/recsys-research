@@ -195,6 +195,14 @@ def test_load_split_detects_tampering(toy, monkeypatch):
         load_split("toy")
 
 
+def test_missing_split_names_data_root_and_prepare(toy, monkeypatch):
+    monkeypatch.setitem(
+        DATASETS, "toy", dataclasses.replace(DATASETS["toy"], manifest_sha256="x")
+    )
+    with pytest.raises(FileNotFoundError, match=r"\$RECSYSUP_DATA.*prepare-split toy"):
+        load_split("toy")
+
+
 def test_split_shape_and_stages(toy, monkeypatch):
     prepare_leave_last_two("toy")
     pin(toy, monkeypatch)
