@@ -129,4 +129,4 @@ def text_profiles(profile: dict, rows, users: list[str], texts: dict, *, path, e
             mean = values.mean(0)
             profiles[u] = mean / max(np.linalg.norm(mean), 1e-12)
     inputs = {rid: hashlib.sha256(texts[rid].encode()).hexdigest() for rid in usable}
-    return profiles, [("vector", 0, dim, -1)], inputs, usable
+    return profiles, [("vector", 0, dim, -1)], inputs

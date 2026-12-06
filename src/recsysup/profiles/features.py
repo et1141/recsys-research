@@ -195,10 +195,9 @@ def load_table(path: Path, expected: str) -> dict[str, np.ndarray]:
 def feature_profiles(profile: dict, rows, users: list[str], table: dict):
     """User profiles [n_users, D] from stage-train rows only.
 
-    Returns (profiles, layout, inputs, usable): layout holds (type, start,
-    size, unknown index) per feature; inputs maps each aggregated review id
-    to a digest of its window values and unit; usable is the set of row
-    review ids with at least one window.
+    Returns (profiles, layout, inputs): layout holds (type, start, size,
+    unknown index) per feature; inputs maps each aggregated review id (a row
+    review with at least one window) to a digest of its window values and unit.
     """
     fids = list(table["feature_ids"])
     if missing := set(profile["features"]) - set(fids):
@@ -225,13 +224,12 @@ def feature_profiles(profile: dict, rows, users: list[str], table: dict):
     agg = profile["aggregation"]
     noul = [i for i, (kind, *_) in enumerate(layout) if kind == "noul"]
     by_user: dict[str, list] = {}
-    inputs, usable = {}, set()
+    inputs = {}
     for row in rows:
         i = index[row.review_id]
         windows = table["values"][bounds[i] : bounds[i + 1]][:, cols]
         if not len(windows):
             continue
-        usable.add(row.review_id)
         unit = str(table["units"][i])
         review = []
         for (kind, _, size, _), w in zip(
@@ -261,4 +259,4 @@ def feature_profiles(profile: dict, rows, users: list[str], table: dict):
             profiles[u, slots] = USER_NOUL[agg["noul"]["user"]](
                 values[:, slots], **params
             )
-    return profiles, layout, inputs, usable
+    return profiles, layout, inputs

@@ -89,19 +89,15 @@ def shuffle_sources(evidence: np.ndarray, seed: int) -> np.ndarray:
     return source
 
 
-def future_leakage(graph: Graph, stage: StageData, latest=None) -> dict:
+def future_leakage(graph: Graph, stage: StageData, latest: np.ndarray) -> dict:
     """Share of edges (and of weight) whose neighbour profile uses a review written
-    after the anchor user's (earliest) target time. Anchors without a target are skipped.
+    at or after the anchor user's (earliest) target time. Timestamps have day
+    resolution, so a review of the same day counts as leaking. Anchors without
+    a target are skipped.
 
     ``latest[row]`` is the latest time of the reviews that formed the profile at
-    that row (``build_graph`` passes it exactly, shuffle included). Without it,
-    all stage-train rows of the neighbour's token count (an upper bound).
+    graph row ``row`` (after a shuffle: of the profile placed there).
     """
-    if latest is None:
-        last: dict[str, int] = {}
-        for r in stage.train:
-            last[r.user] = max(last.get(r.user, r.time), r.time)
-        latest = np.array([last.get(str(t), -np.inf) for t in graph.user_tokens])
     target: dict[str, int] = {}
     for r in stage.targets:
         target[r.user] = min(target.get(r.user, r.time), r.time)
@@ -110,7 +106,7 @@ def future_leakage(graph: Graph, stage: StageData, latest=None) -> dict:
         mask = graph.weights[anchor] > 0
         if not mask.any() or str(token) not in target:
             continue
-        leak = latest[graph.indices[anchor, mask]] > target[str(token)]
+        leak = latest[graph.indices[anchor, mask]] >= target[str(token)]
         w = graph.weights[anchor, mask].astype(np.float64)
         edges += mask.sum()
         leaked += leak.sum()
@@ -168,10 +164,8 @@ def build_graph(
         )
         built = feature_profiles(profile, rows, users, table)
         identity = {"table": name, "table_sha256": sha}
-    profiles, layout, inputs, usable = built
-    # Leakage guards: only stage-train reviews contribute, and all usable ones do.
-    if not set(inputs) <= {r.review_id for r in rows} or set(inputs) != usable:
-        raise RuntimeError("profile inputs differ from the usable stage-train reviews")
+    # Builders see only stage.train; the held-out mutation tests guard that.
+    profiles, layout, inputs = built
     position = {user: i for i, user in enumerate(users)}
     evidence = np.zeros(len(users), dtype=bool)
     latest = np.full(len(users), -np.inf)

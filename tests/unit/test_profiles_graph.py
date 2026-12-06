@@ -97,18 +97,18 @@ def test_future_leakage_counts_edges_and_weight():
     def row(user, time, rid):
         return Row(user, "i", time, rid)
 
-    train = (row("a", 1, "1"), row("b", 5, "2"), row("c", 2, "3"))
     targets = (row("a", 3, "4"), row("b", 6, "5"), row("c", 9, "6"))
-    stage = StageData("d", "m", 1, train, "valid", targets, ("i",))
+    stage = StageData("d", "m", 1, (), "valid", targets, ("i",))
     tokens = np.array(["a", "b", "c"])
     indices = np.array([[1, 2], [0, 2], [0, 1]])
     weights = np.array([[0.75, 0.25], [1.0, 0.0], [0.5, 0.5]], dtype=np.float32)
     graph = Graph(tokens, indices, weights, {})
-    # Edges: a->b leaks (5 > 3), a->c (2), b->a, c->a, c->b (5 <= 9).
-    assert future_leakage(graph, stage) == {"edges": 0.2, "weight": 0.25}
-    # Exact contributing times (e.g. after a shuffle) override stage rows.
-    latest = np.array([1.0, 7.0, 7.0])
-    assert future_leakage(graph, stage, latest) == {
+    # Latest profile review time per graph row.
+    latest = np.array([1.0, 5.0, 2.0])
+    # Edges: a->b leaks (5 >= 3), a->c (2), b->a, c->a, c->b (5 < 9).
+    assert future_leakage(graph, stage, latest) == {"edges": 0.2, "weight": 0.25}
+    # Same day as the target counts (day-resolution timestamps): a->c leaks too.
+    assert future_leakage(graph, stage, np.array([1.0, 5.0, 3.0])) == {
         "edges": pytest.approx(0.4),
         "weight": pytest.approx(1 / 3),
     }

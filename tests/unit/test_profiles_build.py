@@ -1,4 +1,4 @@
-"""Store export -> graph round trip and the stage-train leakage guards."""
+"""Store export -> graph round trip; held-out data never changes a stage-1 graph."""
 
 from types import SimpleNamespace
 
@@ -154,13 +154,13 @@ def test_noul_window_and_user_aggregation_by_hand(tmp_path):
     finally:
         graph_module.feature_profiles = original
     assert seen["rows"] is stage.train
-    profiles, _, inputs, usable = seen["result"]
+    profiles, _, inputs = seen["result"]
     # u1: review 0 windows (.9, .7) -> max .9; review 1 -> .8; mean .85.
     # Columns: durability = x, simplicity = 1 - x.
     np.testing.assert_allclose(profiles[0], [0.85, (0.3 + 0.2) / 2], rtol=1e-6)
     # Every nonblank stage-train review contributes, held-out ones never do.
     train_ids = {r.review_id for r in stage.train}
-    assert set(inputs) == usable == {r for r in train_ids if texts[r].strip()}
+    assert set(inputs) == {r for r in train_ids if texts[r].strip()}
     # u4 has only a blank train review: no evidence, zero profile, no edges.
     assert not profiles[3].any() and not graph.weights[3].any()
     assert not (graph.indices[graph.weights > 0] == 3).any()
@@ -242,23 +242,6 @@ def test_heldout_mutation_leaves_stage1_graph_identical(tmp_path):
         assert {**a1.info, "source": None} == {**b1.info, "source": None}
         # Stage 2 trains on VALID rows, so the mutation must be visible there.
         assert a2.info["input_hash"] != b2.info["input_hash"]
-
-
-def test_leakage_guard_rejects_non_train_inputs(tmp_path, monkeypatch):
-    split, texts, windows = make_split()
-    entry, _ = export(tmp_path, texts, windows, NOUL)
-    original = graph_module.feature_profiles
-
-    def leaky(profile, rows, users, table):
-        profiles, layout, inputs, usable = original(profile, rows, users, table)
-        return profiles, layout, {**inputs, split.valid[0].review_id: "x"}, usable
-
-    monkeypatch.setattr(graph_module, "feature_profiles", leaky)
-    with pytest.raises(RuntimeError, match="stage-train"):
-        build_graph(
-            features_profile(NOUL), split.stage(1), entry, cache_dir=tmp_path,
-            root=tmp_path / "root",
-        )  # fmt: skip
 
 
 def test_export_rejects_incomplete_extraction(tmp_path):
