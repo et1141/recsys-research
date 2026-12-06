@@ -1,0 +1,222 @@
+from dataclasses import replace
+
+import pytest
+
+from recsysup import spec as spec_module
+from recsysup.core import stable_hash
+from recsysup.spec import SEEDS, SpecError, explore_cell, filter_cells, load_spec
+
+BASE = """
+dataset = "toy-l2o-v1"
+seeds = 2
+confirm_seeds = 3
+[params]
+epochs = 50
+"""
+MF = """
+[[arm]]
+method = "mf"
+params = { learning_rate = [0.001, 0.01], similarity_weight = [0, 0.1] }
+profile = ["text", "noul"]
+"""
+REGISTRY = """
+[text]
+source = "minilm"
+[noul]
+source = "features"
+"""
+
+
+@pytest.fixture(autouse=True)
+def registry(tmp_path, monkeypatch):
+    path = tmp_path / "profiles.toml"
+    path.write_text(REGISTRY, encoding="utf-8")
+    monkeypatch.setattr(spec_module, "PROFILES", path)
+    monkeypatch.setattr(spec_module, "parse_profile", lambda name, raw: dict(raw))
+    return path
+
+
+def write(tmp_path, text, name="013-demo"):
+    path = tmp_path / name / "spec.toml"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_seeds_and_confirm_seeds(tmp_path):
+    spec = load_spec(write(tmp_path, BASE + MF))
+    assert spec.experiment == "013-demo"
+    assert spec.seeds == SEEDS[:2]
+    assert spec.confirm_seeds == SEEDS[2:5]
+    explicit = BASE.replace("seeds = 2", "seeds = [7, 0]").replace(
+        "confirm_seeds = 3", "confirm_seeds = 2"
+    )
+    spec = load_spec(write(tmp_path, explicit + MF))
+    assert spec.seeds == (7, 0)
+    assert spec.confirm_seeds == (1, 42)
+
+
+def test_tiny_spec_defaults(tmp_path):
+    spec = load_spec(write(tmp_path, 'dataset = "toy"\n[[arm]]\nmethod = "mf"\n'))
+    assert spec.seeds == (0, 1, 42)
+    assert spec.confirm_seeds == (7, 123, 2024)
+    assert len(spec.cells) == 1 and spec.cells[0].group == "mf"
+
+
+@pytest.mark.parametrize(
+    "seeds, confirm",
+    [("[0, 1]", "[1, 5]"), ("[0, 0]", "2"), ("0", "2"), ("2", "[]"), ("true", "1")],
+)
+def test_invalid_seeds(tmp_path, seeds, confirm):
+    text = BASE.replace("seeds = 2", f"seeds = {seeds}").replace(
+        "confirm_seeds = 3", f"confirm_seeds = {confirm}"
+    )
+    with pytest.raises(SpecError):
+        load_spec(write(tmp_path, text + MF))
+
+
+def test_zero_weight_is_one_shared_baseline(tmp_path):
+    plain = '\n[[arm]]\nmethod = "mf"\nparams = { learning_rate = [0.001, 0.01] }\n'
+    spec = load_spec(write(tmp_path, BASE + MF + plain))
+    groups = sorted(c.group for c in spec.cells)
+    # 2 learning rates x (baseline + 2 profiles); the plain arm adds nothing.
+    assert groups == ["mf"] * 2 + ["mf+noul"] * 2 + ["mf+text"] * 2
+    baseline = [c for c in spec.cells if c.group == "mf"]
+    assert all(c.profile is None for c in baseline)
+    assert all(c.params["similarity_weight"] == 0.0 for c in baseline)
+    assert len(spec.stage1_cells()) == 6 * 2
+
+
+def test_profile_names_resolve_from_registry(tmp_path, registry):
+    spec = load_spec(write(tmp_path, BASE + MF))
+    by_group = {c.group: c.profile for c in spec.cells}
+    assert by_group["mf+text"] == {"source": "minilm"}
+    assert by_group["mf+noul"] == {"source": "features"}
+    before = {c.run_key for c in spec.stage1_cells() if c.group == "mf+text"}
+    # Editing a registry entry changes the run keys that use it, nothing else.
+    registry.write_text(REGISTRY.replace('"minilm"', '"minilm"\nshuffle_seed = 1'))
+    edited = load_spec(write(tmp_path, BASE + MF))
+    after = {c.run_key for c in edited.stage1_cells() if c.group == "mf+text"}
+    assert not before & after
+    same = {c.run_key for c in spec.stage1_cells() if c.group != "mf+text"}
+    assert same <= {c.run_key for c in edited.stage1_cells()}
+
+
+def test_profile_only_params_dropped_at_zero_weight(tmp_path):
+    arm = """
+[[arm]]
+method = "sasrec"
+params = { similarity_weight = [0, 0.1], neighbour_mode = ["query", "target"] }
+profile = "text"
+"""
+    spec = load_spec(write(tmp_path, BASE + arm))
+    baseline = [c for c in spec.cells if c.group == "sasrec"]
+    assert [c.params.get("neighbour_mode") for c in baseline] == [None]
+    assert len(spec.cells) == 3
+
+
+@pytest.mark.parametrize(
+    "text, message",
+    [
+        ("extra = 1\n" + BASE + MF, "unknown keys"),
+        (BASE + MF.replace('method = "mf"', 'method = "mf"\nname = "x"'), "unknown"),
+        (BASE + MF.replace('method = "mf"', 'method = "bpr"'), "unknown method"),
+        (BASE.replace("epochs = 50", "topk = [10]") + MF, "pipeline-owned"),
+        (BASE.replace("epochs = 50", "seed = 1") + MF, "pipeline-owned"),
+        (BASE + MF.replace("learning_rate", "epochs"), "repeats shared"),
+        (BASE + MF.replace('profile = ["text", "noul"]', ""), "needs a profile"),
+        (BASE + MF.replace('"text", "noul"', '"text", "x"'), "unknown profile"),
+        (BASE + MF.replace("[0, 0.1]", "[-1]"), ">= 0"),
+        (BASE + MF.replace("[0.001, 0.01]", "[]"), "empty axis"),
+        (BASE.replace('dataset = "toy-l2o-v1"', "") + MF, "needs `dataset`"),
+        (BASE + MF + "[profiles.text]\nsource = 'minilm'\n", "unknown keys"),
+    ],
+)
+def test_strict_validation(tmp_path, text, message):
+    with pytest.raises(SpecError, match=message):
+        load_spec(write(tmp_path, text))
+
+
+def test_identities_are_stable_and_content_based(tmp_path):
+    spec = load_spec(write(tmp_path, BASE + MF))
+    again = load_spec(write(tmp_path, BASE + MF))
+    assert [c.run_key for c in spec.stage1_cells()] == [
+        c.run_key for c in again.stage1_cells()
+    ]
+    cell = spec.cells[0]
+    changes = ({"seed": 1}, {"stage": 2}, {"epochs": 3}, {"selection": "x"})
+    for change in (*changes, {"smoke": True}, {"explore": True}):
+        other = replace(cell, **change)
+        assert other.cell_id == cell.cell_id
+        assert other.run_key != cell.run_key
+    # Growing the spec keeps existing run keys (finished runs are reused).
+    grown = load_spec(write(tmp_path, BASE + MF + '\n[[arm]]\nmethod = "lightgcn"\n'))
+    assert {c.run_key for c in spec.stage1_cells()} < {
+        c.run_key for c in grown.stage1_cells()
+    }
+    assert len(cell.cell_id) == len(cell.run_key) == 16
+
+
+def test_filter_cells(tmp_path):
+    cells = load_spec(write(tmp_path, BASE + MF)).stage1_cells()
+    assert {c.group for c in filter_cells(cells, ["group=mf+text"])} == {"mf+text"}
+    kept = filter_cells(cells, ["profile=none", "params.learning_rate=1e-3"])
+    assert {(c.group, c.params["learning_rate"]) for c in kept} == {("mf", 0.001)}
+    assert len(kept) == 2
+    assert {c.seed for c in filter_cells(cells, ["seed=1"])} == {1}
+    assert filter_cells(cells, ["method=mf", "profile=noul", "seed=0"]) == [
+        c for c in cells if c.group == "mf+noul" and c.seed == 0
+    ]
+    assert filter_cells(cells, ["params.missing=1"]) == []
+    with pytest.raises(SpecError):
+        filter_cells(cells, ["lambda=1"])
+
+
+def test_explore_cell():
+    cell = explore_cell(
+        "mf", "toy", {"similarity_weight": 0.1, "epochs": 2}, "text", seed=3
+    )
+    assert (cell.stage, cell.seed, cell.explore) == (1, 3, True)
+    assert cell.experiment == "explore"
+    assert cell.group == "mf+text" and cell.profile == {"source": "minilm"}
+    plain = explore_cell("mf", "toy", {}, experiment="try-lr")
+    assert plain.profile is None and plain.params == {"similarity_weight": 0.0}
+    with pytest.raises(SpecError, match="unknown profile"):
+        explore_cell("mf", "toy", {"similarity_weight": 0.1}, "nope")
+    with pytest.raises(SpecError, match="similarity_weight"):
+        explore_cell("mf", "toy", {}, "text")
+    with pytest.raises(SpecError, match="pipeline-owned"):
+        explore_cell("mf", "toy", {"valid_metric": "MRR@10"})
+
+
+def selection_for(spec, epochs=4):
+    cell = next(c for c in spec.cells if c.group == "mf")
+    body = {
+        "experiment": spec.experiment,
+        "groups": {"mf": {"cell_id": cell.cell_id, "epochs": epochs}},
+        "stage1_run_keys": sorted(c.run_key for c in spec.stage1_cells()),
+    }
+    return {**body, "sha256": stable_hash(body)}
+
+
+def test_stage2_cells_carry_selection(tmp_path):
+    spec = load_spec(write(tmp_path, BASE + MF))
+    selection = selection_for(spec)
+    cells = spec.stage2_cells(selection)
+    assert [c.seed for c in cells] == list(spec.confirm_seeds)
+    assert {(c.stage, c.epochs, c.selection) for c in cells} == {
+        (2, 4, selection["sha256"])
+    }
+    other = spec.stage2_cells(selection_for(spec, epochs=5))
+    assert not {c.run_key for c in cells} & {c.run_key for c in other}
+    assert cells[0].cell_id == next(c for c in spec.cells if c.group == "mf").cell_id
+
+
+def test_stage2_rejects_modified_or_stale_selection(tmp_path):
+    spec = load_spec(write(tmp_path, BASE + MF))
+    selection = selection_for(spec)
+    with pytest.raises(SpecError, match="modified"):
+        spec.stage2_cells({**selection, "groups": {}})
+    grown = load_spec(write(tmp_path, BASE + MF + '\n[[arm]]\nmethod = "gru4rec"\n'))
+    with pytest.raises(SpecError, match="select again"):
+        grown.stage2_cells(selection)

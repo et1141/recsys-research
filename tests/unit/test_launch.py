@@ -1,0 +1,242 @@
+import json
+import shlex
+from dataclasses import replace
+
+import pytest
+
+from recsysup import launch
+from recsysup import spec as spec_module
+from recsysup.run import LocalIndex, write_json
+from recsysup.spec import SpecError, load_spec
+
+SPEC = """
+dataset = "toy-l2o-v1"
+seeds = 2
+confirm_seeds = 3
+[[arm]]
+method = "mf"
+params = { learning_rate = [0.001, 0.01], similarity_weight = [0, 0.1] }
+profile = ["text"]
+"""
+
+
+@pytest.fixture
+def spec(tmp_path, monkeypatch):
+    registry = tmp_path / "profiles.toml"
+    registry.write_text('[text]\nsource = "minilm"\n', encoding="utf-8")
+    monkeypatch.setattr(spec_module, "PROFILES", registry)
+    monkeypatch.setattr(spec_module, "parse_profile", lambda name, raw: dict(raw))
+    path = tmp_path / "exp" / "013-demo" / "spec.toml"
+    path.parent.mkdir(parents=True)
+    path.write_text(SPEC, encoding="utf-8")
+    return load_spec(path)
+
+
+class Guarded(dict):
+    """A stage-1 summary that fails if anything reads a TEST metric."""
+
+    def __getitem__(self, key):
+        assert not key.startswith("test/"), key
+        return super().__getitem__(key)
+
+    def get(self, key, default=None):
+        assert not key.startswith("test/"), key
+        return super().get(key, default)
+
+
+class Index:
+    def __init__(self, records):
+        self._records = records
+
+    def records(self, experiment):
+        return self._records
+
+    def done_keys(self, experiment):
+        return {k for k, r in self._records.items() if r["status"] == "done"}
+
+
+def stage1_records(spec, score, best_epoch=lambda cell: 3):
+    return {
+        c.run_key: {
+            "status": "done",
+            "summary": Guarded(
+                {"valid/ndcg@10": score(c), "best_epoch": best_epoch(c), "done": True}
+            ),
+        }
+        for c in spec.stage1_cells()
+    }
+
+
+def test_select_best_mean_valid_and_median_epochs(spec):
+    def score(cell):  # lr 0.01 wins on mean, although lr 0.001 has the single best seed
+        lr = cell.params["learning_rate"]
+        return {(0.001, 0): 0.30, (0.001, 1): 0.0, (0.01, 0): 0.2, (0.01, 1): 0.2}[
+            (lr, cell.seed)
+        ]
+
+    epochs = {0: 3, 1: 4}
+    selection = launch.select(
+        spec, Index(stage1_records(spec, score, lambda c: epochs[c.seed]))
+    )
+    assert set(selection["groups"]) == {"mf", "mf+text"}
+    for group in selection["groups"].values():
+        chosen = next(c for c in spec.cells if c.cell_id == group["cell_id"])
+        assert chosen.params["learning_rate"] == 0.01
+        assert group["mean"] == pytest.approx(0.2)
+        assert group["best_epochs"] == [3, 4] and group["epochs"] == 4  # ceil(3.5)
+    saved = json.loads(spec.selection_path.read_text())
+    assert saved == json.loads(json.dumps(selection))
+    assert saved["stage1_run_keys"] == sorted(c.run_key for c in spec.stage1_cells())
+    stage2 = spec.stage_cells(2)
+    assert len(stage2) == 2 * 3
+    assert {c.selection for c in stage2} == {saved["sha256"]}
+    assert {c.seed for c in stage2} == set(spec.confirm_seeds)
+
+
+def test_select_refuses_incomplete_or_test_metrics(spec):
+    records = stage1_records(spec, lambda c: 0.1)
+    first = spec.stage1_cells()[0].run_key
+    with pytest.raises(SpecError, match="not done"):
+        launch.select(spec, Index({**records, first: {"status": "failed"}}))
+    records[first]["summary"] = Guarded({"valid/ndcg@10": 0.1, "test/ndcg@10": 0.9})
+    with pytest.raises(SpecError, match="TEST"):
+        launch.select(spec, Index(records))
+    assert not spec.selection_path.exists()
+
+
+def test_stage2_without_selection_fails(spec):
+    with pytest.raises(SpecError, match="exp select"):
+        spec.stage_cells(2)
+
+
+def write_record(root, cell, status, done):
+    write_json(
+        root / cell.experiment / cell.run_key / "record.json",
+        {
+            "run_key": cell.run_key,
+            "job_type": "explore" if cell.explore else "train",
+            "status": status,
+            "config": {"smoke": cell.smoke},
+            "summary": {"done": done},
+        },
+    )
+
+
+def test_status_and_idempotent_local_launch(spec, tmp_path, monkeypatch, capsys):
+    cells = spec.stage1_cells()
+    root = tmp_path / "runs"
+    write_record(root, cells[0], "finished", True)
+    write_record(root, cells[1], "failed", False)
+    write_record(root, replace(cells[2], explore=True), "finished", True)
+    write_record(root, replace(cells[3], smoke=True), "finished", True)
+    index = LocalIndex(root)
+    states = [state for _, state in launch.status(cells, index, spec.experiment)]
+    assert states == ["done", "failed"] + ["missing"] * (len(cells) - 2)
+
+    calls = []
+    monkeypatch.setattr(
+        launch.subprocess,
+        "run",
+        lambda command, check: (
+            calls.append(command) or type("R", (), {"returncode": 0})
+        ),
+    )
+    keys = launch.launch(
+        spec, cells, "local", wandb_mode="disabled", index=index, runs_root=root
+    )
+    assert keys == [c.run_key for c in cells[1:]]
+    assert [c[c.index("--key") + 1] for c in calls] == keys
+    assert calls[0][2:5] == ["recsysup", "run-cell", str(spec.path)]
+    calls.clear()
+    keys = launch.launch(
+        spec,
+        cells,
+        "local",
+        wandb_mode="disabled",
+        index=index,
+        runs_root=root,
+        smoke=True,
+        dry_run=True,
+    )
+    assert len(keys) == len(cells) and calls == []  # smoke ignores done; dry run
+    assert "--smoke" in capsys.readouterr().out
+
+
+def test_slurm_render_and_dry_run(spec, tmp_path, monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("dry run must not call git or sbatch")
+
+    monkeypatch.setattr(launch.subprocess, "run", forbidden)
+    monkeypatch.setattr(launch.subprocess, "check_output", forbidden)
+    monkeypatch.setenv("RECSYSUP_RUNS", "/Ziob/runs")
+    monkeypatch.delenv("RECSYSUP_DATA", raising=False)
+    cells = spec.stage1_cells()
+    root = tmp_path / "runs"
+    keys = launch.launch(
+        spec,
+        cells,
+        "slurm",
+        wandb_mode="online",
+        index=Index({}),
+        runs_root=root,
+        dry_run=True,
+    )
+    [directory] = (root / spec.experiment / "slurm").iterdir()
+    lines = (directory / "tasks.txt").read_text().splitlines()
+    assert [shlex.split(line)[-1] for line in lines] == keys
+    assert shlex.split(lines[0])[:6] == [
+        "run-cell",
+        str(spec.path),
+        "--wandb",
+        "online",
+        "--executor",
+        "slurm",
+    ]
+    script = (directory / "job.sbatch").read_text()
+    assert f"#SBATCH --array=0-{len(keys) - 1}%2" in script
+    assert "#SBATCH --partition=student-nvidia" in script
+    assert "#SBATCH --gres=gpu:1" in script
+    for name in launch.SCRATCH:
+        assert f'export {name}="$RECSYSUP_SCRATCH/' in script
+    assert "export RECSYSUP_RUNS=/Ziob/runs" in script
+    assert "RECSYSUP_DATA" not in script
+    assert 'sed -n "$((SLURM_ARRAY_TASK_ID + 1))p"' in script
+    assert 'eval "exec ' in script and "-m recsysup $ARGS" in script
+
+
+def test_remote_executors_refuse_dirty_tree(spec, tmp_path, monkeypatch):
+    monkeypatch.setattr(launch, "ROOT", tmp_path)
+    monkeypatch.setattr(launch.subprocess, "check_output", lambda *a, **k: " M x.py")
+    monkeypatch.setattr(launch.subprocess, "run", lambda *a, **k: 1 / 0)
+    with pytest.raises(SpecError, match="clean tree"):
+        launch.launch(
+            spec,
+            spec.stage1_cells(),
+            "slurm",
+            wandb_mode="online",
+            index=Index({}),
+            runs_root=tmp_path,
+        )
+    with pytest.raises(SpecError, match="clean tree"):
+        launch.launch(
+            spec,
+            spec.stage1_cells(),
+            "modal",
+            wandb_mode="online",
+            index=Index({}),
+            runs_root=tmp_path,
+        )
+
+
+def test_modal_needs_online_wandb(spec, tmp_path, monkeypatch):
+    monkeypatch.setattr(launch, "ROOT", tmp_path)
+    with pytest.raises(SpecError, match="online"):
+        launch.launch(
+            spec,
+            spec.stage1_cells(),
+            "modal",
+            wandb_mode="offline",
+            index=Index({}),
+            runs_root=tmp_path,
+            dry_run=True,
+        )

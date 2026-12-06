@@ -1,20 +1,18 @@
-"""RecBole execution with run-local exports, deadlines and trusted restoration.
+"""RecBole fitting for one run: deadline, finite losses, loss components, exports.
 
-RecBole owns optimization, checkpoint selection, masking and standard metrics.
-The small Trainer adapter adds resource checks and exports its evaluated scores.
-Run one invocation per process: RecBole's TensorBoard uses the working directory.
+Stage 1 trains with early stopping on the view's eval loader (VALID), reloads the
+best checkpoint and re-evaluates VALID, which must equal the best epoch's result.
+Stage 2 trains a fixed number of epochs without evaluation and evaluates TEST
+once with the last checkpoint. Run one fit per process: RecBole's TensorBoard
+writer uses the working directory.
 """
 
-import hashlib
 import json
-from collections.abc import Callable
-from contextlib import chdir, nullcontext
+from contextlib import chdir
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
-from typing import Any, TextIO, cast
 
-import numpy as np
 import torch
 
 from recsysup.recbole_compat import apply_numpy2_compat
@@ -22,85 +20,75 @@ from recsysup.recbole_compat import apply_numpy2_compat
 apply_numpy2_compat()
 from recbole.evaluator.metrics import MRR, NDCG, Hit, Recall
 from recbole.trainer import Trainer
+from recbole.utils import init_seed
 
 
-def metric_names(result, split):
+def seed(value: int) -> None:
+    init_seed(value, reproducibility=True)
+
+
+def metric_names(result: dict, split: str) -> dict[str, float]:
     return {
         f"{split}/{key.replace('hit@', 'hitrate@')}": float(value)
         for key, value in result.items()
     }
 
 
-def checkpoint_identity(benchmark):
-    digest = hashlib.sha256()
-    for key, tensor in sorted(
-        benchmark.train_loader.dataset.inter_feat.interaction.items()
-    ):
-        digest.update(key.encode())
-        digest.update(str((tensor.dtype, tuple(tensor.shape))).encode())
-        digest.update(tensor.cpu().numpy().tobytes())
-    return {
-        "user_tokens": benchmark.user_tokens.tolist(),
-        "item_tokens": benchmark.item_tokens.tolist(),
-        "training_sha256": digest.hexdigest(),
-    }
-
-
-def load_checkpoint(path, model, benchmark):
-    """Restore a trusted native checkpoint for evaluation, never claim exact resume."""
-    path = Path(path)
-    identity = json.loads(
-        path.with_suffix(".identity.json").read_text(encoding="utf-8")
-    )
-    if identity != {**checkpoint_identity(benchmark), "model": type(model).__name__}:
-        raise ValueError("checkpoint model, token map or training data differs")
-    state = torch.load(
-        path, map_location=benchmark.config["device"], weights_only=False
-    )
-    for key in (
-        "embedding_size",
-        "n_layers",
-        "loss_type",
-    ):
-        if state["config"][key] != benchmark.config[key]:
-            raise ValueError(f"checkpoint configuration differs: {key}")
-    model.load_state_dict(state["state_dict"])
-    model.load_other_parameter(state.get("other_parameter"))
-    return state
-
-
 class RunTrainer(Trainer):
-    """Use native training/evaluation; add bounded execution and prediction export."""
+    """Native training and evaluation plus per-epoch history and checks."""
 
-    def __init__(self, config, model, *, deadline=None):
+    def __init__(self, config, model, *, deadline=None, on_epoch=None):
         super().__init__(config, model)
         self.deadline = deadline
-        self.export: TextIO | None = None
-        self.benchmark: Any = None
+        self.on_epoch = on_epoch
+        self.history: list[dict] = []
+        self.emit_after_train = True
+        self.export = None
+        self.native = None
 
     def check_budget(self):
         if self.deadline is not None and monotonic() >= self.deadline:
             raise TimeoutError("training wall-time budget exhausted")
 
     def _train_epoch(self, train_data, epoch_idx, loss_func=None, show_progress=False):
-        calculate_loss = cast(
-            Callable[[Any], torch.Tensor | tuple[torch.Tensor, ...]],
-            loss_func or self.model.calculate_loss,
-        )
+        weight = float(self.config["similarity_weight"] or 0)
+        components = getattr(self.model, "loss_components", None)
+        sums: dict[str, float] = {}
 
         def checked_loss(interaction):
             self.check_budget()
-            loss = calculate_loss(interaction)
-            total = cast(torch.Tensor, sum(loss)) if isinstance(loss, tuple) else loss
+            if components is None:
+                parts, total = {}, self.model.calculate_loss(interaction)
+            else:
+                # calculate_loss = base + weight * profile (model contract);
+                # one forward pass gives the total and its logged parts.
+                parts = components(interaction)
+                total = parts["base"]
+                if weight:
+                    total = total + weight * parts["profile"]
             if not torch.isfinite(total).all():
                 raise FloatingPointError("non-finite training loss")
-            return loss
+            for name, value in {"loss": total, **parts}.items():
+                key = "train/loss" if name == "loss" else f"train/{name}_loss"
+                sums[key] = sums.get(key, 0.0) + float(value.detach())
+            sums["batches"] = sums.get("batches", 0) + 1
+            return total
 
         result = super()._train_epoch(
             train_data, epoch_idx, checked_loss, show_progress
         )
         self.check_budget()
+        batches = sums.pop("batches", 1)
+        record = {"epoch": epoch_idx + 1, **{k: v / batches for k, v in sums.items()}}
+        self.history.append(record)
+        if self.emit_after_train and self.on_epoch:
+            self.on_epoch(record)
         return result
+
+    def after_valid(self, epoch_idx, score):
+        self.history[-1]["valid/ndcg@10"] = float(score)
+        if self.on_epoch:
+            self.on_epoch(self.history[-1])
 
     def _full_sort_batch_eval(self, batched_data):
         self.check_budget()
@@ -108,136 +96,117 @@ class RunTrainer(Trainer):
             batched_data
         )
         if self.export is not None:
-            # Same torch.topk and metric implementations as RecBole's collector.
-            topk = torch.topk(scores, max(self.config["topk"]), dim=-1).indices
-            positive = torch.zeros_like(scores, dtype=torch.int)
-            positive[positive_u, positive_i] = 1
-            hits = positive.gather(1, topk).cpu().numpy()
-            counts = positive.sum(dim=1).cpu().numpy()
-            arrays = {
-                "ndcg": NDCG(self.config).metric_info(hits, counts),
-                "recall": Recall(self.config).metric_info(hits, counts),
-                "hitrate": Hit(self.config).metric_info(hits),
-                "mrr": MRR(self.config).metric_info(hits),
-            }
-            users = interaction[self.config["USER_ID_FIELD"]].tolist()
-            for row, user in enumerate(users):
-                ranked = topk[row][torch.isfinite(scores[row, topk[row]])].tolist()
-                relevant = positive_i[positive_u == row].tolist()
-                record = {
-                    "user_id": str(self.benchmark.user_tokens[user]),
-                    "top_items": [str(self.benchmark.item_tokens[i]) for i in ranked],
-                    "relevant_items": [
-                        str(self.benchmark.item_tokens[i]) for i in sorted(relevant)
-                    ],
-                    "metrics": {
-                        f"{name}@{k}": float(values[row, k - 1])
-                        for name, values in arrays.items()
-                        for k in self.config["topk"]
-                    },
-                }
-                self.export.write(json.dumps(record) + "\n")
+            self._export(interaction, scores, positive_u, positive_i)
         return interaction, scores, positive_u, positive_i
 
+    def _export(self, interaction, scores, positive_u, positive_i):
+        # Same torch.topk and metric implementations as RecBole's collector.
+        topk = torch.topk(scores, max(self.config["topk"]), dim=-1).indices
+        positive = torch.zeros_like(scores, dtype=torch.int)
+        positive[positive_u, positive_i] = 1
+        hits = positive.gather(1, topk).cpu().numpy()
+        counts = positive.sum(dim=1).cpu().numpy()
+        arrays = {
+            "ndcg": NDCG(self.config).metric_info(hits, counts),
+            "recall": Recall(self.config).metric_info(hits, counts),
+            "hitrate": Hit(self.config).metric_info(hits),
+            "mrr": MRR(self.config).metric_info(hits),
+        }
+        items = self.native.item_tokens
+        users = interaction[self.config["USER_ID_FIELD"]].tolist()
+        for row, user in enumerate(users):
+            ranked = topk[row][torch.isfinite(scores[row, topk[row]])].tolist()
+            relevant = sorted(positive_i[positive_u == row].tolist())
+            record = {
+                "user_id": str(self.native.user_tokens[user]),
+                "top_items": [str(items[i]) for i in ranked],
+                "relevant_items": [str(items[i]) for i in relevant],
+                "metrics": {
+                    f"{name}@{k}": float(values[row, k - 1])
+                    for name, values in arrays.items()
+                    for k in self.config["topk"]
+                },
+            }
+            self.export.write(json.dumps(record) + "\n")
 
-def evaluate_with_trainer(trainer, benchmark, split, output_path=None):
-    if split not in ("valid", "test"):
-        raise ValueError("split must be valid or test")
-    loader = getattr(benchmark, f"{split}_loader")
-    trainer.benchmark = benchmark
-    with (
-        Path(output_path).open("w", encoding="utf-8")
-        if output_path is not None
-        else nullcontext(None)
-    ) as export:
-        trainer.export = export
+    def evaluate_split(self, native, split, export_path=None):
+        self.native = native
+        stream = export_path.open("w", encoding="utf-8") if export_path else None
+        self.export = stream
         try:
-            return metric_names(trainer.evaluate(loader, load_best_model=False), split)
+            result = self.evaluate(native.eval_loader, load_best_model=False)
+            return metric_names(result, split)
         finally:
-            trainer.export = None
+            self.export = None
+            if stream:
+                stream.close()
 
 
-def evaluate(model, benchmark, *, split, settings=None, output_path=None):
-    """Native full-sort evaluation; optional per-user export uses native metrics."""
-    output_path = Path(output_path).resolve() if output_path is not None else None
-    with TemporaryDirectory(prefix="recsysup-eval-") as temporary:
-        directory = (
-            Path(output_path).resolve().parent if output_path else Path(temporary)
-        )
-        benchmark.config["checkpoint_dir"] = str(directory)
-        with chdir(directory):
-            trainer = RunTrainer(benchmark.config, model)
-            try:
-                trainer.eval_collector.data_collect(benchmark.train_loader)
-                return evaluate_with_trainer(trainer, benchmark, split, output_path)
-            finally:
-                trainer.tensorboard.close()
+def evaluate(model, native, *, split, output_path=None):
+    """Evaluate ``model`` on the view's eval loader (no training)."""
+    output_path = Path(output_path).resolve() if output_path else None
+    with TemporaryDirectory(prefix="recsysup-eval-") as directory, chdir(directory):
+        native.config["checkpoint_dir"] = directory
+        trainer = RunTrainer(native.config, model)
+        try:
+            trainer.eval_collector.data_collect(native.train_loader)
+            return trainer.evaluate_split(native, split, output_path)
+        finally:
+            trainer.tensorboard.close()
 
 
-def fit_model(
-    benchmark, model, output_dir, *, on_epoch=None, max_seconds=None, evaluate_test=True
+def fit(
+    native, model, run_dir, *, stage, on_epoch=None, max_seconds=None, export=False
 ):
-    """Fit and evaluate with RecBole; caller owns run identity and tracking."""
-    if max_seconds is not None and (not np.isfinite(max_seconds) or max_seconds <= 0):
-        raise ValueError("max_seconds must be finite and positive")
-    output_dir = Path(output_dir).resolve()
-    output_dir.mkdir(parents=True, exist_ok=True)
-    benchmark.config["checkpoint_dir"] = str(output_dir)
+    """Fit, restore the stage's checkpoint, evaluate its split; return results."""
+    if max_seconds is not None and max_seconds <= 0:
+        raise ValueError("max_seconds must be positive")
+    run_dir = Path(run_dir).resolve()
+    run_dir.mkdir(parents=True, exist_ok=True)
+    native.config["checkpoint_dir"] = str(run_dir)
     started = monotonic()
     deadline = None if max_seconds is None else started + max_seconds
-    with chdir(output_dir):
-        trainer = RunTrainer(benchmark.config, model, deadline=deadline)
-        checkpoint = output_dir / "best.pt"
+    split = "valid" if stage == 1 else "test"
+    with chdir(run_dir):
+        trainer = RunTrainer(native.config, model, deadline=deadline, on_epoch=on_epoch)
+        trainer.emit_after_train = stage == 2
+        checkpoint = run_dir / "model.pt"
         trainer.saved_model_file = str(checkpoint)
-        checkpoint.with_suffix(".identity.json").write_text(
-            json.dumps(
-                {**checkpoint_identity(benchmark), "model": type(model).__name__},
-                indent=2,
-            )
-            + "\n",
-            encoding="utf-8",
-        )
         try:
-            with (output_dir / "epochs.jsonl").open("w", encoding="utf-8") as log:
-
-                def progress(epoch, score):
-                    record = {
-                        "epoch": epoch + 1,
-                        "elapsed_seconds": monotonic() - started,
-                        "train/loss": trainer.train_loss_dict[epoch],
-                        "valid/ndcg@10": float(score),
-                    }
-                    log.write(json.dumps(record) + "\n")
-                    log.flush()
-                    if on_epoch:
-                        on_epoch(record)
-
-                trainer.fit(
-                    benchmark.train_loader,
-                    benchmark.valid_loader,
-                    verbose=False,
-                    callback_fn=progress,
-                )
-            state = load_checkpoint(checkpoint, model, benchmark)
-            metrics = {}
-            for split in ("valid", "test") if evaluate_test else ("valid",):
-                metrics.update(
-                    evaluate_with_trainer(
-                        trainer, benchmark, split, output_dir / f"{split}-topk.jsonl"
-                    )
-                )
-            result = {
-                "metrics": metrics,
-                "best_epoch": state["epoch"] + 1,
-                "epochs_completed": len(trainer.train_loss_dict),
-                "checkpoint": str(checkpoint),
-                "elapsed_seconds": monotonic() - started,
-                "engine": "recbole",
-                "evaluation_protocol": "recbole-full-sort-v1",
-            }
-            (output_dir / "ranking.json").write_text(
-                json.dumps(result, indent=2) + "\n", encoding="utf-8"
+            _, best = trainer.fit(
+                native.train_loader,
+                native.eval_loader if stage == 1 else None,
+                verbose=False,
+                saved=True,
+                callback_fn=trainer.after_valid,
             )
-            return result
+            # Written by this process just now; RecBole pickles its Config.
+            state = torch.load(
+                checkpoint, map_location=native.config["device"], weights_only=False
+            )
+            model.load_state_dict(state["state_dict"])
+            model.load_other_parameter(state.get("other_parameter"))
+            path = run_dir / f"{split}-topk.jsonl" if export else None
+            metrics = trainer.evaluate_split(native, split, path)
+            epochs = native.config["epochs"]
+            completed = len(trainer.train_loss_dict)
+            best_epoch = state["epoch"] + 1
+            if stage == 1:
+                expected = metric_names(best, "valid")
+                if expected.keys() != metrics.keys() or any(
+                    abs(metrics[k] - expected[k]) > 1e-9 for k in expected
+                ):
+                    raise RuntimeError("restored checkpoint does not reproduce VALID")
+            elif completed != epochs or best_epoch != epochs:
+                raise RuntimeError("stage 2 did not train the fixed number of epochs")
+            return {
+                "metrics": metrics,
+                "best_epoch": best_epoch,
+                "epochs_completed": completed,
+                "truncated": stage == 1
+                and best_epoch > epochs - native.config["stopping_step"],
+                "elapsed_seconds": monotonic() - started,
+                "history": trainer.history,
+            }
         finally:
             trainer.tensorboard.close()

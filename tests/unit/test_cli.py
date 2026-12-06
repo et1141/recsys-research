@@ -1,21 +1,149 @@
+import shlex
 import subprocess
 import sys
 
 import pytest
 
-from recsysup import cli
+from recsysup import cli, run
+from recsysup import spec as spec_module
+from recsysup.run import write_json
+from recsysup.spec import load_spec
+
+SPEC = """
+dataset = "toy-l2o-v1"
+seeds = 2
+[[arm]]
+method = "mf"
+params = { learning_rate = [0.001, 0.01], similarity_weight = [0, 0.1] }
+profile = ["text"]
+"""
 
 
-def test_no_command_prints_help(capsys: pytest.CaptureFixture[str]) -> None:
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    registry = tmp_path / "profiles.toml"
+    registry.write_text('[text]\nsource = "minilm"\n', encoding="utf-8")
+    monkeypatch.setattr(spec_module, "PROFILES", registry)
+    monkeypatch.setattr(spec_module, "parse_profile", lambda name, raw: dict(raw))
+    monkeypatch.setenv("RECSYSUP_RUNS", str(tmp_path / "runs"))
+    path = tmp_path / "013-demo" / "spec.toml"
+    path.parent.mkdir()
+    path.write_text(SPEC, encoding="utf-8")
+    calls = []
+    monkeypatch.setattr(
+        run,
+        "run_cell",
+        lambda cell, **kwargs: calls.append((cell, kwargs)) or {"summary": {}},
+    )
+    return path, calls
+
+
+def done(path, cell):
+    write_json(
+        path / cell.experiment / cell.run_key / "record.json",
+        {
+            "run_key": cell.run_key,
+            "job_type": "train",
+            "status": "finished",
+            "config": {},
+            "summary": {"done": True},
+        },
+    )
+
+
+def test_no_command_prints_help(capsys):
     assert cli.main([]) == 0
     assert "usage: recsysup" in capsys.readouterr().out
 
 
-def test_module_entry_point_shows_help() -> None:
+def test_module_entry_point_and_removed_train_config():
     result = subprocess.run(
-        [sys.executable, "-m", "recsysup.cli", "--help"],
+        [sys.executable, "-m", "recsysup", "--help"],
         capture_output=True,
         text=True,
         check=True,
     )
     assert "usage: recsysup" in result.stdout
+    assert "train-config" not in result.stdout
+    with pytest.raises(SystemExit):
+        cli.main(["train-config", "x.toml"])
+
+
+def test_plan_lists_cells_with_state(env, tmp_path, capsys):
+    path, _ = env
+    first = load_spec(path).stage1_cells()[0]
+    done(tmp_path / "runs", first)
+    assert cli.main(["exp", "plan", str(path)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 8 + 1  # 4 cells x 2 seeds, then the totals
+    assert lines[0].split("\t")[:4] == ["mf", first.cell_id[:6], "s0", "done"]
+    assert "profile=none" in lines[0]
+    assert lines[-1] == "stage 1: 8 runs, 4 cells: done 1, missing 7"
+
+
+def test_run_only_and_smoke(env, tmp_path, capsys):
+    path, _ = env
+    cells = load_spec(path).stage1_cells()
+    done(tmp_path / "runs", cells[0])
+    args = ["exp", "run", str(path), "--dry-run", "--only", "group=mf"]
+    assert cli.main(args) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[-1] == "3 pending of 4 runs"
+    assert all("--key" in line and "--smoke" not in line for line in out[:-1])
+    assert cli.main([*args, "--only", "seed=0", "--smoke"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[-1] == "2 pending of 2 runs"  # smoke ignores done runs
+    assert all("--smoke" in line for line in out[:-1])
+    assert cli.main([*args[:4], "--only", "lambda=1"]) == 2
+
+
+def test_run_cell_skips_done_keys(env, tmp_path, capsys):
+    path, calls = env
+    cell = load_spec(path).stage1_cells()[0]
+    done(tmp_path / "runs", cell)
+    assert cli.main(["run-cell", str(path), "--key", cell.run_key]) == 0
+    assert calls == [] and "already done" in capsys.readouterr().out
+    other = load_spec(path).stage1_cells()[1]
+    assert cli.main(["run-cell", str(path), "--key", other.run_key]) == 0
+    assert calls[0][0] == other and calls[0][1]["executor"] == "local"
+
+
+def test_train_builds_explore_cell(env):
+    _, calls = env
+    args = ["train", "--method", "mf", "--dataset", "toy", "--profile", "text"]
+    args += ["--param", "similarity_weight=0.1", "--param", "learning_rate=1e-3"]
+    assert cli.main([*args, "--epochs", "5", "--seed", "1"]) == 0
+    cell = calls[0][0]
+    assert (cell.stage, cell.seed, cell.explore, cell.experiment) == (
+        1,
+        1,
+        True,
+        "explore",
+    )
+    assert cell.params == {
+        "epochs": 5,
+        "learning_rate": 0.001,
+        "similarity_weight": 0.1,
+    }
+    assert cell.profile == {"source": "minilm"}
+    assert (
+        cli.main([*args[:5], "--profile", "nope", "--param", "similarity_weight=1"])
+        == 2
+    )
+    assert cli.main([*args[:5], "--param", "topk=[5]"]) == 2
+
+
+def test_train_on_slurm_renders_remote_task(env, tmp_path, capsys):
+    _, calls = env
+    args = ["train", "--method", "mf", "--dataset", "toy", "--experiment", "try-lr"]
+    args += ["--param", "learning_rate=1e-3", "--executor", "slurm", "--dry-run"]
+    assert cli.main(args) == 0
+    assert calls == []
+    [tasks] = (tmp_path / "runs" / "try-lr" / "slurm").glob("*/tasks.txt")
+    task = shlex.split(tasks.read_text())
+    assert task[:5] == ["train", "--method", "mf", "--dataset", "toy"]
+    assert "--param=learning_rate=1e-3" in task
+    assert task[-5:] == ["--wandb", "disabled", "--executor", "slurm", "--remote"]
+    # The rendered task runs the same command in-process on the node.
+    assert cli.main(task) == 0
+    assert calls[0][0].explore and calls[0][1]["executor"] == "slurm"

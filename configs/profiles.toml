@@ -1,0 +1,8 @@
+# Shared profile registry. Specs (`profile = [...]` in an arm) and
+# `recsysup train --profile <name>` refer to entries by name. Each entry is
+# validated by recsysup.profiles.parse_profile; the resolved dict is part of
+# the cell identity, so editing an entry changes the run keys that use it.
+
+[minilm]
+source = "minilm"
+graph = { k = 20, weighting = "similarity" }

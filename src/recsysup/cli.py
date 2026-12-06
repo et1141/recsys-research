@@ -1,129 +1,262 @@
-"""Command-line interface of the project."""
+"""Command-line interface of the project.
+
+recsysup exp plan|run|status|select <spec> [options]
+recsysup train --method mf --dataset <name> [--param key=value ...]   (exploration)
+recsysup run-cell <spec> --key <run_key>     (used by every executor)
+recsysup prepare-split <dataset>
+recsysup export-features <dataset> --store ... --recipe ... --features ... --name ...
+"""
 
 import argparse
 import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
 
-from recsysup.data import amazon_magazine
-from recsysup.tracking.provenance import ProvenanceError, git_state, repository_root
-from recsysup.training.config import ConfigError, load_config
-from recsysup.training.run import OFFICIAL_UNAVAILABLE, RunError, execute_run
+WANDB = ("disabled", "offline", "online")
+EXECUTORS = ("local", "slurm", "modal")
+
+
+def add_execution(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--executor", choices=EXECUTORS, default="local")
+    parser.add_argument("--wandb", choices=WANDB, default="disabled")
+    parser.add_argument("--dry-run", action="store_true", help="print or render only")
+    parser.add_argument("--parallel", type=int, default=2, help="Slurm array limit")
+    parser.add_argument("--partition", default="student-nvidia")
+    parser.add_argument("--time", default="08:00:00", help="Slurm time per task")
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="recsysup", description="RECSYSUP research commands."
+        prog="recsysup", description=__doc__.split("\n")[0]
     )
     commands = parser.add_subparsers(dest="command", metavar="<command>")
 
-    train = commands.add_parser(
-        "train-config",
-        help="run training and evaluation from a TOML configuration",
-        description=(
-            "Run training and evaluation from a TOML configuration. Outputs go "
-            "to research/experiments/<experiment_id>/artifacts/<run_id>/."
-        ),
+    exp = commands.add_parser("exp", help="plan, run, inspect and select an experiment")
+    exp.add_argument("action", choices=("plan", "run", "status", "select"))
+    exp.add_argument("spec", type=Path, help="research/experiments/<id>/spec.toml")
+    exp.add_argument("--stage", type=int, choices=(1, 2), default=1)
+    add_execution(exp)
+    exp.add_argument(
+        "--only",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="keep cells with group|method|profile|seed|params.<name>=value (repeatable)",
     )
-    train.add_argument("config", type=Path, help="path to the TOML configuration")
-    train.add_argument(
-        "--mode",
-        choices=["development", "official"],
-        default="development",
-        help="run class (default: development; official is not available yet)",
-    )
-    train.add_argument(
-        "--wandb",
-        choices=["disabled", "offline", "online"],
-        default="disabled",
-        help="W&B mode for this invocation (default: disabled)",
-    )
-    train.add_argument(
-        "--output-root",
-        type=Path,
-        default=None,
-        help="experiments directory (default: <repository>/research/experiments)",
+    exp.add_argument(
+        "--smoke", action="store_true", help="1 epoch, tag smoke, never done"
     )
 
-    prepare = commands.add_parser(
-        "prepare-amazon-magazine",
-        help="prepare Amazon Magazine Subscriptions for protocol amazon-magazine-v1",
-        description=(
-            "Deduplicate, 5-core filter and split the raw reviews file. Writes "
-            "RecBole benchmark files and manifest.json to a new directory."
-        ),
+    train = commands.add_parser(
+        "train", help="one exploratory stage-1 run without a spec (VALID only)"
     )
-    prepare.add_argument("raw", type=Path, help="Magazine_Subscriptions.json.gz")
-    prepare.add_argument("out_dir", type=Path, help="output directory (must not exist)")
-    instruments = commands.add_parser(
-        "prepare-amazon-instruments",
-        help="prepare official Musical Instruments 5-core for amazon-instruments-v1",
+    train.add_argument("--method", required=True)
+    train.add_argument("--dataset", required=True)
+    train.add_argument("--profile", help="name in configs/profiles.toml")
+    train.add_argument(
+        "--param",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="model parameter; value is a TOML literal (repeatable)",
     )
-    instruments.add_argument("raw", type=Path, help="Musical_Instruments_5.json.gz")
-    instruments.add_argument(
-        "out_dir", type=Path, help="output directory (must not exist)"
-    )
+    train.add_argument("--seed", type=int, default=0)
+    train.add_argument("--epochs", type=int, help="maximum epochs")
+    train.add_argument("--experiment", default="explore", help="W&B group label")
+    train.add_argument("--max-seconds", type=float)
+    train.add_argument("--export", action="store_true", help="write per-user top-k")
+    train.add_argument("--remote", action="store_true", help=argparse.SUPPRESS)
+    add_execution(train)
+
+    cell = commands.add_parser("run-cell", help="train and evaluate one run key")
+    cell.add_argument("spec", type=Path)
+    cell.add_argument("--key", required=True)
+    cell.add_argument("--wandb", choices=WANDB, default="disabled")
+    cell.add_argument("--executor", choices=EXECUTORS, default="local")
+    cell.add_argument("--smoke", action="store_true")
+    cell.add_argument("--max-seconds", type=float)
+    cell.add_argument("--export", action="store_true", help="write per-user top-k")
+
+    split = commands.add_parser("prepare-split", help="write a registered split")
+    split.add_argument("dataset")
+    split.add_argument("--seed", type=int, default=0)
+
+    features = commands.add_parser("export-features", help="export a feature table")
+    features.add_argument("dataset")
+    features.add_argument("--store", type=Path, required=True, help="extraction SQLite")
+    features.add_argument("--recipe", required=True)
+    features.add_argument("--features", required=True, help="comma-separated ids")
+    features.add_argument("--name", required=True, help="table name")
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    argv = list(sys.argv[1:] if argv is None else argv)
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args = parser.parse_args(list(sys.argv[1:] if argv is None else argv))
     if args.command is None:
         parser.print_help()
         return 0
-    if args.command == "train-config":
-        return _train_config(args, ["recsysup", *argv])
-    if args.command in {"prepare-amazon-magazine", "prepare-amazon-instruments"}:
-        return _prepare_amazon_magazine(args)
-    parser.error(f"unknown command {args.command!r}")
+    from recsysup.spec import SpecError
 
-
-def _train_config(args: argparse.Namespace, command: list[str]) -> int:
     try:
-        if args.mode == "official":
-            raise RunError(OFFICIAL_UNAVAILABLE)
-        root = repository_root(Path.cwd())
-        config = load_config(args.config)
-        experiments_dir = args.output_root or root / "research" / "experiments"
-        run_dir = execute_run(
-            config,
-            root=root,
-            experiments_dir=experiments_dir,
-            mode=args.mode,
-            wandb_mode=args.wandb,
-            command=command,
-        )
-    except (ConfigError, ProvenanceError, RunError) as error:
+        if args.command == "exp":
+            return experiment(args)
+        if args.command == "run-cell":
+            return run_cell(args)
+        if args.command == "train":
+            return train(args)
+        if args.command == "prepare-split":
+            from recsysup.datasets import prepare_leave_last_two
+
+            print(
+                json.dumps(
+                    prepare_leave_last_two(args.dataset, seed=args.seed), indent=2
+                )
+            )
+            return 0
+        return export_features(args)
+    except (SpecError, FileExistsError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
-    print(f"run finished: {run_dir}")
-    print((run_dir / "metrics.json").read_text(encoding="utf-8"), end="")
+
+
+def experiment(args) -> int:
+    from dataclasses import replace
+
+    from recsysup import launch
+    from recsysup.run import index_for, runs_root
+    from recsysup.spec import filter_cells, load_spec
+
+    spec = load_spec(args.spec)
+    index = index_for(args.wandb)
+    if args.action == "select":
+        selection = launch.select(spec, index)
+        print(json.dumps(selection["groups"], indent=2))
+        return 0
+    cells = filter_cells(spec.stage_cells(args.stage), args.only)
+    if args.smoke:
+        cells = [replace(c, smoke=True) for c in cells]
+    if args.action in ("plan", "status"):
+        rows = launch.status(cells, index, spec.experiment)
+        for cell, state in rows:
+            if args.action == "plan":
+                profile = cell.profile_name
+                print(
+                    f"{cell.group}\t{cell.cell_id[:6]}\ts{cell.seed}\t{state}\t"
+                    f"profile={profile}\t{json.dumps(cell.params, sort_keys=True)}"
+                )
+        counts: dict[str, int] = {}
+        for _, state in rows:
+            counts[state] = counts.get(state, 0) + 1
+        print(
+            f"stage {args.stage}: {len(rows)} runs, {len({c.cell_id for c in cells})} "
+            f"cells: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
+        )
+        return 0
+    keys = launch.launch(
+        spec,
+        cells,
+        args.executor,
+        wandb_mode=args.wandb,
+        index=index,
+        smoke=args.smoke,
+        dry_run=args.dry_run,
+        runs_root=runs_root(),
+        slurm=slurm_options(args),
+    )
+    print(f"{len(keys)} pending of {len(cells)} runs")
     return 0
 
 
-def _prepare_amazon_magazine(args: argparse.Namespace) -> int:
-    try:
-        root = repository_root(Path.cwd())
-        metadata: dict[str, Any] = (
-            {
-                "dataset": "Amazon Review Data (2018), Musical Instruments, official 5-core",
-                "protocol_id": "amazon-instruments-v1",
-            }
-            if args.command == "prepare-amazon-instruments"
-            else {}
-        )
-        manifest = amazon_magazine.prepare(
-            args.raw, args.out_dir, code_version=git_state(root), **metadata
-        )
-    except (FileExistsError, ProvenanceError) as error:
-        print(f"error: {error}", file=sys.stderr)
-        return 2
-    print(json.dumps(manifest["filter_steps"], indent=2))
-    print(json.dumps(manifest["splits"], indent=2))
+def slurm_options(args) -> dict:
+    return {"parallel": args.parallel, "partition": args.partition, "time": args.time}
+
+
+def train(args) -> int:
+    from recsysup import launch, run
+    from recsysup.spec import SpecError, explore_cell, literal
+
+    params = {}
+    for item in args.param:
+        key, sep, text = item.partition("=")
+        if not sep or not key:
+            raise SpecError(f"--param needs key=value, got {item!r}")
+        params[key] = literal(text)
+    if args.epochs is not None:
+        params["epochs"] = args.epochs
+    cell = explore_cell(
+        args.method, args.dataset, params, args.profile, args.seed, args.experiment
+    )
+    print(f"{cell.name} run_key={cell.run_key}")
+    if args.executor == "local" or args.remote:
+        if not args.dry_run:
+            record = run.run_cell(
+                cell,
+                runs_root=run.runs_root(),
+                wandb_mode=args.wandb,
+                executor=args.executor,
+                max_seconds=args.max_seconds,
+                export=args.export,
+            )
+            print(json.dumps(record["summary"], indent=2))
+        return 0
+    task = ["train", "--method", args.method, "--dataset", args.dataset]
+    task += ["--profile", args.profile] if args.profile else []
+    task += [f"--param={item}" for item in args.param]
+    task += ["--epochs", str(args.epochs)] if args.epochs is not None else []
+    task += ["--seed", str(args.seed), "--experiment", args.experiment]
+    task += ["--max-seconds", str(args.max_seconds)] if args.max_seconds else []
+    task += ["--export"] if args.export else []
+    task += ["--wandb", args.wandb, "--executor", args.executor, "--remote"]
+    launch.dispatch(
+        [task],
+        args.executor,
+        label=args.experiment,
+        wandb_mode=args.wandb,
+        dry_run=args.dry_run,
+        runs_root=run.runs_root(),
+        slurm=slurm_options(args),
+    )
+    return 0
+
+
+def run_cell(args) -> int:
+    from dataclasses import replace
+
+    from recsysup import run
+    from recsysup.spec import load_spec
+
+    spec = load_spec(args.spec)
+    cell = spec.find(args.key)
+    if args.smoke:
+        cell = replace(cell, smoke=True)
+    elif cell.run_key in run.index_for(args.wandb).done_keys(spec.experiment):
+        print(f"{cell.run_key} is already done")
+        return 0
+    record = run.run_cell(
+        cell,
+        runs_root=run.runs_root(),
+        wandb_mode=args.wandb,
+        executor=args.executor,
+        max_seconds=args.max_seconds,
+        export=args.export,
+    )
+    print(json.dumps(record["summary"], indent=2))
+    return 0
+
+
+def export_features(args) -> int:
+    from recsysup.datasets import DATASETS, data_root
+    from recsysup.profiles import export_feature_table
+
+    entry = DATASETS[args.dataset]
+    out = data_root() / entry.directory / "features" / f"{args.name}.npz"
+    if out.exists():
+        raise FileExistsError(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    ids = [f for f in args.features.split(",") if f]
+    print(export_feature_table(args.store, entry, args.recipe, ids, out))
     return 0
 
 
