@@ -116,14 +116,12 @@ def build_view(
     directory: Path,
     model: str,
     params: dict,
-    *,
-    items: Iterable[str],
 ) -> SimpleNamespace:
     """Export ``stage`` for RecBole and build the train and evaluation loaders.
 
     ``model`` is a native RecBole model name (defaults and MODEL_TYPE);
     ``params`` are RecBole keys and may not set protocol or view keys.
-    ``items`` is the full catalogue of the split (train, valid and test items).
+    The catalogue is ``stage.items`` (all items of the split).
     """
     if kind not in KINDS:
         raise ValueError(f"kind must be one of {sorted(KINDS)}")
@@ -151,7 +149,7 @@ def build_view(
     if clash:
         raise ValueError(f"params cannot set protocol or view keys: {sorted(clash)}")
     histories, targets = stage_tokens(stage)
-    items = set(items)
+    items = set(stage.items)
     if not {r.item for r in (*stage.train, *stage.targets)} <= items:
         raise ValueError("the catalogue misses stage items")
     directory.mkdir(parents=True, exist_ok=True)

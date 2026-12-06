@@ -99,7 +99,7 @@ def test_future_leakage_counts_edges_and_weight():
 
     train = (row("a", 1, "1"), row("b", 5, "2"), row("c", 2, "3"))
     targets = (row("a", 3, "4"), row("b", 6, "5"), row("c", 9, "6"))
-    stage = StageData("d", "m", 1, train, "valid", targets)
+    stage = StageData("d", "m", 1, train, "valid", targets, ("i",))
     tokens = np.array(["a", "b", "c"])
     indices = np.array([[1, 2], [0, 2], [0, 1]])
     weights = np.array([[0.75, 0.25], [1.0, 0.0], [0.5, 0.5]], dtype=np.float32)

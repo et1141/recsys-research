@@ -54,6 +54,8 @@ class StageData:
 
     ``train`` is grouped by user, each user's rows in protocol order. The
     evaluation mask of a user is exactly the items of that user's ``train`` rows.
+    ``items`` is the catalogue of the whole split (train, valid and test items),
+    identical in both stages, so full-sort ranking always covers the same items.
     """
 
     dataset: str
@@ -62,6 +64,7 @@ class StageData:
     train: tuple[Row, ...]
     eval_split: str  # "valid" in stage 1, "test" in stage 2
     targets: tuple[Row, ...]
+    items: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -73,9 +76,16 @@ class Split:
     test: tuple[Row, ...]
 
     def stage(self, stage: int) -> StageData:
+        items = tuple(sorted({r.item for r in (*self.train, *self.valid, *self.test)}))
         if stage == 1:
             return StageData(
-                self.dataset, self.manifest_sha256, 1, self.train, "valid", self.valid
+                self.dataset,
+                self.manifest_sha256,
+                1,
+                self.train,
+                "valid",
+                self.valid,
+                items,
             )
         if stage == 2:
             by_user: dict[str, list[Row]] = {}
@@ -84,7 +94,7 @@ class Split:
             # Within a user, TRAIN precedes VALID in protocol order.
             train = tuple(row for user in sorted(by_user) for row in by_user[user])
             return StageData(
-                self.dataset, self.manifest_sha256, 2, train, "test", self.test
+                self.dataset, self.manifest_sha256, 2, train, "test", self.test, items
             )
         raise ValueError(f"stage must be one of {STAGES}")
 

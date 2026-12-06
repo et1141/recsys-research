@@ -4,6 +4,7 @@ import json
 import math
 import random
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -30,7 +31,7 @@ def l2o_split(n_users=10, n_items=16, seed=0):
 
 
 def catalogue(split):
-    return {r.item for r in (*split.train, *split.valid, *split.test)} | {"cold"}
+    return {r.item for r in (*split.train, *split.valid, *split.test)}
 
 
 @pytest.fixture(scope="module")
@@ -47,7 +48,6 @@ def views(tmp_path_factory):
                 directory,
                 model,
                 params,
-                items=catalogue(split),
             )
             built[stage, kind] = native
     return split, built
@@ -177,7 +177,6 @@ def test_protocol_is_forced_and_argv_ignored(tmp_path, monkeypatch):
                 tmp_path / "x",
                 "SASRec",
                 {key: 1},
-                items=catalogue(split),
             )
     with pytest.raises(ValueError, match="not a interactions model"):
         build_view(
@@ -186,10 +185,11 @@ def test_protocol_is_forced_and_argv_ignored(tmp_path, monkeypatch):
             tmp_path / "y",
             "SASRec",
             SASREC,
-            items=catalogue(split),
         )
     with pytest.raises(ValueError, match="catalogue"):
-        build_view(stage, "interactions", tmp_path / "z", "BPR", {}, items={"i00"})
+        build_view(
+            replace(stage, items=("i00",)), "interactions", tmp_path / "z", "BPR", {}
+        )
     monkeypatch.setattr(sys, "argv", [sys.argv[0], "--topk=[1]", "--epochs=7"])
     native = build_view(
         stage,
@@ -197,7 +197,6 @@ def test_protocol_is_forced_and_argv_ignored(tmp_path, monkeypatch):
         tmp_path / "g" / "toy",
         "GRU4Rec",
         {"MAX_ITEM_LIST_LENGTH": 4},
-        items=catalogue(split),
     )
     assert native.config["topk"] == PROTOCOL["topk"] and native.config["epochs"] != 7
     assert native.config["loss_type"] == "BPR"  # native GRU4Rec default is CE
@@ -214,7 +213,6 @@ def test_overlapping_targets_are_rejected(tmp_path):
             tmp_path / "t",
             "BPR",
             {},
-            items=catalogue(split),
         )
 
 
@@ -278,7 +276,11 @@ def test_multi_target_metrics_identical_between_kinds(tmp_path):
     per_user, summaries = {}, {}
     for kind, (model, params) in KINDS.items():
         native = build_view(
-            split.stage(2), kind, tmp_path / kind / "toy", model, params, items=table
+            replace(split.stage(2), items=tuple(sorted(table))),
+            kind,
+            tmp_path / kind / "toy",
+            model,
+            params,
         )
         native.test_loader = native.eval_loader
         out = tmp_path / f"{kind}.jsonl"
