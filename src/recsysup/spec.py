@@ -9,10 +9,12 @@ epochs = 300
 [[arm]]
 method = "mf"              # key of METHODS
 params = { embedding_size = 64, learning_rate = [1e-3, 1e-2], similarity_weight = [0, 0.01] }
-profile = ["minilm"]       # names in configs/profiles.toml; used when similarity_weight > 0
+profile = ["minilm", "minilm+shuffle"]  # configs/profiles.toml names (+shuffle:
+                                         # control); used when similarity_weight > 0
 ```
 
-A list in arm params is a grid axis. ``similarity_weight = 0`` cells have no
+Params are RecBole overall keys, the native model's keys and the method extras
+(``check_params``). A list in arm params is a grid axis. ``similarity_weight = 0`` cells have no
 profile and no profile-only params, so they are one shared baseline per method
 (variant = method). Other cells have variant ``<method>+<profile>`` and carry the
 resolved profile dict, so editing a registry entry changes their run keys.
