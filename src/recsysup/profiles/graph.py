@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 
 from recsysup.core import Graph, StageData, canonical_json, stable_hash
-from recsysup.data.text_profiles import ENCODER
 from recsysup.profiles.features import feature_profiles, load_table
 from recsysup.profiles.text import (
+    ENCODER,
     ENCODER_REVISION,
     cache_path,
     default_encoder,

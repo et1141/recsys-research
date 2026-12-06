@@ -12,12 +12,39 @@ from pathlib import Path
 
 import numpy as np
 
-from recsysup.data.amazon_magazine import normalize_text
-from recsysup.data.text_profiles import FrozenEncoder
+from recsysup.datasets import normalize_text
 from recsysup.profiles.aggregate import unit_means
 
+ENCODER = "sentence-transformers/all-MiniLM-L6-v2"
 ENCODER_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 BATCH_SIZE = 32
+
+
+class FrozenEncoder:
+    """The model card's masked mean pooling, in FP32 without fine-tuning."""
+
+    def __init__(
+        self, *, revision: str, device: str = "cpu", cache_dir: Path | None = None
+    ):
+        import torch
+        from transformers import AutoModel, AutoTokenizer
+
+        self.torch = torch
+        self.device = device
+        options = {"revision": revision, "cache_dir": cache_dir}
+        self.tokenizer = AutoTokenizer.from_pretrained(ENCODER, **options)
+        self.model = AutoModel.from_pretrained(ENCODER, **options).to(device).eval()
+        self.model.requires_grad_(False)
+
+    def __call__(self, texts: list[str]) -> np.ndarray:
+        inputs = self.tokenizer(
+            texts, padding=True, truncation=True, max_length=256, return_tensors="pt"
+        ).to(self.device)
+        with self.torch.inference_mode():
+            tokens = self.model(**inputs).last_hidden_state
+            mask = inputs["attention_mask"].unsqueeze(-1).to(tokens.dtype)
+            pooled = (tokens * mask).sum(1) / mask.sum(1).clamp_min(1)
+        return pooled.cpu().numpy()
 
 
 def default_encoder(device: str):

@@ -8,13 +8,13 @@ import json
 import pytest
 
 from recsysup import datasets
-from recsysup.data.amazon_magazine import sha256
 from recsysup.datasets import (
     DATASETS,
     DatasetEntry,
     load_split,
     prepare_leave_last_two,
     raw_texts,
+    sha256,
 )
 
 DAY = 86400
@@ -102,7 +102,8 @@ def hash_key(seed, row):
 def test_registry_entry():
     entry = DATASETS["instruments-2018-l2o-v1"]
     assert entry.raw == "raw/amazon-2018/Musical_Instruments_5.json.gz"
-    assert entry.raw_sha256.startswith("e3ae8a3f") and entry.manifest_sha256 is None
+    assert entry.raw_sha256.startswith("e3ae8a3f")
+    assert entry.manifest_sha256.startswith("57c910c6")
     assert entry.store_dataset == "amazon-instruments-009-reviews-v1"
 
 

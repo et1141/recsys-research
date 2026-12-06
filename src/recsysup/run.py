@@ -109,6 +109,19 @@ def wandb_config(cell: Cell, identities: dict) -> dict[str, Any]:
     return {**config, **identities}
 
 
+TRAINING_KEYS = ("epochs", "train_batch_size", "learning_rate", "weight_decay")
+
+
+def hparams(config, base: str, params: dict) -> dict[str, Any]:
+    """Resolved values of the native model's keys, training keys and spec params."""
+    import recbole
+    import yaml
+
+    path = Path(recbole.__file__).parent / "properties" / "model" / f"{base}.yaml"
+    keys = {*(yaml.safe_load(path.read_text()) or {}), *TRAINING_KEYS, *params}
+    return {f"hparams.{key}": config[key] for key in sorted(keys) if key in config}
+
+
 def versions() -> dict[str, str | None]:
     out: dict[str, str | None] = {"versions.python": sys.version.split()[0]}
     for name in ("recbole", "torch", "numpy", "wandb"):
@@ -243,6 +256,7 @@ def run_cell(
                 "executor": executor,
                 "device": str(native.config["device"]),
                 **versions(),
+                **hparams(native.config, method.base, cell.params),
             }
             record["config"] = wandb_config(cell, identities)
             write_json(path, record)

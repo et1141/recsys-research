@@ -30,7 +30,7 @@ from pathlib import Path
 
 import numpy as np
 
-from recsysup.data.amazon_magazine import normalize_text, sha256
+from recsysup.datasets import normalize_text, sha256
 from recsysup.extraction.schema import probability
 from recsysup.profiles.aggregate import USER_NOUL, WINDOW_NOUL, unit_means
 from recsysup.profiles.spec import feature_types

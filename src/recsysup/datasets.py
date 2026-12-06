@@ -8,12 +8,12 @@ import gzip
 import hashlib
 import json
 import os
+import re
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
 from recsysup.core import Row, Split
-from recsysup.data.amazon_magazine import normalize_text, sha256
 
 PROTOCOL_ID = "leave-last-two-v1"
 SPLITS = ("train", "valid", "test")
@@ -45,11 +45,24 @@ DATASETS: dict[str, DatasetEntry] = {
         directory="processed/instruments-2018-l2o-v1",
         raw="raw/amazon-2018/Musical_Instruments_5.json.gz",
         raw_sha256="e3ae8a3f0d70bf63242a49539a8847d30216a3aa2938c049c7f43d0473fef1bc",
-        manifest_sha256=None,
+        manifest_sha256="57c910c6d8447d9ca9ff382b92f1e20d79ce273f240a6fe3494b4433fb4f0c00",
         store_dataset="amazon-instruments-009-reviews-v1",
         feature_tables={},
     ),
 }
+
+
+def normalize_text(text: str) -> str:
+    """Lowercase, remove punctuation, collapse whitespace."""
+    return " ".join(re.sub(r"[^\w\s]|_", " ", text.lower()).split())
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as file:
+        for chunk in iter(lambda: file.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def data_root() -> Path:
