@@ -30,6 +30,19 @@ PROTOCOL: dict[str, Any] = {
 SELECTION_METRIC = "ndcg@10"
 
 
+class SpecError(ValueError):
+    """A spec, profile, parameter or selection is invalid (a user error)."""
+
+
+def check_keys(where: str, table: Any, required=(), optional=()) -> None:
+    if not isinstance(table, dict):
+        raise SpecError(f"{where} must be a table")
+    if missing := set(required) - set(table):
+        raise SpecError(f"{where} misses keys {sorted(missing)}")
+    if unknown := set(table) - set(required) - set(optional):
+        raise SpecError(f"unknown keys in {where}: {sorted(unknown)}")
+
+
 def canonical_json(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
 

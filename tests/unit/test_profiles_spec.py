@@ -4,7 +4,7 @@ import hashlib
 
 import pytest
 
-from recsysup.core import stable_hash
+from recsysup.core import SpecError, stable_hash
 from recsysup.profiles.spec import (
     FEATURES_DIR,
     feature_groups,
@@ -130,12 +130,12 @@ def test_minilm_defaults():
     ],
 )
 def test_invalid_profiles_are_rejected(raw):
-    with pytest.raises(ValueError):
+    with pytest.raises(SpecError):
         parse_profile("bad", raw)
 
 
 def test_invalid_name_and_shape():
-    with pytest.raises(ValueError):
+    with pytest.raises(SpecError):
         parse_profile("Bad Name", {"source": "minilm"})
-    with pytest.raises(TypeError):
+    with pytest.raises(SpecError):
         parse_profile("bad", ["source"])

@@ -128,8 +128,9 @@ profile = "text"
         (BASE + MF.replace('"text", "noul"', '"text", "x"'), "unknown profile"),
         (BASE + MF.replace("[0, 0.1]", "[-1]"), ">= 0"),
         (BASE + MF.replace("[0.001, 0.01]", "[]"), "empty axis"),
-        (BASE.replace('dataset = "toy-l2o-v1"', "") + MF, "needs `dataset`"),
+        (BASE.replace('dataset = "toy-l2o-v1"', "") + MF, "misses keys"),
         (BASE + MF + "[profiles.text]\nsource = 'minilm'\n", "unknown keys"),
+        (BASE + MF + "params = {", "spec.toml"),
     ],
 )
 def test_strict_validation(tmp_path, text, message):

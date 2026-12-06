@@ -27,7 +27,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from recsysup.core import PROTOCOL, stable_hash
+from recsysup.core import PROTOCOL, SpecError, check_keys, stable_hash
 from recsysup.methods import METHODS
 from recsysup.profiles.spec import parse_profile
 
@@ -47,10 +47,6 @@ FORBIDDEN = set(PROTOCOL) | {
 }
 PROFILE_ONLY = {"neighbour_mode"}  # meaningless without a profile penalty
 NAME = re.compile(r"[a-z0-9][a-z0-9_-]*")
-
-
-class SpecError(ValueError):
-    """The spec or selection is invalid."""
 
 
 @dataclass(frozen=True)
@@ -195,9 +191,16 @@ def check_selection(spec: Spec, selection: dict) -> None:
         raise SpecError("spec changed after selection; run stage 1 and select again")
 
 
+def read_toml(path: Path) -> dict:
+    try:
+        return tomllib.loads(Path(path).read_text(encoding="utf-8"))
+    except tomllib.TOMLDecodeError as error:
+        raise SpecError(f"{path}: {error}") from error
+
+
 def resolve_profile(name: str) -> dict:
     """Canonical profile dict of a ``configs/profiles.toml`` entry."""
-    registry = tomllib.loads(PROFILES.read_text(encoding="utf-8"))
+    registry = read_toml(PROFILES)
     if name not in registry:
         raise SpecError(f"unknown profile {name!r}; known: {sorted(registry)}")
     return parse_profile(name, registry[name])
@@ -255,11 +258,8 @@ def explore_cell(
 
 def load_spec(path: Path | str) -> Spec:
     path = Path(path).resolve()
-    raw = tomllib.loads(path.read_text(encoding="utf-8"))
-    _keys(raw, {"dataset", "seeds", "confirm_seeds", "params", "arm"})
-    for key in ("dataset", "arm"):
-        if key not in raw:
-            raise SpecError(f"spec needs `{key}`")
+    raw = read_toml(path)
+    check_keys("spec", raw, {"dataset", "arm"}, {"seeds", "confirm_seeds", "params"})
     experiment = path.parent.name
     seeds = _seeds(raw.get("seeds", 3), SEEDS, "seeds")
     rest = tuple(s for s in SEEDS if s not in seeds)
@@ -270,7 +270,7 @@ def load_spec(path: Path | str) -> Spec:
     _params(shared, "[params]")
     cells: dict[str, Cell] = {}
     for arm in raw["arm"]:
-        _keys(arm, {"method", "params", "profile"}, "[[arm]]")
+        check_keys("[[arm]]", arm, {"method"}, {"params", "profile"})
         method = arm.get("method")
         own = arm.get("params", {})
         _params(own, f"[[arm]] {method}")
@@ -308,10 +308,3 @@ def _params(params: Any, where: str) -> None:
         raise SpecError(f"{where} params must be a table")
     if bad := sorted(set(params) & FORBIDDEN):
         raise SpecError(f"{where} sets pipeline-owned keys: {bad}")
-
-
-def _keys(table: Any, allowed: set[str], where: str = "spec") -> None:
-    if not isinstance(table, dict):
-        raise SpecError(f"{where} must be a table")
-    if unknown := sorted(set(table) - allowed):
-        raise SpecError(f"unknown keys in {where}: {unknown}")

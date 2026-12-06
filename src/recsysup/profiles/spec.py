@@ -8,6 +8,7 @@ import tomllib
 from functools import cache
 from pathlib import Path
 
+from recsysup.core import SpecError, check_keys
 from recsysup.profiles.aggregate import USER_NOUL, WINDOW_NOUL
 
 FEATURES_DIR = Path(__file__).resolve().parents[3] / "configs" / "features"
@@ -33,33 +34,24 @@ def feature_groups() -> dict[str, tuple[str, ...]]:
         return {name: tuple(ids) for name, ids in tomllib.load(f).items()}
 
 
-def _keys(where: str, raw: dict, required: set, optional: set) -> None:
-    if not isinstance(raw, dict):
-        raise TypeError(f"{where} must be a table")
-    if missing := required - set(raw):
-        raise ValueError(f"{where} misses keys {sorted(missing)}")
-    if unknown := set(raw) - required - optional:
-        raise ValueError(f"{where} has unknown keys {sorted(unknown)}")
-
-
 def _number(where: str, value, low: float, high: float) -> float:
     if type(value) not in (int, float) or not math.isfinite(value):
-        raise ValueError(f"{where} must be a finite number")
+        raise SpecError(f"{where} must be a finite number")
     if not low <= value <= high:
-        raise ValueError(f"{where} must be in [{low}, {high}]")
+        raise SpecError(f"{where} must be in [{low}, {high}]")
     return float(value)
 
 
 def _choose(where: str, value, options) -> str:
     if value not in options:
-        raise ValueError(f"{where} must be one of {sorted(options)}")
+        raise SpecError(f"{where} must be one of {sorted(options)}")
     return value
 
 
 def _aggregation(where: str, kind: str, raw: dict) -> dict:
     if kind == "noul":
         params = {"tau": 0.5, "temperature": 1.0}
-        _keys(where, raw, {"window", "user"}, set(params))
+        check_keys(where, raw, {"window", "user"}, set(params))
         user = _choose(f"{where}.user", raw["user"], USER_NOUL)
         result = {
             "window": _choose(f"{where}.window", raw["window"], WINDOW_NOUL),
@@ -68,7 +60,7 @@ def _aggregation(where: str, kind: str, raw: dict) -> dict:
         # Only parameters the aggregator uses enter the canonical form.
         used = set(inspect.signature(USER_NOUL[user]).parameters) - {"s"}
         if unused := set(raw) & set(params) - used:
-            raise ValueError(f"{where}: {sorted(unused)} unused by user={user}")
+            raise SpecError(f"{where}: {sorted(unused)} unused by user={user}")
         if "tau" in used:
             result["tau"] = _number(f"{where}.tau", raw.get("tau", 0.5), 0, 1)
         if "temperature" in used:
@@ -76,7 +68,7 @@ def _aggregation(where: str, kind: str, raw: dict) -> dict:
             result["temperature"] = _number(f"{where}.temperature", t, 1e-6, 1e6)
         return result
     gate = {"unknown_gate"} if kind == "choice" else set()
-    _keys(where, raw, gate, {"window", "user"} | gate)
+    check_keys(where, raw, gate, {"window", "user"} | gate)
     result = {
         "window": _choose(f"{where}.window", raw.get("window", "mean"), {"mean"}),
         "user": _choose(
@@ -85,40 +77,40 @@ def _aggregation(where: str, kind: str, raw: dict) -> dict:
     }
     if gate:
         if type(raw["unknown_gate"]) is not bool:
-            raise ValueError(f"{where}.unknown_gate must be a boolean")
+            raise SpecError(f"{where}.unknown_gate must be a boolean")
         result["unknown_gate"] = raw["unknown_gate"]
     return result
 
 
 def _graph(where: str, raw: dict) -> dict:
-    _keys(where, raw, set(), set(GRAPH_DEFAULTS))
+    check_keys(where, raw, set(), set(GRAPH_DEFAULTS))
     graph = {**GRAPH_DEFAULTS, **raw}
     k, threshold = graph["k"], graph["min_similarity"]
     if k is not None and (type(k) is not int or k < 1):
-        raise ValueError(f"{where}.k must be a positive integer or null")
+        raise SpecError(f"{where}.k must be a positive integer or null")
     if threshold is not None:
         graph["min_similarity"] = _number(f"{where}.min_similarity", threshold, 0, 1)
     if k is None and threshold is None:
-        raise ValueError(f"{where} needs k or min_similarity")
+        raise SpecError(f"{where} needs k or min_similarity")
     _choose(f"{where}.weighting", graph["weighting"], {"similarity", "uniform"})
     return graph
 
 
 def _features(where: str, raw) -> list[str]:
     if not isinstance(raw, list) or not raw:
-        raise ValueError(f"{where} must be a nonempty list")
+        raise SpecError(f"{where} must be a nonempty list")
     ids = []
     for entry in raw:
         if isinstance(entry, str) and entry.startswith("group:"):
             if entry[6:] not in feature_groups():
-                raise ValueError(f"{where}: unknown group {entry}")
+                raise SpecError(f"{where}: unknown group {entry}")
             ids.extend(feature_groups()[entry[6:]])
         elif entry in feature_types():
             ids.append(entry)
         else:
-            raise ValueError(f"{where}: unknown feature {entry!r}")
+            raise SpecError(f"{where}: unknown feature {entry!r}")
     if len(set(ids)) != len(ids):
-        raise ValueError(f"{where} lists a feature twice")
+        raise SpecError(f"{where} lists a feature twice")
     return sorted(ids)
 
 
@@ -130,14 +122,16 @@ def parse_profile(name: str, raw: dict) -> dict:
     """
     where = f"profiles.{name}"
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", name):
-        raise ValueError(f"{where}: invalid profile name")
+        raise SpecError(f"{where}: invalid profile name")
     if not isinstance(raw, dict):
-        raise TypeError(f"{where} must be a table")
+        raise SpecError(f"{where} must be a table")
     source = _choose(f"{where}.source", raw.get("source"), {"minilm", "features"})
     required = {"source"}
     if source == "features":
         required |= {"features", "table", "aggregation", "similarity"}
-    _keys(where, raw, required, {"similarity", "unit_dedup", "graph", "shuffle_seed"})
+    check_keys(
+        where, raw, required, {"similarity", "unit_dedup", "graph", "shuffle_seed"}
+    )
     profile = {"source": source}
     if source == "features":
         profile["features"] = _features(f"{where}.features", raw["features"])
@@ -145,10 +139,10 @@ def parse_profile(name: str, raw: dict) -> dict:
         if not isinstance(raw["table"], str) or not re.fullmatch(
             r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", raw["table"]
         ):
-            raise ValueError(f"{where}.table must be a feature table name")
+            raise SpecError(f"{where}.table must be a feature table name")
         profile["table"] = raw["table"]
         aggregation = raw["aggregation"]
-        _keys(f"{where}.aggregation", aggregation, types, set())
+        check_keys(f"{where}.aggregation", aggregation, types, set())
         profile["aggregation"] = {
             kind: _aggregation(f"{where}.aggregation.{kind}", kind, aggregation[kind])
             for kind in sorted(types)
@@ -163,10 +157,10 @@ def parse_profile(name: str, raw: dict) -> dict:
     )
     profile["unit_dedup"] = raw.get("unit_dedup", False)
     if type(profile["unit_dedup"]) is not bool:
-        raise ValueError(f"{where}.unit_dedup must be a boolean")
+        raise SpecError(f"{where}.unit_dedup must be a boolean")
     profile["graph"] = _graph(f"{where}.graph", raw.get("graph", {}))
     seed = raw.get("shuffle_seed")
     if seed is not None and (type(seed) is not int or seed < 0):
-        raise ValueError(f"{where}.shuffle_seed must be a nonnegative integer or null")
+        raise SpecError(f"{where}.shuffle_seed must be a nonnegative integer or null")
     profile["shuffle_seed"] = seed
     return profile
