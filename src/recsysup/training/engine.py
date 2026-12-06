@@ -141,6 +141,15 @@ class RunTrainer(Trainer):
                 stream.close()
 
 
+def truncated(completed: int, epochs: int, cur_step: int, stopping_step: int) -> bool:
+    """Stage 1 ended because the epoch budget ran out, not by early stopping.
+
+    RecBole stops when ``cur_step`` (evaluations since the best one) exceeds
+    ``stopping_step``, which can happen in the last epoch too.
+    """
+    return completed == epochs and cur_step <= stopping_step
+
+
 def fit(
     native, model, run_dir, *, stage, on_epoch=None, max_seconds=None, export=False
 ):
@@ -190,7 +199,9 @@ def fit(
                 "best_epoch": best_epoch,
                 "epochs_completed": completed,
                 "truncated": stage == 1
-                and best_epoch > epochs - native.config["stopping_step"],
+                and truncated(
+                    completed, epochs, trainer.cur_step, native.config["stopping_step"]
+                ),
                 "elapsed_seconds": monotonic() - started,
             }
         finally:
