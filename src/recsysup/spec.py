@@ -65,8 +65,9 @@ class Cell:
     stage: int = 1
     epochs: int | None = None  # stage 2: fixed epochs from the selection
     selection: str | None = None  # stage 2: selection sha256
-    smoke: bool = False  # one epoch, own run key, never done
-    explore: bool = False  # ad-hoc `recsysup train` run, never done
+    # W&B job type: train (spec runs), smoke (one epoch) or explore
+    # (`recsysup train`). Only train runs can be done.
+    job_type: str = "train"
 
     @property
     def cell_id(self) -> str:
@@ -85,7 +86,7 @@ class Cell:
     @property
     def run_key(self) -> str:
         key = [self.cell_id, self.stage, self.seed, self.epochs, self.selection]
-        key += [flag for flag in ("smoke", "explore") if getattr(self, flag)]
+        key += [] if self.job_type == "train" else [self.job_type]
         return stable_hash(key, 16)
 
     @property
@@ -249,7 +250,7 @@ def explore_cell(
     [cell] = make_cells(
         experiment, dataset, method, params, [profile] if profile else []
     )
-    return replace(cell, seed=seed, explore=True)
+    return replace(cell, seed=seed, job_type="explore")
 
 
 def load_spec(path: Path | str) -> Spec:

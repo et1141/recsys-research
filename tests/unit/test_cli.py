@@ -114,10 +114,10 @@ def test_train_builds_explore_cell(env):
     args += ["--param", "similarity_weight=0.1", "--param", "learning_rate=1e-3"]
     assert cli.main([*args, "--param", "epochs=5", "--seed", "1"]) == 0
     cell = calls[0][0]
-    assert (cell.stage, cell.seed, cell.explore, cell.experiment) == (
+    assert (cell.stage, cell.seed, cell.job_type, cell.experiment) == (
         1,
         1,
-        True,
+        "explore",
         "explore",
     )
     assert cell.params == {
@@ -146,4 +146,4 @@ def test_train_on_slurm_renders_remote_task(env, tmp_path, capsys):
     assert task[-5:] == ["--wandb", "disabled", "--executor", "slurm", "--remote"]
     # The rendered task runs the same command in-process on the node.
     assert cli.main(task) == 0
-    assert calls[0][0].explore and calls[0][1]["executor"] == "slurm"
+    assert calls[0][0].job_type == "explore" and calls[0][1]["executor"] == "slurm"

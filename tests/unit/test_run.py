@@ -31,7 +31,6 @@ COMMON = {
     "cell_id",
     "run_key",
     "seed",
-    "smoke",
     "manifest_sha256",
     "eval_identity",
     "graph_sha256",
@@ -147,15 +146,14 @@ def test_stage1_record_and_flat_wandb_config(fakes, tmp_path):
     tracker = fakes["runs"][0]
     config = tracker.kwargs["config"]
     assert set(config) == COMMON | {
-        "params.similarity_weight",
-        "params.neighbour_mode",
         "profile_spec.source",
         "profile_spec.graph.k",
     }
     assert config["profile"] == "text" and config["stage"] == 1
     assert tracker.kwargs["group"] == "013-demo"
     assert tracker.kwargs["name"] == f"sasrec+text-{cell().cell_id[:6]}-st1-s0"
-    assert tracker.kwargs["tags"] == []
+    assert tracker.kwargs["job_type"] == "train"
+    assert "tags" not in tracker.kwargs
     assert ("*", {"step_metric": "epoch"}) in tracker.metrics
     assert list(tracker.summary)[-1] == "done" and tracker.summary["done"] is True
     assert tracker.summary["future_leakage/edges"] == 0.5
@@ -186,7 +184,6 @@ def test_stage2_config_and_fixed_epochs(fakes, tmp_path):
     tracker = fakes["runs"][0]
     config = tracker.kwargs["config"]
     assert set(config) == COMMON | {
-        "params.similarity_weight",
         "selection_sha",
         "epochs",
     }
@@ -210,9 +207,9 @@ def test_real_wandb_offline(fakes, tmp_path, monkeypatch):
     assert record["summary"]["done"] is True
 
 
-def test_smoke_runs_one_epoch_with_tag(fakes, tmp_path):
-    run.run_cell(cell(smoke=True), runs_root=tmp_path, wandb_mode="disabled")
-    assert fakes["runs"][0].kwargs["tags"] == ["smoke"]
+def test_smoke_runs_one_epoch_with_job_type(fakes, tmp_path):
+    run.run_cell(cell(job_type="smoke"), runs_root=tmp_path, wandb_mode="disabled")
+    assert fakes["runs"][0].kwargs["job_type"] == "smoke"
     assert fakes["views"][0][3]["epochs"] == 1
     assert run.local_records("013-demo", tmp_path) == {}
 
@@ -288,7 +285,7 @@ def test_wandb_index_with_fake_api():
                 fake_run("c", state="running", done=False),
                 fake_run("d", tags=["invalid"]),
                 fake_run("e", tags=["legacy"]),
-                fake_run("f", tags=["smoke"]),
+                fake_run("f", job="smoke"),
                 fake_run("g", state="finished", done=False),
                 fake_run("h", job="explore"),
                 fake_run(None),
@@ -367,6 +364,10 @@ def test_end_to_end_both_stages(method, weight, tmp_path, monkeypatch):
     record = run.run_cell(stage1, runs_root=tmp_path, wandb_mode="disabled")
     summary = record["summary"]
     assert record["status"] == "finished" and summary["done"] is True
+    config = record["config"]
+    assert config["hparams.similarity_weight"] == weight
+    assert config["hparams.epochs"] == 3
+    assert not any(key.startswith("params.") for key in config)
     assert 1 <= summary["best_epoch"] <= summary["epochs_completed"] <= 3
     metrics = ("ndcg", "recall", "hitrate", "mrr")
     assert {k for k in summary if k.startswith(("valid/", "test/"))} == {

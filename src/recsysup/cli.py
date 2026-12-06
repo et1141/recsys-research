@@ -45,7 +45,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="keep cells with variant|method|profile|seed|params.<name>=value (repeatable)",
     )
     exp.add_argument(
-        "--smoke", action="store_true", help="1 epoch, tag smoke, never done"
+        "--smoke", action="store_true", help="1 epoch, job type smoke, never done"
     )
 
     train = commands.add_parser(
@@ -134,7 +134,7 @@ def experiment(args) -> int:
         return 0
     cells = filter_cells(spec.stage_cells(args.stage), args.only)
     if args.smoke:
-        cells = [replace(c, smoke=True) for c in cells]
+        cells = [replace(c, job_type="smoke") for c in cells]
     if args.action in ("plan", "status"):
         rows = launch.status(cells, records)
         for cell, state in rows:
@@ -225,7 +225,7 @@ def run_cell(args) -> int:
     spec = load_spec(args.spec)
     cell = spec.find(args.key)
     if args.smoke:
-        cell = replace(cell, smoke=True)
+        cell = replace(cell, job_type="smoke")
     elif cell.run_key in run.done_keys(run.records(spec.experiment, args.wandb)):
         print(f"{cell.run_key} is already done")
         return 0

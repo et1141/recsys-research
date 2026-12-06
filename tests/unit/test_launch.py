@@ -103,9 +103,9 @@ def write_record(root, cell, status, done):
         root / cell.experiment / cell.run_key / "record.json",
         {
             "run_key": cell.run_key,
-            "job_type": "explore" if cell.explore else "train",
+            "job_type": cell.job_type,
             "status": status,
-            "config": {"smoke": cell.smoke},
+            "config": {},
             "summary": {"done": done},
         },
     )
@@ -116,8 +116,8 @@ def test_status_and_idempotent_local_launch(spec, tmp_path, monkeypatch, capsys)
     root = tmp_path / "runs"
     write_record(root, cells[0], "finished", True)
     write_record(root, cells[1], "failed", False)
-    write_record(root, replace(cells[2], explore=True), "finished", True)
-    write_record(root, replace(cells[3], smoke=True), "finished", True)
+    write_record(root, replace(cells[2], job_type="explore"), "finished", True)
+    write_record(root, replace(cells[3], job_type="smoke"), "finished", True)
     records = run.local_records(spec.experiment, root)
     states = [state for _, state in launch.status(cells, records)]
     assert states == ["done", "failed"] + ["missing"] * (len(cells) - 2)

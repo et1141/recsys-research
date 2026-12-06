@@ -145,7 +145,7 @@ def test_identities_are_stable_and_content_based(tmp_path):
     ]
     cell = spec.cells[0]
     changes = ({"seed": 1}, {"stage": 2}, {"epochs": 3}, {"selection": "x"})
-    for change in (*changes, {"smoke": True}, {"explore": True}):
+    for change in (*changes, {"job_type": "smoke"}, {"job_type": "explore"}):
         other = replace(cell, **change)
         assert other.cell_id == cell.cell_id
         assert other.run_key != cell.run_key
@@ -176,7 +176,7 @@ def test_explore_cell():
     cell = explore_cell(
         "mf", "toy", {"similarity_weight": 0.1, "epochs": 2}, "text", seed=3
     )
-    assert (cell.stage, cell.seed, cell.explore) == (1, 3, True)
+    assert (cell.stage, cell.seed, cell.job_type) == (1, 3, "explore")
     assert cell.experiment == "explore"
     assert cell.variant == "mf+text" and cell.profile_spec == {"source": "minilm"}
     plain = explore_cell("mf", "toy", {}, experiment="try-lr")

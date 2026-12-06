@@ -1,13 +1,12 @@
 """Train and evaluate one cell; record it locally and in W&B.
 
 Record ``<runs_root>/<experiment>/<run_key>/record.json`` (written atomically):
-``{"run_key", "job_type": train|explore, "status": running|finished|failed,
-"config": <flat W&B config>,
-"summary": <flat W&B summary>, "wandb": {mode, id, url} | null, "started_at",
-"ended_at", "error"}``. A W&B run carries the same config and summary, so
-``local_records`` and ``wandb_records`` return one record shape. A run is done when it
-finished, ``summary.done`` is true, its job type is ``train`` and it is not a
-smoke run (``recsysup train`` writes ``explore`` runs; they are never done).
+``{"run_key", "job_type": train|smoke|explore, "status": running|finished|failed,
+"config": <flat W&B config>, "summary": <flat W&B summary>,
+"wandb": {mode, id, url} | null, "started_at", "ended_at", "error"}``. A W&B
+run carries the same job type, config and summary, so ``local_records`` and
+``wandb_records`` return one record shape. A run is done when it finished,
+``summary.done`` is true and its job type is ``train``.
 """
 
 import json
@@ -31,7 +30,7 @@ from recsysup.training import engine
 from recsysup.views import build_view, train_contexts
 
 ROOT = Path(__file__).resolve().parents[2]
-EXCLUDED_TAGS = {"invalid", "legacy", "smoke", "explore"}
+EXCLUDED_TAGS = {"invalid", "legacy"}  # set by hand in the W&B UI
 
 
 def runs_root() -> Path:
@@ -71,11 +70,9 @@ def wandb_config(cell: Cell, identities: dict) -> dict[str, Any]:
         "cell_id": cell.cell_id,
         "run_key": cell.run_key,
         "seed": cell.seed,
-        "smoke": cell.smoke,
     }
     if cell.stage == 2:
         config.update(selection_sha=cell.selection, epochs=cell.epochs)
-    config.update(flatten(cell.params, "params"))
     config.update(flatten(cell.profile_spec or {}, "profile_spec"))
     return {**config, **identities}
 
@@ -143,8 +140,8 @@ def run_cell(
     import torch
     import wandb
 
-    if cell.explore and cell.stage != 1:
-        raise ValueError("exploration runs evaluate VALID only (stage 1)")
+    if cell.job_type != "train" and cell.stage != 1:
+        raise ValueError(f"{cell.job_type} runs evaluate VALID only (stage 1)")
     method = METHODS[cell.method]
     run_dir = Path(runs_root) / cell.experiment / cell.run_key
     path = run_dir / "record.json"
@@ -153,7 +150,7 @@ def run_cell(
         os.replace(path, run_dir / f"record-{old['started_at'].replace(':', '')}.json")
     record: dict[str, Any] = {
         "run_key": cell.run_key,
-        "job_type": "explore" if cell.explore else "train",
+        "job_type": cell.job_type,
         "status": "running",
         "config": wandb_config(cell, {"executor": executor}),
         "summary": {},
@@ -181,7 +178,7 @@ def run_cell(
         runtime: dict[str, Any] = {"seed": cell.seed}
         if cell.stage == 2:
             runtime["epochs"] = cell.epochs
-        if cell.smoke:
+        if cell.job_type == "smoke":
             runtime["epochs"] = 1
         if visible is not None:
             runtime["gpu_id"] = visible  # RecBole rewrites CUDA_VISIBLE_DEVICES
@@ -226,7 +223,6 @@ def run_cell(
                 job_type=record["job_type"],
                 name=cell.name,
                 config=record["config"],
-                tags=[t for t in ("smoke", "explore") if getattr(cell, t)],
                 dir=run_dir,
                 mode=wandb_mode,
             )
@@ -292,7 +288,7 @@ def local_records(experiment: str, root: Path | None = None) -> dict[str, dict]:
     out = {}
     for path in sorted((Path(root or runs_root()) / experiment).glob("*/record.json")):
         record = json.loads(path.read_text(encoding="utf-8"))
-        if record.get("job_type") != "train" or record["config"].get("smoke"):
+        if record.get("job_type") != "train":
             continue
         done = record["status"] == "finished" and record["summary"].get("done")
         out[record["run_key"]] = {
