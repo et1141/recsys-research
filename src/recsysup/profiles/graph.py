@@ -7,13 +7,7 @@ import numpy as np
 
 from recsysup.core import Graph, StageData, canonical_json, stable_hash
 from recsysup.profiles.features import feature_profiles, load_table
-from recsysup.profiles.text import (
-    ENCODER,
-    ENCODER_REVISION,
-    cache_path,
-    default_encoder,
-    text_profiles,
-)
+from recsysup.profiles.text import IDENTITY, cache_path, default_encoder, text_profiles
 
 BLOCK = 256
 
@@ -146,10 +140,10 @@ def build_graph(
             rows,
             users,
             review_texts,
-            path=cache_path(cache_dir, stage.manifest_sha256),
+            path=cache_path(cache_dir, stage.manifest_sha256, device),
             encode=encoder or default_encoder(device),
         )
-        identity = {"encoder": ENCODER, "encoder_revision": ENCODER_REVISION}
+        identity = dict(IDENTITY)
     else:
         if root is None:
             from recsysup.datasets import data_root

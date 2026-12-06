@@ -12,11 +12,20 @@ from pathlib import Path
 
 import numpy as np
 
+from recsysup.core import stable_hash
 from recsysup.datasets import normalize_text
 from recsysup.profiles.aggregate import unit_means
 
 ENCODER = "sentence-transformers/all-MiniLM-L6-v2"
 ENCODER_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+MAX_LENGTH = 256
+# Everything that changes a review embedding; part of cell ids and cache keys.
+IDENTITY = {
+    "encoder": ENCODER,
+    "revision": ENCODER_REVISION,
+    "max_length": MAX_LENGTH,
+    "pooling": "masked_mean",
+}
 BATCH_SIZE = 32
 
 
@@ -38,7 +47,11 @@ class FrozenEncoder:
 
     def __call__(self, texts: list[str]) -> np.ndarray:
         inputs = self.tokenizer(
-            texts, padding=True, truncation=True, max_length=256, return_tensors="pt"
+            texts,
+            padding=True,
+            truncation=True,
+            max_length=MAX_LENGTH,
+            return_tensors="pt",
         ).to(self.device)
         with self.torch.inference_mode():
             tokens = self.model(**inputs).last_hidden_state
@@ -60,10 +73,11 @@ def default_encoder(device: str):
     return encode
 
 
-def cache_path(cache_dir: Path, manifest_sha256: str) -> Path:
-    return (
-        Path(cache_dir) / f"minilm-{ENCODER_REVISION[:12]}-{manifest_sha256[:16]}.npz"
-    )
+def cache_path(cache_dir: Path, manifest_sha256: str, device: str) -> Path:
+    """Cache file per encoder identity, device type (CPU and GPU kernels give
+    slightly different floats) and dataset manifest."""
+    key = stable_hash({**IDENTITY, "device": str(device).split(":")[0]}, 16)
+    return Path(cache_dir) / f"minilm-{key}-{manifest_sha256[:16]}.npz"
 
 
 def embed(texts: dict[str, str], path: Path, encode) -> dict[str, np.ndarray]:

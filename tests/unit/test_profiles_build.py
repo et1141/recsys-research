@@ -278,7 +278,7 @@ def test_minilm_uses_only_stage_train_texts_and_caches(tmp_path):
     assert sorted(encoded) == sorted(texts[r] for r in train_ids if texts[r].strip())
     assert graph.info["stats"]["contributing_reviews"] == len(encoded)
     assert not graph.weights[3].any()
-    path = cache_path(tmp_path, stage.manifest_sha256)
+    path = cache_path(tmp_path, stage.manifest_sha256, "cpu")
     assert path.exists() and not list(tmp_path.glob("*.tmp*"))
     # A full cache needs no encoder call and gives the same graph.
     again = build_graph(
@@ -295,3 +295,15 @@ def test_minilm_uses_only_stage_train_texts_and_caches(tmp_path):
     texts[stage.train[0].review_id] = "edited"
     with pytest.raises(ValueError, match="cache"):
         build_graph(profile, stage, entry, encoder=fake_encoder([]), **kwargs)
+
+
+def test_minilm_cache_key_covers_device_type_and_manifest(tmp_path):
+    assert cache_path(tmp_path, "m" * 64, "cuda:0") == cache_path(
+        tmp_path, "m" * 64, "cuda"
+    )
+    assert cache_path(tmp_path, "m" * 64, "cuda") != cache_path(
+        tmp_path, "m" * 64, "cpu"
+    )
+    assert cache_path(tmp_path, "m" * 64, "cpu") != cache_path(
+        tmp_path, "n" * 64, "cpu"
+    )
