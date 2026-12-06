@@ -149,7 +149,7 @@ def test_noul_window_and_user_aggregation_by_hand(tmp_path):
     try:
         graph = build_graph(
             features_profile(NOUL, noul={"window": "max", "user": "mean"}),
-            stage, entry, cache_dir=tmp_path, root=tmp_path / "root",
+            stage, entry, seed=0, cache_dir=tmp_path, root=tmp_path / "root",
         )  # fmt: skip
     finally:
         graph_module.feature_profiles = original
@@ -200,19 +200,20 @@ def test_mixed_per_type_graph_and_shuffle(tmp_path):
     stage = split.stage(1)
     profile = features_profile([SCORE, CHOICE])
     graph = build_graph(
-        profile, stage, entry, cache_dir=tmp_path, root=tmp_path / "root"
+        profile, stage, entry, seed=0, cache_dir=tmp_path, root=tmp_path / "root"
     )
     assert graph.user_tokens.tolist() == ["u1", "u2", "u3", "u4"]
     np.testing.assert_allclose(graph.weights.sum(1), [1, 1, 1, 0], rtol=1e-6)
     for u in range(4):
         assert u not in graph.indices[u, graph.weights[u] > 0]
     shuffled = build_graph(
-        {**profile, "shuffle_seed": 1}, stage, entry, cache_dir=tmp_path,
+        {**profile, "shuffle": True}, stage, entry, seed=1, cache_dir=tmp_path,
         root=tmp_path / "root",
     )  # fmt: skip
     assert not shuffled.weights[3].any()  # u4 (no evidence) stays out
     assert shuffled.info["spec_hash"] != graph.info["spec_hash"]
     assert shuffled.info["input_hash"] == graph.info["input_hash"]
+    assert shuffled.info["shuffle_seed"] == 1 and graph.info["shuffle_seed"] is None
 
 
 def test_heldout_mutation_leaves_stage1_graph_identical(tmp_path):
@@ -229,10 +230,12 @@ def test_heldout_mutation_leaves_stage1_graph_identical(tmp_path):
     for profile in (
         features_profile(features),
         features_profile([SCORE, CHOICE]),
-        {**features_profile(NOUL), "shuffle_seed": 3},
+        {**features_profile(NOUL), "shuffle": True},
     ):
         graphs = [
-            build_graph(profile, split.stage(stage), e, cache_dir=tmp_path, root=root)
+            build_graph(
+                profile, split.stage(stage), e, seed=3, cache_dir=tmp_path, root=root
+            )
             for e, root in ((entry, tmp_path / "a/root"), (entry2, tmp_path / "b/root"))
             for stage in (1, 2)
         ]
@@ -270,7 +273,7 @@ def test_minilm_uses_only_stage_train_texts_and_caches(tmp_path):
 
     entry = SimpleNamespace(name="toy")
     profile = parse_profile("text", {"source": "minilm", "graph": {"k": 2}})
-    kwargs = {"cache_dir": tmp_path, "texts": load_texts}
+    kwargs = {"seed": 0, "cache_dir": tmp_path, "texts": load_texts}
     graph = build_graph(profile, stage, entry, encoder=fake_encoder(calls), **kwargs)
     train_ids = {r.review_id for r in stage.train}
     assert requested == [train_ids]

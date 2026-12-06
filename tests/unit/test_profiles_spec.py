@@ -63,8 +63,8 @@ def test_canonical_form_fills_defaults_and_resolves_groups():
         "min_similarity": None,
         "weighting": "similarity",
     }
-    assert profile["unit_dedup"] is False and profile["shuffle_seed"] is None
-    explicit = mixed(graph={"k": 20}, unit_dedup=False, shuffle_seed=None)
+    assert profile["unit_dedup"] is False and profile["shuffle"] is False
+    explicit = mixed(graph={"k": 20}, unit_dedup=False)
     assert stable_hash(parse_profile("other", explicit)) == stable_hash(profile)
 
 
@@ -90,12 +90,12 @@ def test_noul_parameters_enter_only_when_used():
 
 
 def test_minilm_defaults():
-    assert parse_profile("text", {"source": "minilm", "shuffle_seed": 3}) == {
+    assert parse_profile("text", {"source": "minilm"}) == {
         "source": "minilm",
         "similarity": "cosine",
         "unit_dedup": False,
         "graph": {"k": 20, "min_similarity": None, "weighting": "similarity"},
-        "shuffle_seed": 3,
+        "shuffle": False,
     }
 
 
@@ -115,7 +115,7 @@ def test_minilm_defaults():
         mixed(graph={"k": None, "min_similarity": None}),
         mixed(graph={"weighting": "rank"}),
         mixed(graph={"min_similarity": 1.5}),
-        mixed(shuffle_seed=-1),
+        mixed(shuffle=True),  # shuffle controls are derived names
         mixed(unit_dedup="yes"),
         mixed(table="../escape"),
         {"source": "minilm", "similarity": "per_type"},

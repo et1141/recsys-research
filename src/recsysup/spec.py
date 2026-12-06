@@ -45,7 +45,8 @@ FORBIDDEN = set(PROTOCOL) | {
     "device",
     "model",
 }
-PROFILE_ONLY = {"neighbour_mode"}  # meaningless without a profile penalty
+PROFILE_ONLY = {"neighbour_mode"}
+SHUFFLE = "+shuffle"  # meaningless without a profile penalty
 NAME = re.compile(r"[a-z0-9][a-z0-9_-]*")
 
 
@@ -199,11 +200,20 @@ def read_toml(path: Path) -> dict:
 
 
 def resolve_profile(name: str) -> dict:
-    """Canonical profile dict of a ``configs/profiles.toml`` entry."""
+    """Canonical profile dict of a ``configs/profiles.toml`` entry.
+
+    ``<name>+shuffle`` is the shuffle control of entry ``<name>``: its profiles
+    are permuted among users with evidence by the run's seed.
+    """
+    base = name.removesuffix(SHUFFLE)
     registry = read_toml(PROFILES)
-    if name not in registry:
-        raise SpecError(f"unknown profile {name!r}; known: {sorted(registry)}")
-    return parse_profile(name, registry[name])
+    if base not in registry:
+        raise SpecError(
+            f"unknown profile {name!r}; known: {sorted(registry)} (each also as "
+            f"<name>{SHUFFLE})"
+        )
+    profile = parse_profile(base, registry[base])
+    return {**profile, "shuffle": True} if name != base else profile
 
 
 def make_cells(

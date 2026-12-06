@@ -1,53 +1,136 @@
-# Training
+# Training and experiments
+
+TL;DR: every training goes through one command. Explore with `recsysup train`
+(one run, VALID only). Run a full experiment from `research/experiments/<id>/spec.toml`
+with `recsysup exp plan|run|status|select`. Never write per-experiment scripts.
+Reports are built in the W&B UI from the logged keys.
+
+## Concepts
+
+| Term | Meaning |
+|---|---|
+| dataset | Registered split in `src/recsysup/datasets.py`, e.g. `instruments-2018-l2o-v1`. The name includes the split. |
+| method | Entry in `src/recsysup/methods.py`: `mf`, `lightgcn`, `sasrec`, `gru4rec`. |
+| profile | Named entry in `configs/profiles.toml`. `<name>+shuffle` is its shuffle control. |
+| variant | `method` (baseline, `similarity_weight = 0`) or `method+profile`. Selection picks one cell per variant. |
+| cell | One configuration: method, dataset, params, profile. `cell_id` hashes it with the data and profile identities. |
+| run | One cell with one seed and one stage. `run_key` identifies it. |
+| stage | 1: train on TRAIN, early stopping on VALID. 2: refit on TRAIN+VALID for fixed epochs, evaluate TEST once. |
+
+## Protocol (fixed for all methods)
+
+- Split `leave-last-two`: per user, last interaction = test, second-to-last = valid.
+  Rules are in the dataset manifest.
+- One evaluation for all methods: one query per user, full-catalogue ranking,
+  the user's training items masked. Metrics NDCG, Recall, Hit, MRR at 5/10/20.
+  Selection metric: VALID NDCG@10. Patience 10 epochs.
+- Sequential models train with BPR and one uniform negative (native default is CE),
+  so the `target` penalty is defined.
+- Profiles and neighbour graphs use only the stage's training rows. Stage 2
+  rebuilds them from TRAIN+VALID.
+- `future_leakage/edges` and `/weight`: share of graph edges whose neighbour profile
+  uses a review written on or after the anchor user's target date.
+
+## Explore
+
+```bash
+recsysup train --method mf --dataset instruments-2018-l2o-v1
+recsysup train --method mf --dataset instruments-2018-l2o-v1 --profile minilm \
+  --param similarity_weight=0.1 --param learning_rate=0.001
+recsysup train --method sasrec --dataset instruments-2018-l2o-v1 --profile minilm \
+  --param similarity_weight=0.1 --param neighbour_mode='"query"' --experiment 013-ideas
+```
+
+One run, seed 0, VALID only. W&B `job_type=explore`. Explore runs never count as
+experiment results. `--param` values are TOML literals; unknown keys are errors.
+
+## Full experiment
+
+`research/experiments/013-example/spec.toml`:
+
+```toml
+dataset = "instruments-2018-l2o-v1"
+seeds = 3              # stage 1 seeds 0, 1, 42 (default)
+confirm_seeds = 3      # stage 2 seeds 7, 123, 2024 (default)
+
+[params]               # shared by all arms
+epochs = 300
+
+[[arm]]
+method = "mf"
+params = { learning_rate = [1e-3, 1e-2], similarity_weight = [0, 0.01, 0.1] }
+profile = ["minilm", "minilm+shuffle"]
+```
+
+A list is a grid axis. `similarity_weight = 0` cells form the baseline variant `mf`.
+Cells with `similarity_weight > 0` form one variant per profile.
+
+```bash
+recsysup exp plan research/experiments/013-example/spec.toml     # cells and status
+recsysup exp run  research/experiments/013-example/spec.toml --smoke   # 1 epoch each
+recsysup exp run  research/experiments/013-example/spec.toml           # stage 1
+recsysup exp select research/experiments/013-example/spec.toml         # writes selection.json
+git add research/experiments/013-example/selection.json && git commit -m "..."
+recsysup exp run  research/experiments/013-example/spec.toml --stage 2
+```
+
+- `run` starts only runs that are not done. A spec can grow; finished cells are reused.
+- `--only variant=mf+minilm` (or `method=`, `profile=`, `seed=`, `params.<name>=`) runs part of the grid.
+- `select` uses only VALID results: best cell per variant by mean NDCG@10 over seeds.
+  It refuses missing or failed runs and dirty-tree runs, and warns about mixed commits
+  and truncated runs. Stage-2 epochs = ceil(median best epoch).
+- A run is done when it finished with `job_type=train` and has no `invalid`/`legacy` tag.
+  To redo runs after a code fix, tag the old runs `invalid` in W&B.
+
+## Executors
+
+`--executor local|slurm|modal` on `exp run` and `train`. Default: local.
+
+- `local`: one subprocess per run on this machine.
+- `slurm`: renders and submits one sbatch array (`%2`, partition `student-nvidia`).
+  Requires a clean, committed tree; each task checks the commit. Use `--dry-run`
+  to see the script. Set `RECSYSUP_DATA`, `RECSYSUP_RUNS`, `RECSYSUP_SCRATCH` on `/Ziob`.
+- `modal`: one Modal function per run from a git bundle. Requires `--wandb online`,
+  a clean tree, the Modal secret `recsysup-wandb` and data in the Modal volume.
+
+## Tracking
+
+`--wandb online` is the default; `offline` and `disabled` are for local tests.
+With `online`, W&B is also the record of done runs. Project: `$WANDB_PROJECT`
+(default `recsysup`); W&B group = experiment id.
+
+Config keys for filters: `experiment`, `dataset`, `stage`, `method`, `variant`,
+`profile`, `seed`, `cell_id`, `run_key`, `hparams.*` (resolved values),
+`profile_spec.*`, `manifest_sha256`, `eval_identity`, `graph_sha256`, `git_commit`,
+`git_dirty`, `executor`, `device`, `versions.*`; stage 2 adds `selection_sha`,
+`epochs`, `n_cells_tuned`.
+Summary: `valid/<metric>@k` (stage 1) or `test/<metric>@k` (stage 2), `best_epoch`,
+`epochs_completed`, `truncated`, `future_leakage/*`, `graph/*`, `done`.
+History per epoch: `train/loss`, `train/base_loss`, `train/profile_loss`, `valid/ndcg@10`.
+
+Report filters: `job_type = train`, `stage = 2`, `dataset = <split>`, `summary.done = true`;
+group by `variant`. Filter by the current `selection_sha` when a selection was redone.
+
+Local records: `$RECSYSUP_RUNS/<experiment>/<run_key>/record.json` (default `runs/`).
 
 ## Data
 
-Prepare your own data and fixed splits. RecBole loads the prepared files and maps IDs.
-Use `.inter` files for interactions and `.user` or `.item` files for side features.
-Add a loader or sampler adapter when the research method requires one.
-Build profiles from training data only. Align profile rows with the model's user IDs.
-
-## Commands
-
-Use `just train-config <config>` with a TOML run configuration.
-Set the RecBole model name in `[model]`. Put its settings in `[model.params]`.
-
-For a RecBole YAML file, use:
-
 ```bash
-python -m recsysup.training.recbole_run \
-  --model BPR --config configs/recbole/bpr.yaml \
-  --experiment 002-pemf-cd-text-similarity --variant mf \
-  --protocol amazon-instruments-recbole-v1 --protocol-version 1 \
-  --dataset-version v1
+recsysup prepare-split instruments-2018-l2o-v1    # needs data/raw/amazon-2018/...
+recsysup export-features instruments-2018-l2o-v1 --store <db> --recipe <id> \
+  --features group:noul30 --name noul30
 ```
 
-The generic runner supports Torch recommenders. It does not support decision-tree checkpoints.
-Each run records its configuration, data hashes, environment, checkpoint and metrics.
+`$RECSYSUP_DATA` (default `data/`) holds `raw/` and `processed/`. After preparing a
+split or exporting a feature table, pin its sha256 in `datasets.py`; loading refuses
+changed files.
 
-## Model extensions
+## Extend
 
-Override `calculate_loss()` to add a loss component. RecBole Trainer performs optimization.
-Register the class in `training.recbole_run.resolve_model`.
-Change prediction methods only when the architecture requires it.
-
-- `ProfileBPR` adds sampled squared L2 and an optional profile penalty.
-- `ProfileLightGCN` adds a profile penalty to propagated user vectors.
-  Set `require_pow=true`. Set `reg_weight=2*l2` for the project's sampled squared L2 scale.
-
-Set `profile_neighbours` to an NPZ file with `indices`, `weights` and `user_tokens`.
-Tokens must match the RecBole user map. Graph buffers are saved in the model checkpoint.
-Current profile models use static profiles. Put a trainable profile encoder in the model.
-Use a trainer extension for scheduled profile updates.
-
-## Execution
-
-The fixed research runners use native full ranking with history masks.
-Native top-k handles ties. Fixed protocols report metrics to 12 decimal places.
-RecBole accepts equal validation scores and stops when the counter exceeds `stopping_step`.
-The dedicated SASRec workflow is deferred to a separate review.
-
-Run one trainer per process. TensorBoard writes relative to the run directory.
-Load only trusted checkpoints. Fixed runners verify model settings, ID maps and training data.
-Checkpoint loading restores evaluation weights. It does not provide exact training continuation.
-Use archived source for historical checkpoints and protocols.
+- Method: a model class with `set_neighbours`, `loss_components` and
+  `calculate_loss = base + similarity_weight * profile`, then one `METHODS` entry.
+  A RecBole sequential model with `forward(item_seq, item_seq_len)` needs one line:
+  `class NeighbourNARM(NeighbourSequentialMixin, NARM): pass`.
+- Profile: add an entry to `configs/profiles.toml`. Feature groups: `configs/features/groups.toml`.
+- NOUL aggregation: a function in `profiles/aggregate.py` and its registry entry.
+- Dataset: a `DatasetEntry`, then `prepare-split`, then pin the manifest sha.

@@ -117,6 +117,7 @@ def build_graph(
     stage: StageData,
     entry,
     *,
+    seed: int,
     cache_dir: Path,
     device: str = "cpu",
     texts=None,
@@ -124,6 +125,9 @@ def build_graph(
     root: Path | None = None,
 ) -> Graph:
     """Graph of a canonical profile (``parse_profile``) over the stage-train users.
+
+    With ``profile["shuffle"]`` the profiles are permuted among users with
+    evidence by ``seed`` (the run's training seed) before neighbour selection.
 
     Injectable for tests and wiring: ``texts(entry, review_ids) -> {id: text}``
     (default ``datasets.raw_texts``), ``encoder(list[str]) -> array`` (default
@@ -169,8 +173,8 @@ def build_graph(
             latest[position[r.user]] = max(latest[position[r.user]], r.time)
     if np.any(profiles[~evidence] != 0):
         raise RuntimeError("users without evidence must have zero profiles")
-    if profile["shuffle_seed"] is not None:
-        source = shuffle_sources(evidence, profile["shuffle_seed"])
+    if profile["shuffle"]:
+        source = shuffle_sources(evidence, seed)
         profiles, latest = profiles[source], latest[source]
     indices, weights = neighbours(profiles, evidence, layout, profile)
     tokens = np.array(users, dtype=str)
@@ -189,6 +193,7 @@ def build_graph(
         ),
         "graph_hash": digest.hexdigest(),
         "source": identity,
+        "shuffle_seed": seed if profile["shuffle"] else None,
         "stats": {
             "users": len(users),
             "users_with_evidence": int(evidence.sum()),

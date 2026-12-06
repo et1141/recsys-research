@@ -104,7 +104,12 @@ def fakes(monkeypatch):
             "future_leakage": {"edges": 0.5, "weight": 0.25},
         },
     )
-    monkeypatch.setattr(run, "build_graph", lambda *a, **k: graph)
+
+    def build_graph(*args, **kwargs):
+        state["graph_seed"] = kwargs["seed"]
+        return graph
+
+    monkeypatch.setattr(run, "build_graph", build_graph)
     monkeypatch.setattr(run, "model_class", lambda method: FakeModel)
     monkeypatch.setattr(
         run.provenance, "git_state", lambda root: {"commit": "c" * 40, "dirty": False}
@@ -142,7 +147,8 @@ def cell(**changes):
 
 
 def test_stage1_record_and_flat_wandb_config(fakes, tmp_path):
-    record = run.run_cell(cell(), runs_root=tmp_path, wandb_mode="disabled")
+    record = run.run_cell(cell(seed=7), runs_root=tmp_path, wandb_mode="disabled")
+    assert fakes["graph_seed"] == 7  # the shuffle control permutes by the run seed
     tracker = fakes["runs"][0]
     config = tracker.kwargs["config"]
     assert set(config) == COMMON | {
@@ -151,7 +157,7 @@ def test_stage1_record_and_flat_wandb_config(fakes, tmp_path):
     }
     assert config["profile"] == "text" and config["stage"] == 1
     assert tracker.kwargs["group"] == "013-demo"
-    assert tracker.kwargs["name"] == f"sasrec+text-{cell().cell_id[:6]}-st1-s0"
+    assert tracker.kwargs["name"] == f"sasrec+text-{cell().cell_id[:6]}-st1-s7"
     assert tracker.kwargs["job_type"] == "train"
     assert "tags" not in tracker.kwargs
     assert ("*", {"step_metric": "epoch"}) in tracker.metrics
@@ -161,13 +167,13 @@ def test_stage1_record_and_flat_wandb_config(fakes, tmp_path):
     assert not any(k.startswith("test/") for k in tracker.summary)
     assert tracker.exit_code == 0
     saved = json.loads(
-        (tmp_path / "013-demo" / cell().run_key / "record.json").read_text()
+        (tmp_path / "013-demo" / cell(seed=7).run_key / "record.json").read_text()
     )
     assert saved == json.loads(json.dumps(record))
     assert saved["status"] == "finished" and saved["config"] == config
     stage, kind, base, params = fakes["views"][0]
     assert (stage.stage, kind, base) == (1, "sequences", "SASRec")
-    assert params == {"similarity_weight": 0.1, "neighbour_mode": "query", "seed": 0}
+    assert params == {"similarity_weight": 0.1, "neighbour_mode": "query", "seed": 7}
 
 
 def test_stage2_config_and_fixed_epochs(fakes, tmp_path):

@@ -129,9 +129,7 @@ def parse_profile(name: str, raw: dict) -> dict:
     required = {"source"}
     if source == "features":
         required |= {"features", "table", "aggregation", "similarity"}
-    check_keys(
-        where, raw, required, {"similarity", "unit_dedup", "graph", "shuffle_seed"}
-    )
+    check_keys(where, raw, required, {"similarity", "unit_dedup", "graph"})
     profile = {"source": source}
     if source == "features":
         profile["features"] = _features(f"{where}.features", raw["features"])
@@ -159,8 +157,6 @@ def parse_profile(name: str, raw: dict) -> dict:
     if type(profile["unit_dedup"]) is not bool:
         raise SpecError(f"{where}.unit_dedup must be a boolean")
     profile["graph"] = _graph(f"{where}.graph", raw.get("graph", {}))
-    seed = raw.get("shuffle_seed")
-    if seed is not None and (type(seed) is not int or seed < 0):
-        raise SpecError(f"{where}.shuffle_seed must be a nonnegative integer or null")
-    profile["shuffle_seed"] = seed
+    # The shuffle control is the derived name ``<name>+shuffle`` (recsysup.spec).
+    profile["shuffle"] = False
     return profile

@@ -172,6 +172,7 @@ def run_cell(
                 cell.profile_spec,
                 stage,
                 DATASETS[cell.dataset],
+                seed=cell.seed,
                 cache_dir=Path(runs_root) / "cache",
                 device=device,
             )

@@ -94,12 +94,24 @@ def test_profile_names_resolve_from_registry(tmp_path, registry):
     assert by_variant["mf+noul"] == {"source": "features"}
     before = {c.run_key for c in spec.stage1_cells() if c.variant == "mf+text"}
     # Editing a registry entry changes the run keys that use it, nothing else.
-    registry.write_text(REGISTRY.replace('"minilm"', '"minilm"\nshuffle_seed = 1'))
+    registry.write_text(REGISTRY.replace('"minilm"', '"minilm"\nunit_dedup = true'))
     edited = load_spec(write(tmp_path, BASE + MF))
     after = {c.run_key for c in edited.stage1_cells() if c.variant == "mf+text"}
     assert not before & after
     same = {c.run_key for c in spec.stage1_cells() if c.variant != "mf+text"}
     assert same <= {c.run_key for c in edited.stage1_cells()}
+
+
+def test_shuffle_control_is_a_derived_profile_name(tmp_path):
+    arm = MF.replace('profile = ["text", "noul"]', 'profile = ["text", "text+shuffle"]')
+    cells = load_spec(write(tmp_path, BASE + arm)).stage1_cells()
+    by_variant = {c.variant: c.profile_spec for c in cells}
+    assert by_variant["mf+text"] == {"source": "minilm"}
+    assert by_variant["mf+text+shuffle"] == {"source": "minilm", "shuffle": True}
+    kept = filter_cells(cells, ["profile=text+shuffle"])
+    assert {c.variant for c in kept} == {"mf+text+shuffle"}
+    with pytest.raises(SpecError, match="unknown profile"):
+        explore_cell("mf", "toy", {"similarity_weight": 0.1}, "nope+shuffle")
 
 
 def test_profile_only_params_dropped_at_zero_weight(tmp_path):

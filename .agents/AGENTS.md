@@ -55,4 +55,5 @@ I value scientific correctness, reproducibility, simplicity, and clear research 
 - When asked to refine a research idea, execute an experiment ticket, or resume an experiment, read `.agents/skills/experiment-workflow/SKILL.md`.
 - Write experiment outputs as defined in `research/experiments/README.md`.
 - Keep the ticket short and readable for the researcher. Put agent working state (progress, decisions, reviews, runs) in `agent.md` beside the ticket.
+- Run every training through `recsysup train` (exploration) or `recsysup exp` with `spec.toml` (experiments); read `docs/training.md`. Never add per-experiment run scripts.
 - When implementing tracking, launching runs, or reviewing results, read `docs/wandb-conventions.md`.

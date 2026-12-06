@@ -33,17 +33,22 @@ Musical Instruments supports a substantially larger evaluation cohort without
 starting with millions of reviews. Size alone does not guarantee a similarity gain.
 
 Use the publisher's ready-made 5-core to avoid downloading the 1,512,530-row full
-category. Still deduplicate user-item pairs and reapply our unit-based core after
-grouping copied text. Publisher review counts do not guarantee five unique pairs
-or five distinct text units. This defines a cleaned subset of the publisher core;
-it need not equal processing the full category ourselves.
+category. Publisher review counts do not guarantee five unique pairs or five distinct
+texts, so the preparation cleans the core again.
 
-Preparation: `.venv/Scripts/python.exe -m recsysup.cli prepare-amazon-instruments data/raw/amazon-2018/Musical_Instruments_5.json.gz data/processed/amazon-instruments-v1-draft`.
-Prepared cohort: **20,328 users, 9,145 items, 177,348 interactions**. Train / validation / test: 131,588 / 22,685 / 23,075.
-The output manifest records cleaning counts, fixed split counts, source/output
-hashes and code provenance. Both 001 and 002 use these same split files.
-No full training has started. EASE's dense item matrices and 002's user similarity
-construction require a bounded resource check before training.
+Registered split `instruments-2018-l2o-v1` (`src/recsysup/datasets.py`):
+`recsysup prepare-split instruments-2018-l2o-v1`. Rules (also in its manifest):
+latest row per (user, item); drop a user's later rows that repeat an earlier normalized
+text; iterative 5-core; per-user order by (time, seeded hash); last row = test,
+second-to-last = valid. Result: 165,181 rows, 20,146 users, 8,919 items;
+train / valid / test = 124,889 / 20,146 / 20,146. Text de-duplication removes
+23,486 rows (likely the same review copied across product variants). Valid and test
+fall on the same day for 38% of users. Manifest SHA-256:
+`57c910c6d8447d9ca9ff382b92f1e20d79ce273f240a6fe3494b4433fb4f0c00`.
+
+Experiments 001-012 used earlier splits (`amazon-instruments-v1-draft`, split A,
+`amazon-instruments-sequential-recbole-v2`); their results are not comparable with
+runs on this split.
 
 Citation: J. Ni, J. Li and J. McAuley (2019), "Justifying recommendations using distantly-labeled reviews and fine-grained aspects", EMNLP.
 
