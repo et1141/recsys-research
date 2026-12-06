@@ -29,6 +29,8 @@ def env(tmp_path, monkeypatch, toy_datasets):
     path = tmp_path / "013-demo" / "spec.toml"
     path.parent.mkdir()
     path.write_text(SPEC, encoding="utf-8")
+    # Tests pass --wandb explicitly; the default (online) must never be reached.
+    monkeypatch.setattr(run, "wandb_records", lambda *a, **k: 1 / 0)
     calls = []
     monkeypatch.setattr(
         run,
@@ -49,6 +51,15 @@ def done(path, cell):
             "summary": {"done": True},
         },
     )
+
+
+def test_wandb_defaults_to_online():
+    parser = cli.build_parser()
+    for argv in (
+        ["exp", "run", "s.toml"],
+        ["train", "--method", "mf", "--dataset", "d"],
+    ):
+        assert parser.parse_args(argv).wandb == "online"
 
 
 def test_no_command_prints_help(capsys):
@@ -73,7 +84,7 @@ def test_plan_lists_cells_with_state(env, tmp_path, capsys):
     path, _ = env
     first = load_spec(path).stage1_cells()[0]
     done(tmp_path / "runs", first)
-    assert cli.main(["exp", "plan", str(path)]) == 0
+    assert cli.main(["exp", "plan", str(path), "--wandb", "disabled"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == 8 + 1  # 4 cells x 2 seeds, then the totals
     assert lines[0].split("\t")[:4] == ["mf", first.cell_id[:6], "s0", "done"]
@@ -85,7 +96,8 @@ def test_run_only_and_smoke(env, tmp_path, capsys):
     path, _ = env
     cells = load_spec(path).stage1_cells()
     done(tmp_path / "runs", cells[0])
-    args = ["exp", "run", str(path), "--dry-run", "--only", "variant=mf"]
+    args = ["exp", "run", str(path), "--dry-run", "--wandb", "disabled"]
+    args += ["--only", "variant=mf"]
     assert cli.main(args) == 0
     out = capsys.readouterr().out.splitlines()
     assert out[-1] == "3 pending of 4 runs"
@@ -94,7 +106,7 @@ def test_run_only_and_smoke(env, tmp_path, capsys):
     out = capsys.readouterr().out.splitlines()
     assert out[-1] == "2 pending of 2 runs"  # smoke ignores done runs
     assert all("--smoke" in line for line in out[:-1])
-    assert cli.main([*args[:4], "--only", "lambda=1"]) == 2
+    assert cli.main([*args[:6], "--only", "lambda=1"]) == 2
     assert cli.main([*args, "--smoke", "--stage", "2"]) == 2
     assert "stage 1 only" in capsys.readouterr().err
 
@@ -131,16 +143,24 @@ def test_run_cell_skips_done_keys(env, tmp_path, capsys):
     path, calls = env
     cell = load_spec(path).stage1_cells()[0]
     done(tmp_path / "runs", cell)
-    assert cli.main(["run-cell", str(path), "--key", cell.run_key]) == 0
+    assert (
+        cli.main(["run-cell", str(path), "--key", cell.run_key, "--wandb", "disabled"])
+        == 0
+    )
     assert calls == [] and "already done" in capsys.readouterr().out
     other = load_spec(path).stage1_cells()[1]
-    assert cli.main(["run-cell", str(path), "--key", other.run_key]) == 0
+    assert (
+        cli.main(["run-cell", str(path), "--key", other.run_key, "--wandb", "offline"])
+        == 0
+    )
     assert calls[0][0] == other and calls[0][1]["executor"] == "local"
+    assert calls[0][1]["wandb_mode"] == "offline"
 
 
 def test_train_builds_explore_cell(env, capsys):
     _, calls = env
-    args = ["train", "--method", "mf", "--dataset", "toy", "--profile", "text"]
+    args = ["train", "--method", "mf", "--dataset", "toy", "--wandb", "disabled"]
+    args += ["--profile", "text"]
     args += ["--param", "similarity_weight=0.1", "--param", "learning_rate=1e-3"]
     assert cli.main([*args, "--param", "epochs=5", "--seed", "1"]) == 0
     cell = calls[0][0]
@@ -158,11 +178,11 @@ def test_train_builds_explore_cell(env, capsys):
     }
     assert cell.profile_spec == {"source": "minilm"}
     assert (
-        cli.main([*args[:5], "--profile", "nope", "--param", "similarity_weight=1"])
+        cli.main([*args[:7], "--profile", "nope", "--param", "similarity_weight=1"])
         == 2
     )
-    assert cli.main([*args[:5], "--param", "topk=[5]"]) == 2
-    assert cli.main([*args[:5], "--param", "learning_rat=0.1"]) == 2
+    assert cli.main([*args[:7], "--param", "topk=[5]"]) == 2
+    assert cli.main([*args[:7], "--param", "learning_rat=0.1"]) == 2
     assert "did you mean 'learning_rate'" in capsys.readouterr().err
 
 
@@ -170,6 +190,7 @@ def test_train_on_slurm_renders_remote_task(env, tmp_path, capsys):
     _, calls = env
     args = ["train", "--method", "mf", "--dataset", "toy", "--experiment", "try-lr"]
     args += ["--param", "learning_rate=1e-3", "--executor", "slurm", "--dry-run"]
+    args += ["--wandb", "disabled"]
     assert cli.main(args) == 0
     assert calls == []
     [tasks] = (tmp_path / "runs" / "try-lr" / "slurm").glob("*/tasks.txt")

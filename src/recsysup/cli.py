@@ -19,7 +19,9 @@ EXECUTORS = ("local", "slurm", "modal")
 
 def add_execution(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--executor", choices=EXECUTORS, default="local")
-    parser.add_argument("--wandb", choices=WANDB, default="disabled")
+    parser.add_argument(
+        "--wandb", choices=WANDB, default="online", help="online: W&B is the done index"
+    )
     parser.add_argument("--dry-run", action="store_true", help="print or render only")
     parser.add_argument("--parallel", type=int, default=2, help="Slurm array limit")
     parser.add_argument("--partition", default="student-nvidia")
@@ -71,7 +73,7 @@ def build_parser() -> argparse.ArgumentParser:
     cell = commands.add_parser("run-cell", help="train and evaluate one run key")
     cell.add_argument("spec", type=Path)
     cell.add_argument("--key", required=True)
-    cell.add_argument("--wandb", choices=WANDB, default="disabled")
+    cell.add_argument("--wandb", choices=WANDB, default="online")
     cell.add_argument("--executor", choices=EXECUTORS, default="local")
     cell.add_argument("--smoke", action="store_true")
     cell.add_argument("--max-seconds", type=float)
