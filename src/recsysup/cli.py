@@ -68,7 +68,9 @@ def build_parser() -> argparse.ArgumentParser:
     train.add_argument("--seed", type=int, default=0)
     train.add_argument("--experiment", default="explore", help="W&B group label")
     train.add_argument("--max-seconds", type=float)
-    train.add_argument("--export", action="store_true", help="write per-user top-k")
+    train.add_argument(
+        "--save-topk", action="store_true", help="write <split>-topk.jsonl per user"
+    )
     train.add_argument("--remote", action="store_true", help=argparse.SUPPRESS)
     add_execution(train)
 
@@ -79,7 +81,9 @@ def build_parser() -> argparse.ArgumentParser:
     cell.add_argument("--executor", choices=EXECUTORS, default="local")
     cell.add_argument("--smoke", action="store_true")
     cell.add_argument("--max-seconds", type=float)
-    cell.add_argument("--export", action="store_true", help="write per-user top-k")
+    cell.add_argument(
+        "--save-topk", action="store_true", help="write <split>-topk.jsonl per user"
+    )
 
     split = commands.add_parser("prepare-split", help="write a registered split")
     split.add_argument("dataset")
@@ -89,7 +93,9 @@ def build_parser() -> argparse.ArgumentParser:
     features.add_argument("dataset")
     features.add_argument("--store", type=Path, required=True, help="extraction SQLite")
     features.add_argument("--recipe", required=True)
-    features.add_argument("--features", required=True, help="comma-separated ids")
+    features.add_argument(
+        "--features", required=True, help="comma-separated ids and group:<name>"
+    )
     features.add_argument("--name", required=True, help="table name")
     return parser
 
@@ -215,7 +221,7 @@ def train(args) -> int:
                 wandb_mode=args.wandb,
                 executor=args.executor,
                 max_seconds=args.max_seconds,
-                export=args.export,
+                save_topk=args.save_topk,
             )
             print(json.dumps(record["summary"], indent=2))
         return 0
@@ -224,7 +230,7 @@ def train(args) -> int:
     task += [f"--param={item}" for item in args.param]
     task += ["--seed", str(args.seed), "--experiment", args.experiment]
     task += ["--max-seconds", str(args.max_seconds)] if args.max_seconds else []
-    task += ["--export"] if args.export else []
+    task += ["--save-topk"] if args.save_topk else []
     task += ["--wandb", args.wandb, "--executor", args.executor, "--remote"]
     launch.dispatch(
         [task],
@@ -259,22 +265,24 @@ def run_cell(args) -> int:
         wandb_mode=args.wandb,
         executor=args.executor,
         max_seconds=args.max_seconds,
-        export=args.export,
+        save_topk=args.save_topk,
     )
     print(json.dumps(record["summary"], indent=2))
     return 0
 
 
 def export_features(args) -> int:
-    from recsysup.datasets import DATASETS, data_root
+    from recsysup.datasets import data_root
     from recsysup.profiles import export_feature_table
+    from recsysup.profiles.spec import expand_features
+    from recsysup.spec import dataset_entry
 
-    entry = DATASETS[args.dataset]
+    entry = dataset_entry(args.dataset)
+    ids = expand_features("--features", args.features.split(","))
     out = data_root() / entry.directory / "features" / f"{args.name}.npz"
     if out.exists():
         raise FileExistsError(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    ids = [f for f in args.features.split(",") if f]
     print(export_feature_table(args.store, entry, args.recipe, ids, out))
     return 0
 

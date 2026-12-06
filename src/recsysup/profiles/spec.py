@@ -96,7 +96,8 @@ def _graph(where: str, raw: dict) -> dict:
     return graph
 
 
-def _features(where: str, raw) -> list[str]:
+def expand_features(where: str, raw) -> list[str]:
+    """Sorted feature ids of a list of ids and ``group:<name>`` entries."""
     if not isinstance(raw, list) or not raw:
         raise SpecError(f"{where} must be a nonempty list")
     ids = []
@@ -132,7 +133,7 @@ def parse_profile(name: str, raw: dict) -> dict:
     check_keys(where, raw, required, {"similarity", "unit_dedup", "graph"})
     profile = {"source": source}
     if source == "features":
-        profile["features"] = _features(f"{where}.features", raw["features"])
+        profile["features"] = expand_features(f"{where}.features", raw["features"])
         types = {feature_types()[f] for f in profile["features"]}
         if not isinstance(raw["table"], str) or not re.fullmatch(
             r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", raw["table"]

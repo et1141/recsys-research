@@ -137,7 +137,7 @@ def run_cell(
     wandb_mode: str = "disabled",
     executor: str = "local",
     max_seconds: float | None = None,
-    export: bool = False,
+    save_topk: bool = False,
 ) -> dict:
     """The only training entry point. Re-runs the cell even if a record exists."""
     import torch
@@ -263,7 +263,7 @@ def run_cell(
                     stage=cell.stage,
                     on_epoch=on_epoch,
                     max_seconds=max_seconds,
-                    export=export,
+                    save_topk=save_topk,
                 )
         check_parameters(model, initial)
         summary = {

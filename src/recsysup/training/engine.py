@@ -151,7 +151,7 @@ def truncated(completed: int, epochs: int, cur_step: int, stopping_step: int) ->
 
 
 def fit(
-    native, model, run_dir, *, stage, on_epoch=None, max_seconds=None, export=False
+    native, model, run_dir, *, stage, on_epoch=None, max_seconds=None, save_topk=False
 ):
     """Fit, restore the stage's checkpoint, evaluate its split; return results."""
     if max_seconds is not None and max_seconds <= 0:
@@ -181,7 +181,7 @@ def fit(
             )
             model.load_state_dict(state["state_dict"])
             model.load_other_parameter(state.get("other_parameter"))
-            path = run_dir / f"{split}-topk.jsonl" if export else None
+            path = run_dir / f"{split}-topk.jsonl" if save_topk else None
             metrics = trainer.evaluate_split(native, split, path)
             epochs = native.config["epochs"]
             completed = len(trainer.train_loss_dict)

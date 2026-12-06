@@ -198,7 +198,7 @@ def test_train_on_slurm_renders_remote_task(env, tmp_path, capsys):
     _, calls = env
     args = ["train", "--method", "mf", "--dataset", "toy", "--experiment", "try-lr"]
     args += ["--param", "learning_rate=1e-3", "--executor", "slurm", "--dry-run"]
-    args += ["--wandb", "disabled"]
+    args += ["--wandb", "disabled", "--save-topk"]
     assert cli.main(args) == 0
     assert calls == []
     [tasks] = (tmp_path / "runs" / "try-lr" / "slurm").glob("*/tasks.txt")
@@ -218,3 +218,22 @@ def test_train_on_slurm_renders_remote_task(env, tmp_path, capsys):
     assert cli.main(task) == 0
     assert calls[0][0].job_type == "explore" and calls[0][1]["executor"] == "slurm"
     assert calls[0][1]["max_seconds"] == 28200
+    assert calls[0][1]["save_topk"] is True
+
+
+def test_export_features_expands_groups(toy_datasets, tmp_path, monkeypatch):
+    from recsysup import profiles
+    from recsysup.profiles.spec import feature_groups
+
+    calls = []
+    monkeypatch.setenv("RECSYSUP_DATA", str(tmp_path))
+    monkeypatch.setattr(
+        profiles, "export_feature_table", lambda *a: calls.append(a) or "sha"
+    )
+    args = ["export-features", "toy", "--store", "s.sqlite", "--recipe", "r"]
+    args += ["--name", "t2", "--features", "group:review_style4,values_play"]
+    assert cli.main(args) == 0
+    ids = calls[0][3]
+    assert ids == sorted({*feature_groups()["review_style4"], "values_play"})
+    assert calls[0][4] == tmp_path / "toy" / "features" / "t2.npz"
+    assert cli.main([*args[:-1], "group:nope"]) == 2

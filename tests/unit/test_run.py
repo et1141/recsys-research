@@ -116,7 +116,7 @@ def fakes(monkeypatch):
         run.provenance, "git_state", lambda root: {"commit": "c" * 40, "dirty": False}
     )
 
-    def fit(native, model, run_dir, *, stage, on_epoch, max_seconds, export):
+    def fit(native, model, run_dir, *, stage, on_epoch, max_seconds, save_topk):
         with torch.no_grad():
             model.weight += 1
         on_epoch({"epoch": 1, "train/loss": 1.0})
