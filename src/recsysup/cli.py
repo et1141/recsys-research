@@ -131,7 +131,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def experiment(args) -> int:
-    from dataclasses import replace
 
     from recsysup import launch, run
     from recsysup.spec import SpecError, filter_cells, load_spec
@@ -139,7 +138,13 @@ def experiment(args) -> int:
     if args.smoke and args.stage != 1:
         raise SpecError("--smoke is stage 1 only: smoke runs never evaluate TEST")
     spec = load_spec(args.spec)
-    records = run.records(spec.experiment, args.wandb)
+    try:
+        records = run.records(spec.experiment, args.wandb)
+    except Exception as error:  # network, login or project errors
+        raise SpecError(
+            f"cannot read W&B runs ({error}); log in, or use --wandb disabled "
+            "for local records"
+        ) from error
     if args.action == "select":
         selection = launch.select(spec, records)
         print(json.dumps(selection["variants"], indent=2))
@@ -157,8 +162,6 @@ def experiment(args) -> int:
         print(f"commit {path} before stage 2")
         return 0
     cells = filter_cells(spec.stage_cells(args.stage), args.only)
-    if args.smoke:
-        cells = [replace(c, job_type="smoke") for c in cells]
     if args.action in ("plan", "status"):
         rows = launch.status(cells, records)
         for cell, state in rows:
@@ -176,6 +179,11 @@ def experiment(args) -> int:
             f"cells: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
         )
         return 0
+    if not args.dry_run and not args.smoke:
+        import os
+
+        # Results must be traceable to a commit; run-cell checks it per run.
+        os.environ["RECSYSUP_COMMIT"] = launch.require_clean()
     if args.executor != "modal" and not args.dry_run:
         from recsysup.datasets import load_split
 

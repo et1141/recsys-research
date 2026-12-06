@@ -81,7 +81,10 @@ recsysup exp run  research/experiments/013-example/spec.toml --stage 2
 - `select` uses only VALID results: best cell per variant by mean NDCG@10 over seeds.
   It refuses missing or failed runs and dirty-tree runs, and warns about mixed commits
   and truncated runs. Stage-2 epochs = ceil(median best epoch).
-- A run is done when it finished with `job_type=train` and has no `invalid`/`legacy` tag.
+- `exp run` (except `--smoke` and `--dry-run`) needs a clean, committed tree on every executor;
+  each run checks that commit.
+- A run is done when it finished with `job_type=train`, `summary.done = true` and no
+  `invalid`/`legacy` tag.
   To redo runs after a code fix, tag the old runs `invalid` in W&B.
 
 ## Executors
@@ -89,8 +92,7 @@ recsysup exp run  research/experiments/013-example/spec.toml --stage 2
 `--executor local|slurm|modal` on `exp run` and `train`. Default: local.
 
 - `local`: one subprocess per run on this machine.
-- `slurm`: renders and submits one sbatch array (`%2`, partition `student-nvidia`).
-  Requires a clean, committed tree; each task checks the commit. Use `--dry-run`
+- `slurm`: renders and submits one sbatch array (`%2`, partition `student-nvidia`). Use `--dry-run`
   to see the script. Set `RECSYSUP_DATA`, `RECSYSUP_RUNS`, `RECSYSUP_SCRATCH` on `/Ziob`.
 - `modal`: one Modal function per run from a git bundle. Requires `--wandb online`,
   a clean tree, the Modal secret `recsysup-wandb` and data in the Modal volume.
@@ -103,11 +105,11 @@ With `online`, W&B is also the record of done runs. Project: `$WANDB_PROJECT`
 
 Config keys for filters: `experiment`, `dataset`, `stage`, `method`, `variant`,
 `profile`, `seed`, `cell_id`, `run_key`, `hparams.*` (resolved values),
-`profile_spec.*`, `manifest_sha256`, `eval_identity`, `graph_sha256`, `git_commit`,
-`git_dirty`, `executor`, `device`, `versions.*`; stage 2 adds `selection_sha`,
+`profile_spec.*`, `profile_inputs.*`, `manifest_sha256`, `eval_identity`, `graph_sha256`, `git_commit`,
+`git_dirty`, `executor`, `device`, `encoder_device`, `versions.*`; stage 2 adds `selection_sha`,
 `epochs`, `n_cells_tuned`.
-Summary: `valid/<metric>@k` (stage 1) or `test/<metric>@k` (stage 2), `best_epoch`,
-`epochs_completed`, `truncated`, `future_leakage/*`, `graph/*`, `done`.
+Summary: `valid/<metric>@k` (stage 1) or `test/<metric>@k` (stage 2) with metrics `ndcg`,
+`recall`, `hitrate`, `mrr`; `best_epoch`, `epochs_completed`, `truncated`, `elapsed_seconds`, `future_leakage/*`, `graph/*`, `done`.
 History per epoch: `train/loss`, `train/base_loss`, `train/profile_loss`, `valid/ndcg@10`.
 
 Report filters: `job_type = train`, `stage = 2`, `dataset = <split>`, `summary.done = true`;

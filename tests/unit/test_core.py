@@ -24,5 +24,5 @@ def test_aligned_maps_rows_and_neighbours_to_model_ids():
     "tokens", [["[PAD]", "a", "b"], ["[PAD]", "a", "b", "c", "d"], ["a", "b", "c"]]
 )
 def test_aligned_requires_the_same_users(tokens):
-    with pytest.raises(ValueError, match="differ"):
+    with pytest.raises(ValueError, match="differ|PAD"):
         graph().aligned(np.array(tokens))

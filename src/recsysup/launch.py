@@ -113,7 +113,7 @@ def require_clean() -> str:
         return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
     if git("status", "--porcelain", "--untracked-files=normal"):
-        raise SpecError("commit your changes first: remote runs need a clean tree")
+        raise SpecError("commit your changes first: experiment runs need a clean tree")
     return git("rev-parse", "HEAD")
 
 

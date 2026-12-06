@@ -168,12 +168,13 @@ class Spec:
         return self.stage2_cells(selection)
 
     def find(self, run_key: str) -> Cell:
-        cells = self.stage1_cells()
-        if self.selection() is not None:
-            cells += self.stage_cells(2)
-        for cell in cells:
+        for cell in self.stage1_cells():
             if cell.run_key == run_key:
                 return cell
+        if self.selection() is not None:  # a grown spec may no longer match it
+            for cell in self.stage_cells(2):
+                if cell.run_key == run_key:
+                    return cell
         raise SpecError(f"run key {run_key} is not in {self.path}")
 
 

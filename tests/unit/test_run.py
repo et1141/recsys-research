@@ -38,6 +38,7 @@ COMMON = {
     "git_dirty",
     "executor",
     "device",
+    "encoder_device",
     *VERSIONS,
 }
 

@@ -15,6 +15,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 import traceback
 from datetime import UTC, datetime
 from importlib import metadata
@@ -150,6 +151,7 @@ def run_cell(
     import torch
     import wandb
 
+    started = time.monotonic()
     if pinned := os.environ.get("RECSYSUP_COMMIT"):
         git = provenance.git_state(ROOT)
         if git["commit"] != pinned or git["dirty"]:
@@ -186,6 +188,7 @@ def run_cell(
             raise ValueError("the prepared split differs from the cell's manifest")
         stage = split.stage(cell.stage)
         graph = None
+        text_device = encoder_device(torch)
         if cell.profile_spec is not None:
             graph = build_graph(
                 cell.profile_spec,
@@ -193,7 +196,7 @@ def run_cell(
                 DATASETS[cell.dataset],
                 seed=cell.seed,
                 cache_dir=Path(runs_root) / "cache",
-                device=encoder_device(torch),
+                device=text_device,
             )
             if graph.info["source"] != cell.profile_inputs:
                 raise ValueError("profile inputs differ from the cell's identity")
@@ -233,6 +236,9 @@ def run_cell(
                 "git_dirty": git["dirty"],
                 "executor": executor,
                 "device": str(native.config["device"]),
+                "encoder_device": text_device
+                if (cell.profile_spec or {}).get("source") == "minilm"
+                else None,
                 **versions(),
                 **hparams(native.config, method.base, cell.params),
             }
@@ -268,7 +274,8 @@ def run_cell(
                     run_dir,
                     stage=cell.stage,
                     on_epoch=on_epoch,
-                    max_seconds=max_seconds,
+                    max_seconds=max_seconds
+                    and max_seconds - (time.monotonic() - started),
                     save_topk=save_topk,
                 )
         check_parameters(model, initial)

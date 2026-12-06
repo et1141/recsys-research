@@ -131,6 +131,8 @@ class Graph:
 
         The graph must cover exactly the model's users.
         """
+        if len(tokens) == 0 or str(tokens[0]) != "[PAD]":
+            raise ValueError("tokens[0] must be the RecBole [PAD] token")
         model = [str(token) for token in tokens[1:]]
         if sorted(model) != sorted(str(token) for token in self.user_tokens):
             raise ValueError("graph users differ from the model's users")

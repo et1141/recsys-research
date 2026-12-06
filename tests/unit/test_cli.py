@@ -7,7 +7,7 @@ import pytest
 from recsysup import cli, run
 from recsysup import spec as spec_module
 from recsysup.run import write_json
-from recsysup.spec import load_spec
+from recsysup.spec import SpecError, load_spec
 
 SPEC = """
 dataset = "toy-l2o-v1"
@@ -142,9 +142,38 @@ def test_select_prints_warnings_and_commit_reminder(env, tmp_path, capsys):
 def test_run_checks_the_split_once_before_dispatch(env, tmp_path, capsys, monkeypatch):
     path, _ = env
     monkeypatch.setenv("RECSYSUP_DATA", str(tmp_path / "nowhere"))
+    monkeypatch.setenv("RECSYSUP_COMMIT", "")  # restored after the test
+    monkeypatch.setattr("recsysup.launch.require_clean", lambda: "abc")
     assert cli.main(["exp", "run", str(path), "--wandb", "disabled"]) == 2
     error = capsys.readouterr().err
     assert error.startswith("error: ") and "prepare-split toy-l2o-v1" in error
+
+
+def test_experiment_runs_need_a_clean_tree(env, monkeypatch, capsys):
+    path, _ = env
+
+    def dirty():
+        raise SpecError("commit your changes first: experiment runs need a clean tree")
+
+    monkeypatch.setattr("recsysup.launch.require_clean", dirty)
+    assert cli.main(["exp", "run", str(path), "--wandb", "disabled"]) == 2
+    assert "clean tree" in capsys.readouterr().err
+
+
+def test_smoke_tasks_use_spec_keys(env, monkeypatch):
+    path, _ = env
+    sent = []
+    monkeypatch.setattr(
+        "recsysup.launch.dispatch", lambda tasks, *a, **k: sent.extend(tasks)
+    )
+    monkeypatch.setattr("recsysup.datasets.load_split", lambda name: None)
+    assert cli.main(["exp", "run", str(path), "--wandb", "disabled", "--smoke"]) == 0
+    spec = load_spec(path)
+    keys = {c.run_key for c in spec.stage1_cells()}
+    assert sent and all(
+        "--smoke" in t and t[t.index("--key") + 1] in keys for t in sent
+    )
+    assert all(spec.find(t[t.index("--key") + 1]) for t in sent)
 
 
 def test_run_cell_skips_done_keys(env, tmp_path, capsys):
