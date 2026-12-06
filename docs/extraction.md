@@ -161,3 +161,43 @@ run can produce a consistent snapshot with incomplete coverage. Whitespace-only
 reviews have a source mapping and no expected spans. Apply training-only
 filtering and profile aggregation downstream. W&B publication and recovery
 remain separate work.
+
+## Supervised runs
+
+For a long run, start the client through `scripts/extraction_supervisor.py` in a
+`tmux` session on a lab host. The supervisor restarts the client after a crash,
+copies the local database to the shared disk with the SQLite backup API every
+`--interval` seconds and on exit, and writes `<backup>.status.json` (state, host,
+restarts). It stops cleanly on SIGTERM, so it also runs under Slurm with
+`--signal=B:TERM@300`. Pass `--max-failures N` to the client to log and skip up to
+N windows with a non-retryable error; a later resume retries them.
+
+```bash
+PYTHONPATH=src python3.12 scripts/extraction_supervisor.py \
+  --db /var/tmp/$USER/run/extraction.sqlite \
+  --backup /ziob/$USER/features/runs/<run>/extraction.sqlite --interval 1800 -- \
+  --input reviews.jsonl --dataset <dataset> --features features.json \
+  --state-file state.txt --model-id <model-id> --model-metadata model-metadata.json \
+  --url http://<gateway-ip>:8080 --concurrency 26 --max-failures 500
+```
+
+Use about two requests in flight per healthy worker. Run the client against the
+internal gateway address from a lab host, not through the public tunnel.
+
+To move a run to another host, stop it, copy the last backup to the new host's
+local disk and start the same command there. Committed windows are reused.
+
+## Central store
+
+Merge finished run databases and backups into one central store, then browse it:
+
+```bash
+just merge-features /path/to/features.sqlite run-a.sqlite run-b.sqlite
+just features-ui /path/to/features.sqlite
+```
+
+The merge opens sources read-only, rejects a changed feature definition, model
+metadata or review text under an existing key, and skips windows that the store
+already holds. `--rename OLD=NEW` stores a source dataset under its central name.
+The `coverage` table and the `feature_catalog` view summarize what each dataset
+has. See [ADR 0006](decisions/0006-central-feature-store.md).
