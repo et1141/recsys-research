@@ -95,6 +95,8 @@ def test_run_only_and_smoke(env, tmp_path, capsys):
     assert out[-1] == "2 pending of 2 runs"  # smoke ignores done runs
     assert all("--smoke" in line for line in out[:-1])
     assert cli.main([*args[:4], "--only", "lambda=1"]) == 2
+    assert cli.main([*args, "--smoke", "--stage", "2"]) == 2
+    assert "stage 1 only" in capsys.readouterr().err
 
 
 def test_select_prints_warnings_and_commit_reminder(env, tmp_path, capsys):

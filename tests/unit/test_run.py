@@ -228,6 +228,13 @@ def test_smoke_runs_one_epoch_with_job_type(fakes, tmp_path):
     assert run.local_records("013-demo", tmp_path) == {}
 
 
+@pytest.mark.parametrize("job_type", ["smoke", "explore"])
+def test_only_train_runs_reach_stage2(fakes, tmp_path, job_type):
+    with pytest.raises(ValueError, match="stage 1"):
+        run.run_cell(cell(job_type=job_type, stage=2, epochs=3), runs_root=tmp_path)
+    assert fakes["runs"] == []
+
+
 def test_failure_is_recorded_and_previous_attempt_kept(fakes, tmp_path, monkeypatch):
     run.run_cell(cell(), runs_root=tmp_path, wandb_mode="disabled")
 

@@ -124,8 +124,10 @@ def experiment(args) -> int:
     from dataclasses import replace
 
     from recsysup import launch, run
-    from recsysup.spec import filter_cells, load_spec
+    from recsysup.spec import SpecError, filter_cells, load_spec
 
+    if args.smoke and args.stage != 1:
+        raise SpecError("--smoke is stage 1 only: smoke runs never evaluate TEST")
     spec = load_spec(args.spec)
     records = run.records(spec.experiment, args.wandb)
     if args.action == "select":
@@ -232,10 +234,12 @@ def run_cell(args) -> int:
     from dataclasses import replace
 
     from recsysup import run
-    from recsysup.spec import load_spec
+    from recsysup.spec import SpecError, load_spec
 
     spec = load_spec(args.spec)
     cell = spec.find(args.key)
+    if args.smoke and cell.stage != 1:
+        raise SpecError("--smoke is stage 1 only: smoke runs never evaluate TEST")
     if args.smoke:
         cell = replace(cell, job_type="smoke")
     elif cell.run_key in run.done_keys(run.records(spec.experiment, args.wandb)):
