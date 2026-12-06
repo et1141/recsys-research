@@ -26,3 +26,6 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+
+# Pipeline run outputs (cluster: set RECSYSUP_RUNS on /Ziob)
+/runs/
