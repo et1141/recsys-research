@@ -25,9 +25,16 @@ format:
 test *args:
     uv run pytest {{ args }}
 
+# On lab hosts ($ZIOB set), keep uv's Python on /ziob, not on the 2 GB /home
+lab_uv := 'env ${ZIOB:+UV_PYTHON_INSTALL_DIR="$ZIOB/.local/share/uv/python"} uv'
+
+# Start a supervised extraction run in tmux from a run directory with run.json (lab host)
+extract run_dir *args:
+    {{ lab_uv }} run --no-project --python 3.12 python scripts/extract_run.py {{ quote(run_dir) }} {{ args }}
+
 # Merge extraction run databases into the central feature store (stdlib only)
 merge-features central +runs:
-    uv run --no-project --python 3.12 python -c "import sys; sys.path.insert(0, 'src'); from recsysup.extraction.merge import main; sys.exit(main())" --into {{ quote(central) }} {{ runs }}
+    {{ lab_uv }} run --no-project --python 3.12 python -c "import sys; sys.path.insert(0, 'src'); from recsysup.extraction.merge import main; sys.exit(main())" --into {{ quote(central) }} {{ runs }}
 
 # Browse a feature store read-only in the browser (Datasette)
 features-ui store:

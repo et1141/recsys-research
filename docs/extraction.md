@@ -3,6 +3,38 @@
 The extraction package uses Python 3.12 and the standard library. It does not import
 RecBole, train recommenders, or aggregate user profiles.
 
+## Workflow
+
+Each run writes its own database. You merge it into the central store yourself.
+
+1. Make a run directory on the shared disk with `run.json`, the reviews, the
+   feature file, the shared instruction and the model metadata. The docstring of
+   `scripts/extract_run.py` shows the `run.json` keys. Relative paths resolve
+   against the run directory.
+2. On a lab host (not cymes), from the repository root, start the run:
+
+   ```bash
+   uvx --from rust-just just extract /ziob/$USER/features/runs/<run>   # --dry-run prints the command
+   ```
+
+   The run starts in the tmux session `extract-<run>` under the supervisor. The
+   active database is on the local disk (`/var/tmp/$USER/<run>/`). The
+   supervisor copies it to `<run>/extraction.sqlite` every 30 minutes and logs to
+   `<run>/run.log`. To resume after a stop or a crash, run the same command again.
+   For Slurm, call `scripts/extract_run.py <run> --foreground` in the batch script.
+3. When the run is finished, merge it into the central store and browse the result:
+
+   ```bash
+   uvx --from rust-just just merge-features <central>/features.sqlite /ziob/$USER/features/runs/<run>/extraction.sqlite
+   uvx --from rust-just just features-ui <central>/features.sqlite
+   ```
+
+   To merge a run that is still active, first copy its backup to local disk
+   (see [Central store](#central-store)).
+
+The run database is separate so that several runs on different hosts can work at
+the same time. A failed run also does not touch the central store.
+
 ## Definitions
 
 Supply a JSON object with a nonempty `features` list. Each feature has `id`, integer
@@ -164,6 +196,7 @@ remain separate work.
 
 ## Supervised runs
 
+`just extract` (see [Workflow](#workflow)) builds this command from `run.json`.
 For a long run, start the client through `scripts/extraction_supervisor.py` in a
 `tmux` session on a lab host. The supervisor restarts the client after a crash,
 copies the local database to the shared disk with the SQLite backup API every
