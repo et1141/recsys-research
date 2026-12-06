@@ -114,21 +114,17 @@ class Graph:
     info: dict
 
     def aligned(self, tokens: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        """Reindex to a model's internal user ids; unknown tokens (PAD) get no edges."""
-        position = {str(token): i for i, token in enumerate(self.user_tokens)}
-        target = {str(token): i for i, token in enumerate(tokens)}
-        n, k = len(tokens), self.indices.shape[1]
-        indices = np.zeros((n, k), dtype=np.int64)
-        weights = np.zeros((n, k), dtype=np.float32)
-        for new, token in enumerate(tokens):
-            old = position.get(str(token))
-            if old is None:
-                continue
-            row_weights = self.weights[old]
-            for j in np.flatnonzero(row_weights > 0):
-                neighbour = str(self.user_tokens[self.indices[old, j]])
-                if neighbour not in target:
-                    raise ValueError(f"neighbour {neighbour} is not a model user")
-                indices[new, j] = target[neighbour]
-                weights[new, j] = row_weights[j]
+        """Reindex to a model's internal ids; ``tokens[0]`` is PAD (no edges).
+
+        The graph must cover exactly the model's users.
+        """
+        model = [str(token) for token in tokens[1:]]
+        if sorted(model) != sorted(str(token) for token in self.user_tokens):
+            raise ValueError("graph users differ from the model's users")
+        position = {token: i + 1 for i, token in enumerate(model)}
+        ids = np.array([position[str(token)] for token in self.user_tokens])
+        indices = np.zeros((len(tokens), self.indices.shape[1]), dtype=np.int64)
+        weights = np.zeros(indices.shape, dtype=np.float32)
+        indices[ids] = np.where(self.weights > 0, ids[self.indices], 0)
+        weights[ids] = self.weights
         return indices, weights
