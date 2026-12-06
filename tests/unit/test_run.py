@@ -257,6 +257,27 @@ def test_split_must_match_the_cell_manifest(fakes, tmp_path):
         run.run_cell(cell(manifest_sha256="n" * 64), runs_root=tmp_path)
 
 
+@pytest.mark.parametrize("fit_fails", [False, True])
+def test_tracker_finish_failure_still_writes_the_record(
+    fakes, tmp_path, monkeypatch, fit_fails
+):
+    def broken_finish(self, exit_code=0):
+        raise ConnectionError("W&B unreachable")
+
+    monkeypatch.setattr(FakeRun, "finish", broken_finish)
+    if fit_fails:
+        monkeypatch.setattr(run.engine, "fit", lambda *a, **k: 1 / 0)
+    # The original error propagates; a finish failure alone fails the run.
+    with pytest.raises(ZeroDivisionError if fit_fails else ConnectionError):
+        run.run_cell(cell(), runs_root=tmp_path)
+    path = tmp_path / "013-demo" / cell().run_key / "record.json"
+    record = json.loads(path.read_text())
+    assert record["status"] == "failed" and record["ended_at"]
+    expected = "ZeroDivisionError" if fit_fails else "W&B finish failed"
+    assert record["error"].startswith(expected)
+    assert run.done_keys(run.local_records("013-demo", tmp_path)) == set()
+
+
 def test_parameters_must_update(fakes, tmp_path, monkeypatch):
     fit = run.engine.fit
 

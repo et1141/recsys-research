@@ -282,10 +282,20 @@ def run_cell(
         (run_dir / "error.log").write_text(traceback.format_exc(), encoding="utf-8")
         raise
     finally:
-        if tracker is not None:
-            tracker.finish(exit_code=0 if record["status"] == "finished" else 1)
-        record["ended_at"] = _now()
-        write_json(path, record)
+        finished = record["status"] == "finished"
+        try:
+            if tracker is not None:
+                tracker.finish(exit_code=0 if finished else 1)
+        except Exception as error:
+            # W&B did not record the run as finished, so it is not done. An
+            # earlier error stays the one that propagates.
+            failure = f"W&B finish failed: {type(error).__name__}: {error}"
+            record.update(status="failed", error=record["error"] or failure)
+            if finished:
+                raise
+        finally:
+            record["ended_at"] = _now()
+            write_json(path, record)
     return record
 
 
