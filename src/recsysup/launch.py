@@ -112,6 +112,55 @@ def status(cells: list[Cell], records: dict[str, dict]) -> list[tuple]:
     ]
 
 
+CODE_PATHS = ("src", "configs", "pyproject.toml", "uv.lock")
+
+
+def stage2_problems(
+    selection: dict, records: dict[str, dict], cells: list[Cell], head: str | None
+) -> list[str]:
+    """Reasons why stage-2 results may not come from the stage-1 code.
+
+    Checks done stage-2 records (clean tree, code equal to every stage-1 commit)
+    and, with ``head``, the commit that would run the pending cells.
+    """
+    base = sorted({c for v in selection["variants"].values() for c in v["git_commits"]})
+
+    def changed(commit: str) -> list[str]:
+        files = set()
+        for stage1 in base:
+            files |= set(
+                subprocess.check_output(
+                    ["git", "diff", "--name-only", stage1, commit, "--", *CODE_PATHS],
+                    cwd=ROOT,
+                    text=True,
+                ).split()
+            )
+        return sorted(files)
+
+    problems = []
+    commits: dict[str, list[str]] = {}
+    for cell in cells:
+        record = records.get(cell.run_key)
+        if not record or record["status"] != "done":
+            continue
+        config = record.get("config", {})
+        if config.get("git_dirty") is not False:
+            problems.append(f"{cell.run_key}: dirty or unknown Git tree")
+        elif commit := config.get("git_commit"):
+            commits.setdefault(commit, []).append(cell.run_key)
+        else:
+            problems.append(f"{cell.run_key}: no Git commit recorded")
+    if head is not None:
+        commits.setdefault(head, []).append("pending runs")
+    for commit, keys in commits.items():
+        if files := changed(commit):
+            problems.append(
+                f"{commit[:9]} ({', '.join(keys[:3])}): code differs from stage 1 "
+                f"in {', '.join(files[:5])}"
+            )
+    return problems
+
+
 def require_clean() -> str:
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()

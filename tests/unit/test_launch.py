@@ -1,6 +1,8 @@
 import json
 import shlex
+import subprocess
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
@@ -411,3 +413,47 @@ def test_modal_needs_online_wandb(spec, tmp_path, monkeypatch):
             runs_root=tmp_path,
             dry_run=True,
         )
+
+
+def test_stage2_problems_compare_code_with_stage1(tmp_path, monkeypatch):
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
+            cwd=tmp_path,
+            text=True,
+        ).strip()
+
+    def commit(path, text):
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(text, encoding="utf-8")
+        git("add", path)
+        git("commit", "-q", "-m", path)
+        return git("rev-parse", "HEAD")
+
+    git("init", "-q")
+    stage1 = commit("src/model.py", "a")
+    notes = commit("research/report.md", "notes")  # no code change
+    changed = commit("src/model.py", "b")
+    monkeypatch.setattr(launch, "ROOT", tmp_path)
+    selection = {"variants": {"mf": {"git_commits": [stage1]}}}
+    cells = [SimpleNamespace(run_key=k) for k in ("ok", "dirty", "late", "todo")]
+
+    def done(commit, dirty=False):
+        config = {"git_commit": commit, "git_dirty": dirty}
+        return {"status": "done", "config": config}
+
+    records = {
+        "ok": done(notes),
+        "dirty": done(notes, dirty=True),
+        "late": done(changed),
+        "todo": {"status": "running", "config": {}},
+    }
+    problems = launch.stage2_problems(selection, records, cells, None)
+    assert problems == [
+        "dirty: dirty or unknown Git tree",
+        f"{changed[:9]} (late): code differs from stage 1 in src/model.py",
+    ]
+    assert launch.stage2_problems(selection, {}, cells, notes) == []
+    assert launch.stage2_problems(selection, {}, cells, changed) == [
+        f"{changed[:9]} (pending runs): code differs from stage 1 in src/model.py"
+    ]

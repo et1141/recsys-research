@@ -9,6 +9,7 @@ recsysup export-features <dataset> --store ... --recipe ... --features ... --nam
 
 import argparse
 import json
+import os
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -50,6 +51,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     exp.add_argument(
         "--smoke", action="store_true", help="1 epoch, job type smoke, never done"
+    )
+    exp.add_argument(
+        "--include-running",
+        action="store_true",
+        help="dispatch runs that are running or queued again (stale records)",
     )
 
     train = commands.add_parser(
@@ -178,13 +184,36 @@ def experiment(args) -> int:
             f"stage {args.stage}: {len(rows)} runs, {len({c.cell_id for c in cells})} "
             f"cells: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
         )
+        if args.stage == 2:
+            selection = spec.selection() or {}
+            for problem in launch.stage2_problems(selection, records, cells, None):
+                print(f"WARNING: {problem}")
         return 0
-    if not args.dry_run and not args.smoke:
-        import os
-
+    skip = run.done_keys(records)
+    running = {
+        c.run_key
+        for c in cells
+        if records.get(c.run_key, {}).get("status") == "running"
+    }
+    if running and not args.include_running and not args.smoke:
+        print(
+            f"{len(running)} runs are running or queued; not dispatched again "
+            "(--include-running to override)"
+        )
+        skip |= running
+    pending = args.smoke or any(c.run_key not in skip for c in cells)
+    if pending and not args.dry_run and not args.smoke:
         # Results must be traceable to a commit; run-cell checks it per run.
-        os.environ["RECSYSUP_COMMIT"] = launch.require_clean()
-    if args.executor != "modal" and not args.dry_run:
+        os.environ["RECSYSUP_COMMIT"] = head = launch.require_clean()
+        if args.stage == 2 and (
+            problems := launch.stage2_problems(
+                spec.selection() or {}, records, cells, head
+            )
+        ):
+            raise SpecError(
+                "stage 2 must run the stage-1 code:\n  " + "\n  ".join(problems)
+            )
+    if pending and args.executor != "modal" and not args.dry_run:
         from recsysup.datasets import load_split
 
         load_split(spec.dataset)  # fail once here, not in every run (Modal: volume)
@@ -193,7 +222,7 @@ def experiment(args) -> int:
         cells,
         args.executor,
         wandb_mode=args.wandb,
-        done=run.done_keys(records),
+        done=skip,
         smoke=args.smoke,
         dry_run=args.dry_run,
         runs_root=run.runs_root(),
@@ -267,6 +296,11 @@ def run_cell(args) -> int:
     elif cell.run_key in run.done_keys(run.records(spec.experiment, args.wandb)):
         print(f"{cell.run_key} is already done")
         return 0
+    if cell.stage == 2 and not os.environ.get("RECSYSUP_COMMIT"):
+        from recsysup import launch
+
+        # By hand: pin the clean HEAD, as exp run does (TEST results).
+        os.environ["RECSYSUP_COMMIT"] = launch.require_clean()
     record = run.run_cell(
         cell,
         runs_root=run.runs_root(),

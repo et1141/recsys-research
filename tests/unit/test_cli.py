@@ -112,6 +112,24 @@ def test_run_only_and_smoke(env, tmp_path, capsys):
     assert "stage 1 only" in capsys.readouterr().err
 
 
+def test_run_skips_running_unless_asked(env, tmp_path, capsys):
+    path, _ = env
+    cells = load_spec(path).stage1_cells()
+    done(tmp_path / "runs", cells[0])
+    write_json(
+        tmp_path / "runs" / cells[1].experiment / cells[1].run_key / "record.json",
+        {"run_key": cells[1].run_key, "job_type": "train", "status": "running"},
+    )
+    args = ["exp", "run", str(path), "--dry-run", "--wandb", "disabled"]
+    assert cli.main(args) == 0
+    out = capsys.readouterr().out
+    assert "1 runs are running or queued" in out
+    assert cells[1].run_key not in out and out.splitlines()[-1] == "6 pending of 8 runs"
+    assert cli.main([*args, "--include-running"]) == 0
+    out = capsys.readouterr().out
+    assert cells[1].run_key in out and out.splitlines()[-1] == "7 pending of 8 runs"
+
+
 def test_select_prints_warnings_and_commit_reminder(env, tmp_path, capsys):
     path, _ = env
     for k, cell in enumerate(load_spec(path).stage1_cells()):
