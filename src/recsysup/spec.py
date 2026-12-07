@@ -35,7 +35,7 @@ from typing import Any
 
 from recsysup.core import PROTOCOL, SpecError, check_keys, stable_hash
 from recsysup.datasets import DATASETS, DatasetEntry
-from recsysup.methods import METHODS, recbole_keys
+from recsysup.methods import METHODS, NEIGHBOUR_MODES, recbole_keys
 from recsysup.profiles.graph import input_identity
 from recsysup.profiles.spec import parse_profile
 
@@ -322,9 +322,9 @@ def make_cells(
     label = method
     if "neighbour_mode" in METHODS[method].extras:
         mode = params.get("neighbour_mode")
-        if mode not in ("query", "target"):
+        if mode not in NEIGHBOUR_MODES:
             raise SpecError(
-                f"{method}: similarity_weight > 0 needs neighbour_mode 'query' or 'target'"
+                f"{method}: similarity_weight > 0 needs neighbour_mode in {NEIGHBOUR_MODES}"
             )
         label = f"{method}-{mode}"  # each penalty is its own variant
     cells = []

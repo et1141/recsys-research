@@ -360,3 +360,36 @@ def test_stage2_run_cell_by_hand_pins_and_checks(env, tmp_path, capsys, monkeypa
     import os
 
     assert os.environ["RECSYSUP_COMMIT"] == "abc"
+
+
+def test_sample_users_cli(tmp_path, capsys):
+    import gzip
+
+    src = tmp_path / "in.json.gz"
+    with gzip.open(src, "wt", encoding="utf-8") as f:
+        for i in range(5):
+            f.write(json.dumps({"reviewerID": f"u{i}", "asin": "a"}) + "\n")
+    dst = tmp_path / "out.json.gz"
+    assert (
+        cli.main(
+            ["sample-users", str(src), str(dst), "--fraction", "1.0", "--salt", "s"]
+        )
+        == 0
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["rows"] == 5 and dst.exists()
+    assert (
+        cli.main(
+            [
+                "sample-users",
+                str(src),
+                str(tmp_path / "x.gz"),
+                "--fraction",
+                "0",
+                "--salt",
+                "s",
+            ]
+        )
+        == 2
+    )
+    assert "fraction" in capsys.readouterr().err

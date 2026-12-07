@@ -5,6 +5,7 @@ import pytest
 import torch
 from test_models_profile import fit_two_epochs, ring, tiny_recbole
 
+from recsysup.methods import NEIGHBOUR_MODES as MODES
 from recsysup.models.sequential import NeighbourGRU4Rec, NeighbourSASRec
 from recsysup.recbole_compat import apply_numpy2_compat
 
@@ -67,7 +68,7 @@ def build(cls, config, dataset, train, weight, mode="query", graph=None):
     return model
 
 
-@pytest.mark.parametrize("mode", ["query", "target"])
+@pytest.mark.parametrize("mode", MODES)
 def test_zero_weight_equals_native_loss_predictions_and_rng(sequential, mode):
     native_cls, cls, config, dataset, train, *_ = sequential
     batch = next(iter(train))
@@ -171,3 +172,100 @@ def test_two_epoch_fit(sequential, mode, tmp_path):
     _, cls, config, dataset, train, valid, test = sequential
     model = build(cls, config, dataset, train, 0.1, mode)
     fit_two_epochs(tmp_path, config, model, train, valid, test)
+
+
+def two_neighbours(n_users):
+    """Neighbours u+1 and u+2 (cyclic over real users) with weights 0.25 and 0.75."""
+    real = n_users - 1
+    indices = np.zeros((n_users, 2), dtype=np.int64)
+    weights = np.zeros((n_users, 2), dtype=np.float32)
+    for u in range(1, n_users):
+        indices[u] = [u % real + 1, (u + 1) % real + 1]
+        weights[u] = [0.25, 0.75]
+    return indices, weights
+
+
+def test_query_mean_hand_value_stop_gradient_and_rng(sequential):
+    _, cls, config, dataset, train, *_ = sequential
+    batch = next(iter(train))
+    graph = two_neighbours(dataset.user_num)
+    model = build(cls, config, dataset, train, 1.0, "query-mean", graph).train()
+    with pytest.raises(ValueError, match="start_epoch"):
+        model.loss_components(batch)
+    state = torch.get_rng_state()
+    model.start_epoch()
+    assert torch.equal(torch.get_rng_state(), state)  # eval mode: no dropout draws
+    assert model.training and not model.neighbour_means.requires_grad
+    model.eval()
+    with torch.no_grad():
+        users = (model.train_lengths > 0).nonzero().squeeze(1)
+        queries = torch.zeros(dataset.user_num, model.neighbour_means.shape[1])
+        queries[users] = model.forward(
+            model.train_sequences[users], model.train_lengths[users]
+        )
+    indices, weights = (torch.as_tensor(x) for x in graph)
+    expected = (queries[indices] * weights[:, :, None]).sum(1)
+    torch.testing.assert_close(model.neighbour_means, expected)
+    query = model.forward(batch["item_id_list"], batch["item_length"])
+    penalty = model.loss_components(batch)["profile"]
+    hand = (query - expected[batch["user_id"]]).square().mean()
+    torch.testing.assert_close(penalty, hand)
+    # Gradient flows through the anchor query only; the cached targets are constants.
+    detached = query.detach().requires_grad_()
+    loss = model.neighbour_loss(batch, detached, None, None)
+    loss.backward()
+    assert detached.grad.abs().sum() > 0
+    assert all(p.grad is None for p in model.parameters())
+
+
+def test_query_mean_two_epoch_fit_refreshes_targets(sequential, tmp_path):
+    from contextlib import chdir
+
+    from recsysup.training.engine import RunTrainer
+
+    _, cls, config, dataset, train, valid, _ = sequential
+    graph = two_neighbours(dataset.user_num)
+    model = build(cls, config, dataset, train, 0.1, "query-mean", graph)
+    targets = []
+    original = model.start_epoch
+
+    def recording():
+        original()
+        targets.append(model.neighbour_means.clone())
+
+    model.start_epoch = recording
+    with chdir(tmp_path):
+        trainer = RunTrainer(config, model)
+        trainer.fit(train, valid, saved=False, show_progress=False)
+    assert len(targets) == 2 and not torch.equal(targets[0], targets[1])
+    assert all(np.isfinite(r["train/profile_loss"]) for r in trainer.history)
+    assert all(r["train/profile_loss"] > 0 for r in trainer.history)
+
+
+def test_query_mean_chunking_zero_degree_and_reset(sequential):
+    _, cls, config, dataset, train, *_ = sequential
+    n = dataset.user_num
+    # User 1 has 0 neighbours (zero-degree anchor); other users have 1 real + 1 padded slot.
+    indices = np.zeros((n, 2), dtype=np.int64)
+    weights = np.zeros((n, 2), dtype=np.float32)
+    for u in range(2, n):
+        indices[u, 0] = (u % (n - 1)) + 1
+        weights[u, 0] = 1.0
+    model = build(
+        cls, config, dataset, train, 1.0, "query-mean", (indices, weights)
+    ).train()
+    model.start_epoch(batch_size=4096)
+    full = model.neighbour_means.clone()
+    assert torch.all(full[1] == 0)
+    model.start_epoch(batch_size=2)
+    torch.testing.assert_close(model.neighbour_means, full)
+    batch = next(iter(train))
+    loss = model.loss_components(batch)["profile"]
+    assert torch.isfinite(loss)
+    # Updating graph or contexts clears cached neighbour_means.
+    model.set_neighbours(indices, weights)
+    assert model.neighbour_means is None
+    model.start_epoch(batch_size=2)
+    assert model.neighbour_means is not None
+    model.set_train_contexts(model.train_sequences, model.train_lengths)
+    assert model.neighbour_means is None

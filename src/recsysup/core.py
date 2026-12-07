@@ -19,7 +19,7 @@ STAGES = (1, 2)
 # merging a model's native defaults, so a method can never change them.
 PROTOCOL: dict[str, Any] = {
     "metrics": ["NDCG", "Recall", "Hit", "MRR"],
-    "topk": [5, 10, 20],
+    "topk": [1, 3, 5, 10, 20],
     "valid_metric": "NDCG@10",
     "metric_decimal_place": 12,
     "eval_step": 1,

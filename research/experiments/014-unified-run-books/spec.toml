@@ -1,0 +1,29 @@
+# 014: experiment 013 on the Amazon Books subset. Changes from 013:
+# sequential models test small λ and the neighbour-mean penalty (query-mean)
+# against one sampled neighbour (query); target mode is dropped (013: it harms).
+dataset = "books-2018-l2o-v1"
+seeds = 3
+confirm_seeds = 3
+
+[params]
+epochs = 300
+
+[[arm]]
+method = "mf"
+params = { learning_rate = [1e-3, 1e-2], l2 = [0, 1e-4], similarity_weight = [0, 0.01, 0.1, 1] }
+profile = ["minilm", "minilm+shuffle"]
+
+[[arm]]
+method = "lightgcn"
+params = { reg_weight = [1e-5, 1e-4], similarity_weight = [0, 0.01, 0.1, 1] }
+profile = ["minilm", "minilm+shuffle"]
+
+[[arm]]
+method = "sasrec"
+params = { hidden_dropout_prob = [0.2, 0.5], similarity_weight = [0, 0.003, 0.01, 0.03, 0.1], neighbour_mode = ["query", "query-mean"] }
+profile = ["minilm", "minilm+shuffle"]
+
+[[arm]]
+method = "gru4rec"
+params = { dropout_prob = [0.1, 0.3], similarity_weight = [0, 0.003, 0.01, 0.03, 0.1], neighbour_mode = ["query", "query-mean"] }
+profile = ["minilm", "minilm+shuffle"]

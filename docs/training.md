@@ -22,8 +22,9 @@ Reports are built in the W&B UI from the logged keys.
 - Split `leave-last-two`: per user, last interaction = test, second-to-last = valid.
   Rules are in the dataset manifest.
 - One evaluation for all methods: one query per user, full-catalogue ranking,
-  the user's training items masked. Metrics NDCG, Recall, Hit, MRR at 5/10/20.
-  Selection metric: VALID NDCG@10. Patience 10 epochs.
+  the user's training items masked. Metrics NDCG, Recall, Hit, MRR at 1/3/5/10/20.
+  Selection metric: VALID NDCG@10. Patience 10 epochs. Stage 2 always writes
+  per-user TEST rankings to `test-topk.jsonl`.
 - The frozen MiniLM encoder runs on CUDA, Apple MPS or CPU; embeddings are cached per device type.
 - Sequential models train with BPR and one uniform negative (native default is CE),
   so the `target` penalty is defined.

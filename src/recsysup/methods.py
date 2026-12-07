@@ -9,6 +9,9 @@ from pathlib import Path
 
 import yaml
 
+# Sequential penalty modes; each is its own variant (``<method>-<mode>+<profile>``).
+NEIGHBOUR_MODES = ("query", "query-mean", "target")
+
 
 @dataclass(frozen=True)
 class Method:

@@ -9,7 +9,7 @@ import pytest
 import torch
 
 from recsysup import run
-from recsysup.core import Graph, Row, Split
+from recsysup.core import PROTOCOL, Graph, Row, Split
 from recsysup.spec import Cell
 
 ROWS = [Row(u, f"i{k}", k, f"{u}{k}") for u in "ab" for k in range(4)]
@@ -475,7 +475,7 @@ def test_end_to_end_both_stages(method, weight, tmp_path, monkeypatch):
     assert 1 <= summary["best_epoch"] <= summary["epochs_completed"] <= 3
     metrics = ("ndcg", "recall", "hitrate", "mrr")
     assert {k for k in summary if k.startswith(("valid/", "test/"))} == {
-        f"valid/{m}@{k}" for m in metrics for k in (5, 10, 20)
+        f"valid/{m}@{k}" for m in metrics for k in PROTOCOL["topk"]
     }
     log = tmp_path / "e2e" / stage1.run_key / "epochs.jsonl"
     history = [json.loads(line) for line in log.read_text().splitlines()]
@@ -486,9 +486,64 @@ def test_end_to_end_both_stages(method, weight, tmp_path, monkeypatch):
         "train/profile_loss",
         "valid/ndcg@10",
     }
+    assert not (tmp_path / "e2e" / stage1.run_key / "valid-topk.jsonl").exists()
     stage2 = replace(stage1, stage=2, seed=7, epochs=2, selection="s")
     record = run.run_cell(stage2, runs_root=tmp_path, wandb_mode="disabled")
     summary = record["summary"]
     assert summary["epochs_completed"] == summary["best_epoch"] == 2
     assert "test/ndcg@10" in summary
     assert not any(k.startswith("valid/") for k in summary)
+    topk_path = tmp_path / "e2e" / stage2.run_key / "test-topk.jsonl"
+    assert topk_path.exists()
+    exported = [json.loads(line) for line in topk_path.read_text().splitlines()]
+    assert len(exported) == len(users)
+    for m in metrics:
+        for k in PROTOCOL["topk"]:
+            mean_val = np.mean([row["metrics"][f"{m}@{k}"] for row in exported])
+            assert abs(mean_val - summary[f"test/{m}@{k}"]) < 1e-9
+
+
+@pytest.mark.parametrize("method", ["sasrec", "gru4rec"])
+def test_end_to_end_query_mean_both_stages(method, tmp_path, monkeypatch):
+    split = synthetic_split()
+    monkeypatch.setattr(run, "load_split", lambda name: split)
+    monkeypatch.setitem(run.DATASETS, "synthetic", None)
+    users = np.array(sorted({r.user for r in split.train}))
+    ring = Graph(
+        users,
+        ((np.arange(len(users)) + 1) % len(users))[:, None],
+        np.ones((len(users), 1), dtype=np.float32),
+        {
+            "graph_hash": "g",
+            "source": None,
+            "stats": {"edges": len(users)},
+            "future_leakage": {},
+        },
+    )
+    monkeypatch.setattr(run, "build_graph", lambda *a, **k: ring)
+    params = {
+        **SMALL[method],
+        "similarity_weight": 0.1,
+        "neighbour_mode": "query-mean",
+        "epochs": 2,
+        "train_batch_size": 16,
+        "eval_batch_size": 4096,
+        "use_gpu": False,
+        "MAX_ITEM_LIST_LENGTH": 4,
+    }
+    stage1 = Cell(
+        "e2e",
+        method,
+        f"{method}-query-mean+ring",
+        "synthetic",
+        "m" * 64,
+        params,
+        {"x": 1},
+        None,
+    )
+    r1 = run.run_cell(stage1, runs_root=tmp_path, wandb_mode="disabled")
+    assert r1["status"] == "finished" and r1["summary"]["done"] is True
+    stage2 = replace(stage1, stage=2, seed=7, epochs=2, selection="s")
+    r2 = run.run_cell(stage2, runs_root=tmp_path, wandb_mode="disabled")
+    assert r2["status"] == "finished" and r2["summary"]["done"] is True
+    assert (tmp_path / "e2e" / stage2.run_key / "test-topk.jsonl").exists()

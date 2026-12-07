@@ -240,3 +240,71 @@ def test_check_rejects_overlapping_or_misordered_rows():
         datasets.check_leave_last_two({**good, "test": (row("u", "a", 4, "3"),)})
     with pytest.raises(ValueError, match="precede"):
         datasets.check_leave_last_two({**good, "test": (row("u", "d", 2, "3"),)})
+
+
+def test_user_sampled_and_sample_users(tmp_path):
+    src = tmp_path / "src.json.gz"
+    write_raw(src, raw_records())
+    assert datasets.user_sampled("u0", "s", 0.5) == datasets.user_sampled(
+        "u0", "s", 0.5
+    )
+    assert datasets.user_sampled("u0", "s", 1.0) is True
+    assert datasets.user_sampled("u0", "s", 0.0) is False
+
+    out1 = tmp_path / "sub" / "a.json.gz"
+    out2 = tmp_path / "sub" / "b.json.gz"
+    p1 = datasets.sample_users(src, out1, fraction=0.5, salt="test-salt")
+    p2 = datasets.sample_users(src, out2, fraction=0.5, salt="test-salt")
+    assert out1.read_bytes() == out2.read_bytes()
+    assert p1["sha256"] == p2["sha256"] == sha256(out1)
+    assert p1["source_sha256"] == sha256(src)
+    assert p1["rows"] > 0 and p1["users"] > 0
+    assert (tmp_path / "sub" / "a.json.gz.json").exists()
+
+    with pytest.raises(FileExistsError):
+        datasets.sample_users(src, out1, fraction=0.5, salt="test-salt")
+    with pytest.raises(ValueError, match="fraction"):
+        datasets.sample_users(src, tmp_path / "bad.json.gz", fraction=0.0, salt="x")
+
+    # 0-row sample still includes the "rows" key.
+    empty_out = tmp_path / "empty.json.gz"
+    p0 = datasets.sample_users(src, empty_out, fraction=1e-12, salt="zero-salt")
+    assert p0["rows"] == 0 and p0["users"] == 0
+
+    # Corrupt stream cleans up its .partial staging file.
+    bad_src = tmp_path / "corrupt.json.gz"
+    with gzip.open(bad_src, "wt", encoding="utf-8") as f:
+        f.write("{not json\n")
+    bad_out = tmp_path / "corrupt_out.json.gz"
+    with pytest.raises(json.JSONDecodeError):
+        datasets.sample_users(bad_src, bad_out, fraction=0.5, salt="s")
+    assert not list(tmp_path.glob("corrupt_out.json.gz*"))
+
+
+def test_core_parameter_and_validation(tmp_path, monkeypatch):
+    root = tmp_path / "data"
+    # 7 users x 6 items (every user & item has degree 6), plus u9 with 5 rows.
+    recs = [
+        (f"u{u}", f"i{i}", DAY * i, f"r {u} {i}")
+        for u in range(7)
+        for i in range(7)
+        if u != i
+    ] + [("u9", f"i{i}", DAY * i, f"r 9 {i}") for i in range(5)]
+    write_raw(root / "raw" / "c6.json.gz", recs)
+    monkeypatch.setenv("RECSYSUP_DATA", str(root))
+    entry = DatasetEntry(
+        name="c6",
+        directory="processed/c6",
+        raw="raw/c6.json.gz",
+        raw_sha256=sha256(root / "raw" / "c6.json.gz"),
+        manifest_sha256=None,
+        store_dataset="c6-store",
+        feature_tables={},
+        core=6,
+    )
+    monkeypatch.setitem(DATASETS, "c6", entry)
+    manifest = prepare_leave_last_two("c6")
+    assert "iterative 6-core on rows: users >= 6, items >= 6" in manifest["rules"]
+    assert manifest["counts"]["users"] == 7  # u9 (5 rows) dropped
+    with pytest.raises(ValueError, match="core must be >= 3"):
+        datasets.leave_last_two([], seed=0, core=2)

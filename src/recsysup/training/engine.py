@@ -73,6 +73,8 @@ class RunTrainer(Trainer):
             sums["batches"] = sums.get("batches", 0) + 1
             return total
 
+        if start_epoch := getattr(self.model, "start_epoch", None):
+            start_epoch()  # e.g. per-epoch neighbour targets (query-mean)
         result = super()._train_epoch(
             train_data, epoch_idx, checked_loss, show_progress
         )

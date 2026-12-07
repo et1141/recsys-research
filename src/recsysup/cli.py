@@ -4,6 +4,7 @@ recsysup exp plan|run|status|select <spec> [options]
 recsysup train --method mf --dataset <name> [--param key=value ...]   (exploration)
 recsysup run-cell <spec> --key <run_key>     (used by every executor)
 recsysup prepare-split <dataset>
+recsysup sample-users <source.json.gz> <target.json.gz> --fraction F --salt S
 recsysup export-features <dataset> --store ... --recipe ... --features ... --name ...
 """
 
@@ -100,6 +101,14 @@ def build_parser() -> argparse.ArgumentParser:
     split.add_argument("dataset")
     split.add_argument("--seed", type=int, default=0)
 
+    sample = commands.add_parser(
+        "sample-users", help="copy every raw row of a seeded user sample"
+    )
+    sample.add_argument("source", type=Path, help="raw Amazon .json.gz")
+    sample.add_argument("target", type=Path, help="sampled .json.gz (new file)")
+    sample.add_argument("--fraction", type=float, required=True)
+    sample.add_argument("--salt", required=True)
+
     features = commands.add_parser("export-features", help="export a feature table")
     features.add_argument("dataset")
     features.add_argument("--store", type=Path, required=True, help="extraction SQLite")
@@ -135,8 +144,20 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             )
             return 0
+        if args.command == "sample-users":
+            from recsysup.datasets import sample_users
+
+            print(
+                json.dumps(
+                    sample_users(
+                        args.source, args.target, fraction=args.fraction, salt=args.salt
+                    ),
+                    indent=2,
+                )
+            )
+            return 0
         return export_features(args)
-    except (SpecError, FileExistsError, FileNotFoundError) as error:
+    except (SpecError, ValueError, FileExistsError, FileNotFoundError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 

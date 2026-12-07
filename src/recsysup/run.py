@@ -276,7 +276,8 @@ def run_cell(
                     on_epoch=on_epoch,
                     max_seconds=max_seconds
                     and max_seconds - (time.monotonic() - started),
-                    save_topk=save_topk,
+                    # TEST rankings are always kept for per-user analysis.
+                    save_topk=save_topk or cell.stage == 2,
                 )
         check_parameters(model, initial)
         summary = {

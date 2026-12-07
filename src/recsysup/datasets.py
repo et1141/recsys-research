@@ -18,14 +18,17 @@ from recsysup.core import Row, Split
 PROTOCOL_ID = "leave-last-two-v1"
 SPLITS = ("train", "valid", "test")
 HEADER = "user\titem\ttime\treview_id\n"
-RULES = (
-    "review_id = 0-based line index of the raw file",
-    "latest row per (user, item); equal times keep the larger text, then the first line",
-    "drop a user's later rows whose normalized non-empty text repeats an earlier row",
-    "iterative 5-core on rows: users >= 5, items >= 5",
-    "order each user's rows by (time, sha256(f'{seed}|{user}|{item}'))",
-    "last row = test, second-to-last = valid, rest = train",
-)
+
+
+def rules(core: int) -> tuple[str, ...]:
+    return (
+        "review_id = 0-based line index of the raw file",
+        "latest row per (user, item); equal times keep the larger text, then the first line",
+        "drop a user's later rows whose normalized non-empty text repeats an earlier row",
+        f"iterative {core}-core on rows: users >= {core}, items >= {core}",
+        "order each user's rows by (time, sha256(f'{seed}|{user}|{item}'))",
+        "last row = test, second-to-last = valid, rest = train",
+    )
 
 
 @dataclass(frozen=True)
@@ -37,6 +40,7 @@ class DatasetEntry:
     manifest_sha256: str | None  # None: not prepared yet, load_split refuses
     store_dataset: str  # extraction-store `reviews.dataset` value
     feature_tables: dict[str, str]  # name -> sha256 of <directory>/features/<name>.npz
+    core: int = 5  # iterative k-core on users and items
 
 
 DATASETS: dict[str, DatasetEntry] = {
@@ -94,14 +98,72 @@ def raw_texts(entry: DatasetEntry, review_ids: set[str]) -> dict[str, str]:
     return texts
 
 
+def user_sampled(user: str, salt: str, fraction: float) -> bool:
+    """Seeded, order-free user sample: sha256(f'{salt}|{user}') below ``fraction``."""
+    digest = hashlib.sha256(f"{salt}|{user}".encode()).hexdigest()
+    return int(digest[:15], 16) < fraction * 16**15
+
+
+def sample_users(source: Path, target: Path, *, fraction: float, salt: str) -> dict:
+    """Copy every raw line of the sampled users, in source order, to ``target``.
+
+    Writes a byte-reproducible gzip (mtime 0, no name) and ``<target>.json``
+    with the provenance; never overwrites.
+    """
+    source, target = Path(source), Path(target)
+    if not 0 < fraction <= 1:
+        raise ValueError("fraction must be in (0, 1]")
+    sidecar = target.with_name(target.name + ".json")
+    if target.exists() or sidecar.exists():
+        raise FileExistsError(f"{target} exists; samples are not overwritten")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    staging = target.with_name(f"{target.name}.partial-{os.getpid()}")
+    counts = {"source_rows": 0, "rows": 0}
+    users: set[str] = set()
+    try:
+        with (
+            gzip.open(source, "rb") as lines,
+            staging.open("wb") as raw,
+            gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as out,
+        ):
+            for line in lines:
+                counts["source_rows"] += 1
+                user = json.loads(line)["reviewerID"]
+                if user_sampled(user, salt, fraction):
+                    users.add(user)
+                    counts["rows"] += 1
+                    out.write(line)
+        staging.rename(target)
+    except BaseException:
+        staging.unlink(missing_ok=True)
+        raise
+    provenance = {
+        "source": source.name,
+        "source_sha256": sha256(source),
+        "sampling": "every row of users with int(sha256(f'{salt}|{user}')[:15], 16) "
+        "< fraction * 16**15",
+        "salt": salt,
+        "fraction": fraction,
+        **counts,
+        "users": len(users),
+        "sha256": sha256(target),
+    }
+    sidecar.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
+    return provenance
+
+
 def tie_key(seed: int, row: Row) -> tuple[int, str]:
     return row.time, hashlib.sha256(
         f"{seed}|{row.user}|{row.item}".encode()
     ).hexdigest()
 
 
-def leave_last_two(records, seed: int) -> tuple[dict[str, list[Row]], dict]:
+def leave_last_two(
+    records, seed: int, core: int = 5
+) -> tuple[dict[str, list[Row]], dict]:
     """Apply the protocol rules to (review_id, raw record) pairs."""
+    if core < 3:
+        raise ValueError("core must be >= 3 (leave-last-two needs train, valid, test)")
     latest: dict[tuple[str, str], tuple[Row, str]] = {}
     n_raw = 0
     for rid, record in records:
@@ -130,14 +192,14 @@ def leave_last_two(records, seed: int) -> tuple[dict[str, list[Row]], dict]:
     }
     while True:
         users = Counter(row.user for row in rows)
-        kept = [row for row in rows if users[row.user] >= 5]
+        kept = [row for row in rows if users[row.user] >= core]
         items = Counter(row.item for row in kept)
-        kept = [row for row in kept if items[row.item] >= 5]
+        kept = [row for row in kept if items[row.item] >= core]
         if len(kept) == len(rows):
             break
         rows = kept
     if not rows:
-        raise ValueError("the 5-core is empty")
+        raise ValueError(f"the {core}-core is empty")
     by_user: dict[str, list[Row]] = {}
     for row in sorted(rows, key=lambda r: (r.user, tie_key(seed, r))):
         by_user.setdefault(row.user, []).append(row)
@@ -170,7 +232,7 @@ def prepare_leave_last_two(name: str, *, seed: int = 0) -> dict:
         raise FileExistsError(
             f"{directory} exists; prepared versions are not overwritten"
         )
-    splits, statistics = leave_last_two(_raw_records(entry), seed)
+    splits, statistics = leave_last_two(_raw_records(entry), seed, entry.core)
     staging = directory.with_name(f"{directory.name}.partial-{os.getpid()}")
     staging.mkdir(parents=True)
     files = {}
@@ -185,7 +247,7 @@ def prepare_leave_last_two(name: str, *, seed: int = 0) -> dict:
     manifest = {
         "dataset": name,
         "protocol": PROTOCOL_ID,
-        "rules": list(RULES),
+        "rules": list(rules(entry.core)),
         "seed": seed,
         "raw": {"path": entry.raw, "sha256": entry.raw_sha256},
         **statistics,
