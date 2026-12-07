@@ -76,13 +76,20 @@ git add research/experiments/013-example/selection.json && git commit -m "..."
 recsysup exp run  research/experiments/013-example/spec.toml --stage 2
 ```
 
-- `run` starts only runs that are not done. A spec can grow; finished cells are reused.
+- `run` starts only runs that are not done or running. A spec can grow; finished cells
+  are reused. `--include-running` starts runs with a stale `running` record again.
+  Queued jobs that have not started have no record: check the queue before a second
+  `exp run`.
 - `--only variant=mf+minilm` (or `method=`, `profile=`, `seed=`, `params.<name>=`) runs part of the grid.
 - `select` uses only VALID results: best cell per variant by mean NDCG@10 over seeds.
   It refuses missing or failed runs and dirty-tree runs, and warns about mixed commits
   and truncated runs. Stage-2 epochs = ceil(median best epoch).
 - `exp run` (except `--smoke` and `--dry-run`) needs a clean, committed tree on every executor;
   each run checks that commit.
+- Stage 2 must run the stage-1 code: `exp run --stage 2` and `run-cell` refuse when
+  `src`, `configs`, `pyproject.toml` or `uv.lock` differ from the stage-1 commits
+  (launch modules `cli`, `launch`, `modal_app` excepted). `--allow-code-change`
+  runs anyway with a warning; `exp status --stage 2` lists the same problems.
 - A run is done when it finished with `job_type=train`, `summary.done = true` and no
   `invalid`/`legacy` tag.
   To redo runs after a code fix, tag the old runs `invalid` in W&B.

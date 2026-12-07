@@ -339,8 +339,8 @@ def local_records(experiment: str, root: Path | None = None) -> dict[str, dict]:
 def wandb_records(experiment: str, api=None) -> dict[str, dict]:
     """The same records from the W&B runs of the experiment group.
 
-    Per run key: a done run beats any other, then the newest run wins. The API
-    order is not used.
+    Per run key: done beats running beats failed, then the newest run wins.
+    The API order is not used.
     """
     if api is None:
         import wandb
@@ -349,7 +349,7 @@ def wandb_records(experiment: str, api=None) -> dict[str, dict]:
     project = os.environ.get("WANDB_PROJECT", "recsysup")
     entity = os.environ.get("WANDB_ENTITY")
     out: dict[str, dict] = {}
-    rank: dict[str, tuple[bool, str]] = {}
+    rank: dict[str, tuple[int, str]] = {}
     for run in api.runs(
         f"{entity}/{project}" if entity else project, filters={"group": experiment}
     ):
@@ -361,7 +361,7 @@ def wandb_records(experiment: str, api=None) -> dict[str, dict]:
             status = "done"
         else:
             status = "running" if run.state == "running" else "failed"
-        this = (status == "done", str(run.created_at))
+        this = (("failed", "running", "done").index(status), str(run.created_at))
         if key in rank and rank[key] >= this:
             continue
         rank[key] = this

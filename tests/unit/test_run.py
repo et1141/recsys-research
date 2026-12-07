@@ -386,6 +386,8 @@ def test_wandb_index_ignores_api_order():
         fake_run("a", run_id="new", created="2026-12-02T00:00:00Z"),
         fake_run("b", state="crashed", done=False, created="2026-12-01T00:00:00Z"),
         fake_run("b", state="running", done=False, created="2026-12-02T00:00:00Z"),
+        fake_run("c", state="running", done=False, created="2026-12-01T00:00:00Z"),
+        fake_run("c", state="crashed", done=False, created="2026-12-02T00:00:00Z"),
     ]
     for order in (runs, runs[::-1]):
 
@@ -396,6 +398,7 @@ def test_wandb_index_ignores_api_order():
         records = run.wandb_records("013-demo", api=Api())
         assert records["a"]["wandb"]["id"] == "new"
         assert records["b"]["status"] == "running"
+        assert records["c"]["status"] == "running"  # running beats failed
 
 
 def test_offline_records_are_local(tmp_path, monkeypatch):

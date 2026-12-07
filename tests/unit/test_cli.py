@@ -123,7 +123,7 @@ def test_run_skips_running_unless_asked(env, tmp_path, capsys):
     args = ["exp", "run", str(path), "--dry-run", "--wandb", "disabled"]
     assert cli.main(args) == 0
     out = capsys.readouterr().out
-    assert "1 runs are running or queued" in out
+    assert "1 runs are running;" in out
     assert cells[1].run_key not in out and out.splitlines()[-1] == "6 pending of 8 runs"
     assert cli.main([*args, "--include-running"]) == 0
     out = capsys.readouterr().out
@@ -302,3 +302,61 @@ def test_export_features_expands_groups(toy_datasets, tmp_path, monkeypatch):
     assert ids == sorted({*feature_groups()["review_style4"], "values_play"})
     assert calls[0][4] == tmp_path / "toy" / "features" / "t2.npz"
     assert cli.main([*args[:-1], "group:nope"]) == 2
+
+
+def selected(path, root):
+    """Done clean stage-1 records and a selection for the spec at ``path``."""
+    for cell in load_spec(path).stage1_cells():
+        write_json(
+            root / cell.experiment / cell.run_key / "record.json",
+            {
+                "run_key": cell.run_key,
+                "job_type": "train",
+                "status": "finished",
+                "config": {"git_commit": "c0", "git_dirty": False},
+                "summary": {"valid/ndcg@10": 0.1, "best_epoch": 3, "done": True},
+            },
+        )
+    assert cli.main(["exp", "select", str(path), "--wandb", "disabled"]) == 0
+    return load_spec(path).stage_cells(2)
+
+
+def test_stage2_refuses_other_code_unless_allowed(env, tmp_path, capsys, monkeypatch):
+    path, _ = env
+    selected(path, tmp_path / "runs")
+    monkeypatch.setenv("RECSYSUP_COMMIT", "")  # restored after the test
+    monkeypatch.setattr("recsysup.launch.require_clean", lambda: "abc")
+    monkeypatch.setattr(
+        "recsysup.launch.stage2_problems", lambda *a: ["abc: code differs"]
+    )
+    sent = []
+    monkeypatch.setattr(
+        "recsysup.launch.dispatch", lambda tasks, *a, **k: sent.extend(tasks)
+    )
+    monkeypatch.setattr("recsysup.datasets.load_split", lambda name: None)
+    args = ["exp", "run", str(path), "--stage", "2", "--wandb", "disabled"]
+    assert cli.main(args) == 2
+    assert "abc: code differs" in capsys.readouterr().err and not sent
+    assert cli.main([*args, "--allow-code-change"]) == 0
+    assert "WARNING: stage 2 must run" in capsys.readouterr().err and sent
+    assert (
+        cli.main(["exp", "status", str(path), "--stage", "2", "--wandb", "disabled"])
+        == 0
+    )
+    assert "WARNING: abc: code differs" in capsys.readouterr().out
+
+
+def test_stage2_run_cell_by_hand_pins_and_checks(env, tmp_path, capsys, monkeypatch):
+    path, calls = env
+    cell = selected(path, tmp_path / "runs")[0]
+    monkeypatch.setenv("RECSYSUP_COMMIT", "")  # restored after the test
+    monkeypatch.setattr("recsysup.launch.require_clean", lambda: "abc")
+    problems = [["abc: code differs"]]
+    monkeypatch.setattr("recsysup.launch.stage2_problems", lambda *a: problems[0])
+    args = ["run-cell", str(path), "--key", cell.run_key, "--wandb", "disabled"]
+    assert cli.main(args) == 2 and not calls
+    problems[0] = []
+    assert cli.main(args) == 0 and calls
+    import os
+
+    assert os.environ["RECSYSUP_COMMIT"] == "abc"

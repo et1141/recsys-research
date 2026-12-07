@@ -433,6 +433,7 @@ def test_stage2_problems_compare_code_with_stage1(tmp_path, monkeypatch):
     git("init", "-q")
     stage1 = commit("src/model.py", "a")
     notes = commit("research/report.md", "notes")  # no code change
+    launcher = commit("src/recsysup/launch.py", "dispatch fix")  # not result code
     changed = commit("src/model.py", "b")
     monkeypatch.setattr(launch, "ROOT", tmp_path)
     selection = {"variants": {"mf": {"git_commits": [stage1]}}}
@@ -454,6 +455,12 @@ def test_stage2_problems_compare_code_with_stage1(tmp_path, monkeypatch):
         f"{changed[:9]} (late): code differs from stage 1 in src/model.py",
     ]
     assert launch.stage2_problems(selection, {}, cells, notes) == []
+    assert launch.stage2_problems(selection, {}, cells, launcher) == []
+    unknown = {"variants": {"mf": {"git_commits": ["f" * 40]}}}
+    assert launch.stage2_problems(unknown, {}, cells, notes) == [
+        f"{notes[:9]} (pending runs): code differs from stage 1 in "
+        + "<cannot compare with fffffffff: fetch both commits>"
+    ]
     assert launch.stage2_problems(selection, {}, cells, changed) == [
         f"{changed[:9]} (pending runs): code differs from stage 1 in src/model.py"
     ]

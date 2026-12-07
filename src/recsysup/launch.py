@@ -35,8 +35,7 @@ SCRATCH = {
     "TORCH_HOME": "torch",
     "XDG_CACHE_HOME": "cache",
 }
-WANDB_PASSED = ("WANDB_PROJECT", "WANDB_ENTITY")
-PASSED = ("RECSYSUP_DATA", "RECSYSUP_RUNS", *WANDB_PASSED)
+PASSED = ("RECSYSUP_DATA", "RECSYSUP_RUNS", "WANDB_PROJECT", "WANDB_ENTITY")
 QUEUE = "/Ziob/333490/queue"  # the q project on cymes; override: RECSYSUP_QUEUE
 LAB_PYTHON = ".venv-lab/bin/python"  # q convention: the lab venv in the checkout
 
@@ -113,7 +112,18 @@ def status(cells: list[Cell], records: dict[str, dict]) -> list[tuple]:
     ]
 
 
-CODE_PATHS = ("src", "configs", "pyproject.toml", "uv.lock")
+# Code that can change results. Launch-only modules are left out, so a fix to
+# dispatch or tracking does not block stage 2.
+CODE_PATHS = (
+    "src",
+    "configs",
+    "pyproject.toml",
+    "uv.lock",
+    *(
+        f":(exclude)src/recsysup/{name}.py"
+        for name in ("__main__", "cli", "launch", "modal_app")
+    ),
+)
 
 
 def stage2_problems(
@@ -129,13 +139,16 @@ def stage2_problems(
     def changed(commit: str) -> list[str]:
         files = set()
         for stage1 in base:
-            files |= set(
-                subprocess.check_output(
-                    ["git", "diff", "--name-only", stage1, commit, "--", *CODE_PATHS],
-                    cwd=ROOT,
-                    text=True,
-                ).split()
+            diff = subprocess.run(
+                ["git", "diff", "--name-only", stage1, commit, "--", *CODE_PATHS],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
             )
+            if diff.returncode:
+                return [f"<cannot compare with {stage1[:9]}: fetch both commits>"]
+            files |= set(diff.stdout.split())
         return sorted(files)
 
     problems = []
@@ -315,15 +328,19 @@ def dispatch_modal(tasks: list[list[str]], commit: str) -> None:
     from recsysup import modal_app
 
     with modal.enable_output(), modal_app.app.run():
-        # The W&B project must match the one local status and select read.
-        wandb_env = {
-            name: os.environ[name] for name in WANDB_PASSED if os.environ.get(name)
+        # The W&B project must match the one local status and select read, even
+        # if the Modal secret sets another. RECSYSUP_COMMIT as Slurm and queue.
+        env = {
+            "WANDB_PROJECT": os.environ.get("WANDB_PROJECT", "recsysup"),
+            "RECSYSUP_COMMIT": commit,
         }
+        if entity := os.environ.get("WANDB_ENTITY"):
+            env["WANDB_ENTITY"] = entity
         results = list(
             modal_app.run_remote.map(
                 [commit] * len(tasks),
                 tasks,
-                [wandb_env] * len(tasks),
+                [env] * len(tasks),
                 return_exceptions=True,
             )
         )

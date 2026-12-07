@@ -40,7 +40,7 @@ image = (
     volumes={"/persist": volume},
     secrets=[modal.Secret.from_name("recsysup-wandb", required_keys=["WANDB_API_KEY"])],
 )
-def run_remote(commit: str, args: list[str], wandb_env: dict | None = None) -> int:
+def run_remote(commit: str, args: list[str], env: dict | None = None) -> int:
     volume.reload()
     with tempfile.TemporaryDirectory(prefix="recsysup-") as temporary:
         root = Path(temporary) / "source"
@@ -54,7 +54,7 @@ def run_remote(commit: str, args: list[str], wandb_env: dict | None = None) -> i
             raise ValueError("source bundle does not match the requested commit")
         env = {
             **os.environ,
-            **(wandb_env or {}),  # WANDB_PROJECT/ENTITY of the launching shell
+            **(env or {}),  # from the launching shell: W&B project, commit pin
             "PYTHONPATH": str(root / "src"),
             "RECSYSUP_DATA": "/persist/data",
             "RECSYSUP_RUNS": "/persist/runs",

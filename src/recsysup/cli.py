@@ -55,7 +55,12 @@ def build_parser() -> argparse.ArgumentParser:
     exp.add_argument(
         "--include-running",
         action="store_true",
-        help="dispatch runs that are running or queued again (stale records)",
+        help="dispatch runs whose record says running again (stale records)",
+    )
+    exp.add_argument(
+        "--allow-code-change",
+        action="store_true",
+        help="stage 2: run although the code differs from stage 1 (warns)",
     )
 
     train = commands.add_parser(
@@ -197,8 +202,9 @@ def experiment(args) -> int:
     }
     if running and not args.include_running and not args.smoke:
         print(
-            f"{len(running)} runs are running or queued; not dispatched again "
-            "(--include-running to override)"
+            f"{len(running)} runs are running; not dispatched again "
+            "(--include-running to override). Queued jobs that have not started "
+            "have no record: check the queue before a second exp run"
         )
         skip |= running
     pending = args.smoke or any(c.run_key not in skip for c in cells)
@@ -210,9 +216,10 @@ def experiment(args) -> int:
                 spec.selection() or {}, records, cells, head
             )
         ):
-            raise SpecError(
-                "stage 2 must run the stage-1 code:\n  " + "\n  ".join(problems)
-            )
+            message = "stage 2 must run the stage-1 code:\n  " + "\n  ".join(problems)
+            if not args.allow_code_change:
+                raise SpecError(message + "\n(--allow-code-change to run anyway)")
+            print(f"WARNING: {message}", file=sys.stderr)
     if pending and args.executor != "modal" and not args.dry_run:
         from recsysup.datasets import load_split
 
@@ -299,8 +306,14 @@ def run_cell(args) -> int:
     if cell.stage == 2 and not os.environ.get("RECSYSUP_COMMIT"):
         from recsysup import launch
 
-        # By hand: pin the clean HEAD, as exp run does (TEST results).
-        os.environ["RECSYSUP_COMMIT"] = launch.require_clean()
+        # By hand: pin the clean HEAD and check the code, as exp run does.
+        head = launch.require_clean()
+        selection = spec.selection() or {}
+        if problems := launch.stage2_problems(selection, {}, [cell], head):
+            raise SpecError(
+                "stage 2 must run the stage-1 code:\n  " + "\n  ".join(problems)
+            )
+        os.environ["RECSYSUP_COMMIT"] = head
     record = run.run_cell(
         cell,
         runs_root=run.runs_root(),
