@@ -1,0 +1,242 @@
+"""Leave-last-two preparation and verified loading on a synthetic raw file."""
+
+import dataclasses
+import gzip
+import hashlib
+import json
+
+import pytest
+
+from recsysup import datasets
+from recsysup.datasets import (
+    DATASETS,
+    DatasetEntry,
+    load_split,
+    prepare_leave_last_two,
+    raw_texts,
+    sha256,
+)
+
+DAY = 86400
+
+
+def raw_records():
+    """7 users x 6 items of a 7-item set, plus rows each rule must remove.
+
+    User k reviews every item except i{k}; rows come in same-day pairs, so the
+    last two rows of every user share a day.
+    """
+    # u1 repeats one text on two same-day rows: the later in protocol order goes.
+    texts = {("u1", "i0"): "Great guitar!", ("u1", "i2"): "great  GUITAR"}
+    records = []
+    for k in range(7):
+        items = [f"i{j}" for j in range(7) if j != k]
+        for j, item in enumerate(items):
+            text = texts.get((f"u{k}", item), f"review {k} {item}")
+            records.append((f"u{k}", item, DAY * (j // 2), text))
+    records += [
+        ("u0", "i1", DAY * 9, "updated"),  # duplicate pair: the later row wins
+        ("u2", "i3", DAY, "zzz"),  # duplicate pair, equal time: larger text wins
+        ("u7", "i0", 0, "a"),  # u7 has 4 rows: removed
+        ("u7", "i2", 0, "b"),
+        ("u7", "i3", 0, "c"),
+        ("u7", "i4", 0, "d"),
+        ("u8", "i0", 0, "e"),  # u8 loses "rare" in the item filter, then itself
+        ("u8", "i2", 0, "f"),
+        ("u8", "i3", 0, "g"),
+        ("u8", "i4", 0, "h"),
+        ("u8", "rare", 0, "i"),
+        ("u0", "rare", 0, "j"),
+        ("u2", "rare", 0, "k"),
+    ]
+    return records
+
+
+def write_raw(path, records):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8") as file:
+        for user, item, time, text in records:
+            record = {"reviewerID": user, "asin": item, "unixReviewTime": time}
+            file.write(json.dumps({**record, "reviewText": text}) + "\n")
+
+
+@pytest.fixture
+def toy(tmp_path, monkeypatch):
+    """Registered toy dataset under a temporary data root."""
+    root = tmp_path / "data"
+    write_raw(root / "raw" / "toy.json.gz", raw_records())
+    monkeypatch.setenv("RECSYSUP_DATA", str(root))
+    entry = DatasetEntry(
+        name="toy",
+        directory="processed/toy",
+        raw="raw/toy.json.gz",
+        raw_sha256=sha256(root / "raw" / "toy.json.gz"),
+        manifest_sha256=None,
+        store_dataset="toy-store",
+        feature_tables={},
+    )
+    monkeypatch.setitem(DATASETS, "toy", entry)
+    return root
+
+
+def pin(root, monkeypatch):
+    digest = sha256(root / "processed" / "toy" / "manifest.json")
+    monkeypatch.setitem(
+        DATASETS, "toy", dataclasses.replace(DATASETS["toy"], manifest_sha256=digest)
+    )
+
+
+def line_of(user, item, text):
+    for line, record in enumerate(raw_records()):
+        if record[:2] == (user, item) and record[3] == text:
+            return str(line)
+    raise KeyError((user, item, text))
+
+
+def hash_key(seed, row):
+    return row.time, hashlib.sha256(
+        f"{seed}|{row.user}|{row.item}".encode()
+    ).hexdigest()
+
+
+def test_registry_entry():
+    entry = DATASETS["instruments-2018-l2o-v1"]
+    assert entry.raw == "raw/amazon-2018/Musical_Instruments_5.json.gz"
+    assert entry.raw_sha256.startswith("e3ae8a3f")
+    assert entry.manifest_sha256.startswith("57c910c6")
+    assert entry.store_dataset == "amazon-instruments-009-reviews-v1"
+
+
+def test_rules_dedup_text_and_iterative_core(toy, monkeypatch):
+    manifest = prepare_leave_last_two("toy")
+    pin(toy, monkeypatch)
+    split = load_split("toy")
+    rows = {(r.user, r.item): r for r in (*split.train, *split.valid, *split.test)}
+    assert {u for u, _ in rows} == {f"u{k}" for k in range(7)}
+    assert "rare" not in {i for _, i in rows}
+    assert rows["u0", "i1"].review_id == line_of("u0", "i1", "updated")
+    assert rows["u2", "i3"].review_id == line_of("u2", "i3", "zzz")
+    first, later = sorted(
+        [("u1", "i0"), ("u1", "i2")],
+        key=lambda p: hashlib.sha256(f"0|{p[0]}|{p[1]}".encode()).hexdigest(),
+    )
+    assert first in rows and later not in rows
+    assert manifest["counts"] == {
+        "raw_rows": len(raw_records()),
+        "unique_pairs": len(raw_records()) - 2,
+        "text_dedup_rows": len(raw_records()) - 3,
+        "core_rows": 41,
+        "users": 7,
+        "items": 7,
+        "train": 27,
+        "valid": 7,
+        "test": 7,
+    }
+    assert manifest["ties"] == {
+        "rows_sharing_time_within_user": 38,
+        "users_tied_train_valid": 1,
+        "users_tied_valid_test": 6,
+    }
+    assert manifest["seed"] == 0 and manifest["raw"]["sha256"] == sha256(
+        toy / "raw" / "toy.json.gz"
+    )
+
+
+def test_order_uses_time_then_seeded_hash(toy, monkeypatch):
+    prepare_leave_last_two("toy", seed=3)
+    pin(toy, monkeypatch)
+    split = load_split("toy")
+    for user in {r.user for r in split.test}:
+        history = [r for part in (split.train, split.valid, split.test) for r in part]
+        history = [r for r in history if r.user == user]
+        assert history == sorted(history, key=lambda r: hash_key(3, r))
+    assert [r.user for r in split.train] == sorted(r.user for r in split.train)
+
+
+def test_prepare_is_deterministic_and_refuses_overwrite(toy, tmp_path, monkeypatch):
+    first = prepare_leave_last_two("toy")
+    with pytest.raises(FileExistsError):
+        prepare_leave_last_two("toy")
+    other = tmp_path / "other"
+    write_raw(other / "raw" / "toy.json.gz", raw_records())
+    monkeypatch.setenv("RECSYSUP_DATA", str(other))
+    assert prepare_leave_last_two("toy") == first
+    for name in ("train.tsv", "valid.tsv", "test.tsv", "manifest.json"):
+        a = (toy / "processed" / "toy" / name).read_bytes()
+        assert a == (other / "processed" / "toy" / name).read_bytes()
+    reseeded = tmp_path / "reseeded"
+    write_raw(reseeded / "raw" / "toy.json.gz", raw_records())
+    monkeypatch.setenv("RECSYSUP_DATA", str(reseeded))
+    assert prepare_leave_last_two("toy", seed=1)["files"] != first["files"]
+
+
+def test_prepare_refuses_changed_raw(toy):
+    write_raw(toy / "raw" / "toy.json.gz", raw_records()[:-1])
+    with pytest.raises(ValueError, match="checksum"):
+        prepare_leave_last_two("toy")
+
+
+def test_load_split_detects_tampering(toy, monkeypatch):
+    with pytest.raises(ValueError, match="no pinned manifest"):
+        load_split("toy")
+    prepare_leave_last_two("toy")
+    pin(toy, monkeypatch)
+    split = load_split("toy")
+    assert split.manifest_sha256 == DATASETS["toy"].manifest_sha256
+    train = toy / "processed" / "toy" / "train.tsv"
+    original = train.read_text(encoding="utf-8")
+    train.write_text(original.replace("\t0\t", "\t1\t", 1), encoding="utf-8")
+    with pytest.raises(ValueError, match="train.tsv differs"):
+        load_split("toy")
+    train.write_text(original, encoding="utf-8")
+    manifest = toy / "processed" / "toy" / "manifest.json"
+    manifest.write_text(manifest.read_text() + " ", encoding="utf-8")
+    with pytest.raises(ValueError, match="manifest.json differs"):
+        load_split("toy")
+
+
+def test_missing_split_names_data_root_and_prepare(toy, monkeypatch):
+    monkeypatch.setitem(
+        DATASETS, "toy", dataclasses.replace(DATASETS["toy"], manifest_sha256="x")
+    )
+    with pytest.raises(FileNotFoundError, match=r"\$RECSYSUP_DATA.*prepare-split toy"):
+        load_split("toy")
+
+
+def test_split_shape_and_stages(toy, monkeypatch):
+    prepare_leave_last_two("toy")
+    pin(toy, monkeypatch)
+    split = load_split("toy")
+    test_ids = {r.review_id for r in split.test}
+    stage1 = split.stage(1)
+    assert stage1.targets == split.valid
+    assert not test_ids & {r.review_id for r in (*stage1.train, *stage1.targets)}
+    stage2 = split.stage(2)
+    assert stage2.targets == split.test
+    assert set(stage2.train) == set(split.train) | set(split.valid)
+
+
+def test_raw_texts_reads_lines_by_review_id(toy, monkeypatch):
+    prepare_leave_last_two("toy")
+    entry = DATASETS["toy"]
+    wanted = {line_of("u0", "i1", "updated"), line_of("u2", "i3", "zzz")}
+    assert raw_texts(entry, wanted) == {
+        line_of("u0", "i1", "updated"): "updated",
+        line_of("u2", "i3", "zzz"): "zzz",
+    }
+    with pytest.raises(KeyError):
+        raw_texts(entry, {"999999"})
+
+
+def test_check_rejects_overlapping_or_misordered_rows():
+    row = datasets.Row
+    good = {
+        "train": (row("u", "a", 1, "0"), row("u", "b", 2, "1")),
+        "valid": (row("u", "c", 3, "2"),),
+        "test": (row("u", "d", 3, "3"),),
+    }
+    datasets.check_leave_last_two(good)
+    with pytest.raises(ValueError, match="more than once"):
+        datasets.check_leave_last_two({**good, "test": (row("u", "a", 4, "3"),)})
+    with pytest.raises(ValueError, match="precede"):
+        datasets.check_leave_last_two({**good, "test": (row("u", "d", 2, "3"),)})

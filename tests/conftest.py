@@ -1,6 +1,18 @@
-"""Small atomic datasets for native RecBole integration checks."""
+"""Shared fixtures: registered toy datasets and small RecBole atomic files."""
 
 import pytest
+
+from recsysup.datasets import DATASETS, DatasetEntry
+
+
+@pytest.fixture
+def toy_datasets(monkeypatch):
+    """Register datasets "toy" and "toy-l2o-v1" with a pinned manifest and table "t"."""
+    for name in ("toy", "toy-l2o-v1"):
+        entry = DatasetEntry(
+            name, name, "raw", "r" * 64, "m" * 64, "store", {"t": "f" * 64}
+        )
+        monkeypatch.setitem(DATASETS, name, entry)
 
 
 @pytest.fixture

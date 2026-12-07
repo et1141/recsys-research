@@ -25,6 +25,10 @@ format:
 test *args:
     uv run pytest {{ args }}
 
-# Run training from a TOML configuration: [--mode development|official] [--wandb disabled|offline|online]
-train-config config *args:
-    uv run recsysup train-config {{ quote(config) }} {{ args }}
+# One exploration run: just train --method mf --dataset instruments-2018-l2o-v1 [...]
+train *args:
+    uv run recsysup train {{ args }}
+
+# Experiment commands: just exp plan|run|status|select <spec> [...]
+exp *args:
+    uv run recsysup exp {{ args }}

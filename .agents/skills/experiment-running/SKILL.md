@@ -7,17 +7,17 @@ description: Launch, supervise, resume, and evaluate reviewed training runs with
 
 ## Preflight
 
-Read `docs/wandb-conventions.md` before allocating runs. Apply its naming, modes, identity, provenance, retry/resume, and retention rules. Enforce official clean-tree requirements; dirty snapshots are development evidence. Never commit merely to bypass the official gate.
+Read `docs/training.md` and `docs/wandb-conventions.md` before allocating runs. Launch runs only with `recsysup train` (exploration) or `recsysup exp run` (a ticket's `spec.toml`); never write run scripts. Slurm and Modal executors require a clean, committed tree.
 
 Read the ticket, independent review, verified entrypoint, and existing run state. Require a concrete command, dataset/split identity, variant/seed list, available hardware, and an agreed execution budget before full training. Ask the Orchestrator to resolve gaps. Verify available storage, dependencies, checkpoint behavior, and process supervision capability.
 
-Use `artifacts/<run-id>/` under the experiment folder for each attempt. Save resolved configuration, exact command, start/end timestamps, exit status, environment/dependency versions, code commit plus dirty diff or source snapshot, data/split identifiers, seed, logs, checkpoints, and final metrics. Retain failures and link attempts/restarts. Keep secrets out of provenance. Save compact result summaries in tracked report files and link durable storage when available.
+The pipeline saves resolved configuration, provenance, logs, checkpoints and metrics for each run under `$RECSYSUP_RUNS/<experiment>/<run_key>/` and in W&B. Retain failures. Keep secrets out of provenance. Save compact result summaries in tracked report files.
 
 ## Pilot and execution
 
 Confirm the agreed diagnostic compute allowance before the pilot. Missing allowance goes to the Orchestrator for resolution; preflight inspection can continue. Verify that persisted review evidence covers the current source/protocol revision before any official run.
 
-Use W&B disabled for ordinary smoke checks. Choose offline/tagged online only for explicit tracking tests under the conventions. Keep tracking files with run artifacts and preserve local preflight diagnostics even if no cloud run exists.
+Use `--wandb disabled` for local smoke checks and `exp run --smoke` (1 epoch, `job_type=smoke`) before a grid. Keep tracking files with run artifacts and preserve local preflight diagnostics even if no cloud run exists.
 
 Run a bounded diagnostic pilot. Confirm data counts, finite loss/metrics, expected parameter updates, progress reporting, save/load, and evaluation. Measure stage/step times to propose polling intervals and stall thresholds within the budget recorded in `agent.md`. Pilot data is not official evidence.
 
@@ -35,6 +35,6 @@ If the agent session cannot stay active, use an already-supported scheduler/watc
 
 ## Completion
 
-Leave `review_status=pending` until the Orchestrator supplies independent acceptance/invalidation evidence. Record that decision separately from execution state. Use filtered views rather than automatic deletion of failures.
+Tag a run `invalid` in W&B (with a note) only on independent invalidation evidence from the Orchestrator. Use filtered views rather than automatic deletion of failures.
 
-Evaluate the fixed selected checkpoints under the agreed held-out protocol. Record per-run metrics, seed-level comparisons and appropriate aggregates. Exit zero without required artifacts is incomplete. Return run status, budget consumption, results/provenance links, deviations, and remaining checks for final review.
+Run `recsysup exp select`, commit `selection.json`, then stage 2 (`exp run --stage 2`) evaluates TEST once. Record per-run metrics, seed-level comparisons and appropriate aggregates. Exit zero without required artifacts is incomplete. Return run status, budget consumption, results/provenance links, deviations, and remaining checks for final review.
