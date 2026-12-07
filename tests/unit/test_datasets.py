@@ -105,6 +105,11 @@ def test_registry_entry():
     assert entry.raw_sha256.startswith("e3ae8a3f")
     assert entry.manifest_sha256.startswith("57c910c6")
     assert entry.store_dataset == "amazon-instruments-009-reviews-v1"
+    books = DATASETS["books-2018-l2o-v1"]
+    assert books.raw == "raw/amazon-2018/Books_5_sample_014.json.gz"
+    assert books.raw_sha256.startswith("f56de8bf")
+    assert books.manifest_sha256.startswith("85c7f770")
+    assert books.core == 10
 
 
 def test_rules_dedup_text_and_iterative_core(toy, monkeypatch):

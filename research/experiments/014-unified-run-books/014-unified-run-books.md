@@ -39,8 +39,8 @@ questions from 013 added.
 
 ## TODO
 
-- [ ] Choose the subset (k-core, size) and register the dataset in `docs/datasets.md`.
-- [ ] Prepare the split on `/Ziob` and pin the manifest.
+- [x] Choose the subset (k-core, size) and register the dataset in `docs/datasets.md`.
+- [x] Prepare the split on `/Ziob` and pin the manifest.
 - [ ] MiniLM embeddings on the lab PCs.
 - [x] Code: NDCG@1/@3, saved TEST rankings, neighbour-mean penalty for sequential models.
 - [x] Independent review of the code changes.

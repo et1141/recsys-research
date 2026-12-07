@@ -52,6 +52,32 @@ runs on this split.
 
 Citation: J. Ni, J. Li and J. McAuley (2019), "Justifying recommendations using distantly-labeled reviews and fine-grained aspects", EMNLP.
 
+## Amazon Books (2018): 10-core user-sampled subset for 014
+
+Source: [official Amazon Review Data (2018)](https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/),
+`https://mcauleylab.ucsd.edu/public_datasets/data/amazon_v2/categoryFilesSmall/Books_5.json.gz`
+(7,091,160,204 bytes, 27,164,983 rows).
+SHA-256: `ddbbfbe888800e3f769cf3a359a5dbd4329d2a348760d62d25c1e83e9583c96a`.
+
+The full 5-core Books file (27.16M rows) exceeds lab-PC memory for training and
+MiniLM caching, so a deterministic 10% user sample is drawn first with
+`recsysup sample-users Books_5.json.gz Books_5_sample_014.json.gz --fraction 0.10 --salt books-014`
+(every raw row of users whose `int(sha256(f"books-014|{user}")[:15], 16) < 0.10 * 16**15`):
+`raw/amazon-2018/Books_5_sample_014.json.gz` (2,717,827 rows, 185,473 users).
+Sample SHA-256: `f56de8bfed3950c2d01ef2fdb487457d988cca7423474db07cd1e1f56c0879c9`.
+
+Registered split `books-2018-l2o-v1` (`src/recsysup/datasets.py`):
+`recsysup prepare-split books-2018-l2o-v1` (leave-last-two with iterative 10-core).
+Rules (in its manifest): latest row per (user, item); drop a user's later rows that
+repeat an earlier normalized text (removes 156,490 rows); iterative 10-core on users
+and items; per-user order by (time, seeded hash); last row = test, second-to-last = valid.
+Result: 569,550 rows, 22,859 users, 24,443 items (density 0.00102, 24.9 rows/user);
+train / valid / test = 523,832 / 22,859 / 22,859. Valid and test share a day for
+2,158 users (9.4%); train and valid share a day for 2,657 users (11.6%).
+Manifest SHA-256: `85c7f770399bf967952491e47f0797670142570f9c74fb771df1c53032c8cf87`.
+
+Citation: J. Ni, J. Li and J. McAuley (2019), "Justifying recommendations using distantly-labeled reviews and fine-grained aspects", EMNLP.
+
 ## Amazon Magazine Subscriptions (Ni et al., 2019; historical draft)
 
 Direct HTTP download, no login: `Invoke-WebRequest -Uri "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_v2/categoryFiles/Magazine_Subscriptions.json.gz" -OutFile "data/raw/amazon-2018/Magazine_Subscriptions.json.gz"`.

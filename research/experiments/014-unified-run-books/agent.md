@@ -12,8 +12,14 @@
   `0.00092`, `24.7` rows/user).
 - 2026-12-07: code changes implemented (`topk` `[1, 3, 5, 10, 20]`, automatic stage-2
   `test-topk.jsonl`, `query-mean` per-epoch neighbour targets, `DatasetEntry.core`,
-  `sample-users` CLI). Addressing initial code-review findings before re-review and data
-  preparation.
+  `sample-users` CLI). Passed targeted independent re-review and committed (`c029f9d`).
+- 2026-12-08: `books-2018-l2o-v1` prepared on `cymes`:
+  - `Books_5_sample_014.json.gz` (`fraction=0.10`, `salt="books-014"`, `2,717,827` rows,
+    `185,473` users, SHA-256 `f56de8bfed3950c2d01ef2fdb487457d988cca7423474db07cd1e1f56c0879c9`).
+  - Split `books-2018-l2o-v1` (10-core): `569,550` rows, `22,859` users, `24,443` items
+    (`train 523,832 / valid 22,859 / test 22,859`; density `0.00102`; `24.9` rows/user;
+    valid/test ties `2,158` = `9.4%`).
+  - Manifest SHA-256 pinned: `85c7f770399bf967952491e47f0797670142570f9c74fb771df1c53032c8cf87`.
 
 ## Decisions
 
