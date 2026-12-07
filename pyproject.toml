@@ -9,9 +9,12 @@ dependencies = [
     "numpy>=2",
     # RecBole 1.2 uses Series.agg(len) for token sequences (pandas <3 semantics).
     "pandas>=2,<3",
+    # recsysup.methods reads RecBole YAML defaults directly.
+    "pyyaml>=6",
     "ray[tune]>=2.40",
     "recbole==1.2.0",
-    "torch>=2.6.0",
+    # Same version on every platform; macOS uses the PyPI build (see sources).
+    "torch==2.6.0",
     "transformers>=4.51,<5",
     "wandb>=0.31.0",
 ]
@@ -33,7 +36,8 @@ url = "https://download.pytorch.org/whl/cu124"
 explicit = true
 
 [tool.uv.sources]
-torch = { index = "pytorch-cu124" }
+# macOS has no CUDA wheels; it uses the default PyPI build.
+torch = [{ index = "pytorch-cu124", marker = "sys_platform != 'darwin'" }]
 
 [tool.ruff]
 include = ["*.py", "*.pyi", "pyproject.toml"]
