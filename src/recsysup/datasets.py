@@ -53,6 +53,16 @@ DATASETS: dict[str, DatasetEntry] = {
         store_dataset="amazon-instruments-009-reviews-v1",
         feature_tables={},
     ),
+    "books-2018-l2o-v1": DatasetEntry(
+        name="books-2018-l2o-v1",
+        directory="processed/books-2018-l2o-v1",
+        raw="raw/amazon-2018/Books_5_sample_014.json.gz",
+        raw_sha256="f56de8bfed3950c2d01ef2fdb487457d988cca7423474db07cd1e1f56c0879c9",
+        manifest_sha256=None,
+        store_dataset="amazon-books-014-reviews-v1",
+        feature_tables={},
+        core=10,
+    ),
 }
 
 
