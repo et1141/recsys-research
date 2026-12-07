@@ -3,11 +3,12 @@
     uv run --no-project --with wandb --with pandas --with matplotlib \
         python research/experiments/013-unified-rerun/figures/plot.py [--wandb]
 
-Writes lambda.png and test.png beside this file. --wandb also logs them as
+Writes lambda.png, valid.png and test.png beside this file. --wandb also logs them as
 images to one run (job_type "figures") for the W&B report.
 """
 
 import argparse
+import json
 import subprocess
 from pathlib import Path
 
@@ -139,8 +140,8 @@ def plot_lambda(runs: pd.DataFrame) -> plt.Figure:
     return fig
 
 
-def plot_test(runs: pd.DataFrame) -> plt.Figure:
-    stats = runs[runs.stage == 2].groupby("variant").test.agg(["mean", "std"])
+def plot_bars(stats: pd.DataFrame, ylabel: str, title: str) -> plt.Figure:
+    """Baseline / +MiniLM / +shuffle per method; stats: mean, std per variant."""
     groups = [  # (label, baseline, +minilm, +shuffle)
         ("MF", "mf", "mf+minilm", "mf+minilm+shuffle"),
         ("LightGCN", "lightgcn", "lightgcn+minilm", "lightgcn+minilm+shuffle"),
@@ -176,13 +177,12 @@ def plot_test(runs: pd.DataFrame) -> plt.Figure:
                     color="#333333",
                 )
     ax.set_xticks(range(len(groups)), [g[0] for g in groups])
-    ax.set_ylabel("TEST NDCG@10")
+    ax.set_ylabel(ylabel)
     ax.set_ylim(0, 0.046)
     ax.grid(axis="x", visible=False)
     ax.legend(frameon=False, ncol=3, loc="upper left")
     ax.set_title(
-        "Stage 2: TEST NDCG@10 "
-        "(refit on TRAIN+VALID; mean ± std, 3 seeds; Δ vs baseline)",
+        title,
         loc="left",
         fontsize=11,
         color="#444444",
@@ -192,13 +192,35 @@ def plot_test(runs: pd.DataFrame) -> plt.Figure:
     return fig
 
 
+def plot_valid(runs: pd.DataFrame) -> plt.Figure:
+    selection = json.loads((OUT.parent / "selection.json").read_text())
+    cells = {v["cell_id"] for v in selection["variants"].values()}
+    s1 = runs[(runs.stage == 1) & runs.cell.isin(cells)]
+    return plot_bars(
+        s1.groupby("variant").valid.agg(["mean", "std"]),
+        "VALID NDCG@10",
+        "Stage 1: VALID NDCG@10 of the selected cells (mean ± std, 3 seeds; "
+        "Δ vs baseline; optimistic: cells were selected on it)",
+    )
+
+
+def plot_test(runs: pd.DataFrame) -> plt.Figure:
+    return plot_bars(
+        runs[runs.stage == 2].groupby("variant").test.agg(["mean", "std"]),
+        "TEST NDCG@10",
+        "Stage 2: TEST NDCG@10 "
+        "(refit on TRAIN+VALID; mean ± std, 3 seeds; Δ vs baseline)",
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--wandb", action="store_true", help="log the figures to W&B")
     args = parser.parse_args()
     runs = load_runs()
     paths = {}
-    for name, plot in [("lambda", plot_lambda), ("test", plot_test)]:
+    plots = [("lambda", plot_lambda), ("valid", plot_valid), ("test", plot_test)]
+    for name, plot in plots:
         paths[name] = OUT / f"{name}.png"
         plot(runs).savefig(paths[name], dpi=160, bbox_inches="tight")
         print(paths[name])
@@ -212,7 +234,9 @@ def main() -> None:
             project=project,
             group=GROUP,
             job_type="figures",
-            name="013-figures",
+            id=f"{GROUP}-figures",  # one run per experiment; reruns update it
+            resume="allow",
+            name=f"{GROUP}-figures",
             config={"experiment": GROUP, "git_commit": commit},
         ) as run:
             run.log({f"figures/{k}": wandb.Image(str(p)) for k, p in paths.items()})

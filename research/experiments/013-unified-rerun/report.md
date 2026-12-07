@@ -41,6 +41,8 @@ Made by [`figures/plot.py`](figures/plot.py) from the W&B runs.
 Stage 1, per λ the best cell over the other grid axes. The shuffle control drops to a
 common floor (≈ 0.0173) at λ = 1 for every method.
 
+![Stage 1: VALID NDCG@10 of the selected cells](figures/valid.png)
+
 ![Stage 2: TEST NDCG@10, baseline vs MiniLM vs shuffled profiles](figures/test.png)
 
 ## Findings, ranked
