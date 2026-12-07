@@ -35,7 +35,8 @@ SCRATCH = {
     "TORCH_HOME": "torch",
     "XDG_CACHE_HOME": "cache",
 }
-PASSED = ("RECSYSUP_DATA", "RECSYSUP_RUNS", "WANDB_PROJECT", "WANDB_ENTITY")
+WANDB_PASSED = ("WANDB_PROJECT", "WANDB_ENTITY")
+PASSED = ("RECSYSUP_DATA", "RECSYSUP_RUNS", *WANDB_PASSED)
 QUEUE = "/Ziob/333490/queue"  # the q project on cymes; override: RECSYSUP_QUEUE
 LAB_PYTHON = ".venv-lab/bin/python"  # q convention: the lab venv in the checkout
 
@@ -314,9 +315,16 @@ def dispatch_modal(tasks: list[list[str]], commit: str) -> None:
     from recsysup import modal_app
 
     with modal.enable_output(), modal_app.app.run():
+        # The W&B project must match the one local status and select read.
+        wandb_env = {
+            name: os.environ[name] for name in WANDB_PASSED if os.environ.get(name)
+        }
         results = list(
             modal_app.run_remote.map(
-                [commit] * len(tasks), tasks, return_exceptions=True
+                [commit] * len(tasks),
+                tasks,
+                [wandb_env] * len(tasks),
+                return_exceptions=True,
             )
         )
     if failed := [t for t, r in zip(tasks, results, strict=True) if r != 0]:
