@@ -1,0 +1,32 @@
+{
+  "status": "Twelve-dimensional product diagnostic, not validated production schema",
+  "shared_instruction": "Assess the listed product from its metadata. Estimate the degree to which it offers each property. Use descriptions, specifications, intended use and reasonable implications; exact keywords are not required. Do not invent test results, certifications or user experiences. Distinguish the product itself from accessories and other products mentioned in the description. Marketing statements are evidence of advertised properties, not verified performance. Missing information is not a low property score. If product evidence conflicts, use unknown unless the conflict can be resolved from the supplied metadata. Do not infer a review author's preferences.",
+  "criteria": {
+    "none": "Evidence indicates the product does not offer this property, despite the property being applicable.",
+    "low": "Evidence supports a small or incidental contribution to this property.",
+    "moderate": "Evidence supports a meaningful contribution, but the property is not a dominant product benefit.",
+    "high": "Evidence supports the property as a central or particularly strong product benefit.",
+    "unknown": "The metadata does not support a defensible estimate, or relevant statements conflict.",
+    "not_applicable": "The property has no meaningful interpretation for this product and its intended use."
+  },
+  "questions": {
+    "monetary_economy": "How affordable is this product relative to comparable products? Use unknown unless both a usable price and a comparable category price reference are supplied. Do not equate value claims with low cost.",
+    "time_saving": "To what degree does this product reduce time or repeated manual effort when accomplishing its intended task?",
+    "ease_of_use": "To what degree does this product make setup, learning, controls or everyday operation straightforward for its intended audience?",
+    "effectiveness_reliability": "To what degree does the metadata support advertised performance of the main function and dependable operation? Assess supported claims only, not verified reliability. Use unknown if evidence is inadequate.",
+    "durability": "To what degree does this product offer resistance to damage or wear and continued useful service over repeated use? Do not confuse durability of a protected device with durability of its accessory.",
+    "aesthetics": "To what degree does this product offer visual or artistic design as a benefit? Being described with a color alone does not establish attractive design.",
+    "sensory_pleasure": "To what degree does the product offer pleasant touch, sound, smell, taste, or physical comfort? Do not infer sensory benefits merely from a positive marketing tone.",
+    "entertainment": "To what degree does this product offer enjoyment, play or recreational engagement as a benefit of using or experiencing it? Do not equate satisfaction with any useful purchase with entertainment.",
+    "novelty_discovery": "To what degree does this product offer original content, unusual experiences, or opportunities for discovery? Do not equate recent release or the word new with originality.",
+    "knowledge_growth": "To what degree does this product support gaining knowledge, understanding or skills? Mere complexity or use of a technical product does not establish educational value.",
+    "environmental_responsibility": "To what degree does supplied evidence support environmentally responsible attributes such as reduced waste, repairability or reuse? Do not infer benefits from vague green claims or unrelated products. Use unknown for unsupported or conflicting claims.",
+    "prestige_image": "To what degree does the supplied metadata support expressing prestige or social image? Do not infer prestige from brand names alone; use unknown without meaningful evidence."
+  },
+  "analysis_notes": [
+    "Preserve the complete candidate distribution. Unknown and not_applicable are not numeric scale levels.",
+    "Any numeric degree is conditional on the four degree alternatives and must be accompanied by their total probability mass.",
+    "Compare against the conservative prompt on the same samples; additional non-unknown answers are not automatically correct.",
+    "Scored options affect inference cost; this six-option question set is not directly comparable in throughput to three-option yes/no/unknown questions."
+  ]
+}
