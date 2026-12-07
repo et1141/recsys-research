@@ -190,6 +190,20 @@ def test_penalty_is_scaled_and_reaches_anchor_and_neighbour(general):
     assert grad[0].abs().sum() == 0
 
 
+def test_lightgcn_propagates_once_per_loss(general):
+    _, cls, config, dataset, train, *_ = general
+    if cls is not ProfileLightGCN:
+        pytest.skip("LightGCN only")
+    batch = next(iter(train))
+    model = build(cls, config, dataset, 0.5)
+    with mock.patch.object(
+        LightGCN.__mro__[1], "forward", autospec=True, side_effect=LightGCN.forward
+    ) as native_forward:
+        model.calculate_loss(batch)
+    assert native_forward.call_count == 1
+    assert model.propagated is None  # no graph kept between batches
+
+
 def test_bpr_l2_is_sampled_squared_norm(general):
     _, cls, config, dataset, train, *_ = general
     if cls is not ProfileBPR:

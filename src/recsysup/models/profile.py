@@ -116,27 +116,22 @@ class ProfileBPR(ProfileLoss, BPR):
 class ProfileLightGCN(ProfileLoss, LightGCN):
     """Native LightGCN loss; penalty on final propagated user vectors.
 
-    One propagation per batch serves both terms (RecBole's loss, inlined).
+    ``forward`` keeps its last output, so the penalty reuses the propagation of
+    RecBole's own loss: one propagation per batch, no copied loss code.
     """
 
     def __init__(self, config, dataset):
         super().__init__(config, dataset)
         self.init_profiles(config)
+        self.propagated = None
+
+    def forward(self):
+        self.propagated = super().forward()
+        return self.propagated
 
     def loss_components(self, interaction):
-        self.restore_user_e, self.restore_item_e = None, None
+        base = LightGCN.calculate_loss(self, interaction)
+        user_all, _ = self.propagated
+        self.propagated = None
         users = interaction[self.USER_ID]
-        positive = interaction[self.ITEM_ID]
-        negative = interaction[self.NEG_ITEM_ID]
-        user_all, item_all = self.forward()
-        anchors = user_all[users]
-        base = self.mf_loss(
-            (anchors * item_all[positive]).sum(dim=1),
-            (anchors * item_all[negative]).sum(dim=1),
-        ) + self.reg_weight * self.reg_loss(
-            self.user_embedding(users),
-            self.item_embedding(positive),
-            self.item_embedding(negative),
-            require_pow=self.require_pow,
-        )
         return {"base": base, "profile": self.profile_loss(user_all, users)}
