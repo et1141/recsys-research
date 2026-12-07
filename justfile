@@ -35,10 +35,12 @@ extract run_dir *args:
 # Merge extraction run databases into the central feature store (stdlib only)
 merge-features central +runs:
     {{ lab_uv }} run --no-project --python 3.12 python -c "import sys; sys.path.insert(0, 'src'); from recsysup.extraction.merge import main; sys.exit(main())" --into {{ quote(central) }} {{ runs }}
+    rm -f {{ quote(central + ".inspect.json") }}
 
 # Browse a feature store read-only in the browser (Datasette)
 features-ui store:
-    uvx datasette serve --immutable {{ quote(store) }} --setting sql_time_limit_ms 15000 --setting max_returned_rows 2000
+    [ -f {{ quote(store + ".inspect.json") }} ] || uvx datasette inspect {{ quote(store) }} --inspect-file {{ quote(store + ".inspect.json") }}
+    uvx datasette serve --immutable {{ quote(store) }} --inspect-file {{ quote(store + ".inspect.json") }} --setting sql_time_limit_ms 15000 --setting max_returned_rows 2000
 
 # Run training from a TOML configuration: [--mode development|official] [--wandb disabled|offline|online]
 train-config config *args:

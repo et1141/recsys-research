@@ -229,6 +229,11 @@ just merge-features /path/to/features.sqlite run-a.sqlite run-b.sqlite
 just features-ui /path/to/features.sqlite
 ```
 
+`just features-ui` counts the table rows once into `<store>.inspect.json`.
+Without it, Datasette counts every row of an immutable store on each index page,
+which takes minutes for a large store. `just merge-features` deletes the file,
+because a merge changes the counts.
+
 Do not merge a backup that a running supervisor may replace: on NFS, a replaced
 file fails the reader with "disk I/O error". Copy it to local disk first with the
 SQLite backup API (as in the backup example above) and merge the copy. Each source
