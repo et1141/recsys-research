@@ -30,7 +30,7 @@ LightGCN.
 | gru4rec-target+minilm+shuffle | 0.0144 ± 0.0002 | 0.0294 ± 0.0004 | 0.0099 ± 0.0003 | 0.0198 ± 0.0001 | −29.1% |
 
 Stage 1 (VALID) gives the same order. Selected cells, epochs and the stage-1 run keys
-are in [`selection.json`](selection.json).
+are in [`selection.json`](selection.json). All metrics, VALID and TEST: see the appendix.
 
 ## Findings, ranked
 
@@ -95,3 +95,136 @@ are in [`selection.json`](selection.json).
 - W&B: project `recsysup`, group `013-unified-rerun`; filter `stage = 2`,
   `job_type = train`, group by `variant`.
 - Run records: `/Ziob/333490/recsys-runs/013-unified-rerun/<run_key>/record.json`.
+
+## Appendix: all metrics
+
+Mean ± std over 3 seeds. VALID: stage 1, selected cell, seeds 0, 1, 42. These values are
+biased upward, because the cell was selected on them. TEST: stage 2, seeds 7, 123, 2024.
+Hit rate equals recall here, because each user has one target item, so it is not shown.
+NDCG@1 was not computed: the protocol uses k = 5, 10, 20.
+
+### VALID ndcg
+
+| Variant | @5 | @10 | @20 |
+|---|---|---|---|
+| mf | 0.0202 ± 0.0006 | 0.0263 ± 0.0005 | 0.0333 ± 0.0005 |
+| mf+minilm | 0.0242 ± 0.0004 | 0.0321 ± 0.0002 | 0.0407 ± 0.0001 |
+| mf+minilm+shuffle | 0.0207 ± 0.0002 | 0.0278 ± 0.0004 | 0.0354 ± 0.0004 |
+| lightgcn | 0.0284 ± 0.0002 | 0.0367 ± 0.0000 | 0.0456 ± 0.0004 |
+| lightgcn+minilm | 0.0284 ± 0.0002 | 0.0373 ± 0.0001 | 0.0467 ± 0.0003 |
+| lightgcn+minilm+shuffle | 0.0277 ± 0.0009 | 0.0366 ± 0.0009 | 0.0453 ± 0.0006 |
+| sasrec | 0.0214 ± 0.0002 | 0.0281 ± 0.0001 | 0.0353 ± 0.0004 |
+| sasrec-query+minilm | 0.0228 ± 0.0004 | 0.0306 ± 0.0004 | 0.0387 ± 0.0002 |
+| sasrec-query+minilm+shuffle | 0.0200 ± 0.0001 | 0.0268 ± 0.0003 | 0.0345 ± 0.0004 |
+| sasrec-target+minilm | 0.0194 ± 0.0004 | 0.0255 ± 0.0002 | 0.0328 ± 0.0001 |
+| sasrec-target+minilm+shuffle | 0.0146 ± 0.0004 | 0.0196 ± 0.0006 | 0.0253 ± 0.0007 |
+| gru4rec | 0.0159 ± 0.0005 | 0.0214 ± 0.0004 | 0.0280 ± 0.0006 |
+| gru4rec-query+minilm | 0.0170 ± 0.0024 | 0.0231 ± 0.0030 | 0.0298 ± 0.0030 |
+| gru4rec-query+minilm+shuffle | 0.0157 ± 0.0006 | 0.0216 ± 0.0007 | 0.0281 ± 0.0006 |
+| gru4rec-target+minilm | 0.0140 ± 0.0013 | 0.0196 ± 0.0015 | 0.0260 ± 0.0018 |
+| gru4rec-target+minilm+shuffle | 0.0126 ± 0.0002 | 0.0175 ± 0.0004 | 0.0229 ± 0.0006 |
+
+### VALID recall
+
+| Variant | @5 | @10 | @20 |
+|---|---|---|---|
+| mf | 0.0312 ± 0.0008 | 0.0502 ± 0.0005 | 0.0781 ± 0.0004 |
+| mf+minilm | 0.0377 ± 0.0003 | 0.0624 ± 0.0011 | 0.0966 ± 0.0005 |
+| mf+minilm+shuffle | 0.0318 ± 0.0003 | 0.0540 ± 0.0006 | 0.0842 ± 0.0007 |
+| lightgcn | 0.0441 ± 0.0004 | 0.0702 ± 0.0003 | 0.1056 ± 0.0013 |
+| lightgcn+minilm | 0.0443 ± 0.0006 | 0.0719 ± 0.0004 | 0.1093 ± 0.0009 |
+| lightgcn+minilm+shuffle | 0.0433 ± 0.0013 | 0.0711 ± 0.0014 | 0.1057 ± 0.0001 |
+| sasrec | 0.0336 ± 0.0006 | 0.0544 ± 0.0003 | 0.0835 ± 0.0015 |
+| sasrec-query+minilm | 0.0364 ± 0.0006 | 0.0606 ± 0.0010 | 0.0930 ± 0.0015 |
+| sasrec-query+minilm+shuffle | 0.0320 ± 0.0004 | 0.0532 ± 0.0011 | 0.0836 ± 0.0013 |
+| sasrec-target+minilm | 0.0307 ± 0.0009 | 0.0496 ± 0.0002 | 0.0788 ± 0.0004 |
+| sasrec-target+minilm+shuffle | 0.0232 ± 0.0006 | 0.0388 ± 0.0009 | 0.0616 ± 0.0016 |
+| gru4rec | 0.0254 ± 0.0004 | 0.0428 ± 0.0002 | 0.0688 ± 0.0016 |
+| gru4rec-query+minilm | 0.0272 ± 0.0042 | 0.0464 ± 0.0061 | 0.0733 ± 0.0060 |
+| gru4rec-query+minilm+shuffle | 0.0253 ± 0.0012 | 0.0437 ± 0.0016 | 0.0697 ± 0.0011 |
+| gru4rec-target+minilm | 0.0220 ± 0.0021 | 0.0395 ± 0.0027 | 0.0652 ± 0.0039 |
+| gru4rec-target+minilm+shuffle | 0.0195 ± 0.0004 | 0.0349 ± 0.0011 | 0.0563 ± 0.0017 |
+
+### VALID mrr
+
+| Variant | @5 | @10 | @20 |
+|---|---|---|---|
+| mf | 0.0166 ± 0.0005 | 0.0191 ± 0.0005 | 0.0210 ± 0.0005 |
+| mf+minilm | 0.0198 ± 0.0005 | 0.0230 ± 0.0003 | 0.0254 ± 0.0003 |
+| mf+minilm+shuffle | 0.0170 ± 0.0003 | 0.0199 ± 0.0004 | 0.0220 ± 0.0004 |
+| lightgcn | 0.0232 ± 0.0002 | 0.0266 ± 0.0001 | 0.0291 ± 0.0002 |
+| lightgcn+minilm | 0.0233 ± 0.0001 | 0.0269 ± 0.0001 | 0.0295 ± 0.0001 |
+| lightgcn+minilm+shuffle | 0.0226 ± 0.0008 | 0.0262 ± 0.0008 | 0.0286 ± 0.0007 |
+| sasrec | 0.0174 ± 0.0001 | 0.0201 ± 0.0001 | 0.0221 ± 0.0001 |
+| sasrec-query+minilm | 0.0184 ± 0.0005 | 0.0216 ± 0.0004 | 0.0237 ± 0.0004 |
+| sasrec-query+minilm+shuffle | 0.0161 ± 0.0001 | 0.0189 ± 0.0002 | 0.0210 ± 0.0002 |
+| sasrec-target+minilm | 0.0157 ± 0.0002 | 0.0182 ± 0.0002 | 0.0202 ± 0.0001 |
+| sasrec-target+minilm+shuffle | 0.0118 ± 0.0004 | 0.0138 ± 0.0005 | 0.0154 ± 0.0005 |
+| gru4rec | 0.0127 ± 0.0006 | 0.0150 ± 0.0005 | 0.0168 ± 0.0006 |
+| gru4rec-query+minilm | 0.0136 ± 0.0018 | 0.0161 ± 0.0021 | 0.0179 ± 0.0021 |
+| gru4rec-query+minilm+shuffle | 0.0126 ± 0.0004 | 0.0150 ± 0.0005 | 0.0167 ± 0.0005 |
+| gru4rec-target+minilm | 0.0114 ± 0.0011 | 0.0137 ± 0.0012 | 0.0154 ± 0.0013 |
+| gru4rec-target+minilm+shuffle | 0.0103 ± 0.0001 | 0.0123 ± 0.0002 | 0.0138 ± 0.0002 |
+
+### TEST ndcg
+
+| Variant | @5 | @10 | @20 |
+|---|---|---|---|
+| mf | 0.0210 ± 0.0004 | 0.0272 ± 0.0004 | 0.0342 ± 0.0005 |
+| mf+minilm | 0.0242 ± 0.0010 | 0.0317 ± 0.0007 | 0.0398 ± 0.0006 |
+| mf+minilm+shuffle | 0.0209 ± 0.0003 | 0.0277 ± 0.0003 | 0.0351 ± 0.0003 |
+| lightgcn | 0.0273 ± 0.0006 | 0.0352 ± 0.0005 | 0.0437 ± 0.0004 |
+| lightgcn+minilm | 0.0274 ± 0.0004 | 0.0353 ± 0.0002 | 0.0442 ± 0.0003 |
+| lightgcn+minilm+shuffle | 0.0272 ± 0.0005 | 0.0350 ± 0.0001 | 0.0438 ± 0.0001 |
+| sasrec | 0.0209 ± 0.0000 | 0.0273 ± 0.0004 | 0.0345 ± 0.0002 |
+| sasrec-query+minilm | 0.0218 ± 0.0007 | 0.0290 ± 0.0006 | 0.0370 ± 0.0005 |
+| sasrec-query+minilm+shuffle | 0.0187 ± 0.0005 | 0.0250 ± 0.0007 | 0.0322 ± 0.0008 |
+| sasrec-target+minilm | 0.0163 ± 0.0003 | 0.0216 ± 0.0001 | 0.0288 ± 0.0002 |
+| sasrec-target+minilm+shuffle | 0.0120 ± 0.0003 | 0.0163 ± 0.0002 | 0.0218 ± 0.0003 |
+| gru4rec | 0.0153 ± 0.0006 | 0.0203 ± 0.0007 | 0.0263 ± 0.0007 |
+| gru4rec-query+minilm | 0.0145 ± 0.0008 | 0.0200 ± 0.0008 | 0.0262 ± 0.0007 |
+| gru4rec-query+minilm+shuffle | 0.0143 ± 0.0004 | 0.0199 ± 0.0005 | 0.0261 ± 0.0003 |
+| gru4rec-target+minilm | 0.0116 ± 0.0010 | 0.0167 ± 0.0000 | 0.0225 ± 0.0004 |
+| gru4rec-target+minilm+shuffle | 0.0101 ± 0.0003 | 0.0144 ± 0.0002 | 0.0198 ± 0.0001 |
+
+### TEST recall
+
+| Variant | @5 | @10 | @20 |
+|---|---|---|---|
+| mf | 0.0322 ± 0.0009 | 0.0514 ± 0.0013 | 0.0794 ± 0.0015 |
+| mf+minilm | 0.0374 ± 0.0008 | 0.0606 ± 0.0005 | 0.0930 ± 0.0007 |
+| mf+minilm+shuffle | 0.0326 ± 0.0011 | 0.0539 ± 0.0012 | 0.0832 ± 0.0016 |
+| lightgcn | 0.0422 ± 0.0005 | 0.0666 ± 0.0001 | 0.1005 ± 0.0011 |
+| lightgcn+minilm | 0.0424 ± 0.0002 | 0.0669 ± 0.0005 | 0.1024 ± 0.0014 |
+| lightgcn+minilm+shuffle | 0.0422 ± 0.0008 | 0.0664 ± 0.0007 | 0.1013 ± 0.0005 |
+| sasrec | 0.0324 ± 0.0004 | 0.0523 ± 0.0008 | 0.0808 ± 0.0005 |
+| sasrec-query+minilm | 0.0340 ± 0.0011 | 0.0564 ± 0.0009 | 0.0883 ± 0.0006 |
+| sasrec-query+minilm+shuffle | 0.0293 ± 0.0003 | 0.0489 ± 0.0009 | 0.0777 ± 0.0013 |
+| sasrec-target+minilm | 0.0260 ± 0.0008 | 0.0428 ± 0.0008 | 0.0714 ± 0.0013 |
+| sasrec-target+minilm+shuffle | 0.0198 ± 0.0005 | 0.0331 ± 0.0011 | 0.0550 ± 0.0009 |
+| gru4rec | 0.0242 ± 0.0006 | 0.0398 ± 0.0018 | 0.0637 ± 0.0006 |
+| gru4rec-query+minilm | 0.0229 ± 0.0009 | 0.0401 ± 0.0009 | 0.0649 ± 0.0005 |
+| gru4rec-query+minilm+shuffle | 0.0228 ± 0.0008 | 0.0403 ± 0.0011 | 0.0651 ± 0.0003 |
+| gru4rec-target+minilm | 0.0195 ± 0.0020 | 0.0355 ± 0.0010 | 0.0585 ± 0.0003 |
+| gru4rec-target+minilm+shuffle | 0.0161 ± 0.0007 | 0.0294 ± 0.0004 | 0.0509 ± 0.0005 |
+
+### TEST mrr
+
+| Variant | @5 | @10 | @20 |
+|---|---|---|---|
+| mf | 0.0174 ± 0.0003 | 0.0199 ± 0.0002 | 0.0218 ± 0.0002 |
+| mf+minilm | 0.0199 ± 0.0010 | 0.0230 ± 0.0009 | 0.0252 ± 0.0009 |
+| mf+minilm+shuffle | 0.0171 ± 0.0000 | 0.0198 ± 0.0002 | 0.0218 ± 0.0001 |
+| lightgcn | 0.0225 ± 0.0007 | 0.0257 ± 0.0006 | 0.0280 ± 0.0006 |
+| lightgcn+minilm | 0.0225 ± 0.0005 | 0.0257 ± 0.0004 | 0.0281 ± 0.0004 |
+| lightgcn+minilm+shuffle | 0.0223 ± 0.0004 | 0.0255 ± 0.0003 | 0.0279 ± 0.0003 |
+| sasrec | 0.0172 ± 0.0001 | 0.0198 ± 0.0003 | 0.0217 ± 0.0002 |
+| sasrec-query+minilm | 0.0179 ± 0.0006 | 0.0208 ± 0.0006 | 0.0230 ± 0.0005 |
+| sasrec-query+minilm+shuffle | 0.0152 ± 0.0006 | 0.0178 ± 0.0007 | 0.0197 ± 0.0007 |
+| sasrec-target+minilm | 0.0131 ± 0.0003 | 0.0153 ± 0.0001 | 0.0172 ± 0.0001 |
+| sasrec-target+minilm+shuffle | 0.0095 ± 0.0003 | 0.0112 ± 0.0002 | 0.0127 ± 0.0003 |
+| gru4rec | 0.0124 ± 0.0007 | 0.0144 ± 0.0007 | 0.0161 ± 0.0007 |
+| gru4rec-query+minilm | 0.0117 ± 0.0008 | 0.0140 ± 0.0008 | 0.0157 ± 0.0008 |
+| gru4rec-query+minilm+shuffle | 0.0115 ± 0.0003 | 0.0138 ± 0.0003 | 0.0155 ± 0.0003 |
+| gru4rec-target+minilm | 0.0090 ± 0.0007 | 0.0111 ± 0.0003 | 0.0127 ± 0.0004 |
+| gru4rec-target+minilm+shuffle | 0.0082 ± 0.0003 | 0.0099 ± 0.0003 | 0.0114 ± 0.0002 |
