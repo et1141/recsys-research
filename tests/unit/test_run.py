@@ -327,9 +327,18 @@ def test_local_index_done_keys(fakes, tmp_path):
     assert run.local_records("other", tmp_path) == {}
 
 
-def fake_run(key, state="finished", done=True, tags=(), run_id="r", job="train"):
+def fake_run(
+    key,
+    state="finished",
+    done=True,
+    tags=(),
+    run_id="r",
+    job="train",
+    created="2026-12-01T00:00:00Z",
+):
     return SimpleNamespace(
         id=run_id,
+        created_at=created,
         job_type=job,
         url=f"https://wandb/{run_id}",
         state=state,
@@ -343,9 +352,13 @@ def test_wandb_index_with_fake_api():
     class Api:
         def runs(self, path, filters):
             assert path == "recsysup" and filters == {"group": "013-demo"}
+            # Oldest first, as the W&B API returns by default.
             return [
-                fake_run("a", run_id="new"),
-                fake_run("a", run_id="old"),
+                fake_run("a", run_id="old", created="2026-12-01T00:00:00Z"),
+                fake_run("a", run_id="new", created="2026-12-02T00:00:00Z"),
+                fake_run(
+                    "a", state="crashed", done=False, created="2026-12-03T00:00:00Z"
+                ),
                 fake_run("b", state="crashed", done=False),
                 fake_run("c", state="running", done=False),
                 fake_run("d", tags=["invalid"]),
@@ -365,6 +378,24 @@ def test_wandb_index_with_fake_api():
     }
     assert records["a"]["wandb"]["id"] == "new"
     assert run.done_keys(records) == {"a"}
+
+
+def test_wandb_index_ignores_api_order():
+    runs = [
+        fake_run("a", run_id="old", created="2026-12-01T00:00:00Z"),
+        fake_run("a", run_id="new", created="2026-12-02T00:00:00Z"),
+        fake_run("b", state="crashed", done=False, created="2026-12-01T00:00:00Z"),
+        fake_run("b", state="running", done=False, created="2026-12-02T00:00:00Z"),
+    ]
+    for order in (runs, runs[::-1]):
+
+        class Api:
+            def runs(self, path, filters, order=order):
+                return order
+
+        records = run.wandb_records("013-demo", api=Api())
+        assert records["a"]["wandb"]["id"] == "new"
+        assert records["b"]["status"] == "running"
 
 
 def test_offline_records_are_local(tmp_path, monkeypatch):
