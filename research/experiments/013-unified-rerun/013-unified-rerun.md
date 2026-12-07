@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 ---
 
 # 013 — Unified rerun: profile penalty across four methods
@@ -21,3 +21,8 @@ and GRU4Rec on one shared split, beyond a shuffled-profile control?
 
 - All stage-1 and stage-2 runs are done in W&B (group `013-unified-rerun`).
 - Report in W&B: per method, baseline vs `+minilm` vs `+minilm+shuffle` on TEST.
+
+## Result
+
+See [report](report.md). Only MF gains clearly (TEST NDCG@10 +16.5% vs baseline,
++14.4% vs shuffle); open question: leakage from future neighbour reviews.
