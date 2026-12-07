@@ -24,5 +24,6 @@ and GRU4Rec on one shared split, beyond a shuffled-profile control?
 
 ## Result
 
-See [report](report.md). Only MF gains clearly (TEST NDCG@10 +16.5% vs baseline,
-+14.4% vs shuffle); open question: leakage from future neighbour reviews.
+See [report](report.md). MF and SASRec (query mode) beat the shuffle control on TEST
+NDCG@10 (+14.4%, +16.0%). Sequential models were tested only at λ ≥ 0.1 with one
+sampled neighbour. Open question: leakage from future neighbour reviews.

@@ -1,14 +1,20 @@
 # 013 — Report
 
-TL;DR: Only MF gains clearly from the MiniLM penalty: TEST NDCG@10 +16.5% over the
-baseline and +14.4% over the shuffle control. The penalty has no effect on LightGCN
-and on GRU4Rec in query mode. SASRec in query mode gains a little (+6%), but the
-baseline is confounded. Target mode harms both sequential models. Half of the graph
-edges use neighbour reviews written after the anchor's target date, so the MF gain
-is not yet free of a leakage explanation. MF with the penalty stays below plain
-LightGCN.
+TL;DR: The MiniLM penalty beats the shuffle control for MF (TEST NDCG@10 +14.4%;
++16.5% over the baseline) and for SASRec in query mode (+16.0%; +6.2% over the
+baseline). It has no measurable effect on LightGCN and on GRU4Rec in query mode, and
+target mode harms both sequential models. For sequential models, the grid tested only
+strong penalties: every sequential profile variant selected λ = 0.1, the smallest
+value tested, and the penalty pulls toward one sampled neighbour, not the neighbour
+mean. Smaller λ and the mean form are open. Half of the graph edges use neighbour
+reviews written after the anchor's target date, so no gain is yet free of a leakage
+explanation. MF with the penalty stays below plain LightGCN.
 
 ## Results (stage 2, TEST, mean ± std over seeds 7, 123, 2024)
+
+Std is the sample std (ddof = 1). Per-seed values: [`results-stage2.csv`](results-stage2.csv)
+(exported from W&B on 2026-12-07: 48 runs, one per stage-2 run key, all done, commit
+70b0889, clean tree).
 
 | Variant | NDCG@10 | Recall@10 | MRR@10 | NDCG@20 | Δ NDCG@10 vs baseline |
 |---|---|---|---|---|---|
@@ -29,7 +35,9 @@ LightGCN.
 | gru4rec-target+minilm | 0.0167 ± 0.0000 | 0.0355 ± 0.0010 | 0.0111 ± 0.0003 | 0.0225 ± 0.0004 | −17.7% |
 | gru4rec-target+minilm+shuffle | 0.0144 ± 0.0002 | 0.0294 ± 0.0004 | 0.0099 ± 0.0003 | 0.0198 ± 0.0001 | −29.1% |
 
-Stage 1 (VALID) gives the same order. Selected cells, epochs and the stage-1 run keys
+Stage 1 (VALID) gives the same order, except GRU4Rec in query mode: +7.8% over the
+baseline on VALID, −1.5% on TEST. The VALID gain comes from one seed (best epoch 101;
+the other two seeds equal the baseline). Selected cells, epochs and the stage-1 run keys
 are in [`selection.json`](selection.json). All metrics, VALID and TEST: see the appendix.
 
 ## Figures
@@ -39,7 +47,10 @@ Made by [`figures/plot.py`](figures/plot.py) from the W&B runs.
 ![Stage 1: VALID NDCG@10 against the penalty weight λ, per method](figures/lambda.png)
 
 Stage 1, per λ the best cell over the other grid axes. The shuffle control drops to a
-common floor (≈ 0.0173) at λ = 1 for every method.
+common floor (≈ 0.0173) at λ = 1 for every method. This floor is the level of a
+popularity ranking (0.0170); our hypothesis is that a strong penalty forces connected
+users to share one vector and so removes personalisation
+([popularity-collapse.md](popularity-collapse.md)).
 
 ![Stage 1: VALID NDCG@10 of the selected cells](figures/valid.png)
 
@@ -51,21 +62,30 @@ common floor (≈ 0.0173) at λ = 1 for every method.
    +16.5% over the baseline and +14.4% over the shuffle control, which has the same
    tuning budget. The gap is about 6 seed-std. The gain could still come from
    leakage (see limitations).
-2. **Target mode harms both sequential models** (high confidence for λ ≥ 0.1).
-   SASRec −21%, GRU4Rec −18%; shuffled profiles harm them more. λ = 0.1 was the
-   smallest value tested.
-3. **No effect on LightGCN or on GRU4Rec in query mode** (high confidence for this
-   grid). All differences are within about 1 std. LightGCN selected λ = 0.01, the
+2. **SASRec query mode: the text graph helps** (medium confidence). +16.0% over the
+   shuffle control, which selected the same settings (λ = 0.1, dropout 0.2); the gap
+   is about 6 seed-std. Over the baseline only +6.2% (about 3 std); the baseline
+   selected dropout 0.5. BPR-trained SASRec is only as strong as MF.
+3. **Sequential penalties were tested only at the strong end** (high confidence for
+   the gap). All eight sequential profile variants selected λ = 0.1, the smallest
+   nonzero value in the grid {0, 0.1, 1}; 007 used λ = 0.01. The sequential penalty
+   pulls each training row toward one sampled neighbour; MF and LightGCN pull toward
+   the weighted neighbour mean. Findings 4 and 5 hold for this setting only.
+4. **Target mode harms both sequential models at λ ≥ 0.1** (high confidence for this
+   setting). SASRec −21%, GRU4Rec −18%; shuffled profiles harm them more.
+5. **No measurable effect on LightGCN or on GRU4Rec in query mode** (this grid).
+   TEST differences are within about 1 std. With 3 seeds this rules out only effects
+   larger than about 3% (LightGCN) and 8% (GRU4Rec). LightGCN selected λ = 0.01, the
    smallest nonzero value, so the penalty was almost off.
-4. **SASRec query mode: small gain** (low–medium confidence). +6.2% over the baseline,
-   about 3 std. The baseline uses dropout 0.5, the profile variants use 0.2, and
-   BPR-trained SASRec is only as strong as MF.
-5. **MF with the penalty stays below plain LightGCN** (−10%, high confidence).
+6. **MF with the penalty stays below plain LightGCN** (−10%, high confidence).
 
 ## Do not claim
 
 - That the gain comes from the semantic content of the reviews (open leakage path).
-- That text profiles improve recommenders in general: only MF shows a clear effect.
+- That text profiles improve recommenders in general: MF and SASRec in query mode
+  gain, on one dataset.
+- That the penalty does not work for sequential models or LightGCN: small λ (below
+  0.1 for sequential models) and the neighbour-mean form were not tested.
 - Statistical significance: there are 3 seeds and no per-user paired test.
 - That λ values or the best λ are comparable across methods.
 - That the earlier experiments (007–012) are confirmed. Their larger SASRec and
@@ -83,6 +103,9 @@ common floor (≈ 0.0173) at λ = 1 for every method.
 - **Tuning budget.** Baselines get 2–4 cells, profile variants 4–12 (the λ axis).
   Several selected baselines sit at a grid edge: MF lr 1e-3, LightGCN reg 1e-5,
   SASRec dropout 0.5.
+- **Sequential grid.** λ ∈ {0.1, 1} only, and every sequential profile variant
+  selected 0.1, the grid edge. One sampled neighbour per row: its expected value adds
+  the neighbours' spread, so the penalty does not vanish at the neighbour mean.
 - **Per-user scores** were not saved (`--save-topk` was off), so a paired per-user
   test needs a rerun of the stage-2 cells.
 - One dataset, one split, 3 seeds per stage. LightGCN GPU training is not
@@ -93,11 +116,14 @@ common floor (≈ 0.0173) at λ = 1 for every method.
 1. MF without future text: build profiles only from reviews written before a global
    time cutoff (or before the anchor's target date). Does the +14% over shuffle
    survive?
-2. Per-user paired test of mf+minilm vs shuffle (rerun stage 2 with `--save-topk`).
+2. Sequential penalties at small weights: SASRec and GRU4Rec in query mode,
+   λ ∈ {0.003, 0.01, 0.03}, neighbour mean vs one sampled neighbour, shuffle control,
+   5 seeds. Does the SASRec gain grow, and does GRU4Rec gain at small λ?
+3. Per-user paired test of mf+minilm vs shuffle (rerun stage 2 with `--save-topk`).
    Is the gain significant per user, and is it larger for users with short histories?
-3. Wider MF baseline grid (lr < 1e-3, larger l2), plus a penalty on a collaborative
+4. Wider MF baseline grid (lr < 1e-3, larger l2), plus a penalty on a collaborative
    user-kNN graph as a control. Does text add anything beyond the collaborative signal?
-4. A second dataset with the corrected profiles.
+5. A second dataset with the corrected profiles.
 
 ## Reproduction
 
