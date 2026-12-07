@@ -56,6 +56,23 @@ users to share one vector and so removes personalisation
 
 ![Stage 2: TEST NDCG@10, baseline vs MiniLM vs shuffled profiles](figures/test.png)
 
+## Penalty forms
+
+The two method families use different penalties, so λ values and effect sizes are
+not comparable across them.
+
+| | MF, LightGCN | SASRec, GRU4Rec |
+|---|---|---|
+| Pull target | weighted mean of the 20 neighbours | one sampled neighbour per row |
+| Distance | squared L2, sum over dimensions | squared L2, mean over dimensions (÷ 64) |
+| Average | over unique users in the batch | over training rows |
+| Minimum | 0 at the neighbour mean | above 0 at the neighbour mean (neighbour spread) |
+| Pulled vectors | user embeddings (LightGCN: after propagation) | sequence outputs of the model |
+
+A gain over the shuffle control shows that the penalty helps that method. Comparing
+gains across methods (MF +14.4%, SASRec +16.0%) does not show which method it helps
+more.
+
 ## Findings, ranked
 
 1. **MF: the text graph helps, and the gain is content-specific** (medium confidence).
@@ -87,7 +104,8 @@ users to share one vector and so removes personalisation
 - That the penalty does not work for sequential models or LightGCN: small λ (below
   0.1 for sequential models) and the neighbour-mean form were not tested.
 - Statistical significance: there are 3 seeds and no per-user paired test.
-- That λ values or the best λ are comparable across methods.
+- That λ values, the best λ or effect sizes are comparable across method families
+  (see Penalty forms).
 - That the earlier experiments (007–012) are confirmed. Their larger SASRec and
   LightGCN gains did not reproduce under this protocol; this rerun replaces them.
 - Results for CE-trained sequential models, other datasets or temporal splits.
@@ -104,8 +122,8 @@ users to share one vector and so removes personalisation
   Several selected baselines sit at a grid edge: MF lr 1e-3, LightGCN reg 1e-5,
   SASRec dropout 0.5.
 - **Sequential grid.** λ ∈ {0.1, 1} only, and every sequential profile variant
-  selected 0.1, the grid edge. One sampled neighbour per row: its expected value adds
-  the neighbours' spread, so the penalty does not vanish at the neighbour mean.
+  selected 0.1, the grid edge. Only the one-sampled-neighbour form was tested (see
+  Penalty forms).
 - **Per-user scores** were not saved (`--save-topk` was off), so a paired per-user
   test needs a rerun of the stage-2 cells.
 - One dataset, one split, 3 seeds per stage. LightGCN GPU training is not
@@ -119,6 +137,9 @@ users to share one vector and so removes personalisation
 2. Sequential penalties at small weights: SASRec and GRU4Rec in query mode,
    λ ∈ {0.003, 0.01, 0.03}, neighbour mean vs one sampled neighbour, shuffle control,
    5 seeds. Does the SASRec gain grow, and does GRU4Rec gain at small λ?
+   The mean form needs the outputs of all 20 neighbours, up to 20× more penalty
+   forward passes. Open: encode neighbours once per batch for unique users, or cache
+   their outputs and refresh them once per epoch (stale vectors).
 3. Per-user paired test of mf+minilm vs shuffle (rerun stage 2 with `--save-topk`).
    Is the gain significant per user, and is it larger for users with short histories?
 4. Wider MF baseline grid (lr < 1e-3, larger l2), plus a penalty on a collaborative
