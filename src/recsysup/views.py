@@ -30,6 +30,9 @@ from recbole.utils import ModelType
 KINDS = {"interactions": ModelType.GENERAL, "sequences": ModelType.SEQUENTIAL}
 
 
+EVAL_SCORES = 1 << 22  # scores per evaluation batch (~470 users here)
+
+
 def build_config(model: str, name: str, config_dict: dict) -> Config:
     """RecBole Config that ignores the process argv (RecBole reads --key=value from it)."""
     argv, sys.argv = sys.argv, sys.argv[:1]
@@ -153,7 +156,10 @@ def build_view(
     if not {r.item for r in (*stage.train, *stage.targets)} <= items:
         raise ValueError("the catalogue misses stage items")
     directory.mkdir(parents=True, exist_ok=True)
-    config = build_config(model, name, {**params, **PROTOCOL, **view})
+    # RecBole's default (4096 scores) gives one user per eval batch: very slow.
+    config = build_config(
+        model, name, {"eval_batch_size": EVAL_SCORES, **params, **PROTOCOL, **view}
+    )
     if config["MODEL_TYPE"] != KINDS[kind]:
         raise ValueError(f"{model} is not a {kind} model")
 
