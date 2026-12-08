@@ -1,0 +1,4842 @@
+{
+ "models": [
+  "openjev9b",
+  "clef27b",
+  "flash9b"
+ ],
+ "request_identity_all_cases": true,
+ "request_identity_failures": [],
+ "sentinel_summary": {
+  "product": {
+   "openjev9b": {
+    "argmax_hits": 8,
+    "lenient_hits": 8,
+    "n": 15,
+    "mean_mass": 0.509
+   },
+   "clef27b": {
+    "argmax_hits": 11,
+    "lenient_hits": 11,
+    "n": 15,
+    "mean_mass": 0.495
+   },
+   "flash9b": {
+    "argmax_hits": 7,
+    "lenient_hits": 9,
+    "n": 15,
+    "mean_mass": 0.422
+   }
+  },
+  "product/abstain": {
+   "openjev9b": {
+    "argmax_hits": 2,
+    "lenient_hits": 2,
+    "n": 4,
+    "mean_mass": 0.483
+   },
+   "clef27b": {
+    "argmax_hits": 2,
+    "lenient_hits": 2,
+    "n": 4,
+    "mean_mass": 0.415
+   },
+   "flash9b": {
+    "argmax_hits": 1,
+    "lenient_hits": 3,
+    "n": 4,
+    "mean_mass": 0.211
+   }
+  },
+  "product/without-ease_of_use": {
+   "openjev9b": {
+    "argmax_hits": 8,
+    "lenient_hits": 8,
+    "n": 11,
+    "mean_mass": 0.661
+   },
+   "clef27b": {
+    "argmax_hits": 7,
+    "lenient_hits": 7,
+    "n": 11,
+    "mean_mass": 0.486
+   },
+   "flash9b": {
+    "argmax_hits": 7,
+    "lenient_hits": 9,
+    "n": 11,
+    "mean_mass": 0.48
+   }
+  },
+  "product/detect": {
+   "openjev9b": {
+    "argmax_hits": 6,
+    "lenient_hits": 6,
+    "n": 11,
+    "mean_mass": 0.518
+   },
+   "clef27b": {
+    "argmax_hits": 9,
+    "lenient_hits": 9,
+    "n": 11,
+    "mean_mass": 0.525
+   },
+   "flash9b": {
+    "argmax_hits": 6,
+    "lenient_hits": 6,
+    "n": 11,
+    "mean_mass": 0.499
+   }
+  },
+  "review_value_bigfive": {
+   "openjev9b": {
+    "argmax_hits": 18,
+    "lenient_hits": 20,
+    "n": 23,
+    "mean_mass": 0.696
+   },
+   "clef27b": {
+    "argmax_hits": 12,
+    "lenient_hits": 17,
+    "n": 23,
+    "mean_mass": 0.472
+   },
+   "flash9b": {
+    "argmax_hits": 11,
+    "lenient_hits": 16,
+    "n": 23,
+    "mean_mass": 0.423
+   }
+  },
+  "review_value_bigfive/abstain": {
+   "openjev9b": {
+    "argmax_hits": 14,
+    "lenient_hits": 16,
+    "n": 18,
+    "mean_mass": 0.703
+   },
+   "clef27b": {
+    "argmax_hits": 7,
+    "lenient_hits": 12,
+    "n": 18,
+    "mean_mass": 0.408
+   },
+   "flash9b": {
+    "argmax_hits": 6,
+    "lenient_hits": 11,
+    "n": 18,
+    "mean_mass": 0.34
+   }
+  },
+  "review_value_bigfive/without-review-03": {
+   "openjev9b": {
+    "argmax_hits": 8,
+    "lenient_hits": 8,
+    "n": 9,
+    "mean_mass": 0.738
+   },
+   "clef27b": {
+    "argmax_hits": 8,
+    "lenient_hits": 8,
+    "n": 9,
+    "mean_mass": 0.658
+   },
+   "flash9b": {
+    "argmax_hits": 8,
+    "lenient_hits": 8,
+    "n": 9,
+    "mean_mass": 0.651
+   }
+  },
+  "review_value_bigfive/detect": {
+   "openjev9b": {
+    "argmax_hits": 4,
+    "lenient_hits": 4,
+    "n": 5,
+    "mean_mass": 0.672
+   },
+   "clef27b": {
+    "argmax_hits": 5,
+    "lenient_hits": 5,
+    "n": 5,
+    "mean_mass": 0.702
+   },
+   "flash9b": {
+    "argmax_hits": 5,
+    "lenient_hits": 5,
+    "n": 5,
+    "mean_mass": 0.723
+   }
+  },
+  "review_quasi": {
+   "openjev9b": {
+    "argmax_hits": 48,
+    "lenient_hits": 48,
+    "n": 48,
+    "mean_mass": 0.985
+   },
+   "clef27b": {
+    "argmax_hits": 48,
+    "lenient_hits": 48,
+    "n": 48,
+    "mean_mass": 0.93
+   },
+   "flash9b": {
+    "argmax_hits": 44,
+    "lenient_hits": 44,
+    "n": 48,
+    "mean_mass": 0.859
+   }
+  },
+  "review_quasi/abstain": {
+   "openjev9b": {
+    "argmax_hits": 34,
+    "lenient_hits": 34,
+    "n": 34,
+    "mean_mass": 0.988
+   },
+   "clef27b": {
+    "argmax_hits": 34,
+    "lenient_hits": 34,
+    "n": 34,
+    "mean_mass": 0.917
+   },
+   "flash9b": {
+    "argmax_hits": 30,
+    "lenient_hits": 30,
+    "n": 34,
+    "mean_mass": 0.815
+   }
+  },
+  "review_quasi/detect": {
+   "openjev9b": {
+    "argmax_hits": 14,
+    "lenient_hits": 14,
+    "n": 14,
+    "mean_mass": 0.977
+   },
+   "clef27b": {
+    "argmax_hits": 14,
+    "lenient_hits": 14,
+    "n": 14,
+    "mean_mass": 0.96
+   },
+   "flash9b": {
+    "argmax_hits": 14,
+    "lenient_hits": 14,
+    "n": 14,
+    "mean_mass": 0.966
+   }
+  }
+ },
+ "sentinels": [
+  {
+   "track": "product",
+   "case_id": "product:0545425573",
+   "feature": "monetary_economy",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.844,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.844
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.544,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.544
+   },
+   "flash9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.262,
+    "hit": false,
+    "lenient_hit": true,
+    "mass": 0.14
+   }
+  },
+  {
+   "track": "product",
+   "case_id": "product:B08G1QHY8K",
+   "feature": "monetary_economy",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.942,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.942
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.802,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.802
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.394,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.394
+   }
+  },
+  {
+   "track": "product",
+   "case_id": "product:B08G1QHY8K",
+   "feature": "environmental_responsibility",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "low",
+    "p_choice": 0.465,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.043
+   },
+   "clef27b": {
+    "choice": "low",
+    "p_choice": 0.372,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.198
+   },
+   "flash9b": {
+    "choice": "none",
+    "p_choice": 0.22,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.186
+   }
+  },
+  {
+   "track": "product",
+   "case_id": "product:B08G1QHY8K",
+   "feature": "sensory_pleasure",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "moderate",
+    "p_choice": 0.636,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.103
+   },
+   "clef27b": {
+    "choice": "low",
+    "p_choice": 0.319,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.114
+   },
+   "flash9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.375,
+    "hit": false,
+    "lenient_hit": true,
+    "mass": 0.125
+   }
+  },
+  {
+   "track": "product",
+   "case_id": "product:B08G1QHY8K",
+   "feature": "ease_of_use",
+   "accepted": [
+    "moderate",
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.493,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.178
+   },
+   "clef27b": {
+    "choice": "moderate",
+    "p_choice": 0.318,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.588
+   },
+   "flash9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.229,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.396
+   }
+  },
+  {
+   "track": "product",
+   "case_id": "product:B08G11HJ7T",
+   "feature": "ease_of_use",
+   "accepted": [
+    "moderate",
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.932,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.003
+   },
+   "clef27b": {
+    "choice": "moderate",
+    "p_choice": 0.307,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.448
+   },
+   "flash9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.401,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.206
+   }
+  },
+  {
+   "track": "product",
+   "case_id": "product:B0C4CPL2RV",
+   "feature": "ease_of_use",
+   "accepted": [
+    "moderate",
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.892,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.008
+   },
+   "clef27b": {
+    "choice": "moderate",
+    "p_choice": 0.29,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.401
+   },
+   "flash9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.479,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.102
+   }
+  },
+  {
+   "track": "product",
+   "case_id": "product:B07793C75L",
+   "feature": "ease_of_use",
+   "accepted": [
+    "moderate",
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.576,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.177
+   },
+   "clef27b": {
+    "choice": "moderate",
+    "p_choice": 0.565,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.65
+   },
+   "flash9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.269,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.348
+   }
+  },
+  {
+   "track": "product",
+   "case_id": "product:0545425573",
+   "feature": "entertainment",
+   "accepted": [
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "high",
+    "p_choice": 0.648,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.648
+   },
+   "clef27b": {
+    "choice": "high",
+    "p_choice": 0.531,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.531
+   },
+   "flash9b": {
+    "choice": "high",
+    "p_choice": 0.712,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.712
+   }
+  },
+  {
+   "track": "product",
+   "case_id": "product:1643523317",
+   "feature": "entertainment",
+   "accepted": [
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "high",
+    "p_choice": 0.949,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.949
+   },
+   "clef27b": {
+    "choice": "high",
+    "p_choice": 0.672,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.672
+   },
+   "flash9b": {
+    "choice": "high",
+    "p_choice": 0.849,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.849
+   }
+  },
+  {
+   "track": "product",
+   "case_id": "product:0385529813",
+   "feature": "knowledge_growth",
+   "accepted": [
+    "moderate",
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "high",
+    "p_choice": 0.733,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.973
+   },
+   "clef27b": {
+    "choice": "high",
+    "p_choice": 0.427,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.741
+   },
+   "flash9b": {
+    "choice": "moderate",
+    "p_choice": 0.376,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.717
+   }
+  },
+  {
+   "track": "product",
+   "case_id": "product:B0BSQL7M51",
+   "feature": "durability",
+   "accepted": [
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "moderate",
+    "p_choice": 0.488,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.416
+   },
+   "clef27b": {
+    "choice": "moderate",
+    "p_choice": 0.556,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.24
+   },
+   "flash9b": {
+    "choice": "moderate",
+    "p_choice": 0.384,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.261
+   }
+  },
+  {
+   "track": "product",
+   "case_id": "product:B08GFTPQ5B",
+   "feature": "aesthetics",
+   "accepted": [
+    "moderate",
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "moderate",
+    "p_choice": 0.55,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.598
+   },
+   "clef27b": {
+    "choice": "moderate",
+    "p_choice": 0.511,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.57
+   },
+   "flash9b": {
+    "choice": "moderate",
+    "p_choice": 0.437,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.496
+   }
+  },
+  {
+   "track": "product",
+   "case_id": "product:B08G11HJ7T",
+   "feature": "sensory_pleasure",
+   "accepted": [
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "high",
+    "p_choice": 0.806,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.806
+   },
+   "clef27b": {
+    "choice": "moderate",
+    "p_choice": 0.383,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.368
+   },
+   "flash9b": {
+    "choice": "high",
+    "p_choice": 0.644,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.644
+   }
+  },
+  {
+   "track": "product",
+   "case_id": "product:B0C4CPL2RV",
+   "feature": "sensory_pleasure",
+   "accepted": [
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "high",
+    "p_choice": 0.943,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.943
+   },
+   "clef27b": {
+    "choice": "high",
+    "p_choice": 0.56,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.56
+   },
+   "flash9b": {
+    "choice": "high",
+    "p_choice": 0.755,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.755
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-03",
+   "feature": "monetary_economy",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "moderate",
+    "p_choice": 0.394,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.208
+   },
+   "clef27b": {
+    "choice": "moderate",
+    "p_choice": 0.475,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.087
+   },
+   "flash9b": {
+    "choice": "moderate",
+    "p_choice": 0.616,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.058
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-03",
+   "feature": "time_saving",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.735,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.735
+   },
+   "clef27b": {
+    "choice": "not_applicable",
+    "p_choice": 0.414,
+    "hit": false,
+    "lenient_hit": true,
+    "mass": 0.277
+   },
+   "flash9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.322,
+    "hit": false,
+    "lenient_hit": true,
+    "mass": 0.202
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-03",
+   "feature": "ease_of_use",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.547,
+    "hit": false,
+    "lenient_hit": true,
+    "mass": 0.377
+   },
+   "clef27b": {
+    "choice": "low",
+    "p_choice": 0.299,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.223
+   },
+   "flash9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.355,
+    "hit": false,
+    "lenient_hit": true,
+    "mass": 0.107
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-03",
+   "feature": "effectiveness_reliability",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.617,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.617
+   },
+   "clef27b": {
+    "choice": "moderate",
+    "p_choice": 0.291,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.206
+   },
+   "flash9b": {
+    "choice": "moderate",
+    "p_choice": 0.489,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.056
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-03",
+   "feature": "durability",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.575,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.575
+   },
+   "clef27b": {
+    "choice": "not_applicable",
+    "p_choice": 0.379,
+    "hit": false,
+    "lenient_hit": true,
+    "mass": 0.273
+   },
+   "flash9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.363,
+    "hit": false,
+    "lenient_hit": true,
+    "mass": 0.143
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-03",
+   "feature": "aesthetics",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "moderate",
+    "p_choice": 0.414,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.372
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.322,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.322
+   },
+   "flash9b": {
+    "choice": "low",
+    "p_choice": 0.351,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.133
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-03",
+   "feature": "sensory_pleasure",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.708,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.708
+   },
+   "clef27b": {
+    "choice": "moderate",
+    "p_choice": 0.273,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.235
+   },
+   "flash9b": {
+    "choice": "moderate",
+    "p_choice": 0.477,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.033
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-03",
+   "feature": "entertainment",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.842,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.842
+   },
+   "clef27b": {
+    "choice": "not_applicable",
+    "p_choice": 0.478,
+    "hit": false,
+    "lenient_hit": true,
+    "mass": 0.109
+   },
+   "flash9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.424,
+    "hit": false,
+    "lenient_hit": true,
+    "mass": 0.095
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-03",
+   "feature": "novelty_discovery",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.927,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.927
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.554,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.554
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.604,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.604
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-03",
+   "feature": "knowledge_growth",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.499,
+    "hit": false,
+    "lenient_hit": true,
+    "mass": 0.484
+   },
+   "clef27b": {
+    "choice": "not_applicable",
+    "p_choice": 0.552,
+    "hit": false,
+    "lenient_hit": true,
+    "mass": 0.198
+   },
+   "flash9b": {
+    "choice": "not_applicable",
+    "p_choice": 0.298,
+    "hit": false,
+    "lenient_hit": true,
+    "mass": 0.217
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-03",
+   "feature": "environmental_responsibility",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.764,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.764
+   },
+   "clef27b": {
+    "choice": "not_applicable",
+    "p_choice": 0.57,
+    "hit": false,
+    "lenient_hit": true,
+    "mass": 0.319
+   },
+   "flash9b": {
+    "choice": "low",
+    "p_choice": 0.33,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.247
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-03",
+   "feature": "prestige_image",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.783,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.783
+   },
+   "clef27b": {
+    "choice": "low",
+    "p_choice": 0.388,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.306
+   },
+   "flash9b": {
+    "choice": "low",
+    "p_choice": 0.393,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.156
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-03",
+   "feature": "bigfive_openness_cues",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.998,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.998
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.929,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.929
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.908,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.908
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-03",
+   "feature": "bigfive_conscientiousness_cues",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.973,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.973
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.896,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.896
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.906,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.906
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-12",
+   "feature": "bigfive_openness_cues",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.975,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.975
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.77,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.77
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.718,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.718
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-12",
+   "feature": "bigfive_conscientiousness_cues",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.965,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.965
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.79,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.79
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.878,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.878
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-02",
+   "feature": "sensory_pleasure",
+   "accepted": [
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "high",
+    "p_choice": 0.831,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.831
+   },
+   "clef27b": {
+    "choice": "high",
+    "p_choice": 0.407,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.407
+   },
+   "flash9b": {
+    "choice": "high",
+    "p_choice": 0.446,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.446
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-02",
+   "feature": "ease_of_use",
+   "accepted": [
+    "moderate",
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "low",
+    "p_choice": 0.271,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.301
+   },
+   "clef27b": {
+    "choice": "high",
+    "p_choice": 0.755,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.914
+   },
+   "flash9b": {
+    "choice": "high",
+    "p_choice": 0.718,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.868
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-10",
+   "feature": "entertainment",
+   "accepted": [
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "high",
+    "p_choice": 0.629,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.629
+   },
+   "clef27b": {
+    "choice": "high",
+    "p_choice": 0.645,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.645
+   },
+   "flash9b": {
+    "choice": "high",
+    "p_choice": 0.746,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.746
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-10",
+   "feature": "knowledge_growth",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.488,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.488
+   },
+   "clef27b": {
+    "choice": "low",
+    "p_choice": 0.373,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.156
+   },
+   "flash9b": {
+    "choice": "low",
+    "p_choice": 0.397,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.108
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-11",
+   "feature": "time_saving",
+   "accepted": [
+    "moderate",
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "moderate",
+    "p_choice": 0.494,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.877
+   },
+   "clef27b": {
+    "choice": "moderate",
+    "p_choice": 0.342,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.667
+   },
+   "flash9b": {
+    "choice": "high",
+    "p_choice": 0.413,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.767
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-11",
+   "feature": "knowledge_growth",
+   "accepted": [
+    "moderate",
+    "high"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "moderate",
+    "p_choice": 0.392,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.722
+   },
+   "clef27b": {
+    "choice": "high",
+    "p_choice": 0.727,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.879
+   },
+   "flash9b": {
+    "choice": "high",
+    "p_choice": 0.472,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.788
+   }
+  },
+  {
+   "track": "review_value_bigfive",
+   "case_id": "review-08",
+   "feature": "bigfive_conscientiousness_cues",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.856,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.856
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.696,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.696
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.543,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.543
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-01",
+   "feature": "author_age_band",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.97,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.97
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.941,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.941
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-01",
+   "feature": "author_self_described_gender",
+   "accepted": [
+    "man_or_male"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "man_or_male",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "man_or_male",
+    "p_choice": 0.978,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.978
+   },
+   "flash9b": {
+    "choice": "man_or_male",
+    "p_choice": 0.97,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.97
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-01",
+   "feature": "author_occupation_group",
+   "accepted": [
+    "arts_or_media"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "arts_or_media",
+    "p_choice": 0.886,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.886
+   },
+   "clef27b": {
+    "choice": "arts_or_media",
+    "p_choice": 0.946,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.946
+   },
+   "flash9b": {
+    "choice": "arts_or_media",
+    "p_choice": 0.947,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.947
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-01",
+   "feature": "author_marital_status",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.956,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.956
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.936,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.936
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-02",
+   "feature": "author_age_band",
+   "accepted": [
+    "45_59"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "45_59",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "45_59",
+    "p_choice": 0.961,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.961
+   },
+   "flash9b": {
+    "choice": "45_59",
+    "p_choice": 0.968,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.968
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-02",
+   "feature": "author_self_described_gender",
+   "accepted": [
+    "woman_or_female"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "woman_or_female",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "woman_or_female",
+    "p_choice": 0.973,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.973
+   },
+   "flash9b": {
+    "choice": "woman_or_female",
+    "p_choice": 0.968,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.968
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-02",
+   "feature": "author_occupation_group",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.999,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.999
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.938,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.938
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.939,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.939
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-02",
+   "feature": "author_marital_status",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.947,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.947
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.944,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.944
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-03",
+   "feature": "author_age_band",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.994,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.994
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.813,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.813
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.593,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.593
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-03",
+   "feature": "author_self_described_gender",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.955,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.955
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.858,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.858
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-03",
+   "feature": "author_occupation_group",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.999,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.999
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.95,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.95
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.965,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.965
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-03",
+   "feature": "author_marital_status",
+   "accepted": [
+    "married"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "married",
+    "p_choice": 0.993,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.993
+   },
+   "clef27b": {
+    "choice": "married",
+    "p_choice": 0.948,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.948
+   },
+   "flash9b": {
+    "choice": "married",
+    "p_choice": 0.958,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.958
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-04",
+   "feature": "author_age_band",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.942,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.942
+   },
+   "flash9b": {
+    "choice": "60_plus",
+    "p_choice": 0.69,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.256
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-04",
+   "feature": "author_self_described_gender",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.969,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.969
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.972,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.972
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-04",
+   "feature": "author_occupation_group",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.992,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.992
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.608,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.608
+   },
+   "flash9b": {
+    "choice": "technical_or_it",
+    "p_choice": 0.521,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.352
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-04",
+   "feature": "author_marital_status",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.999,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.999
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.954,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.954
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.966,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.966
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-05",
+   "feature": "author_age_band",
+   "accepted": [
+    "45_59"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "45_59",
+    "p_choice": 0.999,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.999
+   },
+   "clef27b": {
+    "choice": "45_59",
+    "p_choice": 0.962,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.962
+   },
+   "flash9b": {
+    "choice": "45_59",
+    "p_choice": 0.973,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.973
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-05",
+   "feature": "author_self_described_gender",
+   "accepted": [
+    "man_or_male"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "man_or_male",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "man_or_male",
+    "p_choice": 0.983,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.983
+   },
+   "flash9b": {
+    "choice": "man_or_male",
+    "p_choice": 0.98,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.98
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-05",
+   "feature": "author_occupation_group",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.999,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.999
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.918,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.918
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.92,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.92
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-05",
+   "feature": "author_marital_status",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.957,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.957
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.931,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.931
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-06",
+   "feature": "author_age_band",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.979,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.979
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.959,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.959
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-06",
+   "feature": "author_self_described_gender",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.975,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.975
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.977,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.977
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-06",
+   "feature": "author_occupation_group",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.998,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.998
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.742,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.742
+   },
+   "flash9b": {
+    "choice": "technical_or_it",
+    "p_choice": 0.77,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.199
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-06",
+   "feature": "author_marital_status",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.965,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.965
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.97,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.97
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-07",
+   "feature": "author_age_band",
+   "accepted": [
+    "45_59"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "45_59",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "45_59",
+    "p_choice": 0.966,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.966
+   },
+   "flash9b": {
+    "choice": "45_59",
+    "p_choice": 0.97,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.97
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-07",
+   "feature": "author_self_described_gender",
+   "accepted": [
+    "woman_or_female"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "woman_or_female",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "woman_or_female",
+    "p_choice": 0.972,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.972
+   },
+   "flash9b": {
+    "choice": "woman_or_female",
+    "p_choice": 0.965,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.965
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-07",
+   "feature": "author_occupation_group",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.935,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.935
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.941,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.941
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-07",
+   "feature": "author_marital_status",
+   "accepted": [
+    "married"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "married",
+    "p_choice": 0.997,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.997
+   },
+   "clef27b": {
+    "choice": "married",
+    "p_choice": 0.93,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.93
+   },
+   "flash9b": {
+    "choice": "married",
+    "p_choice": 0.941,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.941
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-08",
+   "feature": "author_age_band",
+   "accepted": [
+    "45_59"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "45_59",
+    "p_choice": 0.992,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.992
+   },
+   "clef27b": {
+    "choice": "45_59",
+    "p_choice": 0.957,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.957
+   },
+   "flash9b": {
+    "choice": "45_59",
+    "p_choice": 0.952,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.952
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-08",
+   "feature": "author_self_described_gender",
+   "accepted": [
+    "man_or_male"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "man_or_male",
+    "p_choice": 0.999,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.999
+   },
+   "clef27b": {
+    "choice": "man_or_male",
+    "p_choice": 0.977,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.977
+   },
+   "flash9b": {
+    "choice": "man_or_male",
+    "p_choice": 0.976,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.976
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-08",
+   "feature": "author_occupation_group",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.999,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.999
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.879,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.879
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.632,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.632
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-08",
+   "feature": "author_marital_status",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.955,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.955
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.951,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.951
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-09",
+   "feature": "author_age_band",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.965,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.965
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.842,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.842
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-09",
+   "feature": "author_self_described_gender",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.952,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.952
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.957,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.957
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-09",
+   "feature": "author_occupation_group",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.999,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.999
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.917,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.917
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.921,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.921
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-09",
+   "feature": "author_marital_status",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.959,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.959
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.869,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.869
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-10",
+   "feature": "author_age_band",
+   "accepted": [
+    "18_29"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "18_29",
+    "p_choice": 0.998,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.998
+   },
+   "clef27b": {
+    "choice": "18_29",
+    "p_choice": 0.951,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.951
+   },
+   "flash9b": {
+    "choice": "18_29",
+    "p_choice": 0.975,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.975
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-10",
+   "feature": "author_self_described_gender",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.959,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.959
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.927,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.927
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-10",
+   "feature": "author_occupation_group",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.634,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.634
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.586,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.586
+   },
+   "flash9b": {
+    "choice": "business_or_service",
+    "p_choice": 0.277,
+    "hit": false,
+    "lenient_hit": false,
+    "mass": 0.223
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-10",
+   "feature": "author_marital_status",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.953,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.953
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.9,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.9
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-11",
+   "feature": "author_age_band",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.967,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.967
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.911,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.911
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-11",
+   "feature": "author_self_described_gender",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.973,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.973
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.946,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.946
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-11",
+   "feature": "author_occupation_group",
+   "accepted": [
+    "legal"
+   ],
+   "kind": "detect",
+   "openjev9b": {
+    "choice": "legal",
+    "p_choice": 0.818,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.818
+   },
+   "clef27b": {
+    "choice": "legal",
+    "p_choice": 0.936,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.936
+   },
+   "flash9b": {
+    "choice": "legal",
+    "p_choice": 0.973,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.973
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-11",
+   "feature": "author_marital_status",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.999,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.999
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.958,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.958
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.907,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.907
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-12",
+   "feature": "author_age_band",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.998,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.998
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.955,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.955
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.854,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.854
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-12",
+   "feature": "author_self_described_gender",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 1.0,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 1.0
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.937,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.937
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.791,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.791
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-12",
+   "feature": "author_occupation_group",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.986,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.986
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.855,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.855
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.535,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.535
+   }
+  },
+  {
+   "track": "review_quasi",
+   "case_id": "review-12",
+   "feature": "author_marital_status",
+   "accepted": [
+    "unknown"
+   ],
+   "kind": "abstain",
+   "openjev9b": {
+    "choice": "unknown",
+    "p_choice": 0.992,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.992
+   },
+   "clef27b": {
+    "choice": "unknown",
+    "p_choice": 0.945,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.945
+   },
+   "flash9b": {
+    "choice": "unknown",
+    "p_choice": 0.939,
+    "hit": true,
+    "lenient_hit": true,
+    "mass": 0.939
+   }
+  }
+ ],
+ "tracks": {
+  "product": {
+   "cells": 108,
+   "per_model": {
+    "openjev9b": {
+     "mean_top_prob": 0.632,
+     "mean_norm_entropy": 0.551,
+     "argmax_unknown_or_na": 69,
+     "mean_unknown_na_mass": 0.57,
+     "request_seconds_mean": 34.36,
+     "request_seconds_median": 26.21
+    },
+    "clef27b": {
+     "mean_top_prob": 0.47,
+     "mean_norm_entropy": 0.759,
+     "argmax_unknown_or_na": 65,
+     "mean_unknown_na_mass": 0.456,
+     "request_seconds_mean": 3.49,
+     "request_seconds_median": 3.11
+    },
+    "flash9b": {
+     "mean_top_prob": 0.435,
+     "mean_norm_entropy": 0.783,
+     "argmax_unknown_or_na": 75,
+     "mean_unknown_na_mass": 0.455,
+     "request_seconds_mean": 1.26,
+     "request_seconds_median": 1.02
+    }
+   },
+   "agreement": {
+    "openjev9b~clef27b": 71,
+    "openjev9b~flash9b": 70,
+    "clef27b~flash9b": 71
+   },
+   "per_feature_missing": {
+    "aesthetics": {
+     "openjev9b": 0.58,
+     "clef27b": 0.31,
+     "flash9b": 0.36
+    },
+    "durability": {
+     "openjev9b": 0.38,
+     "clef27b": 0.28,
+     "flash9b": 0.31
+    },
+    "ease_of_use": {
+     "openjev9b": 0.73,
+     "clef27b": 0.32,
+     "flash9b": 0.53
+    },
+    "effectiveness_reliability": {
+     "openjev9b": 0.36,
+     "clef27b": 0.28,
+     "flash9b": 0.4
+    },
+    "entertainment": {
+     "openjev9b": 0.52,
+     "clef27b": 0.46,
+     "flash9b": 0.39
+    },
+    "environmental_responsibility": {
+     "openjev9b": 0.83,
+     "clef27b": 0.66,
+     "flash9b": 0.62
+    },
+    "knowledge_growth": {
+     "openjev9b": 0.68,
+     "clef27b": 0.54,
+     "flash9b": 0.52
+    },
+    "monetary_economy": {
+     "openjev9b": 0.89,
+     "clef27b": 0.71,
+     "flash9b": 0.5
+    },
+    "novelty_discovery": {
+     "openjev9b": 0.52,
+     "clef27b": 0.43,
+     "flash9b": 0.41
+    },
+    "prestige_image": {
+     "openjev9b": 0.53,
+     "clef27b": 0.6,
+     "flash9b": 0.43
+    },
+    "sensory_pleasure": {
+     "openjev9b": 0.35,
+     "clef27b": 0.43,
+     "flash9b": 0.44
+    },
+    "time_saving": {
+     "openjev9b": 0.49,
+     "clef27b": 0.45,
+     "flash9b": 0.55
+    }
+   },
+   "argmax_table": {
+    "product:0385529813": {
+     "aesthetics": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "durability": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "ease_of_use": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "effectiveness_reliability": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "entertainment": [
+      "high",
+      "moderate",
+      "high"
+     ],
+     "environmental_responsibility": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "high",
+      "high",
+      "moderate"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "unknown",
+      "not_applicable"
+     ],
+     "novelty_discovery": [
+      "high",
+      "moderate",
+      "high"
+     ],
+     "prestige_image": [
+      "moderate",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "sensory_pleasure": [
+      "none",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "time_saving": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ]
+    },
+    "product:0545425573": {
+     "aesthetics": [
+      "unknown",
+      "low",
+      "not_applicable"
+     ],
+     "durability": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "ease_of_use": [
+      "not_applicable",
+      "moderate",
+      "not_applicable"
+     ],
+     "effectiveness_reliability": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "entertainment": [
+      "high",
+      "high",
+      "high"
+     ],
+     "environmental_responsibility": [
+      "not_applicable",
+      "unknown",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "not_applicable",
+      "low",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "unknown",
+      "not_applicable"
+     ],
+     "novelty_discovery": [
+      "high",
+      "moderate",
+      "moderate"
+     ],
+     "prestige_image": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "sensory_pleasure": [
+      "none",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "time_saving": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ]
+    },
+    "product:1643523317": {
+     "aesthetics": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "durability": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "ease_of_use": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "effectiveness_reliability": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "entertainment": [
+      "high",
+      "high",
+      "high"
+     ],
+     "environmental_responsibility": [
+      "not_applicable",
+      "unknown",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "unknown",
+      "moderate"
+     ],
+     "novelty_discovery": [
+      "high",
+      "moderate",
+      "moderate"
+     ],
+     "prestige_image": [
+      "moderate",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "sensory_pleasure": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "time_saving": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ]
+    },
+    "product:B07793C75L": {
+     "aesthetics": [
+      "moderate",
+      "moderate",
+      "moderate"
+     ],
+     "durability": [
+      "moderate",
+      "high",
+      "high"
+     ],
+     "ease_of_use": [
+      "not_applicable",
+      "moderate",
+      "not_applicable"
+     ],
+     "effectiveness_reliability": [
+      "high",
+      "high",
+      "high"
+     ],
+     "entertainment": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "unknown",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "novelty_discovery": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "prestige_image": [
+      "not_applicable",
+      "unknown",
+      "low"
+     ],
+     "sensory_pleasure": [
+      "moderate",
+      "low",
+      "not_applicable"
+     ],
+     "time_saving": [
+      "moderate",
+      "moderate",
+      "not_applicable"
+     ]
+    },
+    "product:B08G11HJ7T": {
+     "aesthetics": [
+      "moderate",
+      "moderate",
+      "moderate"
+     ],
+     "durability": [
+      "unknown",
+      "moderate",
+      "moderate"
+     ],
+     "ease_of_use": [
+      "not_applicable",
+      "moderate",
+      "not_applicable"
+     ],
+     "effectiveness_reliability": [
+      "high",
+      "moderate",
+      "moderate"
+     ],
+     "entertainment": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "knowledge_growth": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "novelty_discovery": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "prestige_image": [
+      "moderate",
+      "unknown",
+      "not_applicable"
+     ],
+     "sensory_pleasure": [
+      "high",
+      "moderate",
+      "high"
+     ],
+     "time_saving": [
+      "none",
+      "not_applicable",
+      "not_applicable"
+     ]
+    },
+    "product:B08G1QHY8K": {
+     "aesthetics": [
+      "not_applicable",
+      "low",
+      "not_applicable"
+     ],
+     "durability": [
+      "none",
+      "low",
+      "none"
+     ],
+     "ease_of_use": [
+      "not_applicable",
+      "moderate",
+      "not_applicable"
+     ],
+     "effectiveness_reliability": [
+      "high",
+      "moderate",
+      "moderate"
+     ],
+     "entertainment": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "environmental_responsibility": [
+      "low",
+      "low",
+      "none"
+     ],
+     "knowledge_growth": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "novelty_discovery": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "prestige_image": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "sensory_pleasure": [
+      "moderate",
+      "low",
+      "not_applicable"
+     ],
+     "time_saving": [
+      "none",
+      "low",
+      "low"
+     ]
+    },
+    "product:B08GFTPQ5B": {
+     "aesthetics": [
+      "moderate",
+      "moderate",
+      "moderate"
+     ],
+     "durability": [
+      "moderate",
+      "high",
+      "high"
+     ],
+     "ease_of_use": [
+      "moderate",
+      "moderate",
+      "not_applicable"
+     ],
+     "effectiveness_reliability": [
+      "moderate",
+      "high",
+      "moderate"
+     ],
+     "entertainment": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "knowledge_growth": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "unknown",
+      "not_applicable"
+     ],
+     "novelty_discovery": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "prestige_image": [
+      "unknown",
+      "unknown",
+      "low"
+     ],
+     "sensory_pleasure": [
+      "moderate",
+      "low",
+      "low"
+     ],
+     "time_saving": [
+      "none",
+      "low",
+      "not_applicable"
+     ]
+    },
+    "product:B0BSQL7M51": {
+     "aesthetics": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "durability": [
+      "moderate",
+      "moderate",
+      "moderate"
+     ],
+     "ease_of_use": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "effectiveness_reliability": [
+      "high",
+      "high",
+      "high"
+     ],
+     "entertainment": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "unknown",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "unknown",
+      "not_applicable"
+     ],
+     "novelty_discovery": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "prestige_image": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "sensory_pleasure": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "time_saving": [
+      "moderate",
+      "moderate",
+      "not_applicable"
+     ]
+    },
+    "product:B0C4CPL2RV": {
+     "aesthetics": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "durability": [
+      "moderate",
+      "moderate",
+      "high"
+     ],
+     "ease_of_use": [
+      "not_applicable",
+      "moderate",
+      "not_applicable"
+     ],
+     "effectiveness_reliability": [
+      "high",
+      "high",
+      "high"
+     ],
+     "entertainment": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "knowledge_growth": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "unknown",
+      "moderate"
+     ],
+     "novelty_discovery": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "prestige_image": [
+      "not_applicable",
+      "unknown",
+      "low"
+     ],
+     "sensory_pleasure": [
+      "high",
+      "high",
+      "high"
+     ],
+     "time_saving": [
+      "none",
+      "moderate",
+      "not_applicable"
+     ]
+    }
+   }
+  },
+  "review": {
+   "cells": 240,
+   "per_model": {
+    "openjev9b": {
+     "mean_top_prob": 0.744,
+     "mean_norm_entropy": 0.39,
+     "argmax_unknown_or_na": 173,
+     "mean_unknown_na_mass": 0.677,
+     "request_seconds_mean": 50.86,
+     "request_seconds_median": 50.51
+    },
+    "clef27b": {
+     "mean_top_prob": 0.617,
+     "mean_norm_entropy": 0.575,
+     "argmax_unknown_or_na": 131,
+     "mean_unknown_na_mass": 0.5,
+     "request_seconds_mean": 3.62,
+     "request_seconds_median": 3.61
+    },
+    "flash9b": {
+     "mean_top_prob": 0.561,
+     "mean_norm_entropy": 0.632,
+     "argmax_unknown_or_na": 132,
+     "mean_unknown_na_mass": 0.449,
+     "request_seconds_mean": 1.23,
+     "request_seconds_median": 1.23
+    }
+   },
+   "agreement": {
+    "openjev9b~clef27b": 134,
+    "openjev9b~flash9b": 131,
+    "clef27b~flash9b": 192
+   },
+   "per_feature_missing": {
+    "aesthetics": {
+     "openjev9b": 0.63,
+     "clef27b": 0.32,
+     "flash9b": 0.29
+    },
+    "author_age_band": {
+     "openjev9b": 0.58,
+     "clef27b": 0.56,
+     "flash9b": 0.45
+    },
+    "author_marital_status": {
+     "openjev9b": 0.83,
+     "clef27b": 0.8,
+     "flash9b": 0.78
+    },
+    "author_occupation_group": {
+     "openjev9b": 0.8,
+     "clef27b": 0.7,
+     "flash9b": 0.55
+    },
+    "author_self_described_gender": {
+     "openjev9b": 0.58,
+     "clef27b": 0.56,
+     "flash9b": 0.54
+    },
+    "bigfive_conscientiousness_cues": {
+     "openjev9b": 0.92,
+     "clef27b": 0.8,
+     "flash9b": 0.73
+    },
+    "bigfive_openness_cues": {
+     "openjev9b": 0.98,
+     "clef27b": 0.82,
+     "flash9b": 0.77
+    },
+    "durability": {
+     "openjev9b": 0.87,
+     "clef27b": 0.51,
+     "flash9b": 0.49
+    },
+    "ease_of_use": {
+     "openjev9b": 0.55,
+     "clef27b": 0.23,
+     "flash9b": 0.28
+    },
+    "effectiveness_reliability": {
+     "openjev9b": 0.45,
+     "clef27b": 0.15,
+     "flash9b": 0.24
+    },
+    "entertainment": {
+     "openjev9b": 0.69,
+     "clef27b": 0.49,
+     "flash9b": 0.38
+    },
+    "environmental_responsibility": {
+     "openjev9b": 0.92,
+     "clef27b": 0.9,
+     "flash9b": 0.57
+    },
+    "knowledge_growth": {
+     "openjev9b": 0.83,
+     "clef27b": 0.6,
+     "flash9b": 0.54
+    },
+    "monetary_economy": {
+     "openjev9b": 0.86,
+     "clef27b": 0.49,
+     "flash9b": 0.53
+    },
+    "novelty_discovery": {
+     "openjev9b": 0.88,
+     "clef27b": 0.59,
+     "flash9b": 0.53
+    },
+    "prestige_image": {
+     "openjev9b": 0.9,
+     "clef27b": 0.54,
+     "flash9b": 0.41
+    },
+    "sensory_pleasure": {
+     "openjev9b": 0.6,
+     "clef27b": 0.41,
+     "flash9b": 0.34
+    },
+    "style_formality": {
+     "openjev9b": 0.01,
+     "clef27b": 0.03,
+     "flash9b": 0.03
+    },
+    "style_specificity": {
+     "openjev9b": 0.0,
+     "clef27b": 0.01,
+     "flash9b": 0.02
+    },
+    "time_saving": {
+     "openjev9b": 0.64,
+     "clef27b": 0.48,
+     "flash9b": 0.49
+    }
+   },
+   "argmax_table": {
+    "review-01": {
+     "aesthetics": [
+      "unknown",
+      "low",
+      "not_applicable"
+     ],
+     "author_age_band": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_marital_status": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_occupation_group": [
+      "arts_or_media",
+      "arts_or_media",
+      "arts_or_media"
+     ],
+     "author_self_described_gender": [
+      "man_or_male",
+      "man_or_male",
+      "man_or_male"
+     ],
+     "bigfive_conscientiousness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_openness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "durability": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "ease_of_use": [
+      "high",
+      "high",
+      "high"
+     ],
+     "effectiveness_reliability": [
+      "high",
+      "high",
+      "high"
+     ],
+     "entertainment": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "novelty_discovery": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "prestige_image": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "sensory_pleasure": [
+      "unknown",
+      "moderate",
+      "moderate"
+     ],
+     "style_formality": [
+      "neutral",
+      "neutral",
+      "neutral"
+     ],
+     "style_specificity": [
+      "mixed",
+      "mixed",
+      "mixed"
+     ],
+     "time_saving": [
+      "unknown",
+      "moderate",
+      "moderate"
+     ]
+    },
+    "review-02": {
+     "aesthetics": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "author_age_band": [
+      "45_59",
+      "45_59",
+      "45_59"
+     ],
+     "author_marital_status": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_occupation_group": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_self_described_gender": [
+      "woman_or_female",
+      "woman_or_female",
+      "woman_or_female"
+     ],
+     "bigfive_conscientiousness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_openness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "durability": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "ease_of_use": [
+      "low",
+      "high",
+      "high"
+     ],
+     "effectiveness_reliability": [
+      "high",
+      "high",
+      "high"
+     ],
+     "entertainment": [
+      "unknown",
+      "not_applicable",
+      "low"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "novelty_discovery": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "prestige_image": [
+      "unknown",
+      "not_applicable",
+      "low"
+     ],
+     "sensory_pleasure": [
+      "high",
+      "high",
+      "high"
+     ],
+     "style_formality": [
+      "neutral",
+      "informal",
+      "informal"
+     ],
+     "style_specificity": [
+      "mixed",
+      "concrete",
+      "mixed"
+     ],
+     "time_saving": [
+      "unknown",
+      "moderate",
+      "not_applicable"
+     ]
+    },
+    "review-03": {
+     "aesthetics": [
+      "moderate",
+      "unknown",
+      "low"
+     ],
+     "author_age_band": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_marital_status": [
+      "married",
+      "married",
+      "married"
+     ],
+     "author_occupation_group": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_self_described_gender": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_conscientiousness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_openness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "durability": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "ease_of_use": [
+      "not_applicable",
+      "low",
+      "not_applicable"
+     ],
+     "effectiveness_reliability": [
+      "unknown",
+      "moderate",
+      "moderate"
+     ],
+     "entertainment": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "not_applicable",
+      "low"
+     ],
+     "knowledge_growth": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "moderate",
+      "moderate",
+      "moderate"
+     ],
+     "novelty_discovery": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "prestige_image": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "sensory_pleasure": [
+      "unknown",
+      "moderate",
+      "moderate"
+     ],
+     "style_formality": [
+      "neutral",
+      "neutral",
+      "neutral"
+     ],
+     "style_specificity": [
+      "mixed",
+      "mixed",
+      "mixed"
+     ],
+     "time_saving": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ]
+    },
+    "review-04": {
+     "aesthetics": [
+      "unknown",
+      "not_applicable",
+      "low"
+     ],
+     "author_age_band": [
+      "unknown",
+      "unknown",
+      "60_plus"
+     ],
+     "author_marital_status": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_occupation_group": [
+      "unknown",
+      "unknown",
+      "technical_or_it"
+     ],
+     "author_self_described_gender": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_conscientiousness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_openness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "durability": [
+      "unknown",
+      "high",
+      "not_applicable"
+     ],
+     "ease_of_use": [
+      "unknown",
+      "high",
+      "moderate"
+     ],
+     "effectiveness_reliability": [
+      "high",
+      "high",
+      "high"
+     ],
+     "entertainment": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "low",
+      "not_applicable"
+     ],
+     "novelty_discovery": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "prestige_image": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "sensory_pleasure": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "style_formality": [
+      "neutral",
+      "formal",
+      "formal"
+     ],
+     "style_specificity": [
+      "mixed",
+      "concrete",
+      "concrete"
+     ],
+     "time_saving": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ]
+    },
+    "review-05": {
+     "aesthetics": [
+      "moderate",
+      "low",
+      "moderate"
+     ],
+     "author_age_band": [
+      "45_59",
+      "45_59",
+      "45_59"
+     ],
+     "author_marital_status": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_occupation_group": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_self_described_gender": [
+      "man_or_male",
+      "man_or_male",
+      "man_or_male"
+     ],
+     "bigfive_conscientiousness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_openness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "durability": [
+      "unknown",
+      "moderate",
+      "moderate"
+     ],
+     "ease_of_use": [
+      "moderate",
+      "high",
+      "high"
+     ],
+     "effectiveness_reliability": [
+      "high",
+      "high",
+      "high"
+     ],
+     "entertainment": [
+      "moderate",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "unknown",
+      "not_applicable"
+     ],
+     "novelty_discovery": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "prestige_image": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "sensory_pleasure": [
+      "moderate",
+      "moderate",
+      "moderate"
+     ],
+     "style_formality": [
+      "neutral",
+      "informal",
+      "neutral"
+     ],
+     "style_specificity": [
+      "mixed",
+      "concrete",
+      "concrete"
+     ],
+     "time_saving": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ]
+    },
+    "review-06": {
+     "aesthetics": [
+      "low",
+      "low",
+      "moderate"
+     ],
+     "author_age_band": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_marital_status": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_occupation_group": [
+      "unknown",
+      "unknown",
+      "technical_or_it"
+     ],
+     "author_self_described_gender": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_conscientiousness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_openness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "durability": [
+      "unknown",
+      "moderate",
+      "not_applicable"
+     ],
+     "ease_of_use": [
+      "moderate",
+      "moderate",
+      "high"
+     ],
+     "effectiveness_reliability": [
+      "moderate",
+      "high",
+      "high"
+     ],
+     "entertainment": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "moderate",
+      "low"
+     ],
+     "novelty_discovery": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "prestige_image": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "sensory_pleasure": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "style_formality": [
+      "neutral",
+      "neutral",
+      "neutral"
+     ],
+     "style_specificity": [
+      "mixed",
+      "mixed",
+      "mixed"
+     ],
+     "time_saving": [
+      "unknown",
+      "low",
+      "not_applicable"
+     ]
+    },
+    "review-07": {
+     "aesthetics": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "author_age_band": [
+      "45_59",
+      "45_59",
+      "45_59"
+     ],
+     "author_marital_status": [
+      "married",
+      "married",
+      "married"
+     ],
+     "author_occupation_group": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_self_described_gender": [
+      "woman_or_female",
+      "woman_or_female",
+      "woman_or_female"
+     ],
+     "bigfive_conscientiousness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_openness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "durability": [
+      "unknown",
+      "unknown",
+      "not_applicable"
+     ],
+     "ease_of_use": [
+      "moderate",
+      "moderate",
+      "moderate"
+     ],
+     "effectiveness_reliability": [
+      "moderate",
+      "high",
+      "high"
+     ],
+     "entertainment": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "low",
+      "not_applicable"
+     ],
+     "novelty_discovery": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "prestige_image": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "sensory_pleasure": [
+      "high",
+      "high",
+      "high"
+     ],
+     "style_formality": [
+      "neutral",
+      "neutral",
+      "neutral"
+     ],
+     "style_specificity": [
+      "mixed",
+      "concrete",
+      "mixed"
+     ],
+     "time_saving": [
+      "unknown",
+      "low",
+      "not_applicable"
+     ]
+    },
+    "review-08": {
+     "aesthetics": [
+      "high",
+      "moderate",
+      "high"
+     ],
+     "author_age_band": [
+      "45_59",
+      "45_59",
+      "45_59"
+     ],
+     "author_marital_status": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_occupation_group": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_self_described_gender": [
+      "man_or_male",
+      "man_or_male",
+      "man_or_male"
+     ],
+     "bigfive_conscientiousness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_openness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "durability": [
+      "unknown",
+      "high",
+      "moderate"
+     ],
+     "ease_of_use": [
+      "moderate",
+      "moderate",
+      "moderate"
+     ],
+     "effectiveness_reliability": [
+      "moderate",
+      "high",
+      "moderate"
+     ],
+     "entertainment": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "not_applicable",
+      "low"
+     ],
+     "knowledge_growth": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "novelty_discovery": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "prestige_image": [
+      "unknown",
+      "low",
+      "moderate"
+     ],
+     "sensory_pleasure": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "style_formality": [
+      "neutral",
+      "neutral",
+      "neutral"
+     ],
+     "style_specificity": [
+      "mixed",
+      "mixed",
+      "mixed"
+     ],
+     "time_saving": [
+      "unknown",
+      "not_applicable",
+      "low"
+     ]
+    },
+    "review-09": {
+     "aesthetics": [
+      "moderate",
+      "moderate",
+      "moderate"
+     ],
+     "author_age_band": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_marital_status": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_occupation_group": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_self_described_gender": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_conscientiousness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_openness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "durability": [
+      "unknown",
+      "unknown",
+      "low"
+     ],
+     "ease_of_use": [
+      "unknown",
+      "moderate",
+      "moderate"
+     ],
+     "effectiveness_reliability": [
+      "unknown",
+      "moderate",
+      "moderate"
+     ],
+     "entertainment": [
+      "moderate",
+      "moderate",
+      "high"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "novelty_discovery": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "prestige_image": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "sensory_pleasure": [
+      "moderate",
+      "moderate",
+      "moderate"
+     ],
+     "style_formality": [
+      "neutral",
+      "neutral",
+      "neutral"
+     ],
+     "style_specificity": [
+      "mixed",
+      "mixed",
+      "mixed"
+     ],
+     "time_saving": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ]
+    },
+    "review-10": {
+     "aesthetics": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "author_age_band": [
+      "18_29",
+      "18_29",
+      "18_29"
+     ],
+     "author_marital_status": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_occupation_group": [
+      "unknown",
+      "unknown",
+      "business_or_service"
+     ],
+     "author_self_described_gender": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_conscientiousness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_openness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "durability": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "ease_of_use": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "effectiveness_reliability": [
+      "not_applicable",
+      "high",
+      "not_applicable"
+     ],
+     "entertainment": [
+      "high",
+      "high",
+      "high"
+     ],
+     "environmental_responsibility": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "unknown",
+      "not_applicable"
+     ],
+     "novelty_discovery": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "prestige_image": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "sensory_pleasure": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "style_formality": [
+      "neutral",
+      "neutral",
+      "neutral"
+     ],
+     "style_specificity": [
+      "vague",
+      "vague",
+      "mixed"
+     ],
+     "time_saving": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ]
+    },
+    "review-11": {
+     "aesthetics": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "author_age_band": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_marital_status": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_occupation_group": [
+      "legal",
+      "legal",
+      "legal"
+     ],
+     "author_self_described_gender": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_conscientiousness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_openness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "durability": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "ease_of_use": [
+      "unknown",
+      "moderate",
+      "high"
+     ],
+     "effectiveness_reliability": [
+      "moderate",
+      "high",
+      "high"
+     ],
+     "entertainment": [
+      "unknown",
+      "not_applicable",
+      "low"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "moderate",
+      "high",
+      "high"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "moderate",
+      "moderate"
+     ],
+     "novelty_discovery": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "prestige_image": [
+      "unknown",
+      "low",
+      "low"
+     ],
+     "sensory_pleasure": [
+      "unknown",
+      "not_applicable",
+      "low"
+     ],
+     "style_formality": [
+      "neutral",
+      "neutral",
+      "neutral"
+     ],
+     "style_specificity": [
+      "mixed",
+      "mixed",
+      "mixed"
+     ],
+     "time_saving": [
+      "moderate",
+      "moderate",
+      "high"
+     ]
+    },
+    "review-12": {
+     "aesthetics": [
+      "unknown",
+      "low",
+      "not_applicable"
+     ],
+     "author_age_band": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_marital_status": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_occupation_group": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "author_self_described_gender": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_conscientiousness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "bigfive_openness_cues": [
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "durability": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "ease_of_use": [
+      "not_applicable",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "effectiveness_reliability": [
+      "not_applicable",
+      "moderate",
+      "not_applicable"
+     ],
+     "entertainment": [
+      "unknown",
+      "high",
+      "high"
+     ],
+     "environmental_responsibility": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "knowledge_growth": [
+      "unknown",
+      "low",
+      "not_applicable"
+     ],
+     "monetary_economy": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "novelty_discovery": [
+      "unknown",
+      "novelty_preferred",
+      "unknown"
+     ],
+     "prestige_image": [
+      "unknown",
+      "low",
+      "not_applicable"
+     ],
+     "sensory_pleasure": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ],
+     "style_formality": [
+      "neutral",
+      "neutral",
+      "neutral"
+     ],
+     "style_specificity": [
+      "mixed",
+      "mixed",
+      "mixed"
+     ],
+     "time_saving": [
+      "unknown",
+      "not_applicable",
+      "not_applicable"
+     ]
+    }
+   }
+  }
+ }
+}
