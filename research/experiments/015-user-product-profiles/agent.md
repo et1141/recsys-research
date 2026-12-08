@@ -155,3 +155,11 @@
   - `20490` Electronics users split, 30 h, `afterany:20489`.
 - Expected compute (one GPU; the second is held by another user for ~22 h): Electronics products ≈ 6 h, Books users split ≈ 27 h joint-equivalent × ~1.3 ≈ 36 h, Electronics users split ≈ 20 h.
 - Review sample-2 comparison (`analysis/results/reviews2-comparison.json`, joint format, 200/200 each): value fields within one level 99–100% when both give a degree; exact agreement 0.42–0.84; missing-status agreement 0.68–0.87. Both models use N/A heavily on the user side. Demographics unknown in 91–99% of cells; Flash infers occupation in 9% vs 27B 2%. Big Five cues 95–100% unknown. Flash 1.13 s/review vs 27B ~3.4 s. Correction: the total review count is 314,098, not 313,098. No CLEF catalog job was submitted.
+
+### Queue status — 2026-12-08 12:52 UTC
+
+- `20489_0` Electronics products shard 0: COMPLETED in 3 h 05 min; 12,712 products OK, 9 row errors.
+- `20488` Books users split: RUNNING since 12:44. First 769 requests: groups balanced (257/256/256), 0 errors, answers well formed for all 3 groups, 0.447 s per request. Expected ≈ 30 h for 239,622 requests (limit 47 h).
+- `20489_1` Electronics products shard 1: pending for a GPU; the second 3090 is held by another user's job until about 07:00 UTC 2026-12-09.
+- `20490` Electronics users split: waits on `20489`.
+- Next: when `20488` finishes, verify the 3 groups are complete per review and that resume or errors left no gaps, then aggregate per user.
