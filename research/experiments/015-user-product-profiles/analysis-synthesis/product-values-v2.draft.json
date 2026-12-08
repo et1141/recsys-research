@@ -1,0 +1,34 @@
+{
+  "status": "DRAFT v2 product-side schema paired with review-values-v2; for pilot only; not used by any run; not a validated production schema",
+  "shared_instruction": "Assess the listed product from its metadata. Estimate the degree to which it offers each property, compared with typical products that a buyer would consider as alternatives. Use descriptions, specifications, intended use and reasonable implications; exact keywords are not required. Do not invent test results, certifications or user experiences. Distinguish the product itself from accessories and other products mentioned in the description. Marketing statements are evidence of advertised properties, not verified performance. If a property is uncommon for this product type and the listing gives no sign of it, choose none or low; that is a valid degree, not a missing value. Missing information about a property that this product type normally has is unknown, not low. If product evidence conflicts, for example a title and description that describe different products, use unknown. Do not infer a review author's preferences.",
+  "criteria": {
+    "none": "The product offers essentially none of this property, including when the property is uncommon for this product type.",
+    "low": "Evidence supports a small or incidental contribution to this property.",
+    "moderate": "Evidence supports a meaningful contribution, but the property is not a dominant product benefit.",
+    "high": "Evidence supports the property as a central or particularly strong product benefit.",
+    "unknown": "The metadata does not support a defensible estimate for a property this product type normally has, or relevant statements conflict.",
+    "not_applicable": "Use only when the record is not an assessable product, for example an empty or unrelated listing. Never use it because a property is uncommon for this product type."
+  },
+  "questions": {
+    "price_value": "To what degree does this product offer low cost or high value for money relative to comparable products? Use a stated price, quantity, pack size or refill economy when supplied. Use unknown without a usable price. Do not equate marketing value claims with low cost. In analysis, prefer the metadata price percentile within the leaf category where a price exists.",
+    "quality_reliability": "To what degree does the metadata support strong performance of the main function and continued service over repeated use? Consider specifications, materials, construction and supported claims. For books: depth, coherence and editorial quality signalled by the description. Assess advertised or documented properties only, not verified reliability.",
+    "convenience": "To what degree does this product make setup, learning, everyday use, cleaning or maintenance easy, or save time or repeated effort? For books: accessible, easy-to-follow or quick-to-read content. Every usable product has some degree of this property.",
+    "aesthetics_image": "To what degree does this product offer visual design, style, decorative value, a luxury or premium image, or gift-worthy presentation as a benefit? For books: illustrations, cover, layout or literary style. A listed colour alone does not establish attractive design; a high price alone does not establish image.",
+    "sensory_comfort": "To what degree does this product offer pleasant non-visual sensory qualities or physical comfort, such as scent, texture, feel, taste, sound quality, quiet operation or fit? For books: audiobook narration or print quality. Do not infer sensory benefits from a positive marketing tone.",
+    "enjoyment": "To what degree does this product offer enjoyment, fun, emotional engagement or immersion in the experience itself? For books: entertainment and emotional impact of the content. Usefulness of a tool is not enjoyment.",
+    "learning_depth": "To what degree does this product offer information, understanding or skill development, such as educational content, tutorials, techniques, detailed explanations or room to master advanced use? Mere technical complexity does not establish learning value.",
+    "health_sustainability": "To what degree does supplied evidence support health, safety or environmental attributes, such as natural or non-toxic ingredients, absence of named harmful substances, safety certification, reusability, recyclability, reduced waste or energy efficiency? Do not infer benefits from vague green claims; use unknown for unsupported or conflicting claims.",
+    "exploration": "To what degree is this product novel, unconventional or distinctive compared with the familiar, established choices in its category? High means an unusual concept, format, genre blend or new technology; none means a conventional, standard choice. Recent release or the word new alone does not establish novelty.",
+    "expertise": "To what degree is this product aimed at, or does it require, advanced, enthusiast or professional users rather than beginners or general users? Consider technical specifications, configurability, assumed prior knowledge and stated audience. For books: specialist, academic or advanced content versus general-audience or beginner content.",
+    "risk_caution": "To what degree does the listing reduce purchase risk for a cautious buyer: clear compatibility or sizing information, warranty or guarantee, safety certification, established brand or edition track record, and complete specifications? Do not invent warranties or certifications.",
+    "usage_intensity": "To what degree is this product built for heavy, frequent, demanding or professional use rather than light, occasional use? Consider duty rating, capacity, robustness and stated professional or commercial use. For books: reference works or series intended for repeated or sustained reading."
+  },
+  "analysis_notes": [
+    "Question IDs match the user-side review-values-v2 feature IDs for paired matching. criticality and usage_context are user-only.",
+    "not_applicable is kept only because the product job requires the six alternatives; it is defined narrowly. Report its argmax share; it should be near zero.",
+    "Uncommon-for-category properties are encoded as none or low, so a user who values them gets no boost. Category effects remain in the scores: compare against category, price and text-length baselines, or centre scores within leaf category before matching.",
+    "exploration is a degree of product novelty; match it with the signed user exploration direction (familiar negative, novel positive) after centring product novelty within category.",
+    "Preserve the complete candidate distribution and the unknown mass; any numeric degree must be reported with the total degree mass.",
+    "Compare against product-benefits12-v1 on the same products; fewer not_applicable answers are not automatically more correct."
+  ]
+}

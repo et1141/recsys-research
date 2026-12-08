@@ -1,0 +1,243 @@
+{
+  "status": "DRAFT v2 user-side schema for pilot only; not used by any run; not a validated measurement scale",
+  "shared_instruction": "Estimate the most likely standing of the ACCOUNT HOLDER on each dimension from the supplied title and full review text. Use everything the text shows: what the author chose to comment on, how strongly it affected the verdict, praise, complaints, comparisons, trade-offs, workarounds, how and how often they use the product, and the situation they describe. An explicit declaration is not required; indirect cues are evidence. When evidence is weak, still give the best estimate and spread the probability over neighbouring levels instead of choosing unknown. Choose unknown only when the text contains no content from which the dimension can be estimated, for example a one-line verdict, or when all relevant text was written by or concerns someone else. A dimension that is uncommon for this product type is unknown when the text does not touch it; it is never a low level for that reason alone. Product performance is not author preference: a product that broke shows that the author cares about reliability, not that the product is reliable. Do not transfer preferences of a spouse, guest writer, gift recipient, child or fictional character to the account holder. Quoted product advertising is not the author's view. Do not use stereotypes about age, gender or occupation.",
+  "features": [
+    {
+      "id": "price_value",
+      "version": 1,
+      "description": "How much price and value for money weigh in the author's evaluations. Paired with product price_value.",
+      "question": {
+        "type": "choice",
+        "instructions": "How much do price and value for money weigh in this author's evaluation? Cues: comments on price or cost, value judgements, quantity per price, comparing prices, waiting for deals, saying a product is or is not worth its price, accepting a high price for quality. Books: edition price, e-book deals, length or content for the price. Receiving a product free or at a discount is not by itself evidence either way.",
+        "criteria": {
+          "indifferent": "The author accepts or dismisses cost even where it is relevant, for example paying a premium without concern.",
+          "minor": "Price or value is mentioned in passing and barely affects the verdict.",
+          "moderate": "Price or value is one of several criteria that affect satisfaction.",
+          "major": "Price or value is among the main reasons for the verdict or the purchase.",
+          "decisive": "Price or value is a deal-breaker or an explicitly stated priority.",
+          "unknown": "The text contains nothing from which this can be estimated."
+        }
+      }
+    },
+    {
+      "id": "quality_reliability",
+      "version": 1,
+      "description": "How demanding the author is about the main function working well and continuing to work. Merges v1 effectiveness_reliability and durability. Paired with product quality_reliability.",
+      "question": {
+        "type": "choice",
+        "instructions": "How much does it matter to this author that the product performs its main function well and keeps doing so? Cues: testing performance, praising or criticising results, concern about breakage, wear, failure or longevity, buying replacements or backups, updates after weeks or months of use. Books: the book delivers on its premise, coherent plot or argument, accuracy, editing, physical binding.",
+        "criteria": {
+          "indifferent": "The author accepts weak or failing performance without concern.",
+          "minor": "Performance or longevity is noted but barely affects the verdict.",
+          "moderate": "Performance or longevity is one of several criteria that affect satisfaction.",
+          "major": "Performance or longevity is among the main reasons for the verdict.",
+          "decisive": "Performance or longevity is a deal-breaker or an explicitly stated priority.",
+          "unknown": "The text contains nothing from which this can be estimated."
+        }
+      }
+    },
+    {
+      "id": "convenience",
+      "version": 1,
+      "description": "How much the author values ease of setup, learning, use, cleaning and saved time or effort. Merges v1 ease_of_use and time_saving. Paired with product convenience.",
+      "question": {
+        "type": "choice",
+        "instructions": "How much does this author value ease and saved effort: simple setup, easy learning, easy daily use, easy cleaning or maintenance, and saving time? Cues: praise for being quick or simple, complaints about hassle, confusing instructions, fiddly parts or a learning curve. Books: readability, easy to follow, quick read, accessible explanations.",
+        "criteria": {
+          "indifferent": "The author accepts or even enjoys effort and complexity where they are relevant.",
+          "minor": "Ease or effort is noted but barely affects the verdict.",
+          "moderate": "Ease or effort is one of several criteria that affect satisfaction.",
+          "major": "Ease or saved effort is among the main reasons for the verdict.",
+          "decisive": "Ease or saved effort is a deal-breaker or an explicitly stated priority.",
+          "unknown": "The text contains nothing from which this can be estimated."
+        }
+      }
+    },
+    {
+      "id": "aesthetics_image",
+      "version": 1,
+      "description": "How much the author values visual design, style and the image a product conveys. Merges v1 aesthetics and prestige_image (near-duplicates on the product side). Paired with product aesthetics_image.",
+      "question": {
+        "type": "choice",
+        "instructions": "How much does this author value appearance, style, design and the impression a product makes on others? Cues: comments on colour, look, finish, matching a room or outfit, elegance, luxury feel, presentation as a gift, wishing it looked different. Books: cover, illustrations, layout, and the stylistic beauty of the prose.",
+        "criteria": {
+          "indifferent": "The author dismisses looks or style even where they are relevant.",
+          "minor": "Appearance is noted but barely affects the verdict.",
+          "moderate": "Appearance is one of several criteria that affect satisfaction.",
+          "major": "Appearance or style is among the main reasons for the verdict.",
+          "decisive": "Appearance or style is a deal-breaker or an explicitly stated priority.",
+          "unknown": "The text contains nothing from which this can be estimated."
+        }
+      }
+    },
+    {
+      "id": "sensory_comfort",
+      "version": 1,
+      "description": "How much the author values non-visual sensory qualities and physical comfort. Paired with product sensory_comfort.",
+      "question": {
+        "type": "choice",
+        "instructions": "How much does this author value non-visual sensory qualities and comfort: scent, texture, feel on skin, taste, sound quality, noise, fit, softness, weight in the hand? Both pleasant and unpleasant reactions count. Books: audiobook narration, print or paper quality, font size.",
+        "criteria": {
+          "indifferent": "The author dismisses sensory qualities even where they are relevant.",
+          "minor": "Sensory qualities are noted but barely affect the verdict.",
+          "moderate": "Sensory qualities are one of several criteria that affect satisfaction.",
+          "major": "Sensory qualities are among the main reasons for the verdict.",
+          "decisive": "A sensory quality is a deal-breaker or an explicitly stated priority, for example sensitivity to scent.",
+          "unknown": "The text contains nothing from which this can be estimated."
+        }
+      }
+    },
+    {
+      "id": "enjoyment",
+      "version": 1,
+      "description": "How much the author values enjoyment, fun and emotional engagement from using or experiencing a product. Paired with product enjoyment.",
+      "question": {
+        "type": "choice",
+        "instructions": "How much does this author value enjoyment, fun, emotional engagement or immersion in the experience itself, beyond practical results? Cues: excitement, being absorbed, pleasure of the activity, emotional reactions, pampering or ritual, play. Books: being gripped, emotional impact, humour, page-turner. Satisfaction that a tool works is not enjoyment.",
+        "criteria": {
+          "indifferent": "The author treats the product purely as a tool and dismisses enjoyment.",
+          "minor": "Enjoyment is noted but barely affects the verdict.",
+          "moderate": "Enjoyment is one of several criteria that affect satisfaction.",
+          "major": "Enjoyment or engagement is among the main reasons for the verdict.",
+          "decisive": "Enjoyment or engagement is the central point of the evaluation.",
+          "unknown": "The text contains nothing from which this can be estimated."
+        }
+      }
+    },
+    {
+      "id": "learning_depth",
+      "version": 1,
+      "description": "How much the author values information, understanding and skill development. Paired with product learning_depth.",
+      "question": {
+        "type": "choice",
+        "instructions": "How much does this author value gaining knowledge, understanding how or why something works, or developing a skill? Cues: interest in depth and detail, explanations, ingredients or mechanisms, tutorials, techniques, recipes, wanting more practical or more advanced content. Books: informative, thought-provoking, research, further reading.",
+        "criteria": {
+          "indifferent": "The author does not want depth or learning even where it is offered.",
+          "minor": "Information or learning is noted but barely affects the verdict.",
+          "moderate": "Information or learning is one of several criteria that affect satisfaction.",
+          "major": "Information, understanding or skill is among the main reasons for the verdict.",
+          "decisive": "Learning or depth is the central point of the evaluation.",
+          "unknown": "The text contains nothing from which this can be estimated."
+        }
+      }
+    },
+    {
+      "id": "health_sustainability",
+      "version": 1,
+      "description": "How much the author cares about health, safety, natural ingredients and environmental impact. Extends v1 environmental_responsibility. Paired with product health_sustainability.",
+      "question": {
+        "type": "choice",
+        "instructions": "How much does this author care about health and safety of materials or ingredients, natural or non-toxic composition, and environmental impact such as waste, reuse, recyclability or energy use? Cues: checking ingredients, avoiding sulfates, BPA or fragrance, skin reactions, child or pet safety, preferring reusable over disposable, packaging waste.",
+        "criteria": {
+          "indifferent": "The author dismisses health, safety or environmental aspects where they are relevant.",
+          "minor": "Such aspects are noted but barely affect the verdict.",
+          "moderate": "Such aspects are one of several criteria that affect satisfaction.",
+          "major": "Such aspects are among the main reasons for the verdict.",
+          "decisive": "Such an aspect is a deal-breaker or an explicitly stated priority.",
+          "unknown": "The text contains nothing from which this can be estimated."
+        }
+      }
+    },
+    {
+      "id": "exploration",
+      "version": 1,
+      "description": "Directional preference between familiar, trusted choices and new, unfamiliar ones, including brand or author loyalty. Replaces v1 novelty_discovery. Paired with product exploration (novelty degree).",
+      "question": {
+        "type": "choice",
+        "instructions": "Where does this author most likely stand between sticking with familiar, trusted choices and seeking new or unfamiliar ones? Cues toward familiar: loyalty to a brand, author, series or genre, repurchasing, replacing like with like, comparing with a long-used favourite, preferring proven designs. Cues toward novel: trying new brands, genres, formats or technologies, curiosity, excitement about something different, collecting variety. A single purchase of a new product is weak evidence; estimate the direction with spread-out probabilities.",
+        "criteria": {
+          "strongly_familiar": "Clear loyalty to familiar brands, authors, series or designs.",
+          "leans_familiar": "Some preference for familiar or proven choices.",
+          "balanced": "Mixed cues, or familiar and new are treated alike.",
+          "leans_novel": "Some preference for new or different choices.",
+          "strongly_novel": "Clear seeking of new, unusual or unfamiliar choices.",
+          "unknown": "The text contains nothing from which a direction can be estimated."
+        }
+      }
+    },
+    {
+      "id": "expertise",
+      "version": 1,
+      "description": "Domain sophistication of the author in the product's category. Paired with product expertise (target sophistication).",
+      "question": {
+        "type": "choice",
+        "instructions": "How much knowledge and experience does this author show in this product's domain? Cues: correct domain terms, informed comparisons with other models, brands, authors or techniques, diagnostic reasoning, workarounds and modifications, years of practice, owning many items in the category, advice to other buyers. Book domain: knowledge of the genre, author's other works, literary or subject-matter expertise. Good grammar or long text alone is not expertise.",
+        "criteria": {
+          "novice": "New to the domain; unfamiliar with basic concepts or needs help.",
+          "casual": "Ordinary user with everyday familiarity and no specialist knowledge.",
+          "competent": "Practical experience and some informed comparisons.",
+          "enthusiast": "Deep interest, broad comparisons, specialist vocabulary or techniques.",
+          "expert": "Professional-level or long-practised expertise shown in reasoning.",
+          "unknown": "The text contains nothing from which this can be estimated."
+        }
+      }
+    },
+    {
+      "id": "criticality",
+      "version": 1,
+      "description": "How demanding or harsh the author is as an evaluator, given what they describe. User-only; complements rating leniency computed from ratings.",
+      "question": {
+        "type": "choice",
+        "instructions": "Given the experience the author describes, how demanding is the author as an evaluator? Cues toward demanding: penalising small flaws, listing many criticisms, high stated standards, comparison with the best alternatives. Cues toward lenient: praising despite clear problems, forgiving flaws, generous overall judgement. Judge the stance, not whether the product was good.",
+        "criteria": {
+          "very_lenient": "Strongly positive despite clear problems.",
+          "lenient": "Tends to forgive flaws.",
+          "balanced": "Weighs strengths and flaws proportionately.",
+          "demanding": "Holds the product to high standards; criticises noticeable flaws.",
+          "very_demanding": "Harsh; small flaws dominate the verdict.",
+          "unknown": "The text contains no evaluative content."
+        }
+      }
+    },
+    {
+      "id": "risk_caution",
+      "version": 1,
+      "description": "How cautious the author is about purchase risk: failure, safety, compatibility, returns. Paired with product risk_caution (purchase assurance).",
+      "question": {
+        "type": "choice",
+        "instructions": "How cautious is this author about the risk that a purchase goes wrong? Cues: research before buying, reading other reviews, checking compatibility or sizing, concern about safety, warranty, support, returns or refunds, buying a backup, warning other buyers, distrust of unknown brands. Disappointment alone is not caution.",
+        "criteria": {
+          "carefree": "Buys and tries readily; shows no concern about risk.",
+          "low": "Little concern about risk.",
+          "moderate": "Some checks or concerns about risk.",
+          "high": "Clear caution: research, compatibility checks, warranty or return concerns.",
+          "very_high": "Risk avoidance dominates: backups, distrust, extensive verification.",
+          "unknown": "The text contains nothing from which this can be estimated."
+        }
+      }
+    },
+    {
+      "id": "usage_intensity",
+      "version": 1,
+      "description": "How intensively the author uses products of this kind. Paired with product usage_intensity (built for heavy use).",
+      "question": {
+        "type": "choice",
+        "instructions": "How intensively does this author use products of this kind? Cues: frequency and duration of use, demanding conditions, volume of work, daily routines, repeated replacements from wear. Books: reading volume, binge-reading series, re-reading.",
+        "criteria": {
+          "light": "Occasional or light use.",
+          "regular": "Regular everyday use under normal conditions.",
+          "heavy": "Frequent, long or demanding use.",
+          "professional": "Professional, commercial or extreme use.",
+          "unknown": "The text contains nothing from which this can be estimated."
+        }
+      }
+    },
+    {
+      "id": "usage_context",
+      "version": 1,
+      "description": "Main context in which the author uses or obtains the product. Categorical; user-only. A gift_or_for_others review is evidence about the recipient and is down-weighted in aggregation.",
+      "question": {
+        "type": "choice",
+        "instructions": "What is the main context of this purchase or use for the author? Choose the dominant context.",
+        "criteria": {
+          "personal_everyday": "The author uses it personally for ordinary daily needs.",
+          "personal_hobby": "The author uses it for a hobby, passion or leisure interest.",
+          "work_professional": "The author uses it for paid work, a business or a profession.",
+          "household_family": "Shared use by the household, children or pets, with the author involved.",
+          "for_others": "A gift or a purchase used mainly by someone else.",
+          "unknown": "The text gives no indication of context."
+        }
+      }
+    }
+  ]
+}
