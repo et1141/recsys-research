@@ -1,0 +1,821 @@
+{
+  "experiment": "014-unified-run-books",
+  "metric": "valid/ndcg@10",
+  "rule": "max mean over stage-1 seeds per variant; ties keep spec order",
+  "epochs_rule": "ceil(median(best_epoch of the selected cell's runs))",
+  "variants": {
+    "mf": {
+      "cell_id": "18e423d3e92d1f19",
+      "mean": 0.019635312528,
+      "n": 3,
+      "n_cells": 4,
+      "best_epochs": [
+        87,
+        52,
+        98
+      ],
+      "epochs": 87,
+      "run_keys": [
+        "9d6d0097cf1a3305",
+        "09418f5b4b877ca8",
+        "6753d664fa339c0a"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "mf+minilm": {
+      "cell_id": "5e67b1b684974849",
+      "mean": 0.017421299770333337,
+      "n": 3,
+      "n_cells": 12,
+      "best_epochs": [
+        53,
+        57,
+        71
+      ],
+      "epochs": 57,
+      "run_keys": [
+        "bbf68e3f8a96a70b",
+        "88563d7c863b7d5f",
+        "6173d565af34533e"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "mf+minilm+shuffle": {
+      "cell_id": "12d83d970b233d94",
+      "mean": 0.018142368053333333,
+      "n": 3,
+      "n_cells": 12,
+      "best_epochs": [
+        86,
+        48,
+        99
+      ],
+      "epochs": 86,
+      "run_keys": [
+        "94608e36a5c682b9",
+        "c7cb4493c86d03ed",
+        "e0d310d4507f7c3c"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "lightgcn": {
+      "cell_id": "7495f09fedc5e503",
+      "mean": 0.022868244105333335,
+      "n": 3,
+      "n_cells": 2,
+      "best_epochs": [
+        237,
+        217,
+        188
+      ],
+      "epochs": 217,
+      "run_keys": [
+        "33993c7c6481d860",
+        "ad83d9bc4181dfca",
+        "b3d952f0678b9459"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "lightgcn+minilm": {
+      "cell_id": "e7a8ba73edab4a8a",
+      "mean": 0.016027983415999997,
+      "n": 3,
+      "n_cells": 6,
+      "best_epochs": [
+        44,
+        126,
+        115
+      ],
+      "epochs": 115,
+      "run_keys": [
+        "8e58bec88a0566fc",
+        "22cf73cd12b122c9",
+        "a36fbcdd8c164a18"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "lightgcn+minilm+shuffle": {
+      "cell_id": "cc50f39fcb9007a4",
+      "mean": 0.016943329480333332,
+      "n": 3,
+      "n_cells": 6,
+      "best_epochs": [
+        94,
+        82,
+        170
+      ],
+      "epochs": 94,
+      "run_keys": [
+        "ca48da9351aa0e75",
+        "9f5727d853226d92",
+        "fea7de6b48a4ca47"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "sasrec": {
+      "cell_id": "3cdef77a880dd3f2",
+      "mean": 0.031778584323,
+      "n": 3,
+      "n_cells": 2,
+      "best_epochs": [
+        47,
+        78,
+        79
+      ],
+      "epochs": 78,
+      "run_keys": [
+        "2aed68a9e9010ccc",
+        "37bd4a5e74b851cb",
+        "9c2f4e268051cdca"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "sasrec-query+minilm": {
+      "cell_id": "46f8f40bf1b0abc8",
+      "mean": 0.03639837872333333,
+      "n": 3,
+      "n_cells": 8,
+      "best_epochs": [
+        80,
+        116,
+        111
+      ],
+      "epochs": 111,
+      "run_keys": [
+        "2c4d0cf9ea98a3c8",
+        "dc4313f1a4a422a7",
+        "b7412d51473d3c76"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "sasrec-query+minilm+shuffle": {
+      "cell_id": "b51879cdb7e9cfdf",
+      "mean": 0.03734701420566667,
+      "n": 3,
+      "n_cells": 8,
+      "best_epochs": [
+        80,
+        55,
+        127
+      ],
+      "epochs": 80,
+      "run_keys": [
+        "b853788a135a905c",
+        "10f7df0cc24ce6e6",
+        "927d1cab736d16c4"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "sasrec-query-mean+minilm": {
+      "cell_id": "c56bb93829d80f29",
+      "mean": 0.03679111594633333,
+      "n": 3,
+      "n_cells": 8,
+      "best_epochs": [
+        75,
+        112,
+        82
+      ],
+      "epochs": 82,
+      "run_keys": [
+        "6820389c2f7501a4",
+        "a91bdb531210bc1d",
+        "0e998b33b9414853"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "sasrec-query-mean+minilm+shuffle": {
+      "cell_id": "e39bb6ee7814fa20",
+      "mean": 0.03854950749466667,
+      "n": 3,
+      "n_cells": 8,
+      "best_epochs": [
+        122,
+        112,
+        82
+      ],
+      "epochs": 112,
+      "run_keys": [
+        "c0b1a98dc276b738",
+        "b8fbc57d7567f20c",
+        "b7f8422ae05894ca"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "gru4rec": {
+      "cell_id": "42ae7318e1ae66df",
+      "mean": 0.02457041491133333,
+      "n": 3,
+      "n_cells": 2,
+      "best_epochs": [
+        58,
+        86,
+        82
+      ],
+      "epochs": 82,
+      "run_keys": [
+        "b057169c9882121d",
+        "4eb198dc11c37f7e",
+        "e0585490e03a994d"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "gru4rec-query+minilm": {
+      "cell_id": "20fa0d7f68ca534e",
+      "mean": 0.028371979609333336,
+      "n": 3,
+      "n_cells": 8,
+      "best_epochs": [
+        71,
+        116,
+        90
+      ],
+      "epochs": 90,
+      "run_keys": [
+        "d7ad4086a9ea5d59",
+        "f05275bca14c49d8",
+        "e052cd3c0d7727ca"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "gru4rec-query+minilm+shuffle": {
+      "cell_id": "59ba7baf00e03e1b",
+      "mean": 0.030454709918000002,
+      "n": 3,
+      "n_cells": 8,
+      "best_epochs": [
+        71,
+        138,
+        80
+      ],
+      "epochs": 80,
+      "run_keys": [
+        "58f6357b183563f5",
+        "41cf5dc7e331099a",
+        "f19bb42bdfe5538a"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "gru4rec-query-mean+minilm": {
+      "cell_id": "88365a083b7d409e",
+      "mean": 0.029126006542333337,
+      "n": 3,
+      "n_cells": 8,
+      "best_epochs": [
+        71,
+        129,
+        110
+      ],
+      "epochs": 110,
+      "run_keys": [
+        "86ff6400c0b22336",
+        "d2a0fb9b7a588300",
+        "cbd11312046c7b8f"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    },
+    "gru4rec-query-mean+minilm+shuffle": {
+      "cell_id": "e62c0d8adb850825",
+      "mean": 0.03124036263933333,
+      "n": 3,
+      "n_cells": 8,
+      "best_epochs": [
+        71,
+        126,
+        109
+      ],
+      "epochs": 109,
+      "run_keys": [
+        "aa40ba2c8e9eeef3",
+        "789bf14fb737ce14",
+        "42ea71ee920b3667"
+      ],
+      "git_commits": [
+        "ec751dc7ae51733bd3e707f640efd37f2da59e2f"
+      ],
+      "truncated_runs": 0
+    }
+  },
+  "candidates": {
+    "mf": {
+      "b10c4e1a4507232a": 0.019588537746666666,
+      "18e423d3e92d1f19": 0.019635312528,
+      "277d1b49fd3667b6": 0.012163046471333332,
+      "2d3c751861f6e852": 0.012061964745
+    },
+    "mf+minilm": {
+      "de5dd3b2d9385c64": 0.017379005084666665,
+      "197a319c86fd0c38": 0.011406663408333332,
+      "e01dce089b66f74c": 0.008654816721333334,
+      "5e67b1b684974849": 0.017421299770333337,
+      "bacb3ce5f938f83a": 0.011369558639333333,
+      "6edf7fd5b6dc6cdf": 0.008648030112,
+      "665afd202d591b76": 0.013535474488666667,
+      "bb56a44a8c4504e9": 0.012741310910999998,
+      "41a29e57ce3ffc25": 0.009390753184333333,
+      "41a72cd89a5ade83": 0.013436221541,
+      "679afb8f47867946": 0.012256780039333332,
+      "fc240ea87f6e47e0": 0.008912126224999999
+    },
+    "mf+minilm+shuffle": {
+      "12d83d970b233d94": 0.018142368053333333,
+      "fe8b07de8c74441d": 0.014014361694333335,
+      "62931e7fb4f33efe": 0.006372614471000001,
+      "efb10cdc13afd796": 0.017913293841666667,
+      "5a638f0f4ba01cf2": 0.013171753221,
+      "e4d5febb05ceebc5": 0.0063843810156666665,
+      "f43c2fcea7545ef8": 0.012213367412000001,
+      "fc153a0b3ad4a88c": 0.011360707153333335,
+      "be270f630a5a6826": 0.007063962691666666,
+      "43ac26f93d70b672": 0.012252668690000001,
+      "72760206be2d3b87": 0.011383133517,
+      "48e1f28eeae8521f": 0.006974526401666667
+    },
+    "lightgcn": {
+      "0e999d9b8e00f3d6": 0.022861679987333332,
+      "7495f09fedc5e503": 0.022868244105333335
+    },
+    "lightgcn+minilm": {
+      "e7a8ba73edab4a8a": 0.016027983415999997,
+      "1e3e1f4685830e4d": 0.010485020419666667,
+      "b97d36fb850cfd1f": 0.008268149577666667,
+      "aaa63b1d24867ece": 0.016024101779666667,
+      "f35aadba55ef32f9": 0.010479732403,
+      "ea543dcda7f1c00f": 0.008275440651666667
+    },
+    "lightgcn+minilm+shuffle": {
+      "cc50f39fcb9007a4": 0.016943329480333332,
+      "ccc2b837e59aed5e": 0.011754267218666667,
+      "a585771aa17d5ac8": 0.0061493579310000004,
+      "10d30dc560dcc091": 0.016935814989666665,
+      "ff99c605d4d463e0": 0.011758929284,
+      "7d290af44e8b66e6": 0.0061493579310000004
+    },
+    "sasrec": {
+      "3cdef77a880dd3f2": 0.031778584323,
+      "71e554a9d0fc6d2f": 0.029415278663
+    },
+    "sasrec-query+minilm": {
+      "ac3ed2b9a215e6c7": 0.033257539149,
+      "46f8f40bf1b0abc8": 0.03639837872333333,
+      "77eab324472246bd": 0.027871198852666663,
+      "8b95f4d51ed2d449": 0.025012885863,
+      "15898210a2f19684": 0.031495200561,
+      "b192a290074f6a8b": 0.029837369696333337,
+      "aba57e142578a163": 0.023736530161,
+      "f49c4394f1b3893b": 0.02378969564033333
+    },
+    "sasrec-query+minilm+shuffle": {
+      "b51879cdb7e9cfdf": 0.03734701420566667,
+      "666fc3e9b608e2f7": 0.03270154944933333,
+      "fa5784e191715644": 0.030413309223333334,
+      "73013febdfaa6a78": 0.021844678958,
+      "2586eb19c8bca7ab": 0.031733626029333335,
+      "f6bbc9c22c79b39b": 0.02783362805733333,
+      "51385eb867ad0246": 0.026319316396666667,
+      "1322d072ba44e42e": 0.020951105198333334
+    },
+    "sasrec-query-mean+minilm": {
+      "3bc692b010065810": 0.034683852218,
+      "c56bb93829d80f29": 0.03679111594633333,
+      "630bb3f71d6ae801": 0.03476472148633333,
+      "e42d61c0cb861a7b": 0.024374700951,
+      "84557d1b3805486c": 0.026970378107,
+      "979966fabd5f5d3d": 0.027962761232666666,
+      "47ad21edf6800b6d": 0.025197518166666665,
+      "17e08d402e0add2e": 0.020410563884333335
+    },
+    "sasrec-query-mean+minilm+shuffle": {
+      "f02e62565a5fa5dd": 0.03524720421533333,
+      "5eef25a535f79471": 0.037462653623,
+      "e39bb6ee7814fa20": 0.03854950749466667,
+      "89279c3f8dedf5a1": 0.028607998636333332,
+      "7c123e8e2708e603": 0.028710565257333332,
+      "3c815c6f45a3e71f": 0.028397641168,
+      "4c9c0c45266a9826": 0.025795266184333334,
+      "d8db6d3a33b74102": 0.02460572774
+    },
+    "gru4rec": {
+      "c018cf836d43d5bb": 0.024136718624666667,
+      "42ae7318e1ae66df": 0.02457041491133333
+    },
+    "gru4rec-query+minilm": {
+      "28777e02ef6f0da7": 0.026950905213,
+      "2caddc0675b75900": 0.02427757792933333,
+      "81b99293e93f1386": 0.021407975471,
+      "0d0fef8e32070233": 0.019944754779333333,
+      "20fa0d7f68ca534e": 0.028371979609333336,
+      "db3042ad1fe69a11": 0.027857700724333332,
+      "fdde1c5831ad4c7c": 0.024204634324,
+      "b33f881a3233c94c": 0.023156177122333334
+    },
+    "gru4rec-query+minilm+shuffle": {
+      "578b56be7b6080da": 0.027805927957,
+      "de1ecb70870f47bd": 0.02809684117566667,
+      "52ad842ff89b7d7c": 0.021973526743666667,
+      "ac45be4766a4eb04": 0.019814763395666665,
+      "761595ed98b9bcce": 0.027902816966666664,
+      "59ba7baf00e03e1b": 0.030454709918000002,
+      "2048aa1d55831eed": 0.025687593664666664,
+      "36e87cc0a1512e04": 0.020399636361000003
+    },
+    "gru4rec-query-mean+minilm": {
+      "43e1a4a8f26a254a": 0.024694067744,
+      "1aa18518112c8399": 0.027930942065666667,
+      "88365a083b7d409e": 0.029126006542333337,
+      "a67ce8c5befae62e": 0.025330823200333336,
+      "c59f69994a14fc7a": 0.022994079609,
+      "afc918bf1ce1bf7b": 0.02580031454833333,
+      "d73ec92956b0b762": 0.026715184351999998,
+      "9fd75c8a7418c817": 0.02859307620733333
+    },
+    "gru4rec-query-mean+minilm+shuffle": {
+      "3bb2e6667ba48272": 0.025580120282,
+      "b258d0cf0540d395": 0.027255255064000002,
+      "025c5438f3a11b16": 0.03011165490633333,
+      "410fbfc93300e25b": 0.028848522015333333,
+      "7ea87df0d8c67522": 0.02593627723,
+      "470b8b808906cf7a": 0.028157945451333332,
+      "4ddaac42cbf37716": 0.029680856918,
+      "e62c0d8adb850825": 0.03124036263933333
+    }
+  },
+  "stage1_run_keys": [
+    "01845e9d8da3d89e",
+    "02b0601afca4eebc",
+    "02e1d97ce8e4071a",
+    "039692814fab0b5b",
+    "039bb6f476a1c538",
+    "04c86933007b3b37",
+    "04cee50b89440f97",
+    "05cb3cb83a5c0d51",
+    "05f6df13ae464436",
+    "08449b4f9469b5c4",
+    "09418f5b4b877ca8",
+    "095817513b297d1b",
+    "095b54b874304305",
+    "0976c7f6a300fa1d",
+    "0b76a5a1df3a1727",
+    "0ce9131a0829b7a2",
+    "0e998b33b9414853",
+    "0fd8f45e12b3b0b1",
+    "10f7df0cc24ce6e6",
+    "1105ed07fa5ec0e9",
+    "1115330d7a7c3e29",
+    "112798fa98fb4acf",
+    "113b1fff32092526",
+    "13c6e4f27ad252e7",
+    "151afb2f68998e37",
+    "16323b58795ac4c4",
+    "16d23714f8d50b94",
+    "198a5d6cdbe5d865",
+    "1a68e114679cfd19",
+    "1b5ca94736477aaf",
+    "1b9ff0ddb548c20f",
+    "1cebb8d3b2f3bb6f",
+    "1ed9cd5f8c5f2dc8",
+    "210fa6baabb4ed33",
+    "2112558a653bebba",
+    "212b77f737ca0054",
+    "22cf73cd12b122c9",
+    "22f3573f19c78324",
+    "237216b5874c0d42",
+    "2401c62941065173",
+    "24ce2f4068e7e5bb",
+    "2726185fe7f98630",
+    "27b1e8f9b743dc43",
+    "27ee5cf62cf4bd81",
+    "283a5a4e07a3008a",
+    "28b9558c3ce2a4be",
+    "2aed68a9e9010ccc",
+    "2b1fecc411d436b3",
+    "2b633530f2fb0bd2",
+    "2b73276d32436a15",
+    "2c2623bf0276bfca",
+    "2c4d0cf9ea98a3c8",
+    "2d036ab4b162f0f6",
+    "2d8d1e277daeabcd",
+    "2de775e85e51bcb7",
+    "2e713f10cc18f4d9",
+    "2e76a33dffe0e9d8",
+    "3200614544e5a2ad",
+    "32d9d447a1f8de0c",
+    "3319ec763fa456e7",
+    "3365071cba7c1357",
+    "338c4219af0994f0",
+    "33993c7c6481d860",
+    "3586285ba712374c",
+    "36138bcef85e8df5",
+    "37bd4a5e74b851cb",
+    "383f7b9b518a9e8d",
+    "3936949555af85a8",
+    "39bdf836b6421973",
+    "3ae7efcbfda4d08e",
+    "3b40d395538b2db4",
+    "3d7dbdce1dad0579",
+    "3e3151ea51aa3fb8",
+    "3f877ec35f6c5e45",
+    "40a1b6bd2c166123",
+    "40cc5b0366adba29",
+    "41cf5dc7e331099a",
+    "42ea71ee920b3667",
+    "432260c1a806ec6c",
+    "44909b46c6cff711",
+    "44a9ca49b560e083",
+    "44aba3da0975256a",
+    "459e5c84626ddca8",
+    "45a48ef48ff95c27",
+    "45f866bc566c610e",
+    "4780453dbc539a5d",
+    "47b5ecafba30a403",
+    "47c75c4babb7ebb5",
+    "48af73f3b58b7a24",
+    "48e2960802945a8f",
+    "48f6ef1c6c187e8c",
+    "4944c10a6f442176",
+    "496790a6e02d3004",
+    "4b38b7ff76fe6363",
+    "4cc4afc659754e07",
+    "4eb198dc11c37f7e",
+    "513ec9ee1af9acd6",
+    "51d72abfeeecb41a",
+    "5206b337eeb29062",
+    "522526be38914872",
+    "530989340843a6a6",
+    "53e93e3eafb8aa84",
+    "5454e2dc3c9dc2dc",
+    "58b22a59bc2eed4b",
+    "58f6357b183563f5",
+    "58f9264056fd6cbb",
+    "59d60258f0e73f11",
+    "5a7a30c2a5d6cc7b",
+    "5b8252df20c40e5f",
+    "5d2113818d64947d",
+    "5dc49dca09d94e00",
+    "5fa8be1ea91dbae1",
+    "603f1acae2f9c811",
+    "60e8687efb75fc99",
+    "60eba30b5f4b640d",
+    "6173d565af34533e",
+    "625ee41405dda229",
+    "6267daf6cd2b9041",
+    "6576f54bafeb962c",
+    "659e1c68f59e8b14",
+    "668288923aaa8b0c",
+    "674037da3c7f5707",
+    "6753d664fa339c0a",
+    "67e999fd7f3d5e92",
+    "6820389c2f7501a4",
+    "686923f5d637b4aa",
+    "68ab6f578fa3095d",
+    "68cba05dd97e520a",
+    "68ebbdf56438f649",
+    "69e0101044502611",
+    "6a4fa18322f47cf0",
+    "6abab42f60621f68",
+    "6b16e42caf5f6bcf",
+    "6bfa5d44d146936e",
+    "6c7631c2ad699a04",
+    "6d0cb560d5316163",
+    "6d6ecd5d76c09dd1",
+    "6e03e9e566b11465",
+    "6e7d487d76b8c36d",
+    "6ee1a11027e994ab",
+    "6ee5ca384a1cf735",
+    "6f5f4bdc07c65504",
+    "70c94c7d1e18d305",
+    "722b52613cc93da9",
+    "72d63d2bdbeab952",
+    "7349220ff04463ca",
+    "74cf9dd48ee70aeb",
+    "74cfcdceaabf1f9a",
+    "77a3b5fc7336aea5",
+    "77adda7ec0596b89",
+    "77b8b0712889978b",
+    "77cf9096819f0aa9",
+    "784bcfefbff4088e",
+    "78727bd8a45a2777",
+    "7877ffc095ca59fc",
+    "789bf14fb737ce14",
+    "79fde4096b8dd9b2",
+    "7aa5da7e7bdef542",
+    "7af6afeb3ce7ca92",
+    "7b3317311e9b6352",
+    "7b5902ad0d783a19",
+    "7d1463aa139c5745",
+    "7f04bcdb2d5a5224",
+    "7f6156dd9d972f64",
+    "7f75b7f58b57cf88",
+    "7fb99fdae380aacd",
+    "84a1406e57198895",
+    "867da6eedd755f81",
+    "86ff6400c0b22336",
+    "88563d7c863b7d5f",
+    "89dcab742aee9e35",
+    "8b7e3a4fca6f5641",
+    "8c1c511b8f0a2dce",
+    "8cbdc2bc54db5a7b",
+    "8cedb8e84440306c",
+    "8d1942c6aa125ba6",
+    "8e58bec88a0566fc",
+    "8fb484f0fa972d79",
+    "90229bfe69bd8605",
+    "9111f7819b4c83ac",
+    "927d1cab736d16c4",
+    "92c6d7e97b5183a5",
+    "92e97e3d391e1e73",
+    "94608e36a5c682b9",
+    "9586a41c6b9322db",
+    "96a1295a391b393d",
+    "976cbc5ad0a47da1",
+    "97be459b9d2b1a51",
+    "99fb52089bf0d928",
+    "9c2f4e268051cdca",
+    "9cd1ec8e34d5d393",
+    "9d6d0097cf1a3305",
+    "9dc4dce0c9bc9899",
+    "9ef80bdf56318caf",
+    "9f1606ccf2b41272",
+    "9f5727d853226d92",
+    "a12e88847dbb000b",
+    "a28af18fae561906",
+    "a3647a6f04734e39",
+    "a36fbcdd8c164a18",
+    "a479f18c393393e4",
+    "a498df7db27ba854",
+    "a4b135980270e93a",
+    "a7895dfd6a0e50e3",
+    "a7a6e37ec2b69639",
+    "a7bbeb7d9722a03f",
+    "a88587c78b37db7a",
+    "a90a15ce20981770",
+    "a91bdb531210bc1d",
+    "a9443a2d49a34ce3",
+    "aa40ba2c8e9eeef3",
+    "ab83dd339ee2d53d",
+    "abc0b98a457234a1",
+    "ad83d9bc4181dfca",
+    "af62c0ea703bc4f9",
+    "b057169c9882121d",
+    "b0d6b39a210a67c4",
+    "b0e96885810bb902",
+    "b1cfba8bff6c4c80",
+    "b3d952f0678b9459",
+    "b42e02f009517951",
+    "b4904315f7465b55",
+    "b4cadef9d7d06813",
+    "b525afdd09ff7b44",
+    "b54aaac7ad3c30bb",
+    "b5c55002e6476d3b",
+    "b6b73db712d7c58c",
+    "b6d9e997ae2f08f8",
+    "b6f732356173e907",
+    "b7412d51473d3c76",
+    "b7c61296d48eee49",
+    "b7e7abd9e253f851",
+    "b7f8422ae05894ca",
+    "b853788a135a905c",
+    "b8fbc57d7567f20c",
+    "bb62d9612273b791",
+    "bbf68e3f8a96a70b",
+    "bc20fcfd11e2aefc",
+    "bcfcd70010950ca3",
+    "bdb357e74c731943",
+    "be49e5dc77aaa1c0",
+    "bf7e242e1d5381fd",
+    "c092cdf0257b0afa",
+    "c0b1a98dc276b738",
+    "c10f749e843a099f",
+    "c168df510659c523",
+    "c1c49aa87fc29b98",
+    "c1d5d4cf7040dfec",
+    "c332d033364b1422",
+    "c34e5da55974e0a6",
+    "c47a306d275ee921",
+    "c5f80b06af041c27",
+    "c683037635f58e38",
+    "c70c60df6dfa9902",
+    "c7cb4493c86d03ed",
+    "c87cac4d587ced73",
+    "c8a50911ad8186e7",
+    "c968a416d13cd962",
+    "ca3f5f15604c13dc",
+    "ca48da9351aa0e75",
+    "cb310b320b164f98",
+    "cbd11312046c7b8f",
+    "cdd47dfe0a91886e",
+    "cdd5df88350309da",
+    "ce60649405c7a6ad",
+    "d0c3a17470dcb025",
+    "d0ed5e7edfcd1499",
+    "d160f88f7e29f7d0",
+    "d180f958d39f3b7c",
+    "d2a0fb9b7a588300",
+    "d4c9f8a84061af77",
+    "d4d7974738d6f002",
+    "d4d99421819c2fae",
+    "d50015ebb86fdba2",
+    "d6dcd30e81754844",
+    "d7ad4086a9ea5d59",
+    "dc4313f1a4a422a7",
+    "dd8a8173eead96f2",
+    "ddec86ee904ea622",
+    "de7497151263f125",
+    "df9070458f8de99c",
+    "e052cd3c0d7727ca",
+    "e0585490e03a994d",
+    "e0d310d4507f7c3c",
+    "e20242fcab0cda06",
+    "e25727c2f6b92a86",
+    "e2931c74b3d5c2c4",
+    "e2f7cac34b674bb2",
+    "e32aa7b8f6ebb480",
+    "e3ef20ddc00288bf",
+    "e4f366e4cbc7b4f2",
+    "e5be8528c7ee0066",
+    "e67f874be3bed9e6",
+    "e7002b33a0757390",
+    "e757f0a48450988a",
+    "e818b618ab85882f",
+    "e936df58d9b33f5a",
+    "eb934edf7c2948f2",
+    "ebae6170d347f727",
+    "ec384b3ed3f69f0d",
+    "ed4d80492caaa3f9",
+    "edf203d2644cbe26",
+    "f05275bca14c49d8",
+    "f149301c91771337",
+    "f1541f2652894dca",
+    "f19bb42bdfe5538a",
+    "f1c0ffae217999f5",
+    "f25be871c3e902ad",
+    "f268ec6a722b7a6f",
+    "f2cf4e2f45e093a4",
+    "f3517bcb3678aab9",
+    "f3e4ae7b1a24300b",
+    "f3f1b85084f9d225",
+    "f52eb3869896f160",
+    "f5303a23fb3373f0",
+    "f5dfac495c10c3e1",
+    "f78edb080fcc6e2b",
+    "f9717717b1f1178b",
+    "fa66401733606f06",
+    "fb6b83c682107246",
+    "fbc37817ecb43382",
+    "fc3065a22f8c4a51",
+    "fcdfa913a9335a30",
+    "fd8f1a34830233f1",
+    "fdb28fd98ca3ae34",
+    "fdceb41c6daa1247",
+    "fe8ed6b8da0dd14f",
+    "fea7de6b48a4ca47",
+    "ff24b1a99a6dd1aa",
+    "fffcb751bbbd612b"
+  ],
+  "sha256": "1dc62df4b2e2c1a54a8d4c6b50ab4b0b6bdda8f027ccb50ffae25dc699e41a04"
+}

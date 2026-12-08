@@ -19,7 +19,16 @@
   - Split `books-2018-l2o-v1` (10-core): `569,550` rows, `22,859` users, `24,443` items
     (`train 523,832 / valid 22,859 / test 22,859`; density `0.00102`; `24.9` rows/user;
     valid/test ties `2,158` = `9.4%`).
-  - Manifest SHA-256 pinned: `85c7f770399bf967952491e47f0797670142570f9c74fb771df1c53032c8cf87`.
+  - Manifest SHA-256 pinned: `85c7f770399bf967952491e47f0797670142570f9c74fb771df1c53032c8cf87`
+    (commit `ec751dc`).
+- 2026-12-08: MiniLM embeddings precomputed on `lab01` (`q` job 467): `546,644` usable
+  reviews (of `546,691` in `train+valid`) in `1216.0s` ->
+  `/Ziob/333490/recsys-runs/cache/minilm-ac8e8362d79f0ab1-85c7f770399bf967.npz` (`949 MiB`).
+- 2026-12-08: 6-cell smoke pilot (`q` jobs 468–473, 1 epoch, seed 0) finished `6/6` with
+  `0` errors / `0` OOMs, MiniLM cache hit, `future_leakage/edges = 0.597`.
+- 2026-12-08: Stage 1 finished `330/330` at commit `ec751dc` (`q` jobs 474–803 across 11
+  lab RTX 3060s), `0` errors, `0` truncated runs. Selection run via `recsysup exp select`
+  (`selection.json`, 16 variants, single commit `ec751dc`). Proceeding to Stage 2 (48 runs).
 
 ## Decisions
 
