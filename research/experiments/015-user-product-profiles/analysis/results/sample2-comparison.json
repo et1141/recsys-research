@@ -1,0 +1,357 @@
+{
+ "models": {
+  "flash": {
+   "job_dir": "flash-job-20481",
+   "succeeded": 198,
+   "errors": 2,
+   "errors_by_domain": {
+    "books": 2
+   },
+   "startup_seconds": 88.2,
+   "status": "complete"
+  },
+  "27b": {
+   "job_dir": "27b-job-20482",
+   "succeeded": 198,
+   "errors": 2,
+   "errors_by_domain": {
+    "books": 2
+   },
+   "startup_seconds": 250.2,
+   "status": "complete"
+  }
+ },
+ "domains": {
+  "books": {
+   "sample": 50,
+   "catalog_products": 48054,
+   "flash": {
+    "ok": 48,
+    "failed": 2,
+    "sec_per_product_mean": 1.26,
+    "sec_per_product_se": 0.06,
+    "catalog_gpu_hours_1gpu": 16.9,
+    "catalog_wall_hours_2gpu": 8.4,
+    "expected_overflow_products": 1922
+   },
+   "27b": {
+    "ok": 48,
+    "failed": 2,
+    "sec_per_product_mean": 3.58,
+    "sec_per_product_se": 0.16,
+    "catalog_gpu_hours_1gpu": 47.8,
+    "catalog_wall_hours_2gpu": 23.9,
+    "expected_overflow_products": 1922
+   }
+  },
+  "electronics": {
+   "sample": 50,
+   "catalog_products": 25441,
+   "flash": {
+    "ok": 50,
+    "failed": 0,
+    "sec_per_product_mean": 0.86,
+    "sec_per_product_se": 0.02,
+    "catalog_gpu_hours_1gpu": 6.1,
+    "catalog_wall_hours_2gpu": 3.0,
+    "expected_overflow_products": 0
+   },
+   "27b": {
+    "ok": 50,
+    "failed": 0,
+    "sec_per_product_mean": 2.67,
+    "sec_per_product_se": 0.04,
+    "catalog_gpu_hours_1gpu": 18.9,
+    "catalog_wall_hours_2gpu": 9.4,
+    "expected_overflow_products": 0
+   }
+  },
+  "home": {
+   "sample": 50,
+   "catalog_products": 60900,
+   "flash": {
+    "ok": 50,
+    "failed": 0,
+    "sec_per_product_mean": 0.83,
+    "sec_per_product_se": 0.01,
+    "catalog_gpu_hours_1gpu": 14.1,
+    "catalog_wall_hours_2gpu": 7.0,
+    "expected_overflow_products": 0
+   },
+   "27b": {
+    "ok": 50,
+    "failed": 0,
+    "sec_per_product_mean": 2.6,
+    "sec_per_product_se": 0.02,
+    "catalog_gpu_hours_1gpu": 44.1,
+    "catalog_wall_hours_2gpu": 22.0,
+    "expected_overflow_products": 0
+   }
+  },
+  "personal_care": {
+   "sample": 50,
+   "catalog_products": 33475,
+   "flash": {
+    "ok": 49,
+    "failed": 0,
+    "sec_per_product_mean": 0.82,
+    "sec_per_product_se": 0.01,
+    "catalog_gpu_hours_1gpu": 7.6,
+    "catalog_wall_hours_2gpu": 3.8,
+    "expected_overflow_products": 0
+   },
+   "27b": {
+    "ok": 49,
+    "failed": 0,
+    "sec_per_product_mean": 2.56,
+    "sec_per_product_se": 0.03,
+    "catalog_gpu_hours_1gpu": 23.8,
+    "catalog_wall_hours_2gpu": 11.9,
+    "expected_overflow_products": 0
+   }
+  }
+ },
+ "features": {
+  "aesthetics": {
+   "n": 198,
+   "exact_agreement": 0.682,
+   "missing_status_agreement": 0.798,
+   "both_present": 87,
+   "within_one_level_if_both_present": 1.0,
+   "missing_rate": {
+    "flash": 0.551,
+    "27b": 0.369
+   },
+   "na_rate": {
+    "flash": 0.551,
+    "27b": 0.369
+   },
+   "domain_eta2": {
+    "flash": 0.245,
+    "27b": 0.314
+   },
+   "pearson_flash_27b": 0.963
+  },
+  "durability": {
+   "n": 198,
+   "exact_agreement": 0.773,
+   "missing_status_agreement": 0.924,
+   "both_present": 97,
+   "within_one_level_if_both_present": 1.0,
+   "missing_rate": {
+    "flash": 0.46,
+    "27b": 0.485
+   },
+   "na_rate": {
+    "flash": 0.424,
+    "27b": 0.389
+   },
+   "domain_eta2": {
+    "flash": 0.448,
+    "27b": 0.441
+   },
+   "pearson_flash_27b": 0.971
+  },
+  "ease_of_use": {
+   "n": 198,
+   "exact_agreement": 0.54,
+   "missing_status_agreement": 0.657,
+   "both_present": 76,
+   "within_one_level_if_both_present": 1.0,
+   "missing_rate": {
+    "flash": 0.611,
+    "27b": 0.278
+   },
+   "na_rate": {
+    "flash": 0.611,
+    "27b": 0.273
+   },
+   "domain_eta2": {
+    "flash": 0.178,
+    "27b": 0.265
+   },
+   "pearson_flash_27b": 0.924
+  },
+  "effectiveness_reliability": {
+   "n": 198,
+   "exact_agreement": 0.712,
+   "missing_status_agreement": 0.874,
+   "both_present": 125,
+   "within_one_level_if_both_present": 1.0,
+   "missing_rate": {
+    "flash": 0.364,
+    "27b": 0.247
+   },
+   "na_rate": {
+    "flash": 0.323,
+    "27b": 0.207
+   },
+   "domain_eta2": {
+    "flash": 0.446,
+    "27b": 0.524
+   },
+   "pearson_flash_27b": 0.946
+  },
+  "entertainment": {
+   "n": 198,
+   "exact_agreement": 0.899,
+   "missing_status_agreement": 0.939,
+   "both_present": 45,
+   "within_one_level_if_both_present": 1.0,
+   "missing_rate": {
+    "flash": 0.758,
+    "27b": 0.727
+   },
+   "na_rate": {
+    "flash": 0.753,
+    "27b": 0.727
+   },
+   "domain_eta2": {
+    "flash": 0.606,
+    "27b": 0.593
+   },
+   "pearson_flash_27b": 0.971
+  },
+  "environmental_responsibility": {
+   "n": 198,
+   "exact_agreement": 0.51,
+   "missing_status_agreement": 0.869,
+   "both_present": 26,
+   "within_one_level_if_both_present": 0.923,
+   "missing_rate": {
+    "flash": 0.859,
+    "27b": 0.747
+   },
+   "na_rate": {
+    "flash": 0.47,
+    "27b": 0.086
+   },
+   "domain_eta2": {
+    "flash": 0.169,
+    "27b": 0.246
+   },
+   "pearson_flash_27b": 0.922
+  },
+  "knowledge_growth": {
+   "n": 198,
+   "exact_agreement": 0.859,
+   "missing_status_agreement": 0.869,
+   "both_present": 18,
+   "within_one_level_if_both_present": 1.0,
+   "missing_rate": {
+    "flash": 0.909,
+    "27b": 0.778
+   },
+   "na_rate": {
+    "flash": 0.909,
+    "27b": 0.778
+   },
+   "domain_eta2": {
+    "flash": 0.348,
+    "27b": 0.554
+   },
+   "pearson_flash_27b": 0.958
+  },
+  "monetary_economy": {
+   "n": 198,
+   "exact_agreement": 0.434,
+   "missing_status_agreement": 0.742,
+   "both_present": 0,
+   "within_one_level_if_both_present": null,
+   "missing_rate": {
+    "flash": 0.742,
+    "27b": 1.0
+   },
+   "na_rate": {
+    "flash": 0.308,
+    "27b": 0.0
+   },
+   "domain_eta2": {
+    "flash": 0.065,
+    "27b": 0.147
+   },
+   "pearson_flash_27b": 0.844
+  },
+  "novelty_discovery": {
+   "n": 198,
+   "exact_agreement": 0.909,
+   "missing_status_agreement": 0.944,
+   "both_present": 45,
+   "within_one_level_if_both_present": 1.0,
+   "missing_rate": {
+    "flash": 0.747,
+    "27b": 0.742
+   },
+   "na_rate": {
+    "flash": 0.742,
+    "27b": 0.737
+   },
+   "domain_eta2": {
+    "flash": 0.728,
+    "27b": 0.756
+   },
+   "pearson_flash_27b": 0.956
+  },
+  "prestige_image": {
+   "n": 198,
+   "exact_agreement": 0.404,
+   "missing_status_agreement": 0.662,
+   "both_present": 8,
+   "within_one_level_if_both_present": 1.0,
+   "missing_rate": {
+    "flash": 0.626,
+    "27b": 0.955
+   },
+   "na_rate": {
+    "flash": 0.626,
+    "27b": 0.409
+   },
+   "domain_eta2": {
+    "flash": 0.118,
+    "27b": 0.054
+   },
+   "pearson_flash_27b": 0.789
+  },
+  "sensory_pleasure": {
+   "n": 198,
+   "exact_agreement": 0.747,
+   "missing_status_agreement": 0.869,
+   "both_present": 58,
+   "within_one_level_if_both_present": 1.0,
+   "missing_rate": {
+    "flash": 0.697,
+    "27b": 0.586
+   },
+   "na_rate": {
+    "flash": 0.667,
+    "27b": 0.561
+   },
+   "domain_eta2": {
+    "flash": 0.207,
+    "27b": 0.276
+   },
+   "pearson_flash_27b": 0.949
+  },
+  "time_saving": {
+   "n": 198,
+   "exact_agreement": 0.576,
+   "missing_status_agreement": 0.667,
+   "both_present": 36,
+   "within_one_level_if_both_present": 1.0,
+   "missing_rate": {
+    "flash": 0.813,
+    "27b": 0.49
+   },
+   "na_rate": {
+    "flash": 0.813,
+    "27b": 0.49
+   },
+   "domain_eta2": {
+    "flash": 0.225,
+    "27b": 0.392
+   },
+   "pearson_flash_27b": 0.892
+  }
+ },
+ "disagreement_cells_total": 783
+}

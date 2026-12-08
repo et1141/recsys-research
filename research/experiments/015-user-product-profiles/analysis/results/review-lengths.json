@@ -1,0 +1,65 @@
+{
+ "source_sha256": "8edebfecbd7e05e6461c6dfd86296419eca7e1119c1b534985097b7d0bad390a",
+ "sample": {
+  "path": "review-requests-sample2.jsonl",
+  "sha256": "094695c88605f50ebd9b94921748000411e96d255fcc022a304031023c691ecc",
+  "per_domain": 50,
+  "seed": 15,
+  "excluded_case_reviews": [
+   "AE37Q6TCPNWG4RUJMJIKRYFBI4CQ:Beauty_and_Personal_Care:36",
+   "AE37Q6TCPNWG4RUJMJIKRYFBI4CQ:Electronics:2",
+   "AE37Q6TCPNWG4RUJMJIKRYFBI4CQ:Electronics:94",
+   "AE64UFB76MUZT2F2V7TCAWRO6PEA:Beauty_and_Personal_Care:99",
+   "AE6AUO3Z6Q5N5VK2JDWGZEGFW4GA:Books:5",
+   "AE7L6TFFDGW4ABGV4TQ4ZBOABXTQ:Home_and_Kitchen:84",
+   "AHUZIBK7MJN5AM2NV6W3EUCH4LDQ:Books:192",
+   "AHV6QCNBJNSGLATP56JAWJ3C4G2A:Beauty_and_Personal_Care:253",
+   "AHV6QCNBJNSGLATP56JAWJ3C4G2A:Home_and_Kitchen:119",
+   "AHW7ETGBKGX6DCG2LBAG5YAXU46A:Books:324",
+   "AHWYSJIMUEIUBSBWKASEA5WOSCGA:Electronics:87",
+   "AHWYSJIMUEIUBSBWKASEA5WOSCGA:Home_and_Kitchen:270"
+  ]
+ },
+ "domains": {
+  "books": {
+   "reviews_with_text": 79871,
+   "empty_text_reviews": 0,
+   "users": 323,
+   "text_bytes_mean": 1276,
+   "text_bytes_p50": 951,
+   "text_bytes_p90": 2552,
+   "text_bytes_p99": 5558,
+   "share_over_20kb": 0.0
+  },
+  "electronics": {
+   "reviews_with_text": 44264,
+   "empty_text_reviews": 1,
+   "users": 323,
+   "text_bytes_mean": 919,
+   "text_bytes_p50": 609,
+   "text_bytes_p90": 1961,
+   "text_bytes_p99": 4974,
+   "share_over_20kb": 0.0
+  },
+  "home": {
+   "reviews_with_text": 113874,
+   "empty_text_reviews": 3,
+   "users": 323,
+   "text_bytes_mean": 683,
+   "text_bytes_p50": 502,
+   "text_bytes_p90": 1323,
+   "text_bytes_p99": 3306,
+   "share_over_20kb": 0.0
+  },
+  "personal_care": {
+   "reviews_with_text": 76089,
+   "empty_text_reviews": 2,
+   "users": 323,
+   "text_bytes_mean": 631,
+   "text_bytes_p50": 476,
+   "text_bytes_p90": 1206,
+   "text_bytes_p99": 2858,
+   "share_over_20kb": 0.0
+  }
+ }
+}

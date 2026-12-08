@@ -124,4 +124,13 @@
   - The value track also contains Big Five sentinels (renamed `review_value_bigfive`).
   - The miss list printed accepted-label mass beside the choice; it now also prints p(choice).
   - Exact agreement counts unknown and N/A as different answers.
-- Reviewer ranking and proposal are in `report.md` → *CLEF matched case study*. Pending user decision: schema fix for N/A and attribution plus a retest on new controls (≈5 GPU-min per CLEF model); whether to keep the quasi-identifiers; split and candidate sets before any targeted extraction. No GPU work is authorized beyond the completed 45-minute case allowance. No CLEF catalog job was submitted.
+- Reviewer ranking and proposal are in `report.md` → *CLEF matched case study*. Pending user decision: schema fix for N/A and attribution plus a retest on new controls (≈5 GPU-min per CLEF model); whether to keep the quasi-identifiers; split and candidate sets before any targeted extraction. No GPU work is authorized beyond the completed 45-minute case allowance.
+
+
+## Sample 2: Flash vs 27B on random products — 2026-12-08
+
+- User authorized a second-sample run on both GPUs to compare Flash-9B with 27B product quality. User is considering Flash on the full catalog for selected domains and asked for a per-domain time estimate.
+- Sample: `analysis/make_sample.py`, 50 uniform random products per domain (seed 15, the 9 case products excluded), 200 rows copied byte-for-byte from the pinned catalog (SHA `9014d766…`). Sample SHA256 `2dc621a139278c089057561cded84d40b8be4326e61de156c2ea31e493c7bc68` (verified after upload). Catalog length statistics are in `analysis/results/catalog-lengths.json`. Books metadata is long (mean 7.8 KB, p90 19.7 KB, 5.2% > 24 KB); other domains have a median of 1.7–2.1 KB.
+- Execution uses the catalog path: `recsysup.extraction.product_job --engine llama-cpp --client-module products`, reviewed `snapshot-v1` (`6706a45`), schema `product-benefits12-v1`, same llama.cpp b12676 server flags as job `20480` (context 8192, one slot, `-ngl 99`). Context overflow is a row error, no truncation; `--max-row-errors 200`.
+- Jobs: `20481` Flash (10 GB host RAM, 30 min cap, port 18432); `20482` 27B (20 GB, 45 min cap, port 18431). One GPU each on opus0. Only one 3090 was free (another user's job held the other), so 27B waited. opus1 RTX 3080 (10 GB) cannot hold Flash at this config (sampled peak 11.6 GiB). Remote: `/Ziob/333490/recsys-runs/015-user-product-profiles/flash-vs-27b-sample2-20261208/`; local scripts and sample: `artifacts/flash-vs-27b-sample2-20261208/`.
+- Analysis: `analysis/compare_sample2.py`. Without reference labels, quality is compared by agreement, missingness, ease-of-use N/A, within-domain variation (domain η²), and a blinded adjudication of disagreement cells by a fresh subagent. No CLEF catalog job was submitted.

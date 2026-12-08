@@ -1,0 +1,28 @@
+# Native llama.cpp decision models on the OPUS cluster, used by
+# `python -m recsysup.extraction.slurm sbatch`. Paths are cluster paths.
+# Weights were verified by SHA-256 in experiment 015 (see the metadata files).
+
+[runtime]
+python = "/usr/bin/python3.12"
+server_binary = "/Ziob/333490/decision-bench/runtimes/llama/llama-b12676/llama-server"
+ld_library_path = "/Ziob/333490/decision-bench/runtimes/llama/llama-b12676:/Ziob/333490/decision-bench/runtimes/llama/cudart-llama-b12676-bin-ubuntu-cuda-12.8-x64"
+partition = "student-nvidia"
+nodelist = "opus0"           # opus1 has 10 GB RTX 3080 cards; Flash needs ~11.6 GiB at context 8192
+cpus = 4
+max_parallel_gpus = 2        # account limit: at most 2 GPUs at once
+base_port = 18500
+context = 8192
+
+[models.flash]
+checkpoint = "/Ziob/333490/decision-bench/models/Clef-Flash-Q4_K_M.gguf"
+weights_bytes = 6732781824
+alias = "clef-flash-q4km-b12676"
+metadata = "/Ziob/333490/recsys-runs/015-user-product-profiles/clef-case-study-20261208/runner/flash-model-metadata.json"
+mem = "10G"
+
+[models.27b]
+checkpoint = "/Ziob/333490/recsys-runs/015-user-product-profiles/clef-case-study-20261208/Cloudflare_clef-Q4_K_M.gguf"
+weights_bytes = 17652432960
+alias = "clef27b-q4km-b12676"
+metadata = "/Ziob/333490/recsys-runs/015-user-product-profiles/clef-case-study-20261208/runner/27b-model-metadata.json"
+mem = "20G"

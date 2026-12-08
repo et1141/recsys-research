@@ -1,0 +1,482 @@
+[
+ {
+  "cell": 0,
+  "product_id": "B00JG57IXW",
+  "domain": "electronics",
+  "feature": "ease_of_use",
+  "A": "moderate",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 1,
+  "product_id": "B00E813Q08",
+  "domain": "personal_care",
+  "feature": "effectiveness_reliability",
+  "A": "high",
+  "B": "moderate"
+ },
+ {
+  "cell": 2,
+  "product_id": "0240523822",
+  "domain": "books",
+  "feature": "ease_of_use",
+  "A": "moderate",
+  "B": "high"
+ },
+ {
+  "cell": 3,
+  "product_id": "B017LQ1MMA",
+  "domain": "home",
+  "feature": "effectiveness_reliability",
+  "A": "high",
+  "B": "moderate"
+ },
+ {
+  "cell": 4,
+  "product_id": "B09NF2KCDH",
+  "domain": "personal_care",
+  "feature": "entertainment",
+  "A": "moderate",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 5,
+  "product_id": "0544868137",
+  "domain": "books",
+  "feature": "aesthetics",
+  "A": "not_applicable",
+  "B": "moderate"
+ },
+ {
+  "cell": 6,
+  "product_id": "B07G9LPVDZ",
+  "domain": "personal_care",
+  "feature": "prestige_image",
+  "A": "moderate",
+  "B": "unknown"
+ },
+ {
+  "cell": 7,
+  "product_id": "B08QZDN9P3",
+  "domain": "electronics",
+  "feature": "effectiveness_reliability",
+  "A": "moderate",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 8,
+  "product_id": "B08HV6R6X7",
+  "domain": "home",
+  "feature": "time_saving",
+  "A": "not_applicable",
+  "B": "low"
+ },
+ {
+  "cell": 9,
+  "product_id": "B08QMSCV1T",
+  "domain": "personal_care",
+  "feature": "aesthetics",
+  "A": "high",
+  "B": "moderate"
+ },
+ {
+  "cell": 10,
+  "product_id": "B0BVPT6QJ4",
+  "domain": "electronics",
+  "feature": "durability",
+  "A": "moderate",
+  "B": "low"
+ },
+ {
+  "cell": 11,
+  "product_id": "B09WX3WCY6",
+  "domain": "personal_care",
+  "feature": "prestige_image",
+  "A": "unknown",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 12,
+  "product_id": "B08BJ31DP6",
+  "domain": "home",
+  "feature": "sensory_pleasure",
+  "A": "not_applicable",
+  "B": "low"
+ },
+ {
+  "cell": 13,
+  "product_id": "B09NF2KCDH",
+  "domain": "personal_care",
+  "feature": "time_saving",
+  "A": "high",
+  "B": "moderate"
+ },
+ {
+  "cell": 14,
+  "product_id": "B07XTZYWG9",
+  "domain": "home",
+  "feature": "time_saving",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 15,
+  "product_id": "B08QZDN9P3",
+  "domain": "electronics",
+  "feature": "environmental_responsibility",
+  "A": "unknown",
+  "B": "none"
+ },
+ {
+  "cell": 16,
+  "product_id": "0143117785",
+  "domain": "books",
+  "feature": "environmental_responsibility",
+  "A": "unknown",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 17,
+  "product_id": "B091BGB7G1",
+  "domain": "home",
+  "feature": "effectiveness_reliability",
+  "A": "unknown",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 18,
+  "product_id": "B09NVST9DM",
+  "domain": "electronics",
+  "feature": "prestige_image",
+  "A": "unknown",
+  "B": "low"
+ },
+ {
+  "cell": 19,
+  "product_id": "1491904534",
+  "domain": "books",
+  "feature": "novelty_discovery",
+  "A": "moderate",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 20,
+  "product_id": "B07YL6332F",
+  "domain": "electronics",
+  "feature": "entertainment",
+  "A": "moderate",
+  "B": "low"
+ },
+ {
+  "cell": 21,
+  "product_id": "B084YQ14PB",
+  "domain": "electronics",
+  "feature": "durability",
+  "A": "not_applicable",
+  "B": "unknown"
+ },
+ {
+  "cell": 22,
+  "product_id": "B08V17X3KD",
+  "domain": "personal_care",
+  "feature": "time_saving",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 23,
+  "product_id": "1593277415",
+  "domain": "books",
+  "feature": "aesthetics",
+  "A": "moderate",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 24,
+  "product_id": "B008S2DB2G",
+  "domain": "electronics",
+  "feature": "effectiveness_reliability",
+  "A": "high",
+  "B": "moderate"
+ },
+ {
+  "cell": 25,
+  "product_id": "B07VY3CDG7",
+  "domain": "electronics",
+  "feature": "time_saving",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 26,
+  "product_id": "B09WJ9XM1D",
+  "domain": "home",
+  "feature": "effectiveness_reliability",
+  "A": "not_applicable",
+  "B": "moderate"
+ },
+ {
+  "cell": 27,
+  "product_id": "B00F6EPT42",
+  "domain": "electronics",
+  "feature": "ease_of_use",
+  "A": "not_applicable",
+  "B": "low"
+ },
+ {
+  "cell": 28,
+  "product_id": "B08QMSCV1T",
+  "domain": "personal_care",
+  "feature": "effectiveness_reliability",
+  "A": "moderate",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 29,
+  "product_id": "B0C4K5BNW2",
+  "domain": "home",
+  "feature": "durability",
+  "A": "high",
+  "B": "moderate"
+ },
+ {
+  "cell": 30,
+  "product_id": "B098J9KLPX",
+  "domain": "personal_care",
+  "feature": "effectiveness_reliability",
+  "A": "high",
+  "B": "moderate"
+ },
+ {
+  "cell": 31,
+  "product_id": "037365457X",
+  "domain": "books",
+  "feature": "environmental_responsibility",
+  "A": "unknown",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 32,
+  "product_id": "B0BXT9N6VZ",
+  "domain": "personal_care",
+  "feature": "prestige_image",
+  "A": "unknown",
+  "B": "moderate"
+ },
+ {
+  "cell": 33,
+  "product_id": "B0BJVJNTDN",
+  "domain": "personal_care",
+  "feature": "monetary_economy",
+  "A": "unknown",
+  "B": "moderate"
+ },
+ {
+  "cell": 34,
+  "product_id": "1935009362",
+  "domain": "electronics",
+  "feature": "time_saving",
+  "A": "not_applicable",
+  "B": "low"
+ },
+ {
+  "cell": 35,
+  "product_id": "B08DM989L7",
+  "domain": "personal_care",
+  "feature": "durability",
+  "A": "not_applicable",
+  "B": "unknown"
+ },
+ {
+  "cell": 36,
+  "product_id": "B002NRMNIA",
+  "domain": "books",
+  "feature": "effectiveness_reliability",
+  "A": "unknown",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 37,
+  "product_id": "B00FSB5ZCY",
+  "domain": "electronics",
+  "feature": "sensory_pleasure",
+  "A": "low",
+  "B": "moderate"
+ },
+ {
+  "cell": 38,
+  "product_id": "B08F8LB5ZT",
+  "domain": "personal_care",
+  "feature": "sensory_pleasure",
+  "A": "unknown",
+  "B": "low"
+ },
+ {
+  "cell": 39,
+  "product_id": "0981631606",
+  "domain": "books",
+  "feature": "environmental_responsibility",
+  "A": "unknown",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 40,
+  "product_id": "B00JG57IXW",
+  "domain": "electronics",
+  "feature": "time_saving",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 41,
+  "product_id": "B0BVN7NM46",
+  "domain": "home",
+  "feature": "time_saving",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 42,
+  "product_id": "B000HDJT4S",
+  "domain": "electronics",
+  "feature": "ease_of_use",
+  "A": "not_applicable",
+  "B": "low"
+ },
+ {
+  "cell": 43,
+  "product_id": "B0924KRJ3Z",
+  "domain": "personal_care",
+  "feature": "sensory_pleasure",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 44,
+  "product_id": "B0924KRJ3Z",
+  "domain": "personal_care",
+  "feature": "time_saving",
+  "A": "moderate",
+  "B": "high"
+ },
+ {
+  "cell": 45,
+  "product_id": "B084ZVCNYD",
+  "domain": "electronics",
+  "feature": "ease_of_use",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 46,
+  "product_id": "B08Z9KRQ71",
+  "domain": "personal_care",
+  "feature": "prestige_image",
+  "A": "none",
+  "B": "unknown"
+ },
+ {
+  "cell": 47,
+  "product_id": "B09KGSMFX1",
+  "domain": "home",
+  "feature": "prestige_image",
+  "A": "low",
+  "B": "unknown"
+ },
+ {
+  "cell": 48,
+  "product_id": "B07XTZYWG9",
+  "domain": "home",
+  "feature": "ease_of_use",
+  "A": "moderate",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 49,
+  "product_id": "164876634X",
+  "domain": "books",
+  "feature": "entertainment",
+  "A": "moderate",
+  "B": "high"
+ },
+ {
+  "cell": 50,
+  "product_id": "B08VBMMMWT",
+  "domain": "home",
+  "feature": "prestige_image",
+  "A": "unknown",
+  "B": "low"
+ },
+ {
+  "cell": 51,
+  "product_id": "B0C4K5BNW2",
+  "domain": "home",
+  "feature": "prestige_image",
+  "A": "moderate",
+  "B": "unknown"
+ },
+ {
+  "cell": 52,
+  "product_id": "B001F51VRK",
+  "domain": "personal_care",
+  "feature": "time_saving",
+  "A": "moderate",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 53,
+  "product_id": "B08ZKDW7DN",
+  "domain": "personal_care",
+  "feature": "time_saving",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 54,
+  "product_id": "B07YL6332F",
+  "domain": "electronics",
+  "feature": "ease_of_use",
+  "A": "high",
+  "B": "moderate"
+ },
+ {
+  "cell": 55,
+  "product_id": "B08V17X3KD",
+  "domain": "personal_care",
+  "feature": "ease_of_use",
+  "A": "high",
+  "B": "moderate"
+ },
+ {
+  "cell": 56,
+  "product_id": "B0874TG3N7",
+  "domain": "home",
+  "feature": "ease_of_use",
+  "A": "moderate",
+  "B": "high"
+ },
+ {
+  "cell": 57,
+  "product_id": "1335479244",
+  "domain": "books",
+  "feature": "monetary_economy",
+  "A": "moderate",
+  "B": "unknown"
+ },
+ {
+  "cell": 58,
+  "product_id": "B09VXL6QP3",
+  "domain": "electronics",
+  "feature": "prestige_image",
+  "A": "not_applicable",
+  "B": "unknown"
+ },
+ {
+  "cell": 59,
+  "product_id": "1335554912",
+  "domain": "books",
+  "feature": "environmental_responsibility",
+  "A": "not_applicable",
+  "B": "unknown"
+ }
+]
