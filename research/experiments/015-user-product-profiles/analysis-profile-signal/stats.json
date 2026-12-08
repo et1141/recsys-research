@@ -1,0 +1,946 @@
+{
+ "audit": {
+  "users": 323,
+  "reviews_per_domain": {
+   "Books": 79874,
+   "Electronics": 44268,
+   "Home_and_Kitchen": 113880,
+   "Beauty_and_Personal_Care": 76094
+  },
+  "elec_reviews_per_user_pct_0_10_50_90_100": [
+   50.0,
+   57.0,
+   101.0,
+   252.4000000000001,
+   1034.0
+  ],
+  "elec_reviews": 44268,
+  "elec_reviews_with_features": 44243,
+  "elec_unique_items": 25441,
+  "catalog_items": 25424,
+  "items_by_number_of_users": {
+   "1": 17134,
+   "2": 4104,
+   "3": 1918,
+   "4": 1015,
+   "5": 573,
+   "6": 295
+  },
+  "items_with_2plus_users": 8307,
+  "rating_share": {
+   "1.0": 0.023,
+   "2.0": 0.031,
+   "3.0": 0.088,
+   "4.0": 0.273,
+   "5.0": 0.585
+  },
+  "time_span": [
+   "2001-05-30",
+   "2023-06-11"
+  ],
+  "held_out_positives": 1591,
+  "held_repeat_dropped": 24,
+  "history_elec_items_per_user_median": 96.0,
+  "cutoff_year_pct_10_50_90": [
+   2020.0,
+   2022.6,
+   2023.1
+  ],
+  "held_out_items_seen_in_other_users_history": 0.34,
+  "jeva_users_complete": {
+   "electronics_history": 65,
+   "books_history": 121
+  },
+  "jeva_mean_unknown_or_na_mass": {
+   "electronics": {
+    "monetary_economy": 0.476,
+    "time_saving": 0.448,
+    "ease_of_use": 0.27,
+    "effectiveness_reliability": 0.187,
+    "durability": 0.401,
+    "aesthetics": 0.344,
+    "sensory_pleasure": 0.379,
+    "entertainment": 0.438,
+    "novelty_discovery": 0.531,
+    "knowledge_growth": 0.493,
+    "environmental_responsibility": 0.533,
+    "prestige_image": 0.424
+   },
+   "books": {
+    "monetary_economy": 0.596,
+    "time_saving": 0.556,
+    "ease_of_use": 0.572,
+    "effectiveness_reliability": 0.588,
+    "durability": 0.62,
+    "aesthetics": 0.444,
+    "sensory_pleasure": 0.536,
+    "entertainment": 0.273,
+    "novelty_discovery": 0.359,
+    "knowledge_growth": 0.34,
+    "environmental_responsibility": 0.545,
+    "prestige_image": 0.508
+   }
+  },
+  "covered_vs_rest_elec_reviews_median": [
+   94.0,
+   97.0
+  ],
+  "mixed18_reviews": 314116,
+  "mixed18_reviews_with_all_values": 314110,
+  "leaf_candidates_exact_leaf_share": 0.682
+ },
+ "t2": {
+  "n_reviews_case20_e": 9558,
+  "review_value_vs_reviewed_product_spearman": {
+   "monetary_economy": 0.001,
+   "time_saving": 0.441,
+   "ease_of_use": 0.427,
+   "effectiveness_reliability": 0.198,
+   "durability": 0.324,
+   "aesthetics": 0.425,
+   "sensory_pleasure": 0.794,
+   "entertainment": 0.714,
+   "novelty_discovery": 0.302,
+   "knowledge_growth": 0.32,
+   "environmental_responsibility": 0.128,
+   "prestige_image": 0.424
+  },
+  "mixed18_review_value_vs_reviewed_product_spearman": {
+   "values_play": 0.71,
+   "values_aesthetics": 0.483,
+   "values_sensory_experience": 0.673,
+   "values_durability": 0.319,
+   "values_environmental_concern": 0.323
+  },
+  "m18_e_vs_rp_user_spearman": {
+   "values_play": 0.746,
+   "values_aesthetics": 0.533,
+   "values_sensory_experience": 0.828,
+   "values_durability": 0.137,
+   "values_environmental_concern": 0.422
+  },
+  "m18_x_vs_rp_user_spearman": {
+   "values_play": 0.219,
+   "values_aesthetics": 0.192,
+   "values_sensory_experience": 0.154,
+   "values_durability": -0.031,
+   "values_environmental_concern": 0.237
+  },
+  "jeva_e_vs_rp_user_spearman": {
+   "monetary_economy": -0.082,
+   "time_saving": 0.315,
+   "ease_of_use": 0.29,
+   "effectiveness_reliability": 0.281,
+   "durability": 0.053,
+   "aesthetics": 0.416,
+   "sensory_pleasure": 0.917,
+   "entertainment": 0.825,
+   "novelty_discovery": 0.247,
+   "knowledge_growth": 0.443,
+   "environmental_responsibility": 0.351,
+   "prestige_image": 0.352
+  },
+  "jeva_e_vs_rating_contrast_spearman": {
+   "n_users": 64,
+   "monetary_economy": 0.108,
+   "time_saving": 0.109,
+   "ease_of_use": 0.199,
+   "effectiveness_reliability": 0.063,
+   "durability": -0.225,
+   "aesthetics": 0.212,
+   "sensory_pleasure": 0.125,
+   "entertainment": 0.099,
+   "novelty_discovery": -0.121,
+   "knowledge_growth": 0.156,
+   "environmental_responsibility": 0.18,
+   "prestige_image": 0.121
+  },
+  "rating_contrast_mean_over_users": {
+   "n_users": 308,
+   "monetary_economy": 0.0227,
+   "time_saving": -0.0121,
+   "ease_of_use": -0.0643,
+   "effectiveness_reliability": 0.0238,
+   "durability": 0.04,
+   "aesthetics": -0.0176,
+   "sensory_pleasure": -0.0311,
+   "entertainment": -0.0339,
+   "novelty_discovery": -0.0131,
+   "knowledge_growth": -0.0072,
+   "environmental_responsibility": 0.0085,
+   "prestige_image": -0.0062
+  },
+  "all | leaf | LR base + RP x q top pairs (user dim, product dim, coef)": [
+   [
+    "sensory_pleasure",
+    "ease_of_use",
+    -0.526
+   ],
+   [
+    "prestige_image",
+    "ease_of_use",
+    0.458
+   ],
+   [
+    "entertainment",
+    "time_saving",
+    -0.423
+   ],
+   [
+    "entertainment",
+    "ease_of_use",
+    0.409
+   ],
+   [
+    "entertainment",
+    "prestige_image",
+    0.399
+   ],
+   [
+    "monetary_economy",
+    "effectiveness_reliability",
+    -0.391
+   ],
+   [
+    "effectiveness_reliability",
+    "effectiveness_reliability",
+    0.368
+   ],
+   [
+    "entertainment",
+    "effectiveness_reliability",
+    0.328
+   ]
+  ],
+  "all | leaf | LR base + RP x q mean diag vs offdiag": [
+   0.0995,
+   -0.0094
+  ],
+  "jeva_e | leaf | LR base + JEVA-E x q top pairs (user dim, product dim, coef)": [
+   [
+    "ease_of_use",
+    "time_saving",
+    0.607
+   ],
+   [
+    "environmental_responsibility",
+    "ease_of_use",
+    0.595
+   ],
+   [
+    "durability",
+    "aesthetics",
+    0.56
+   ],
+   [
+    "effectiveness_reliability",
+    "aesthetics",
+    -0.549
+   ],
+   [
+    "durability",
+    "novelty_discovery",
+    -0.53
+   ],
+   [
+    "prestige_image",
+    "sensory_pleasure",
+    -0.522
+   ],
+   [
+    "ease_of_use",
+    "prestige_image",
+    -0.483
+   ],
+   [
+    "effectiveness_reliability",
+    "prestige_image",
+    0.475
+   ]
+  ],
+  "jeva_e | leaf | LR base + JEVA-E x q mean diag vs offdiag": [
+   -0.0262,
+   0.0017
+  ],
+  "all | random | LR base + RP x q top pairs (user dim, product dim, coef)": [
+   [
+    "sensory_pleasure",
+    "ease_of_use",
+    -0.635
+   ],
+   [
+    "entertainment",
+    "prestige_image",
+    0.604
+   ],
+   [
+    "sensory_pleasure",
+    "time_saving",
+    0.558
+   ],
+   [
+    "entertainment",
+    "ease_of_use",
+    0.534
+   ],
+   [
+    "sensory_pleasure",
+    "prestige_image",
+    -0.521
+   ],
+   [
+    "entertainment",
+    "novelty_discovery",
+    -0.497
+   ],
+   [
+    "monetary_economy",
+    "effectiveness_reliability",
+    -0.495
+   ],
+   [
+    "prestige_image",
+    "aesthetics",
+    -0.485
+   ]
+  ],
+  "all | random | LR base + RP x q mean diag vs offdiag": [
+   0.2392,
+   -0.0221
+  ],
+  "jeva_e | random | LR base + JEVA-E x q top pairs (user dim, product dim, coef)": [
+   [
+    "aesthetics",
+    "novelty_discovery",
+    0.836
+   ],
+   [
+    "ease_of_use",
+    "time_saving",
+    0.829
+   ],
+   [
+    "durability",
+    "effectiveness_reliability",
+    0.669
+   ],
+   [
+    "effectiveness_reliability",
+    "aesthetics",
+    -0.666
+   ],
+   [
+    "ease_of_use",
+    "ease_of_use",
+    -0.592
+   ],
+   [
+    "sensory_pleasure",
+    "aesthetics",
+    0.552
+   ],
+   [
+    "aesthetics",
+    "entertainment",
+    -0.548
+   ],
+   [
+    "aesthetics",
+    "sensory_pleasure",
+    0.511
+   ]
+  ],
+  "jeva_e | random | LR base + JEVA-E x q mean diag vs offdiag": [
+   -0.0711,
+   0.005
+  ],
+  "LR base coefficients (leaf, all users, standardized)": {
+   "log Amazon rating count": -0.236,
+   "log price": -0.023,
+   "price missing": -0.376,
+   "log description words": 0.035,
+   "avg rating": 0.398,
+   "q monetary_economy": 0.123,
+   "q time_saving": -0.018,
+   "q ease_of_use": 0.138,
+   "q effectiveness_reliability": -0.119,
+   "q durability": 0.024,
+   "q aesthetics": -0.041,
+   "q sensory_pleasure": 0.1,
+   "q entertainment": 0.029,
+   "q novelty_discovery": 0.053,
+   "q knowledge_growth": 0.01,
+   "q environmental_responsibility": -0.009,
+   "q prestige_image": -0.142,
+   "affinity leaf": 0.034,
+   "affinity cat3": -0.027
+  },
+  "LR base coefficients (random, all users, standardized)": {
+   "log Amazon rating count": -0.275,
+   "log price": -0.062,
+   "price missing": -0.317,
+   "log description words": 0.004,
+   "avg rating": 0.467,
+   "q monetary_economy": 0.216,
+   "q time_saving": 0.014,
+   "q ease_of_use": 0.198,
+   "q effectiveness_reliability": -0.14,
+   "q durability": 0.085,
+   "q aesthetics": 0.09,
+   "q sensory_pleasure": 0.025,
+   "q entertainment": 0.042,
+   "q novelty_discovery": 0.083,
+   "q knowledge_growth": -0.038,
+   "q environmental_responsibility": 0.034,
+   "q prestige_image": -0.187,
+   "affinity leaf": 0.291,
+   "affinity cat3": 0.121
+  }
+ },
+ "fusion_alpha_per_fold_real_vs_shuffled": {
+  "all | leaf | RP": [
+   [
+    0.1,
+    0,
+    0,
+    0,
+    0.1
+   ],
+   [
+    0,
+    0.1,
+    0,
+    0,
+    0
+   ]
+  ],
+  "all | leaf | M18-E": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "all | leaf | M18-X": [
+   [
+    0.1,
+    0,
+    0.1,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "all | leaf | MiniLM-E": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "all | leaf | MiniLM-X": [
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   [
+    0,
+    0.1,
+    0.1,
+    0.1,
+    0
+   ]
+  ],
+  "jeva_e | leaf | RP": [
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   [
+    0,
+    0.1,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_e | leaf | JEVA-E": [
+   [
+    0,
+    0,
+    0.1,
+    0,
+    0.1
+   ],
+   [
+    0,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  ],
+  "jeva_e | leaf | M18-E": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0.1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_e | leaf | M18-X": [
+   [
+    0,
+    0,
+    0.1,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0.1,
+    0,
+    0
+   ]
+  ],
+  "jeva_e | leaf | MiniLM-E": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_e | leaf | MiniLM-X": [
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  ],
+  "jeva_b | leaf | RP": [
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_b | leaf | JEVA-B": [
+   [
+    0.1,
+    0,
+    0,
+    0.1,
+    0.1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_b | leaf | M18-E": [
+   [
+    0,
+    0,
+    0.1,
+    0.1,
+    0.1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_b | leaf | M18-X": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_b | leaf | MiniLM-E": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_b | leaf | MiniLM-X": [
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "all | random | RP": [
+   [
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  ],
+  "all | random | M18-E": [
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.25,
+    0.1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "all | random | M18-X": [
+   [
+    0.1,
+    0.1,
+    0.1,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "all | random | MiniLM-E": [
+   [
+    0.1,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   [
+    0,
+    0,
+    0.1,
+    0.1,
+    0
+   ]
+  ],
+  "all | random | MiniLM-X": [
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.25,
+    0.1
+   ],
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  ],
+  "jeva_e | random | RP": [
+   [
+    0.25,
+    0.25,
+    0.25,
+    0.5,
+    0.5
+   ],
+   [
+    0,
+    0.1,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_e | random | JEVA-E": [
+   [
+    0.1,
+    0.1,
+    0.25,
+    0.25,
+    0.25
+   ],
+   [
+    0,
+    0,
+    0.25,
+    0,
+    0
+   ]
+  ],
+  "jeva_e | random | M18-E": [
+   [
+    0.1,
+    0.1,
+    0.25,
+    0.25,
+    0.25
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_e | random | M18-X": [
+   [
+    0,
+    0,
+    0.1,
+    0,
+    0
+   ],
+   [
+    0.1,
+    0.1,
+    0,
+    0.1,
+    0.25
+   ]
+  ],
+  "jeva_e | random | MiniLM-E": [
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_e | random | MiniLM-X": [
+   [
+    0,
+    0.1,
+    0,
+    0.1,
+    0
+   ],
+   [
+    0,
+    0.1,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_b | random | RP": [
+   [
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   [
+    0,
+    0.1,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_b | random | JEVA-B": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_b | random | M18-E": [
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.25,
+    0.1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_b | random | M18-X": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0.1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0.1
+   ]
+  ],
+  "jeva_b | random | MiniLM-E": [
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "jeva_b | random | MiniLM-X": [
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0
+   ]
+  ]
+ }
+}

@@ -24,9 +24,11 @@ No GPU job was started for this synthesis. The draft schemas are proposals; no r
    On 323 MemoryCD users (Electronics, leave-last-5, 99 sampled negatives), a profile that
    needs no LLM — the mean product-feature vector of past items ("revealed preference") —
    beats shuffled users by ΔAUC +0.030 [0.013, 0.048] (same-leaf negatives). MiniLM review
-   embeddings give +0.026 in-domain and +0.014 cross-domain. The JEVA case20 profile shows
-   no detectable signal, but it covers only 65 users (underpowered). Once an item-only model
-   is present, no profile adds more than 0.005 AUC.
+   embeddings give +0.026 in-domain and +0.014 cross-domain. The explicit-feature profiles
+   are weaker. mixed18 (all 323 users) gives +0.012 [−0.004, 0.028] in-domain and
+   +0.005 [−0.011, 0.019] cross-domain; with random negatives, +0.049 and +0.026. The JEVA
+   case20 profile shows no detectable signal, but it covers only 65 users (underpowered).
+   Once an item-only model is present, no profile adds more than 0.005 AUC.
 3. **Earlier positive results are real but not yet specific to the extracted features.**
    exp011: an 18-feature JEVA user graph improves MF by +10% NDCG@10, but a shuffled graph
    already gives +4.8% (1 permutation). exp013: MiniLM profiles give MF +14% over shuffle;
@@ -73,7 +75,7 @@ which remove the category signal, every profile is weak (AUC 0.49–0.56).
 | exp011 | Instruments, MF + JEVA-18 user graph | +10.2% NDCG@10 vs MF; +5.2% vs 1 shuffled graph (λ 0.03, chosen after test results were known) | Graph smoothing helps MF; part of the gain is feature-specific | That the fields matter; significance across permutations |
 | exp013 | Instruments, MiniLM user graph, 4 models | MF +14.4% vs shuffle; SASRec-query +16% vs shuffle; LightGCN, GRU4Rec ≈ 0 | Review text groups users with similar tastes | Freedom from leakage (49.6% of edges use future reviews); value for strong models |
 | exp015 products | MemoryCD Electronics, 25k products | Face-valid, category-dominated, Aesthetics ≈ Prestige | Extraction is technically sound at scale | Usefulness for ranking |
-| exp015 profile test (new) | 323 users, leave-last-5, sampled negatives | RP +0.030, MiniLM +0.026 / +0.014 cross-domain, JEVA case20 n.s. (65 users); nothing adds over the item model | A small personal signal exists in history | That JEVA features add anything beyond RP or MiniLM |
+| exp015 profile test (new) | 323 users, leave-last-5, sampled negatives, same-leaf ΔAUC vs shuffle | RP +0.030, MiniLM +0.026 / +0.014 cross-domain, mixed18 +0.012 / +0.005 (both n.s.), JEVA case20 n.s. (65 users); nothing adds over the item model | A small personal signal exists in history | That JEVA features add anything beyond RP or MiniLM |
 | exp015 feature diagnosis (new) | 200 + 1,300 reviews, Flash and 27B | Users explain 0.3–17% of per-review variance; N/A used as "not mentioned" | Current questions measure the review's product | — |
 
 **Overall:** the data support "review text contains a usable personal signal" (exp013, the
@@ -81,8 +83,11 @@ MiniLM rows of the profile test). They do not yet support "*our explicit feature
 that signal". The likely reason is the question design, not the idea: the questions ask what
 the review says about the product's benefits, so the answers inherit the product's features.
 
-The mixed18 profile (all 323 users, extracted 2026-12-06) is being added to the profile test.
-See `../analysis-profile-signal/README.md` for its numbers when the run is complete.
+The mixed18 result is the most direct test of the current explicit features, because it
+covers all 323 users. Within a category it is not distinguishable from shuffled users. The
+cross-domain mixed18 profile is the only one that is not a copy of past purchases
+(ρ −0.03 to 0.24 with RP), but it helps only against random negatives, that is, as a
+category signal.
 
 ## 3. Is exp015 worth continuing?
 
@@ -111,10 +116,9 @@ B does not exclude A: if the fused model gains, report it.
 
 ## 4. How to test it next (ranked)
 
-1. **Finish the mixed18 row of the profile test** (running now, CPU only). It is the only
-   explicit-feature profile with full coverage of the 323 users. Decision gate: if mixed18
-   is not better than shuffled users with same-leaf negatives, the v1 questions cannot carry
-   the claim. Then go to step 2 instead of more v1 extraction.
+1. **Done: the mixed18 row of the profile test.** The decision gate failed: with same-leaf
+   negatives, mixed18 is not better than shuffled users (in-domain and cross-domain). The v1
+   questions cannot carry the claim, so prefer steps 2–3 over more v1 extraction.
 2. **Residual test without new extraction.** Subtract from each user feature the part that
    the reviewed products explain (centre within category, or regress the review value on the
    product's features). Does the residual still beat shuffled users, and does it add to RP?
