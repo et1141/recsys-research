@@ -12,6 +12,8 @@ import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
 
+from .runner import is_context_overflow
+
 ALTERNATIVES = {"none", "low", "moderate", "high", "unknown", "not_applicable"}
 
 
@@ -252,8 +254,10 @@ def run(args):
                             "request": request,
                         },
                     )
-                    if exc.code in (413, 422) or (
-                        exc.code == 400 and context_overflow(body)
+                    if (
+                        exc.code in (413, 422)
+                        or is_context_overflow(exc.code, body)
+                        or (exc.code == 400 and context_overflow(body))
                     ):
                         counts["row_errors"] += 1
                         if counts["row_errors"] <= args.max_row_errors:

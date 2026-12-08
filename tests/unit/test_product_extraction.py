@@ -55,14 +55,19 @@ def setup(tmp_path):
         shard_count=1,
     )
     requests = []
-    state = {"status": 200, "bad": False, "first_error": None}
+    state = {
+        "status": 200,
+        "bad": False,
+        "first_error": None,
+        "first_error_status": 400,
+    }
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             requests.append(request)
             if len(requests) == 1 and state["first_error"] is not None:
-                self.send_response(400)
+                self.send_response(state["first_error_status"])
                 self.end_headers()
                 self.wfile.write(json.dumps(state["first_error"]).encode())
                 return
@@ -187,6 +192,29 @@ def test_context_overflow_400_retains_error_and_continues(setup):
     summary = rows(next(args.output_dir.glob("*.summaries.jsonl")))[0]
     assert summary["row_errors"] == 1
     assert summary["succeeded"] == 2
+
+
+@pytest.mark.parametrize(
+    "status,error",
+    [
+        (400, {"type": "exceed_context_size_error", "message": "input too long"}),
+        (
+            500,
+            {
+                "type": "server_error",
+                "message": "input (9000 tokens) is too large to process. increase the physical batch size (current batch size: 8192)",
+            },
+        ),
+    ],
+)
+def test_native_joint_prompt_limit_preserves_error_and_continues(setup, status, error):
+    args, requests, state = setup
+    state.update(first_error_status=status, first_error={"error": error})
+    assert run(args) == 0
+    assert len(requests) == 3
+    assert len(rows(next(args.output_dir.glob("*.results.jsonl")))) == 2
+    record = rows(next(args.output_dir.glob("*.errors.jsonl")))[0]
+    assert json.loads(record["raw_response"])["error"] == error
 
 
 @pytest.mark.parametrize(

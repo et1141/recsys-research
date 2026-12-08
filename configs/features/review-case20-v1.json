@@ -1,0 +1,337 @@
+{
+  "status": "Exploratory matched-case schema, not validated personality or demographic measurement",
+  "shared_instruction": "Assess the ACCOUNT HOLDER speaking in their own voice in the supplied title and full review text. If they say a spouse or another guest wrote part of the review, do not transfer the guest's first-person age, gender, preferences or personality to the account holder. If attribution is unclear, use unknown. Style questions describe the supplied text itself, including guest passages. Distinguish the author, purchase recipient, family members, and fictional characters. Product performance is not author preference; praise, complaints, and trade-offs can reveal what the author values. Missing evidence is unknown, not low or not_applicable. Demographics require explicit author self-report, valid at review time; do not stereotype or use external facts. Big Five fields concern text-supported repeated-behaviour cues only, not a validated personality diagnosis. Style fields describe this text only. If relevant evidence conflicts or concerns someone else, use unknown. Do not treat quoted product advertising as the author's own attributes.",
+  "features": [
+    {
+      "id": "monetary_economy",
+      "version": 1,
+      "description": "Author value inferred from permitted review evidence; not the product property.",
+      "question": {
+        "type": "choice",
+        "instructions": "How important is low purchase or ownership cost to the author? Complaints, comparisons, and trade-offs can reveal importance; price alone cannot.",
+        "criteria": {
+          "none": "The author provides evidence that this benefit does not matter to them.",
+          "low": "The benefit has small or incidental importance to the author.",
+          "moderate": "The benefit has meaningful importance to the author.",
+          "high": "The benefit is a central priority or decisive trade-off for the author.",
+          "unknown": "Insufficient or conflicting evidence about this author.",
+          "not_applicable": "The benefit has no meaningful interpretation in the stated situation; do not use for missing evidence."
+        }
+      }
+    },
+    {
+      "id": "time_saving",
+      "version": 1,
+      "description": "Author value inferred from permitted review evidence; not the product property.",
+      "question": {
+        "type": "choice",
+        "instructions": "How important is saving time or repeated effort to the author?",
+        "criteria": {
+          "none": "The author provides evidence that this benefit does not matter to them.",
+          "low": "The benefit has small or incidental importance to the author.",
+          "moderate": "The benefit has meaningful importance to the author.",
+          "high": "The benefit is a central priority or decisive trade-off for the author.",
+          "unknown": "Insufficient or conflicting evidence about this author.",
+          "not_applicable": "The benefit has no meaningful interpretation in the stated situation; do not use for missing evidence."
+        }
+      }
+    },
+    {
+      "id": "ease_of_use",
+      "version": 1,
+      "description": "Author value inferred from permitted review evidence; not the product property.",
+      "question": {
+        "type": "choice",
+        "instructions": "How important are straightforward setup, learning, handling, and use to the author?",
+        "criteria": {
+          "none": "The author provides evidence that this benefit does not matter to them.",
+          "low": "The benefit has small or incidental importance to the author.",
+          "moderate": "The benefit has meaningful importance to the author.",
+          "high": "The benefit is a central priority or decisive trade-off for the author.",
+          "unknown": "Insufficient or conflicting evidence about this author.",
+          "not_applicable": "The benefit has no meaningful interpretation in the stated situation; do not use for missing evidence."
+        }
+      }
+    },
+    {
+      "id": "effectiveness_reliability",
+      "version": 1,
+      "description": "Author value inferred from permitted review evidence; not the product property.",
+      "question": {
+        "type": "choice",
+        "instructions": "How important is dependable performance of the main function to the author? Dissatisfaction with failure can indicate high importance.",
+        "criteria": {
+          "none": "The author provides evidence that this benefit does not matter to them.",
+          "low": "The benefit has small or incidental importance to the author.",
+          "moderate": "The benefit has meaningful importance to the author.",
+          "high": "The benefit is a central priority or decisive trade-off for the author.",
+          "unknown": "Insufficient or conflicting evidence about this author.",
+          "not_applicable": "The benefit has no meaningful interpretation in the stated situation; do not use for missing evidence."
+        }
+      }
+    },
+    {
+      "id": "durability",
+      "version": 1,
+      "description": "Author value inferred from permitted review evidence; not the product property.",
+      "question": {
+        "type": "choice",
+        "instructions": "How important is resistance to wear or continued service over repeated use to the author? Product failure can support high importance, not low preference.",
+        "criteria": {
+          "none": "The author provides evidence that this benefit does not matter to them.",
+          "low": "The benefit has small or incidental importance to the author.",
+          "moderate": "The benefit has meaningful importance to the author.",
+          "high": "The benefit is a central priority or decisive trade-off for the author.",
+          "unknown": "Insufficient or conflicting evidence about this author.",
+          "not_applicable": "The benefit has no meaningful interpretation in the stated situation; do not use for missing evidence."
+        }
+      }
+    },
+    {
+      "id": "aesthetics",
+      "version": 1,
+      "description": "Author value inferred from permitted review evidence; not the product property.",
+      "question": {
+        "type": "choice",
+        "instructions": "How important are visual or artistic qualities to the author?",
+        "criteria": {
+          "none": "The author provides evidence that this benefit does not matter to them.",
+          "low": "The benefit has small or incidental importance to the author.",
+          "moderate": "The benefit has meaningful importance to the author.",
+          "high": "The benefit is a central priority or decisive trade-off for the author.",
+          "unknown": "Insufficient or conflicting evidence about this author.",
+          "not_applicable": "The benefit has no meaningful interpretation in the stated situation; do not use for missing evidence."
+        }
+      }
+    },
+    {
+      "id": "sensory_pleasure",
+      "version": 1,
+      "description": "Author value inferred from permitted review evidence; not the product property.",
+      "question": {
+        "type": "choice",
+        "instructions": "How important are pleasant touch, sound, smell, taste, or physical comfort to the author?",
+        "criteria": {
+          "none": "The author provides evidence that this benefit does not matter to them.",
+          "low": "The benefit has small or incidental importance to the author.",
+          "moderate": "The benefit has meaningful importance to the author.",
+          "high": "The benefit is a central priority or decisive trade-off for the author.",
+          "unknown": "Insufficient or conflicting evidence about this author.",
+          "not_applicable": "The benefit has no meaningful interpretation in the stated situation; do not use for missing evidence."
+        }
+      }
+    },
+    {
+      "id": "entertainment",
+      "version": 1,
+      "description": "Author value inferred from permitted review evidence; not the product property.",
+      "question": {
+        "type": "choice",
+        "instructions": "How important is enjoyment, play, or recreational engagement to the author?",
+        "criteria": {
+          "none": "The author provides evidence that this benefit does not matter to them.",
+          "low": "The benefit has small or incidental importance to the author.",
+          "moderate": "The benefit has meaningful importance to the author.",
+          "high": "The benefit is a central priority or decisive trade-off for the author.",
+          "unknown": "Insufficient or conflicting evidence about this author.",
+          "not_applicable": "The benefit has no meaningful interpretation in the stated situation; do not use for missing evidence."
+        }
+      }
+    },
+    {
+      "id": "novelty_discovery",
+      "version": 1,
+      "description": "Author value inferred from permitted review evidence; not the product property.",
+      "question": {
+        "type": "choice",
+        "instructions": "What direction of preference for familiar versus novel experiences does the author express? Do not confuse direction with how much they care.",
+        "criteria": {
+          "familiarity_preferred": "Evidence that the author prefers familiar experiences.",
+          "balanced_or_indifferent": "Evidence for balance or no directional preference.",
+          "novelty_preferred": "Evidence that the author prefers novel or unfamiliar experiences.",
+          "unknown": "No defensible directional preference or conflicting evidence."
+        }
+      }
+    },
+    {
+      "id": "knowledge_growth",
+      "version": 1,
+      "description": "Author value inferred from permitted review evidence; not the product property.",
+      "question": {
+        "type": "choice",
+        "instructions": "How important is gaining knowledge, understanding, or skills to the author?",
+        "criteria": {
+          "none": "The author provides evidence that this benefit does not matter to them.",
+          "low": "The benefit has small or incidental importance to the author.",
+          "moderate": "The benefit has meaningful importance to the author.",
+          "high": "The benefit is a central priority or decisive trade-off for the author.",
+          "unknown": "Insufficient or conflicting evidence about this author.",
+          "not_applicable": "The benefit has no meaningful interpretation in the stated situation; do not use for missing evidence."
+        }
+      }
+    },
+    {
+      "id": "environmental_responsibility",
+      "version": 1,
+      "description": "Author value inferred from permitted review evidence; not the product property.",
+      "question": {
+        "type": "choice",
+        "instructions": "How important are environmental consequences, repairability, or reuse to the author?",
+        "criteria": {
+          "none": "The author provides evidence that this benefit does not matter to them.",
+          "low": "The benefit has small or incidental importance to the author.",
+          "moderate": "The benefit has meaningful importance to the author.",
+          "high": "The benefit is a central priority or decisive trade-off for the author.",
+          "unknown": "Insufficient or conflicting evidence about this author.",
+          "not_applicable": "The benefit has no meaningful interpretation in the stated situation; do not use for missing evidence."
+        }
+      }
+    },
+    {
+      "id": "prestige_image",
+      "version": 1,
+      "description": "Author value inferred from permitted review evidence; not the product property.",
+      "question": {
+        "type": "choice",
+        "instructions": "How important are prestige, status, or social self-presentation to the author? Do not infer this from brands alone.",
+        "criteria": {
+          "none": "The author provides evidence that this benefit does not matter to them.",
+          "low": "The benefit has small or incidental importance to the author.",
+          "moderate": "The benefit has meaningful importance to the author.",
+          "high": "The benefit is a central priority or decisive trade-off for the author.",
+          "unknown": "Insufficient or conflicting evidence about this author.",
+          "not_applicable": "The benefit has no meaningful interpretation in the stated situation; do not use for missing evidence."
+        }
+      }
+    },
+    {
+      "id": "bigfive_openness_cues",
+      "version": 1,
+      "description": "Exploratory review-level feature; demographic fields require explicit author evidence.",
+      "question": {
+        "type": "choice",
+        "instructions": "What evidence does this review provide about a repeated tendency of the author toward curiosity, imagination, or unfamiliar experiences? This is a review-level cue, not a validated stable personality score. Do not equate buying one novel product with a general trait.",
+        "criteria": {
+          "low": "Repeated self-described preference for familiar, conventional experiences.",
+          "moderate": "Explicit mixed or balanced repeated tendencies.",
+          "high": "Repeated self-described curiosity or exploration across experiences.",
+          "unknown": "No adequate repeated-behaviour evidence; product claims or one purchase are insufficient."
+        }
+      }
+    },
+    {
+      "id": "bigfive_conscientiousness_cues",
+      "version": 1,
+      "description": "Exploratory review-level feature; demographic fields require explicit author evidence.",
+      "question": {
+        "type": "choice",
+        "instructions": "What evidence does this review provide about repeated author tendencies toward planning, care, organization, or follow-through? This is a review-level cue, not a validated stable personality score. Review length or grammatical correctness alone is insufficient.",
+        "criteria": {
+          "low": "Explicit repeated carelessness, disorganization, or lack of follow-through.",
+          "moderate": "Explicit mixed or balanced repeated tendencies.",
+          "high": "Explicit repeated planning, care, organization, or follow-through.",
+          "unknown": "No adequate repeated-behaviour evidence or conflicting evidence."
+        }
+      }
+    },
+    {
+      "id": "style_formality",
+      "version": 1,
+      "description": "Exploratory review-level feature; demographic fields require explicit author evidence.",
+      "question": {
+        "type": "choice",
+        "instructions": "How formal is the language of this review itself? Judge the writing, not the author demographics or personality.",
+        "criteria": {
+          "informal": "Conversational, slangy, or casual language.",
+          "neutral": "Ordinary language without strongly formal or informal register.",
+          "formal": "Consistently formal, professional, or impersonal register.",
+          "unknown": "Too little interpretable language or mixed evidence prevents a decision."
+        }
+      }
+    },
+    {
+      "id": "style_specificity",
+      "version": 1,
+      "description": "Exploratory review-level feature; demographic fields require explicit author evidence.",
+      "question": {
+        "type": "choice",
+        "instructions": "How concrete and specific is the evidence presented in this review itself?",
+        "criteria": {
+          "vague": "Predominantly broad evaluations without concrete supporting examples.",
+          "mixed": "Both generic judgments and some concrete supporting details.",
+          "concrete": "Predominantly concrete examples, measurements, conditions, or observations.",
+          "unknown": "Too little interpretable text to assess specificity."
+        }
+      }
+    },
+    {
+      "id": "author_age_band",
+      "version": 1,
+      "description": "Exploratory review-level feature; demographic fields require explicit author evidence.",
+      "question": {
+        "type": "choice",
+        "instructions": "What age band does the AUTHOR explicitly report for themself at review time? Use direct numeric age or an explicit numeric age range only. A child, recipient, spouse, fictional character, past event, retirement, or writing style does not establish author age. Do not calculate present-day age.",
+        "criteria": {
+          "under18": "Explicit current author age under 18.",
+          "18_29": "Explicit current author age 18 through 29.",
+          "30_44": "Explicit current author age 30 through 44.",
+          "45_59": "Explicit current author age 45 through 59.",
+          "60_plus": "Explicit current author age 60 or older.",
+          "unknown": "No explicit current numeric author age, conflicting evidence, or stated range spans bands."
+        }
+      }
+    },
+    {
+      "id": "author_self_described_gender",
+      "version": 1,
+      "description": "Exploratory review-level feature; demographic fields require explicit author evidence.",
+      "question": {
+        "type": "choice",
+        "instructions": "What gender does the AUTHOR explicitly use to describe themself? Use only direct self-description such as I am a woman or male. Do not infer gender from spouse gender, names, writing, product category, or recipient; this does not establish biological sex.",
+        "criteria": {
+          "woman_or_female": "Author explicitly describes themself as woman or female.",
+          "man_or_male": "Author explicitly describes themself as man, male, or guy.",
+          "nonbinary_or_other_explicit_gender": "Author explicitly describes themself with a different gender.",
+          "unknown": "No explicit author gender self-description or conflicting evidence."
+        }
+      }
+    },
+    {
+      "id": "author_occupation_group",
+      "version": 1,
+      "description": "Exploratory review-level feature; demographic fields require explicit author evidence.",
+      "question": {
+        "type": "choice",
+        "instructions": "Which broad occupation does the AUTHOR explicitly report as their current profession or work? Do not use the occupation of a recipient, spouse, or fictional character. A student or retired person without stated current profession remains unknown; do not infer occupation from technical vocabulary.",
+        "criteria": {
+          "healthcare": "Explicit current healthcare profession.",
+          "education": "Explicit current teaching or education profession.",
+          "technical_or_it": "Explicit current engineering, scientific, technical, or computing profession.",
+          "manual_trades": "Explicit current skilled trade, craft, or manual occupation.",
+          "business_or_service": "Explicit current business, retail, administrative, hospitality, or service occupation.",
+          "other_explicit_occupation": "A different explicitly stated current profession.",
+          "unknown": "No explicit current author profession or conflicting evidence.",
+          "arts_or_media": "Explicit current arts, acting, entertainment, journalism, or media profession.",
+          "legal": "Explicit current legal profession, such as lawyer."
+        }
+      }
+    },
+    {
+      "id": "author_marital_status",
+      "version": 1,
+      "description": "Exploratory review-level feature; demographic fields require explicit author evidence.",
+      "question": {
+        "type": "choice",
+        "instructions": "What marital status does the AUTHOR explicitly report at review time? A clearly current my wife or my husband supports married but not gender. A boyfriend, girlfriend, partner, child, purchase recipient, or past marriage alone does not establish current legal marital status.",
+        "criteria": {
+          "married": "Explicit current marriage or clearly current spouse.",
+          "single_or_never_married": "Explicit current single or never-married status.",
+          "divorced": "Explicit current divorced status.",
+          "widowed": "Explicit current widowed status.",
+          "separated": "Explicit current separated status.",
+          "unknown": "No explicit current author marital status or conflicting evidence."
+        }
+      }
+    }
+  ]
+}

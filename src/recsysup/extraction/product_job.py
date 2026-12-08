@@ -1,4 +1,4 @@
-"""Own one local Open-Jev server and a bounded product extraction subprocess."""
+"""Own one local decision server and a bounded product extraction subprocess."""
 
 import argparse
 import importlib.metadata
@@ -31,40 +31,38 @@ def terminate(process):
         process.wait(timeout=5)
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkpoint", type=Path, required=True)
-    parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--max-seconds", type=int, required=True)
-    parser.add_argument("--startup-seconds", type=int, default=900)
-    parser.add_argument("--port", type=int, default=8791)
-    parser.add_argument("--max-length", type=int, default=4096)
-    parser.add_argument("--batch-size", type=int, default=4)
-    parser.add_argument("client_args", nargs=argparse.REMAINDER)
-    args = parser.parse_args(argv)
-    if (
-        min(args.max_seconds, args.startup_seconds, args.max_length, args.batch_size)
-        <= 0
-    ):
-        parser.error("Time limits, context length, and batch size must be positive")
-    gpu_ids = os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")
-    if not gpu_ids[0] or len(gpu_ids) != 1:
-        parser.error("Exactly one scheduler-provided CUDA_VISIBLE_DEVICES is required")
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    started = time.monotonic()
-    deadline = started + args.max_seconds
-    server = client = None
-    exit_code = 1
-    error = None
-
-    def interrupted(signum, frame):
-        raise InterruptedError(f"Received signal {signum}")
-
-    old_handlers = {
-        sig: signal.signal(sig, interrupted) for sig in (signal.SIGTERM, signal.SIGINT)
-    }
-    url = f"http://127.0.0.1:{args.port}"
-    command = [
+def server_command(args):
+    """Keep the engine's physical batch and health contract explicit."""
+    if args.engine == "llama-cpp":
+        return [
+            str(args.server_binary),
+            "-m",
+            str(args.checkpoint),
+            "--alias",
+            args.model_alias,
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(args.port),
+            "-ngl",
+            str(args.gpu_layers),
+            "-c",
+            str(args.max_length),
+            "-b",
+            str(args.max_length),
+            "-ub",
+            str(args.max_length),
+            "-np",
+            "1",
+            "-fa",
+            "on",
+            "-t",
+            str(args.threads),
+            "--no-context-shift",
+            "--fit",
+            "off",
+        ]
+    return [
         sys.executable,
         "-u",
         "-m",
@@ -85,11 +83,74 @@ def main(argv=None):
         "--port",
         str(args.port),
     ]
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--max-seconds", type=int, required=True)
+    parser.add_argument("--startup-seconds", type=int, default=900)
+    parser.add_argument("--port", type=int, default=8791)
+    parser.add_argument("--max-length", type=int, default=4096)
+    parser.add_argument("--batch-size", type=int, default=4)
+    parser.add_argument(
+        "--engine", choices=("open-jev", "llama-cpp"), default="open-jev"
+    )
+    parser.add_argument("--server-binary", type=Path)
+    parser.add_argument("--model-alias", default="clef")
+    parser.add_argument("--gpu-layers", type=int, default=99)
+    parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument(
+        "--client-module", choices=("products", "cases"), default="products"
+    )
+    parser.add_argument("client_args", nargs=argparse.REMAINDER)
+    args = parser.parse_args(argv)
+    if (
+        min(
+            args.max_seconds,
+            args.startup_seconds,
+            args.max_length,
+            args.batch_size,
+            args.threads,
+        )
+        <= 0
+    ):
+        parser.error("Time limits, context length, and batch size must be positive")
+    if args.engine == "llama-cpp" and (
+        args.server_binary is None
+        or not args.server_binary.is_file()
+        or not args.model_alias.strip()
+        or args.gpu_layers < 1
+    ):
+        parser.error(
+            "llama-cpp needs a server binary, nonempty alias and positive GPU layers"
+        )
+    gpu_ids = os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")
+    if not gpu_ids[0] or len(gpu_ids) != 1:
+        parser.error("Exactly one scheduler-provided CUDA_VISIBLE_DEVICES is required")
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    started = time.monotonic()
+    deadline = started + args.max_seconds
+    server = client = None
+    exit_code = 1
+    error = None
+
+    def interrupted(signum, frame):
+        raise InterruptedError(f"Received signal {signum}")
+
+    old_handlers = {
+        sig: signal.signal(sig, interrupted) for sig in (signal.SIGTERM, signal.SIGINT)
+    }
+    url = f"http://127.0.0.1:{args.port}"
+    command = server_command(args)
+    expected_status = "ok" if args.engine == "llama-cpp" else "ready"
     metadata = {
         "started_utc": datetime.now(UTC).isoformat(),
         "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
         "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
         "server_command": command,
+        "engine": args.engine,
         "max_seconds": args.max_seconds,
         "versions": {},
     }
@@ -117,7 +178,7 @@ def main(argv=None):
                 try:
                     with urllib.request.urlopen(url + "/health", timeout=2) as response:
                         health = json.load(response)
-                    if health.get("status") == "ready":
+                    if health.get("status") == expected_status:
                         metadata["health"] = health
                         ready = True
                         break
@@ -125,7 +186,7 @@ def main(argv=None):
                     pass
                 time.sleep(2)
             if not ready:
-                raise TimeoutError("Open-Jev startup deadline exceeded")
+                raise TimeoutError("Decision server startup deadline exceeded")
             if server.poll() is not None:
                 raise RuntimeError("Owned server exited before client startup")
             metadata["startup_seconds"] = time.monotonic() - started
@@ -147,7 +208,7 @@ def main(argv=None):
                     sys.executable,
                     "-u",
                     "-m",
-                    "recsysup.extraction.products",
+                    f"recsysup.extraction.{args.client_module}",
                     "--url",
                     url,
                     "--max-seconds",
