@@ -27,8 +27,16 @@
 - 2026-12-08: 6-cell smoke pilot (`q` jobs 468–473, 1 epoch, seed 0) finished `6/6` with
   `0` errors / `0` OOMs, MiniLM cache hit, `future_leakage/edges = 0.597`.
 - 2026-12-08: Stage 1 finished `330/330` at commit `ec751dc` (`q` jobs 474–803 across 11
-  lab RTX 3060s), `0` errors, `0` truncated runs. Selection run via `recsysup exp select`
-  (`selection.json`, 16 variants, single commit `ec751dc`). Proceeding to Stage 2 (48 runs).
+  lab RTX 3060s), `0` errors, `0` truncated runs. Selection committed in `ab3ec5a`
+  (`selection.json`, 16 variants, single commit `ec751dc`).
+- 2026-12-08: Stage 2 finished `48/48` at commit `ab3ec5a` (`q` jobs 804–851 across 11
+  lab RTX 3060s), `0` errors, all `48/48` runs `done = true` in W&B group
+  `014-unified-run-books`. Verified `48/48` `test-topk.jsonl` files exist with exactly
+  `22,859` user lines each under `/Ziob/333490/recsys-runs/014-unified-run-books/<run_key>/`.
+- 2026-12-09: Exported `results-stage2.csv`, ran paired per-user `test-topk.jsonl`
+  analysis (`N = 22,859`, including history-length stratification), generated
+  `figures/{lambda,valid,test}.png` and uploaded to W&B (`014-unified-run-books-figures`),
+  and wrote `report.md`. Ticket marked `done`.
 
 ## Decisions
 
@@ -62,3 +70,7 @@
   findings. Verified all 3 blocking fixes + non-blocking hardening (`start_epoch`
   chunking, `neighbour_means` reset, `docs/training.md`, ruff check/format, 272 unit
   tests passed). Approved for dataset preparation.
+- 2026-12-09 (findings ranking & claim-scope review by fresh independent subagent):
+  ranked all 6 findings from Stage-1/2 tables, paired per-user tests, and protocol
+  caveats (no code access) and listed overreach risks / "Do not claim" items;
+  integrated directly into `report.md`.

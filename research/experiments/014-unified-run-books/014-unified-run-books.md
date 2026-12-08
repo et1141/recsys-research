@@ -1,5 +1,5 @@
 ---
-status: implementing
+status: done
 ---
 
 # 014 — Unified run on Amazon Books
@@ -41,14 +41,24 @@ questions from 013 added.
 
 - [x] Choose the subset (k-core, size) and register the dataset in `docs/datasets.md`.
 - [x] Prepare the split on `/Ziob` and pin the manifest.
-- [ ] MiniLM embeddings on the lab PCs.
+- [x] MiniLM embeddings on the lab PCs.
 - [x] Code: NDCG@1/@3, saved TEST rankings, neighbour-mean penalty for sequential models.
 - [x] Independent review of the code changes.
-- [ ] `spec.toml`, smoke run, stage 1, selection, stage 2.
-- [ ] Report: per method, baseline vs `+minilm` vs `+minilm+shuffle` on TEST;
+- [x] `spec.toml`, smoke run, stage 1, selection, stage 2.
+- [x] Report: per method, baseline vs `+minilm` vs `+minilm+shuffle` on TEST;
       mean vs sampled neighbour; λ curve.
 
 ## Done when
 
 - All stage-1 and stage-2 runs are done in W&B (group `014-unified-run-books`).
 - `report.md` answers the TL;DR question, with the comparison to 013.
+
+## Result
+
+See [report](report.md). On Amazon Books 10-core (`books-2018-l2o-v1`, 569,550 rows),
+MiniLM profiles give **zero semantic gain** over the shuffled-profile control across
+all four methods (and significantly hurt in 3 of 6 pairs on TEST NDCG@10, `N = 22,859`).
+Small λ strongly boosts SASRec (+17.7% / +18.0%) and GRU4Rec (+19.5% / +29.5%) over
+unpenalized baselines, but shuffled neighbours match or beat real MiniLM profiles,
+pointing to non-semantic query-space regularization. MF (−15.0%) and LightGCN (−28.5%)
+degrade at λ ≥ 0.01.
