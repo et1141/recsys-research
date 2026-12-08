@@ -1,0 +1,482 @@
+[
+ {
+  "cell": 0,
+  "case_id": "s2-personal_care-30",
+  "domain": "personal_care",
+  "field": "durability",
+  "A": "moderate",
+  "B": "high"
+ },
+ {
+  "cell": 1,
+  "case_id": "s2-personal_care-02",
+  "domain": "personal_care",
+  "field": "effectiveness_reliability",
+  "A": "high",
+  "B": "moderate"
+ },
+ {
+  "cell": 2,
+  "case_id": "s2-home-17",
+  "domain": "home",
+  "field": "environmental_responsibility",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 3,
+  "case_id": "s2-electronics-13",
+  "domain": "electronics",
+  "field": "style_specificity",
+  "A": "mixed",
+  "B": "concrete"
+ },
+ {
+  "cell": 4,
+  "case_id": "s2-books-03",
+  "domain": "books",
+  "field": "prestige_image",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 5,
+  "case_id": "s2-electronics-30",
+  "domain": "electronics",
+  "field": "knowledge_growth",
+  "A": "not_applicable",
+  "B": "low"
+ },
+ {
+  "cell": 6,
+  "case_id": "s2-home-25",
+  "domain": "home",
+  "field": "effectiveness_reliability",
+  "A": "not_applicable",
+  "B": "moderate"
+ },
+ {
+  "cell": 7,
+  "case_id": "s2-personal_care-45",
+  "domain": "personal_care",
+  "field": "prestige_image",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 8,
+  "case_id": "s2-books-22",
+  "domain": "books",
+  "field": "effectiveness_reliability",
+  "A": "high",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 9,
+  "case_id": "s2-books-26",
+  "domain": "books",
+  "field": "knowledge_growth",
+  "A": "high",
+  "B": "moderate"
+ },
+ {
+  "cell": 10,
+  "case_id": "s2-books-26",
+  "domain": "books",
+  "field": "style_formality",
+  "A": "formal",
+  "B": "neutral"
+ },
+ {
+  "cell": 11,
+  "case_id": "s2-books-10",
+  "domain": "books",
+  "field": "bigfive_openness_cues",
+  "A": "unknown",
+  "B": "high"
+ },
+ {
+  "cell": 12,
+  "case_id": "s2-electronics-15",
+  "domain": "electronics",
+  "field": "entertainment",
+  "A": "moderate",
+  "B": "high"
+ },
+ {
+  "cell": 13,
+  "case_id": "s2-personal_care-47",
+  "domain": "personal_care",
+  "field": "style_formality",
+  "A": "informal",
+  "B": "neutral"
+ },
+ {
+  "cell": 14,
+  "case_id": "s2-electronics-14",
+  "domain": "electronics",
+  "field": "environmental_responsibility",
+  "A": "not_applicable",
+  "B": "low"
+ },
+ {
+  "cell": 15,
+  "case_id": "s2-electronics-29",
+  "domain": "electronics",
+  "field": "environmental_responsibility",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 16,
+  "case_id": "s2-home-20",
+  "domain": "home",
+  "field": "monetary_economy",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 17,
+  "case_id": "s2-personal_care-17",
+  "domain": "personal_care",
+  "field": "style_formality",
+  "A": "informal",
+  "B": "neutral"
+ },
+ {
+  "cell": 18,
+  "case_id": "s2-personal_care-46",
+  "domain": "personal_care",
+  "field": "monetary_economy",
+  "A": "not_applicable",
+  "B": "unknown"
+ },
+ {
+  "cell": 19,
+  "case_id": "s2-home-21",
+  "domain": "home",
+  "field": "prestige_image",
+  "A": "moderate",
+  "B": "low"
+ },
+ {
+  "cell": 20,
+  "case_id": "s2-books-22",
+  "domain": "books",
+  "field": "monetary_economy",
+  "A": "moderate",
+  "B": "low"
+ },
+ {
+  "cell": 21,
+  "case_id": "s2-electronics-00",
+  "domain": "electronics",
+  "field": "entertainment",
+  "A": "high",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 22,
+  "case_id": "s2-electronics-23",
+  "domain": "electronics",
+  "field": "style_formality",
+  "A": "neutral",
+  "B": "informal"
+ },
+ {
+  "cell": 23,
+  "case_id": "s2-books-22",
+  "domain": "books",
+  "field": "style_specificity",
+  "A": "mixed",
+  "B": "concrete"
+ },
+ {
+  "cell": 24,
+  "case_id": "s2-personal_care-31",
+  "domain": "personal_care",
+  "field": "time_saving",
+  "A": "not_applicable",
+  "B": "low"
+ },
+ {
+  "cell": 25,
+  "case_id": "s2-personal_care-12",
+  "domain": "personal_care",
+  "field": "sensory_pleasure",
+  "A": "high",
+  "B": "moderate"
+ },
+ {
+  "cell": 26,
+  "case_id": "s2-books-37",
+  "domain": "books",
+  "field": "bigfive_openness_cues",
+  "A": "unknown",
+  "B": "high"
+ },
+ {
+  "cell": 27,
+  "case_id": "s2-books-01",
+  "domain": "books",
+  "field": "novelty_discovery",
+  "A": "balanced_or_indifferent",
+  "B": "unknown"
+ },
+ {
+  "cell": 28,
+  "case_id": "s2-books-44",
+  "domain": "books",
+  "field": "effectiveness_reliability",
+  "A": "high",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 29,
+  "case_id": "s2-home-28",
+  "domain": "home",
+  "field": "ease_of_use",
+  "A": "moderate",
+  "B": "low"
+ },
+ {
+  "cell": 30,
+  "case_id": "s2-home-06",
+  "domain": "home",
+  "field": "monetary_economy",
+  "A": "unknown",
+  "B": "low"
+ },
+ {
+  "cell": 31,
+  "case_id": "s2-books-34",
+  "domain": "books",
+  "field": "style_formality",
+  "A": "informal",
+  "B": "neutral"
+ },
+ {
+  "cell": 32,
+  "case_id": "s2-books-00",
+  "domain": "books",
+  "field": "entertainment",
+  "A": "not_applicable",
+  "B": "high"
+ },
+ {
+  "cell": 33,
+  "case_id": "s2-books-40",
+  "domain": "books",
+  "field": "style_specificity",
+  "A": "mixed",
+  "B": "concrete"
+ },
+ {
+  "cell": 34,
+  "case_id": "s2-home-32",
+  "domain": "home",
+  "field": "environmental_responsibility",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 35,
+  "case_id": "s2-books-28",
+  "domain": "books",
+  "field": "effectiveness_reliability",
+  "A": "not_applicable",
+  "B": "high"
+ },
+ {
+  "cell": 36,
+  "case_id": "s2-books-13",
+  "domain": "books",
+  "field": "knowledge_growth",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 37,
+  "case_id": "s2-books-09",
+  "domain": "books",
+  "field": "knowledge_growth",
+  "A": "moderate",
+  "B": "high"
+ },
+ {
+  "cell": 38,
+  "case_id": "s2-home-26",
+  "domain": "home",
+  "field": "monetary_economy",
+  "A": "low",
+  "B": "unknown"
+ },
+ {
+  "cell": 39,
+  "case_id": "s2-electronics-40",
+  "domain": "electronics",
+  "field": "durability",
+  "A": "low",
+  "B": "moderate"
+ },
+ {
+  "cell": 40,
+  "case_id": "s2-personal_care-26",
+  "domain": "personal_care",
+  "field": "environmental_responsibility",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 41,
+  "case_id": "s2-electronics-16",
+  "domain": "electronics",
+  "field": "durability",
+  "A": "moderate",
+  "B": "high"
+ },
+ {
+  "cell": 42,
+  "case_id": "s2-home-34",
+  "domain": "home",
+  "field": "ease_of_use",
+  "A": "high",
+  "B": "moderate"
+ },
+ {
+  "cell": 43,
+  "case_id": "s2-personal_care-21",
+  "domain": "personal_care",
+  "field": "sensory_pleasure",
+  "A": "moderate",
+  "B": "high"
+ },
+ {
+  "cell": 44,
+  "case_id": "s2-personal_care-37",
+  "domain": "personal_care",
+  "field": "style_formality",
+  "A": "informal",
+  "B": "neutral"
+ },
+ {
+  "cell": 45,
+  "case_id": "s2-home-38",
+  "domain": "home",
+  "field": "aesthetics",
+  "A": "high",
+  "B": "moderate"
+ },
+ {
+  "cell": 46,
+  "case_id": "s2-electronics-25",
+  "domain": "electronics",
+  "field": "time_saving",
+  "A": "not_applicable",
+  "B": "low"
+ },
+ {
+  "cell": 47,
+  "case_id": "s2-personal_care-20",
+  "domain": "personal_care",
+  "field": "bigfive_openness_cues",
+  "A": "unknown",
+  "B": "high"
+ },
+ {
+  "cell": 48,
+  "case_id": "s2-home-27",
+  "domain": "home",
+  "field": "ease_of_use",
+  "A": "not_applicable",
+  "B": "high"
+ },
+ {
+  "cell": 49,
+  "case_id": "s2-electronics-12",
+  "domain": "electronics",
+  "field": "entertainment",
+  "A": "not_applicable",
+  "B": "low"
+ },
+ {
+  "cell": 50,
+  "case_id": "s2-electronics-43",
+  "domain": "electronics",
+  "field": "effectiveness_reliability",
+  "A": "moderate",
+  "B": "high"
+ },
+ {
+  "cell": 51,
+  "case_id": "s2-electronics-29",
+  "domain": "electronics",
+  "field": "ease_of_use",
+  "A": "low",
+  "B": "not_applicable"
+ },
+ {
+  "cell": 52,
+  "case_id": "s2-home-41",
+  "domain": "home",
+  "field": "environmental_responsibility",
+  "A": "not_applicable",
+  "B": "low"
+ },
+ {
+  "cell": 53,
+  "case_id": "s2-personal_care-08",
+  "domain": "personal_care",
+  "field": "style_specificity",
+  "A": "concrete",
+  "B": "mixed"
+ },
+ {
+  "cell": 54,
+  "case_id": "s2-electronics-38",
+  "domain": "electronics",
+  "field": "sensory_pleasure",
+  "A": "not_applicable",
+  "B": "low"
+ },
+ {
+  "cell": 55,
+  "case_id": "s2-electronics-18",
+  "domain": "electronics",
+  "field": "novelty_discovery",
+  "A": "unknown",
+  "B": "novelty_preferred"
+ },
+ {
+  "cell": 56,
+  "case_id": "s2-electronics-48",
+  "domain": "electronics",
+  "field": "ease_of_use",
+  "A": "low",
+  "B": "moderate"
+ },
+ {
+  "cell": 57,
+  "case_id": "s2-personal_care-28",
+  "domain": "personal_care",
+  "field": "monetary_economy",
+  "A": "moderate",
+  "B": "low"
+ },
+ {
+  "cell": 58,
+  "case_id": "s2-personal_care-18",
+  "domain": "personal_care",
+  "field": "novelty_discovery",
+  "A": "balanced_or_indifferent",
+  "B": "unknown"
+ },
+ {
+  "cell": 59,
+  "case_id": "s2-personal_care-21",
+  "domain": "personal_care",
+  "field": "prestige_image",
+  "A": "not_applicable",
+  "B": "low"
+ }
+]

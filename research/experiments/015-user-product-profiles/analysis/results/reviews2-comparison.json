@@ -1,0 +1,419 @@
+{
+ "models": {
+  "flash": {
+   "job_dir": "flash-job-20483",
+   "succeeded": 200,
+   "errors": 0,
+   "startup_seconds": 84.1
+  },
+  "27b": {
+   "job_dir": "27b-job-20484",
+   "succeeded": 200,
+   "errors": 0,
+   "startup_seconds": 244.2
+  }
+ },
+ "domains": {
+  "books": {
+   "sample": 50,
+   "reviews": 79871,
+   "flash": {
+    "sec_per_review_mean": 1.23,
+    "sec_per_review_se": 0.026,
+    "all_reviews_gpu_hours_1gpu": 27.2,
+    "all_reviews_wall_hours_2gpu": 13.6
+   },
+   "27b": {
+    "sec_per_review_mean": 3.56,
+    "sec_per_review_se": 0.043,
+    "all_reviews_gpu_hours_1gpu": 79.1,
+    "all_reviews_wall_hours_2gpu": 39.5
+   }
+  },
+  "electronics": {
+   "sample": 50,
+   "reviews": 44264,
+   "flash": {
+    "sec_per_review_mean": 1.17,
+    "sec_per_review_se": 0.021,
+    "all_reviews_gpu_hours_1gpu": 14.3,
+    "all_reviews_wall_hours_2gpu": 7.2
+   },
+   "27b": {
+    "sec_per_review_mean": 3.48,
+    "sec_per_review_se": 0.055,
+    "all_reviews_gpu_hours_1gpu": 42.8,
+    "all_reviews_wall_hours_2gpu": 21.4
+   }
+  },
+  "home": {
+   "sample": 50,
+   "reviews": 113874,
+   "flash": {
+    "sec_per_review_mean": 1.13,
+    "sec_per_review_se": 0.005,
+    "all_reviews_gpu_hours_1gpu": 35.8,
+    "all_reviews_wall_hours_2gpu": 17.9
+   },
+   "27b": {
+    "sec_per_review_mean": 3.42,
+    "sec_per_review_se": 0.012,
+    "all_reviews_gpu_hours_1gpu": 108.1,
+    "all_reviews_wall_hours_2gpu": 54.0
+   }
+  },
+  "personal_care": {
+   "sample": 50,
+   "reviews": 76089,
+   "flash": {
+    "sec_per_review_mean": 1.13,
+    "sec_per_review_se": 0.005,
+    "all_reviews_gpu_hours_1gpu": 23.9,
+    "all_reviews_wall_hours_2gpu": 12.0
+   },
+   "27b": {
+    "sec_per_review_mean": 3.41,
+    "sec_per_review_se": 0.014,
+    "all_reviews_gpu_hours_1gpu": 72.1,
+    "all_reviews_wall_hours_2gpu": 36.1
+   }
+  }
+ },
+ "fields": {
+  "aesthetics": {
+   "exact_agreement": 0.67,
+   "missing_status_agreement": 0.825,
+   "within_one_if_both_present": 0.986,
+   "both_present": 145,
+   "missing_rate": {
+    "flash": 0.23,
+    "27b": 0.145
+   },
+   "na_rate": {
+    "flash": 0.23,
+    "27b": 0.145
+   },
+   "domain_eta2": {
+    "flash": 0.151,
+    "27b": 0.117
+   }
+  },
+  "author_age_band": {
+   "exact_agreement": 0.995,
+   "missing_status_agreement": 0.995,
+   "within_one_if_both_present": null,
+   "both_present": 0,
+   "missing_rate": {
+    "flash": 0.985,
+    "27b": 0.99
+   },
+   "na_rate": {
+    "flash": 0.0,
+    "27b": 0.0
+   },
+   "domain_eta2": null
+  },
+  "author_marital_status": {
+   "exact_agreement": 0.995,
+   "missing_status_agreement": 0.995,
+   "within_one_if_both_present": null,
+   "both_present": 0,
+   "missing_rate": {
+    "flash": 0.965,
+    "27b": 0.97
+   },
+   "na_rate": {
+    "flash": 0.0,
+    "27b": 0.0
+   },
+   "domain_eta2": null
+  },
+  "author_occupation_group": {
+   "exact_agreement": 0.93,
+   "missing_status_agreement": 0.93,
+   "within_one_if_both_present": null,
+   "both_present": 0,
+   "missing_rate": {
+    "flash": 0.91,
+    "27b": 0.98
+   },
+   "na_rate": {
+    "flash": 0.0,
+    "27b": 0.0
+   },
+   "domain_eta2": null
+  },
+  "author_self_described_gender": {
+   "exact_agreement": 0.98,
+   "missing_status_agreement": 0.98,
+   "within_one_if_both_present": null,
+   "both_present": 0,
+   "missing_rate": {
+    "flash": 0.97,
+    "27b": 0.99
+   },
+   "na_rate": {
+    "flash": 0.0,
+    "27b": 0.0
+   },
+   "domain_eta2": null
+  },
+  "bigfive_conscientiousness_cues": {
+   "exact_agreement": 0.945,
+   "missing_status_agreement": 0.945,
+   "within_one_if_both_present": null,
+   "both_present": 0,
+   "missing_rate": {
+    "flash": 0.955,
+    "27b": 0.98
+   },
+   "na_rate": {
+    "flash": 0.0,
+    "27b": 0.0
+   },
+   "domain_eta2": null
+  },
+  "bigfive_openness_cues": {
+   "exact_agreement": 0.955,
+   "missing_status_agreement": 0.955,
+   "within_one_if_both_present": null,
+   "both_present": 0,
+   "missing_rate": {
+    "flash": 0.955,
+    "27b": 1.0
+   },
+   "na_rate": {
+    "flash": 0.0,
+    "27b": 0.0
+   },
+   "domain_eta2": null
+  },
+  "durability": {
+   "exact_agreement": 0.695,
+   "missing_status_agreement": 0.835,
+   "within_one_if_both_present": 1.0,
+   "both_present": 67,
+   "missing_rate": {
+    "flash": 0.575,
+    "27b": 0.59
+   },
+   "na_rate": {
+    "flash": 0.575,
+    "27b": 0.505
+   },
+   "domain_eta2": {
+    "flash": 0.278,
+    "27b": 0.381
+   }
+  },
+  "ease_of_use": {
+   "exact_agreement": 0.605,
+   "missing_status_agreement": 0.74,
+   "within_one_if_both_present": 1.0,
+   "both_present": 84,
+   "missing_rate": {
+    "flash": 0.495,
+    "27b": 0.405
+   },
+   "na_rate": {
+    "flash": 0.495,
+    "27b": 0.4
+   },
+   "domain_eta2": {
+    "flash": 0.228,
+    "27b": 0.155
+   }
+  },
+  "effectiveness_reliability": {
+   "exact_agreement": 0.705,
+   "missing_status_agreement": 0.795,
+   "within_one_if_both_present": 1.0,
+   "both_present": 137,
+   "missing_rate": {
+    "flash": 0.315,
+    "27b": 0.11
+   },
+   "na_rate": {
+    "flash": 0.315,
+    "27b": 0.11
+   },
+   "domain_eta2": {
+    "flash": 0.608,
+    "27b": 0.441
+   }
+  },
+  "entertainment": {
+   "exact_agreement": 0.8,
+   "missing_status_agreement": 0.845,
+   "within_one_if_both_present": 1.0,
+   "both_present": 55,
+   "missing_rate": {
+    "flash": 0.63,
+    "27b": 0.665
+   },
+   "na_rate": {
+    "flash": 0.63,
+    "27b": 0.665
+   },
+   "domain_eta2": {
+    "flash": 0.396,
+    "27b": 0.491
+   }
+  },
+  "environmental_responsibility": {
+   "exact_agreement": 0.755,
+   "missing_status_agreement": 0.785,
+   "within_one_if_both_present": 1.0,
+   "both_present": 11,
+   "missing_rate": {
+    "flash": 0.73,
+    "27b": 0.945
+   },
+   "na_rate": {
+    "flash": 0.715,
+    "27b": 0.945
+   },
+   "domain_eta2": {
+    "flash": 0.038,
+    "27b": 0.047
+   }
+  },
+  "knowledge_growth": {
+   "exact_agreement": 0.84,
+   "missing_status_agreement": 0.87,
+   "within_one_if_both_present": 1.0,
+   "both_present": 23,
+   "missing_rate": {
+    "flash": 0.85,
+    "27b": 0.79
+   },
+   "na_rate": {
+    "flash": 0.85,
+    "27b": 0.79
+   },
+   "domain_eta2": {
+    "flash": 0.28,
+    "27b": 0.449
+   }
+  },
+  "monetary_economy": {
+   "exact_agreement": 0.42,
+   "missing_status_agreement": 0.85,
+   "within_one_if_both_present": 1.0,
+   "both_present": 61,
+   "missing_rate": {
+    "flash": 0.675,
+    "27b": 0.565
+   },
+   "na_rate": {
+    "flash": 0.62,
+    "27b": 0.21
+   },
+   "domain_eta2": {
+    "flash": 0.123,
+    "27b": 0.129
+   }
+  },
+  "novelty_discovery": {
+   "exact_agreement": 0.81,
+   "missing_status_agreement": 0.83,
+   "within_one_if_both_present": null,
+   "both_present": 0,
+   "missing_rate": {
+    "flash": 0.76,
+    "27b": 0.88
+   },
+   "na_rate": {
+    "flash": 0.0,
+    "27b": 0.0
+   },
+   "domain_eta2": null
+  },
+  "prestige_image": {
+   "exact_agreement": 0.605,
+   "missing_status_agreement": 0.675,
+   "within_one_if_both_present": 0.989,
+   "both_present": 95,
+   "missing_rate": {
+    "flash": 0.38,
+    "27b": 0.345
+   },
+   "na_rate": {
+    "flash": 0.38,
+    "27b": 0.33
+   },
+   "domain_eta2": {
+    "flash": 0.173,
+    "27b": 0.16
+   }
+  },
+  "sensory_pleasure": {
+   "exact_agreement": 0.745,
+   "missing_status_agreement": 0.835,
+   "within_one_if_both_present": 1.0,
+   "both_present": 73,
+   "missing_rate": {
+    "flash": 0.575,
+    "27b": 0.53
+   },
+   "na_rate": {
+    "flash": 0.575,
+    "27b": 0.525
+   },
+   "domain_eta2": {
+    "flash": 0.262,
+    "27b": 0.299
+   }
+  },
+  "style_formality": {
+   "exact_agreement": 0.745,
+   "missing_status_agreement": 1.0,
+   "within_one_if_both_present": null,
+   "both_present": 0,
+   "missing_rate": {
+    "flash": 0.0,
+    "27b": 0.0
+   },
+   "na_rate": {
+    "flash": 0.0,
+    "27b": 0.0
+   },
+   "domain_eta2": null
+  },
+  "style_specificity": {
+   "exact_agreement": 0.78,
+   "missing_status_agreement": 1.0,
+   "within_one_if_both_present": null,
+   "both_present": 0,
+   "missing_rate": {
+    "flash": 0.0,
+    "27b": 0.0
+   },
+   "na_rate": {
+    "flash": 0.0,
+    "27b": 0.0
+   },
+   "domain_eta2": null
+  },
+  "time_saving": {
+   "exact_agreement": 0.71,
+   "missing_status_agreement": 0.76,
+   "within_one_if_both_present": 1.0,
+   "both_present": 31,
+   "missing_rate": {
+    "flash": 0.785,
+    "27b": 0.665
+   },
+   "na_rate": {
+    "flash": 0.785,
+    "27b": 0.665
+   },
+   "domain_eta2": {
+    "flash": 0.126,
+    "27b": 0.174
+   }
+  }
+ },
+ "disagreement_cells_total": 863,
+ "cells_total": 4000
+}
