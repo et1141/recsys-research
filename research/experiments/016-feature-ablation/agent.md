@@ -14,6 +14,10 @@
   `/Ziob/333490/recsys-runs/016-feature-ablation/<run_key>/record.json`; CSV exports
   `results-stage1.csv`, `results-stage2.csv`; report written.
 - Next: researcher decides on phase 2 (see report, "Implications for phase 2").
+- 2026-12-09: researcher chose (1) a neighbour-graph overlap diagnostic and (2) one
+  explore run of the combined `f18` + `n30` profile on VALID, both in parallel, on
+  branch `experiment/016-combined`. Code: profile `source = "mix"` and
+  `recsysup graph-overlap`. The 336 stage-1 run keys of 016 are unchanged.
 
 ## Protocol
 
@@ -42,7 +46,22 @@
 - 2026-12-09 (agent): `f18` and `n30` are separate profiles; a profile reads one
   feature table, so the two extractions cannot be combined without a code change.
 
+- 2026-12-09 (agent): combined profile `f18n30` = mix of `f18` and `n30`, weights
+  0.5/0.5. Similarity = weighted sum of the part similarities (per_type for f18,
+  cosine for n30); a part counts only for pairs where both users have evidence in it.
+  Not a concatenation, because the two tables use different similarity functions.
+  Shuffle control permutes both parts with one permutation.
+- 2026-12-09 (agent): explore run settings = the cell selected for both `f18` and
+  `n30` in 016: lr 1e-3, l2 1e-4, λ 0.1, 300 epochs, seed 0. One run is not a result:
+  it only shows whether the mix is in the range worth a full grid.
+- Overlap diagnostic: stage-1 TRAIN graphs of `f18`, `n30`, `f18n30`, `minilm`,
+  `n30+shuffle` (chance reference); per-user Jaccard of neighbour sets.
+
 ## Known issues
+
+- `f18n30`: equal weights do not mean equal influence. Per_type (f18) and cosine
+  (n30) similarities have different spreads; the overlap of `f18n30` with each part
+  shows which part dominates the graph.
 
 - Phase 2 (greedy single-feature selection) needs one profile per feature set. The
   shared registry would need dozens of entries per round; needs a decision

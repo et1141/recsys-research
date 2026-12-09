@@ -310,3 +310,64 @@ def test_minilm_cache_key_covers_device_type_and_manifest(tmp_path):
     assert cache_path(tmp_path, "m" * 64, "cpu") != cache_path(
         tmp_path, "n" * 64, "cpu"
     )
+
+
+def test_mix_of_two_equal_parts_equals_the_part(tmp_path):
+    split, texts, windows = make_split()
+    entry, _ = export(tmp_path, texts, windows, [*NOUL, SCORE, CHOICE])
+    stage = split.stage(1)
+    raw = {
+        "source": "features",
+        "features": [SCORE, CHOICE],
+        "table": "t",
+        "aggregation": {"score": {}, "choice": {"unknown_gate": False}},
+        "similarity": "per_type",
+        "graph": {"k": 2},
+    }
+    registry = {"a": raw, "b": {**raw, "graph": {"k": 7}}}  # part graphs are unused
+    mix = parse_profile(
+        "m", {"source": "mix", "parts": {"a": 1, "b": 3}, "graph": {"k": 2}}, registry
+    )
+    part = parse_profile("a", raw)
+    kwargs = {"seed": 4, "cache_dir": tmp_path, "root": tmp_path / "root"}
+    for shuffle in (False, True):
+        g_mix = build_graph({**mix, "shuffle": shuffle}, stage, entry, **kwargs)
+        g_part = build_graph({**part, "shuffle": shuffle}, stage, entry, **kwargs)
+        assert np.array_equal(g_mix.indices, g_part.indices)
+        assert np.array_equal(g_mix.weights, g_part.weights)
+        assert g_mix.info["future_leakage"] == g_part.info["future_leakage"]
+        assert g_mix.info["stats"] == g_part.info["stats"]
+    assert g_mix.info["source"] == {"parts": [g_part.info["source"]] * 2}
+
+
+def test_mix_of_two_tables_is_built_from_stage_train_only(tmp_path):
+    split, texts, windows = make_split()
+    train_ids = {r.review_id for r in split.train}
+    texts2 = {r: (t if r in train_ids else t + " changed") for r, t in texts.items()}
+    windows2 = {r: (v if r in train_ids else (0.55, 0.01)) for r, v in windows.items()}
+    graphs = []
+    for name, (tx, wn) in {"a": (texts, windows), "b": (texts2, windows2)}.items():
+        entry, _ = export(tmp_path / name, tx, wn, NOUL, name="n")
+        entry2, _ = export(tmp_path / name, tx, wn, [SCORE, CHOICE], name="s")
+        entry.feature_tables.update(entry2.feature_tables)
+        registry = {
+            "pn": {"source": "features", "features": NOUL, "table": "n",
+                   "aggregation": {"noul": {"window": "max", "user": "mean"}},
+                   "similarity": "cosine"},
+            "ps": {"source": "features", "features": [SCORE, CHOICE], "table": "s",
+                   "aggregation": {"score": {}, "choice": {"unknown_gate": False}},
+                   "similarity": "per_type"},
+        }  # fmt: skip
+        mix = parse_profile(
+            "m", {"source": "mix", "parts": {"pn": 1, "ps": 1}, "graph": {"k": 2}},
+            registry,
+        )  # fmt: skip
+        graphs.append(
+            build_graph(mix, split.stage(1), entry, seed=0, cache_dir=tmp_path,
+                        root=tmp_path / name / "root")
+        )  # fmt: skip
+    a, b = graphs
+    np.testing.assert_allclose(a.weights.sum(1), [1, 1, 1, 0], rtol=1e-6)
+    assert [s["table"] for s in a.info["source"]["parts"]] == ["n", "s"]
+    assert np.array_equal(a.indices, b.indices) and np.array_equal(a.weights, b.weights)
+    assert a.info["input_hash"] == b.info["input_hash"]

@@ -241,7 +241,7 @@ def resolve_profile(name: str) -> dict:
             f"unknown profile {name!r}; known: {sorted(registry)} (each also as "
             f"<name>{SHUFFLE})"
         )
-    profile = parse_profile(base, registry[base])
+    profile = parse_profile(base, registry[base], registry)
     return {**profile, "shuffle": True} if name != base else profile
 
 

@@ -112,3 +112,29 @@ def test_future_leakage_counts_edges_and_weight():
         "edges": pytest.approx(0.4),
         "weight": pytest.approx(1 / 3),
     }
+
+
+def test_mix_block_counts_a_part_only_where_both_users_have_evidence():
+    from recsysup.profiles.graph import mix_block
+
+    p1 = np.array([[1.0, 0], [1.0, 0], [1.0, 0]])
+    p2 = np.array([[0, 1.0], [0, 0], [0, 1.0]])
+    e1, e2 = np.ones(3, bool), np.array([True, False, True])
+    parts = [(0.25, p1, [], e1, cosine()), (0.75, p2, [], e2, cosine())]
+    sim = mix_block(parts, slice(0, 3))
+    np.testing.assert_allclose(sim[0], [1.0, 0.25, 1.0])
+
+
+def test_neighbour_overlap():
+    from recsysup.profiles.graph import neighbour_overlap
+
+    tokens = np.array(["u0", "u1", "u2"])
+    a = Graph(tokens, np.array([[1, 2], [0, 2], [0, 0]]),
+              np.array([[0.5, 0.5], [0.9, 0.1], [0, 0]], np.float32), {})
+    b = Graph(tokens, np.array([[1, 0], [2, 0], [1, 0]]),
+              np.array([[1.0, 0], [0.5, 0.5], [1.0, 0]], np.float32), {})  # fmt: skip
+    result = neighbour_overlap(a, b)
+    assert result["users_compared"] == 2  # u2 has no edges in a
+    assert result["jaccard_mean"] == pytest.approx((1 / 2 + 1) / 2)
+    assert result["shared_weight_mean"] == pytest.approx((0.5 + 1.0) / 2)
+    assert result["share_with_any_common"] == 1.0

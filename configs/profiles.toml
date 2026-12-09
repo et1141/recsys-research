@@ -60,3 +60,10 @@ table = "noul30"
 aggregation = { noul = { window = "max", user = "mean" } }
 similarity = "cosine"
 graph = { k = 20, weighting = "similarity" }
+
+# Mix: the neighbour similarity is the weighted sum of the part similarities;
+# a part counts only for user pairs with evidence in it. Weights are normalized.
+[f18n30]
+source = "mix"
+parts = { f18 = 0.5, n30 = 0.5 }
+graph = { k = 20, weighting = "similarity" }

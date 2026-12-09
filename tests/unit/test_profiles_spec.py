@@ -139,3 +139,32 @@ def test_invalid_name_and_shape():
         parse_profile("Bad Name", {"source": "minilm"})
     with pytest.raises(SpecError):
         parse_profile("bad", ["source"])
+
+
+def test_mix_normalizes_weights_and_embeds_parts():
+    registry = {"a": mixed(), "b": {"source": "minilm"}}
+    profile = parse_profile(
+        "m", {"source": "mix", "parts": {"b": 3, "a": 1}}, registry
+    )
+    assert [p["weight"] for p in profile["parts"]] == [0.25, 0.75]  # sorted by name
+    part = parse_profile("a", mixed())
+    del part["graph"], part["shuffle"]
+    assert profile["parts"][0]["profile"] == part
+    assert profile["graph"]["k"] == 20 and profile["shuffle"] is False
+    # A change in a part changes the canonical form (and the cell id).
+    other = parse_profile(
+        "m",
+        {"source": "mix", "parts": {"b": 3, "a": 1}},
+        {**registry, "a": mixed(graph={"k": 5}, unit_dedup=True)},
+    )
+    assert stable_hash(other) != stable_hash(profile)
+
+
+@pytest.mark.parametrize(
+    "parts",
+    [{"a": 1}, {"a": 1, "nope": 1}, {"a": 1, "c": 1}, {"a": 0, "b": 1}, ["a", "b"]],
+)
+def test_invalid_mix_is_rejected(parts):
+    registry = {"a": mixed(), "b": {"source": "minilm"}, "c": {"source": "mix"}}
+    with pytest.raises(SpecError):
+        parse_profile("m", {"source": "mix", "parts": parts}, registry)

@@ -25,7 +25,7 @@ def env(tmp_path, monkeypatch, toy_datasets):
     registry = tmp_path / "profiles.toml"
     registry.write_text('[text]\nsource = "minilm"\n', encoding="utf-8")
     monkeypatch.setattr(spec_module, "PROFILES", registry)
-    monkeypatch.setattr(spec_module, "parse_profile", lambda name, raw: dict(raw))
+    monkeypatch.setattr(spec_module, "parse_profile", lambda name, raw, registry=None: dict(raw))
     monkeypatch.setenv("RECSYSUP_RUNS", str(tmp_path / "runs"))
     path = tmp_path / "013-demo" / "spec.toml"
     path.parent.mkdir()

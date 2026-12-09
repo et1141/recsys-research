@@ -34,7 +34,7 @@ def registry(tmp_path, monkeypatch, toy_datasets):
     path = tmp_path / "profiles.toml"
     path.write_text(REGISTRY, encoding="utf-8")
     monkeypatch.setattr(spec_module, "PROFILES", path)
-    monkeypatch.setattr(spec_module, "parse_profile", lambda name, raw: dict(raw))
+    monkeypatch.setattr(spec_module, "parse_profile", lambda name, raw, registry=None: dict(raw))
     return path
 
 

@@ -44,13 +44,31 @@ def similarity_block(profiles, rows: slice, layout, profile: dict) -> np.ndarray
     return total / len(layout)
 
 
-def neighbours(profiles, evidence, layout, profile: dict):
-    """Top-k / thresholded positive-similarity neighbours; ties by ascending position."""
+def mix_block(parts, rows: slice) -> np.ndarray:
+    """Weighted sum of part similarities; a part counts only where both users
+    have evidence in it. ``parts``: (weight, profiles, layout, evidence, profile)."""
+    total = 0.0
+    for weight, profiles, layout, evidence, profile in parts:
+        sim = similarity_block(profiles, rows, layout, profile)
+        total = total + weight * sim * (evidence[rows, None] & evidence[None, :])
+    return total
+
+
+def neighbours(profiles, evidence, layout, profile: dict, similarity=None):
+    """Top-k / thresholded positive-similarity neighbours; ties by ascending position.
+
+    ``similarity(rows) -> [rows, n]`` replaces ``similarity_block`` (mix profiles).
+    """
     k, threshold = profile["graph"]["k"], profile["graph"]["min_similarity"]
-    n = len(profiles)
+    n = len(evidence)
     chosen: list[tuple[np.ndarray, np.ndarray]] = []
     for start in range(0, n, BLOCK):
-        block = similarity_block(profiles, slice(start, start + BLOCK), layout, profile)
+        rows = slice(start, start + BLOCK)
+        block = (
+            similarity(rows)
+            if similarity is not None
+            else similarity_block(profiles, rows, layout, profile)
+        )
         for offset, row in enumerate(block):
             anchor = start + offset
             row[anchor] = 0
@@ -112,14 +130,69 @@ def future_leakage(graph: Graph, stage: StageData, latest: np.ndarray) -> dict:
     }
 
 
+def neighbour_overlap(a: Graph, b: Graph) -> dict:
+    """How much two graphs over the same users agree on neighbour sets.
+
+    Per user with edges in both graphs: Jaccard of the neighbour sets and the
+    weight of ``a`` that falls on neighbours shared with ``b``.
+    """
+    if not np.array_equal(a.user_tokens, b.user_tokens):
+        raise ValueError("graphs cover different users")
+    jaccard, shared_weight = [], []
+    for row in range(len(a.user_tokens)):
+        ma, mb = a.weights[row] > 0, b.weights[row] > 0
+        if not ma.any() or not mb.any():
+            continue
+        na, nb = set(a.indices[row, ma].tolist()), set(b.indices[row, mb].tolist())
+        jaccard.append(len(na & nb) / len(na | nb))
+        keep = np.isin(a.indices[row, ma], list(nb))
+        shared_weight.append(float(a.weights[row, ma][keep].sum()))
+    j = np.array(jaccard)
+    return {
+        "users_compared": len(j),
+        "jaccard_mean": float(j.mean()) if len(j) else 0.0,
+        "jaccard_median": float(np.median(j)) if len(j) else 0.0,
+        "share_with_any_common": float((j > 0).mean()) if len(j) else 0.0,
+        "shared_weight_mean": float(np.mean(shared_weight)) if len(j) else 0.0,
+    }
+
+
 def input_identity(profile: dict, entry) -> dict:
     """What a profile reads besides the split: the encoder or a pinned feature table."""
+    if profile["source"] == "mix":
+        return {"parts": [input_identity(p["profile"], entry) for p in profile["parts"]]}
     if profile["source"] == "minilm":
         return dict(IDENTITY)
     name = profile["table"]
     if name not in entry.feature_tables:
         raise SpecError(f"dataset {entry.name} has no feature table {name!r}")
     return {"table": name, "table_sha256": entry.feature_tables[name]}
+
+
+def _user_profiles(
+    profile, rows, users, entry, manifest, cache_dir, device, texts, encoder, root
+):
+    """(profiles, layout, inputs) of one minilm or features profile."""
+    if profile["source"] == "minilm":
+        if texts is None:
+            from recsysup.datasets import raw_texts as texts
+        review_texts = texts(entry, {r.review_id for r in rows})
+        return text_profiles(
+            profile,
+            rows,
+            users,
+            review_texts,
+            path=cache_path(cache_dir, manifest, device),
+            encode=encoder or default_encoder(device),
+        )
+    if root is None:
+        from recsysup.datasets import data_root
+
+        root = data_root()
+    identity = input_identity(profile, entry)
+    path = Path(root) / entry.directory / "features" / f"{identity['table']}.npz"
+    table = load_table(path, identity["table_sha256"])
+    return feature_profiles(profile, rows, users, table)
 
 
 def build_graph(
@@ -145,42 +218,57 @@ def build_graph(
     """
     rows = stage.train
     users = sorted({r.user for r in rows})
-    if profile["source"] == "minilm":
-        if texts is None:
-            from recsysup.datasets import raw_texts as texts
-        review_texts = texts(entry, {r.review_id for r in rows})
-        built = text_profiles(
-            profile,
+    position = {user: i for i, user in enumerate(users)}
+    mix = profile["source"] == "mix"
+    parts = profile["parts"] if mix else [{"weight": 1.0, "profile": profile}]
+    built = []
+    for part in parts:
+        profiles, layout, inputs = _user_profiles(
+            part["profile"],
             rows,
             users,
-            review_texts,
-            path=cache_path(cache_dir, stage.manifest_sha256, device),
-            encode=encoder or default_encoder(device),
+            entry,
+            stage.manifest_sha256,
+            cache_dir,
+            device,
+            texts,
+            encoder,
+            root,
+        )
+        # Builders see only stage.train; the held-out mutation tests guard that.
+        evidence = np.zeros(len(users), dtype=bool)
+        latest = np.full(len(users), -np.inf)
+        for r in rows:
+            if r.review_id in inputs:
+                evidence[position[r.user]] = True
+                latest[position[r.user]] = max(latest[position[r.user]], r.time)
+        if np.any(profiles[~evidence] != 0):
+            raise RuntimeError("users without evidence must have zero profiles")
+        built.append([part["weight"], profiles, layout, evidence, inputs, latest])
+    evidence = np.any([b[3] for b in built], axis=0)
+    latest = np.max([b[5] for b in built], axis=0)
+    if mix:
+        # One digest per review over the parts that read it, in part order.
+        inputs = {}
+        for i, b in enumerate(built):
+            for rid, digest in b[4].items():
+                inputs[rid] = inputs.get(rid, "") + f"{i}:{digest};"
+    else:
+        inputs = built[0][4]
+    if profile["shuffle"]:
+        # The same permutation moves every part, so a user's profiles stay together.
+        source = shuffle_sources(evidence, seed)
+        latest = latest[source]
+        for b in built:
+            b[1], b[3] = b[1][source], b[3][source]
+    if mix:
+        terms = [(w, p, lay, ev, part["profile"])
+                 for (w, p, lay, ev, _, _), part in zip(built, parts, strict=True)]
+        indices, weights = neighbours(
+            None, evidence, None, profile, similarity=lambda r: mix_block(terms, r)
         )
     else:
-        if root is None:
-            from recsysup.datasets import data_root
-
-            root = data_root()
-        identity = input_identity(profile, entry)
-        path = Path(root) / entry.directory / "features" / f"{identity['table']}.npz"
-        table = load_table(path, identity["table_sha256"])
-        built = feature_profiles(profile, rows, users, table)
-    # Builders see only stage.train; the held-out mutation tests guard that.
-    profiles, layout, inputs = built
-    position = {user: i for i, user in enumerate(users)}
-    evidence = np.zeros(len(users), dtype=bool)
-    latest = np.full(len(users), -np.inf)
-    for r in rows:
-        if r.review_id in inputs:
-            evidence[position[r.user]] = True
-            latest[position[r.user]] = max(latest[position[r.user]], r.time)
-    if np.any(profiles[~evidence] != 0):
-        raise RuntimeError("users without evidence must have zero profiles")
-    if profile["shuffle"]:
-        source = shuffle_sources(evidence, seed)
-        profiles, latest = profiles[source], latest[source]
-    indices, weights = neighbours(profiles, evidence, layout, profile)
+        indices, weights = neighbours(built[0][1], evidence, built[0][2], profile)
     tokens = np.array(users, dtype=str)
     graph = Graph(tokens, indices, weights, {})
     edges = int((weights > 0).sum())

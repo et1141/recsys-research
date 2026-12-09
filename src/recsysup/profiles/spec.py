@@ -115,18 +115,55 @@ def expand_features(where: str, raw) -> list[str]:
     return sorted(ids)
 
 
-def parse_profile(name: str, raw: dict) -> dict:
+def _mix(where: str, raw: dict, registry: dict | None) -> dict:
+    """``source = "mix"``: a weighted sum of the similarities of registry profiles.
+
+    Weights are normalized to sum 1. Parts enter by their canonical form without
+    ``graph`` and ``shuffle`` (only the mix graph is built), sorted by name.
+    """
+    check_keys(where, raw, {"source", "parts"}, {"graph"})
+    parts = raw["parts"]
+    if not isinstance(parts, dict) or len(parts) < 2:
+        raise SpecError(f"{where}.parts must be a table of at least two profiles")
+    registry = registry or {}
+    weights = {}
+    for name, weight in parts.items():
+        if name not in registry:
+            raise SpecError(f"{where}.parts: unknown profile {name!r}")
+        if registry[name].get("source") == "mix":
+            raise SpecError(f"{where}.parts: {name} is itself a mix")
+        weights[name] = _number(f"{where}.parts.{name}", weight, 0, 1e6)
+        if weights[name] == 0:
+            raise SpecError(f"{where}.parts.{name} must be positive")
+    total = sum(weights.values())
+    canonical = []
+    for name in sorted(weights):
+        part = parse_profile(name, registry[name])
+        del part["graph"], part["shuffle"]
+        canonical.append({"weight": weights[name] / total, "profile": part})
+    return {"source": "mix", "parts": canonical}
+
+
+def parse_profile(name: str, raw: dict, registry: dict | None = None) -> dict:
     """Validate a ``[profiles.<name>]`` table and return its canonical form.
 
     Defaults are filled in, so equal profiles have equal canonical forms. The
-    name is not part of the canonical form.
+    name is not part of the canonical form. ``registry`` (all profile tables)
+    resolves the parts of a ``mix`` profile.
     """
     where = f"profiles.{name}"
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", name):
         raise SpecError(f"{where}: invalid profile name")
     if not isinstance(raw, dict):
         raise SpecError(f"{where} must be a table")
-    source = _choose(f"{where}.source", raw.get("source"), {"minilm", "features"})
+    source = _choose(
+        f"{where}.source", raw.get("source"), {"minilm", "features", "mix"}
+    )
+    if source == "mix":
+        profile = _mix(where, raw, registry)
+        profile["graph"] = _graph(f"{where}.graph", raw.get("graph", {}))
+        profile["shuffle"] = False
+        return profile
     required = {"source"}
     if source == "features":
         required |= {"features", "table", "aggregation", "similarity"}

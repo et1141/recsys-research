@@ -5,6 +5,7 @@ recsysup train --method mf --dataset <name> [--param key=value ...]   (explorati
 recsysup run-cell <spec> --key <run_key>     (used by every executor)
 recsysup prepare-split <dataset>
 recsysup export-features <dataset> --store ... --recipe ... --features ... --name ...
+recsysup graph-overlap <dataset> --profiles a b ...   (neighbour-set agreement)
 """
 
 import argparse
@@ -108,6 +109,17 @@ def build_parser() -> argparse.ArgumentParser:
         "--features", required=True, help="comma-separated ids and group:<name>"
     )
     features.add_argument("--name", required=True, help="table name")
+
+    overlap = commands.add_parser(
+        "graph-overlap", help="neighbour-set agreement of profile graphs (no training)"
+    )
+    overlap.add_argument("dataset")
+    overlap.add_argument(
+        "--profiles", nargs="+", required=True, help="names in configs/profiles.toml"
+    )
+    overlap.add_argument("--stage", type=int, choices=(1, 2), default=1)
+    overlap.add_argument("--seed", type=int, default=0, help="shuffle seed")
+    overlap.add_argument("--out", type=Path, help="also write the JSON here")
     return parser
 
 
@@ -135,6 +147,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             )
             return 0
+        if args.command == "graph-overlap":
+            return graph_overlap(args)
         return export_features(args)
     except (SpecError, FileExistsError, FileNotFoundError) as error:
         print(f"error: {error}", file=sys.stderr)
@@ -339,6 +353,53 @@ def export_features(args) -> int:
         raise FileExistsError(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     print(export_feature_table(args.store, entry, args.recipe, ids, out))
+    return 0
+
+
+def graph_overlap(args) -> int:
+    """Build each profile graph on one stage and compare every pair."""
+    import torch
+
+    from recsysup.datasets import load_split
+    from recsysup.profiles import build_graph
+    from recsysup.profiles.graph import neighbour_overlap
+    from recsysup.run import encoder_device, runs_root
+    from recsysup.spec import dataset_entry, resolve_profile
+
+    entry = dataset_entry(args.dataset)
+    split = load_split(args.dataset)
+    if split.manifest_sha256 != entry.manifest_sha256:
+        raise ValueError("the prepared split differs from the registered manifest")
+    stage = split.stage(args.stage)
+    graphs = {}
+    for name in args.profiles:
+        graphs[name] = build_graph(
+            resolve_profile(name),
+            stage,
+            entry,
+            seed=args.seed,
+            cache_dir=runs_root() / "cache",
+            device=encoder_device(torch),
+        )
+        print(f"built {name}", file=sys.stderr)
+    result = {
+        "dataset": args.dataset,
+        "stage": args.stage,
+        "seed": args.seed,
+        "graphs": {
+            n: {**g.info["stats"], "graph_hash": g.info["graph_hash"]}
+            for n, g in graphs.items()
+        },
+        "pairs": [
+            {"a": a, "b": b, **neighbour_overlap(graphs[a], graphs[b])}
+            for i, a in enumerate(args.profiles)
+            for b in args.profiles[i + 1 :]
+        ],
+    }
+    text = json.dumps(result, indent=2)
+    print(text)
+    if args.out:
+        args.out.write_text(text + "\n", encoding="utf-8")
     return 0
 
 
