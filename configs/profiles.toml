@@ -67,3 +67,14 @@ graph = { k = 20, weighting = "similarity" }
 source = "mix"
 parts = { f18 = 0.5, n30 = 0.5 }
 graph = { k = 20, weighting = "similarity" }
+
+# 016 exploration: neighbour count of the mix (k = 20 above).
+[f18n30-k5]
+source = "mix"
+parts = { f18 = 0.5, n30 = 0.5 }
+graph = { k = 5, weighting = "similarity" }
+
+[f18n30-k50]
+source = "mix"
+parts = { f18 = 0.5, n30 = 0.5 }
+graph = { k = 50, weighting = "similarity" }
