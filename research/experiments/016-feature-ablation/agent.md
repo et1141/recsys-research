@@ -24,6 +24,10 @@
   VALID NDCG@10 0.0304 (best epoch 41). Same cell, seed 0, in 016: f18 0.0289,
   n30 0.0297, minilm 0.0321, mf 0.0258; 3-seed n30 mean 0.0294 ± 0.0003.
   Exploration only: one seed, not a result.
+- 2026-12-09: researcher asked for k = 5; agent added k = 50 for contrast. Same cell
+  and seed, at 7f4ec9b: `f18n30-k5` (job 1223, fdf0f08a9001efc8) VALID NDCG@10
+  0.0291, best epoch 41; `f18n30-k50` (job 1224, 9cb6c0973b19fb10) 0.0297, best
+  epoch 52; k = 20 0.0304. k = 20 is best; λ was not retuned per k.
 
 ## Graph overlap (stage-1 TRAIN, k = 20; `graph-overlap-stage1.json`)
 
