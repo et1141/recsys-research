@@ -18,6 +18,29 @@
   explore run of the combined `f18` + `n30` profile on VALID, both in parallel, on
   branch `experiment/016-combined`. Code: profile `source = "mix"` and
   `recsysup graph-overlap`. The 336 stage-1 run keys of 016 are unchanged.
+- 2026-12-09: both ran on the lab queue at fe0bfb0 from a separate worktree
+  `/Ziob/333490/recsys-016c` (recsys-lab HEAD untouched). Overlap: job 1221 ->
+  `graph-overlap-stage1.json`. Explore run: job 1222, run_key 69a4fa6465f1b5e1,
+  VALID NDCG@10 0.0304 (best epoch 41). Same cell, seed 0, in 016: f18 0.0289,
+  n30 0.0297, minilm 0.0321, mf 0.0258; 3-seed n30 mean 0.0294 ± 0.0003.
+  Exploration only: one seed, not a result.
+
+## Graph overlap (stage-1 TRAIN, k = 20; `graph-overlap-stage1.json`)
+
+| Pair | mean Jaccard | users with >= 1 common neighbour |
+|---|---|---|
+| any vs `n30+shuffle` (chance) | 0.0005 | 2% |
+| f18 vs n30 | 0.014 | 36% |
+| f18 vs minilm | 0.012 | 32% |
+| n30 vs minilm | 0.014 | 36% |
+| f18n30 vs n30 | 0.288 | 99.5% |
+| f18n30 vs f18 | 0.070 | 87% |
+| f18n30 vs minilm | 0.022 | 49% |
+
+- f18, n30 and minilm select almost disjoint neighbours (about 25x chance, but
+  < 1 of 20 shared), yet each helps MF: the signals do not duplicate each other.
+- n30 dominates the 0.5/0.5 mix. Jaccard at k = 20 is strict: near-tied
+  similarities make top-k unstable; rank correlation was not measured.
 
 ## Protocol
 
@@ -58,6 +81,11 @@
   `n30+shuffle` (chance reference); per-user Jaccard of neighbour sets.
 
 ## Known issues
+
+- Lab queue from a second worktree: `.venv-lab` must be a relative symlink
+  (`../recsys-lab/.venv-lab`) and the worktree `.git` file a relative gitdir,
+  because labs mount `/ziob`, not `/Ziob`. `PYTHONPATH` in the job env points
+  at the worktree `src` (the lab venv has an editable install of recsys-lab).
 
 - `f18n30`: equal weights do not mean equal influence. Per_type (f18) and cosine
   (n30) similarities have different spreads; the overlap of `f18n30` with each part

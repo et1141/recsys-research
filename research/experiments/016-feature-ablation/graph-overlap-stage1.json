@@ -1,0 +1,144 @@
+{
+  "dataset": "instruments-2018-l2o-v1",
+  "stage": 1,
+  "seed": 0,
+  "graphs": {
+    "f18": {
+      "users": 20146,
+      "users_with_evidence": 20143,
+      "users_with_edges": 20143,
+      "contributing_reviews": 124862,
+      "edges": 402860,
+      "mean_degree": 19.99702174128859,
+      "graph_hash": "21667e6d2a455917c8ce28df29c90ca961ff279f69e503aa9c069412f17f8f6e"
+    },
+    "n30": {
+      "users": 20146,
+      "users_with_evidence": 20143,
+      "users_with_edges": 20143,
+      "contributing_reviews": 124862,
+      "edges": 402860,
+      "mean_degree": 19.99702174128859,
+      "graph_hash": "2dc8102028dbb109bd15409fd9a0dfb3b6dc6ae7c52ca9e1883191e48ebfcca3"
+    },
+    "f18n30": {
+      "users": 20146,
+      "users_with_evidence": 20143,
+      "users_with_edges": 20143,
+      "contributing_reviews": 124862,
+      "edges": 402860,
+      "mean_degree": 19.99702174128859,
+      "graph_hash": "fb823e16ed27bbe85f61e2b32e3930c8ec7835bfaf948162b9712c52a7a2cc13"
+    },
+    "minilm": {
+      "users": 20146,
+      "users_with_evidence": 20142,
+      "users_with_edges": 20142,
+      "contributing_reviews": 124836,
+      "edges": 402840,
+      "mean_degree": 19.99602898838479,
+      "graph_hash": "ba63772c19a75485fce4407ae5df149cbe9de7d457e10b113d406f44b4600d4d"
+    },
+    "n30+shuffle": {
+      "users": 20146,
+      "users_with_evidence": 20143,
+      "users_with_edges": 20143,
+      "contributing_reviews": 124862,
+      "edges": 402860,
+      "mean_degree": 19.99702174128859,
+      "graph_hash": "b66f26f057e5e0a29fd8cdaeb44d5adc7d825c6a7c5be004ba688dddec3284b2"
+    }
+  },
+  "pairs": [
+    {
+      "a": "f18",
+      "b": "n30",
+      "users_compared": 20143,
+      "jaccard_mean": 0.013965337927746712,
+      "jaccard_median": 0.0,
+      "share_with_any_common": 0.3637988383061113,
+      "shared_weight_mean": 0.02654094265580905
+    },
+    {
+      "a": "f18",
+      "b": "f18n30",
+      "users_compared": 20143,
+      "jaccard_mean": 0.06958905794844442,
+      "jaccard_median": 0.05263157894736842,
+      "share_with_any_common": 0.87251154247133,
+      "shared_weight_mean": 0.12527940692256623
+    },
+    {
+      "a": "f18",
+      "b": "minilm",
+      "users_compared": 20142,
+      "jaccard_mean": 0.012178380484275253,
+      "jaccard_median": 0.0,
+      "share_with_any_common": 0.3187369675305332,
+      "shared_weight_mean": 0.023148848685271253
+    },
+    {
+      "a": "f18",
+      "b": "n30+shuffle",
+      "users_compared": 20143,
+      "jaccard_mean": 0.000486400776954894,
+      "jaccard_median": 0.0,
+      "share_with_any_common": 0.01886511443181254,
+      "shared_weight_mean": 0.0009482141798875812
+    },
+    {
+      "a": "n30",
+      "b": "f18n30",
+      "users_compared": 20143,
+      "jaccard_mean": 0.2878785362408447,
+      "jaccard_median": 0.2903225806451613,
+      "share_with_any_common": 0.9953333664300253,
+      "shared_weight_mean": 0.43138929229104483
+    },
+    {
+      "a": "n30",
+      "b": "minilm",
+      "users_compared": 20142,
+      "jaccard_mean": 0.014192691842604119,
+      "jaccard_median": 0.0,
+      "share_with_any_common": 0.3591500347532519,
+      "shared_weight_mean": 0.026950278440839
+    },
+    {
+      "a": "n30",
+      "b": "n30+shuffle",
+      "users_compared": 20143,
+      "jaccard_mean": 0.0005044900620482577,
+      "jaccard_median": 0.0,
+      "share_with_any_common": 0.019361564811597082,
+      "shared_weight_mean": 0.0009830649654574565
+    },
+    {
+      "a": "f18n30",
+      "b": "minilm",
+      "users_compared": 20142,
+      "jaccard_mean": 0.02229930259423925,
+      "jaccard_median": 0.0,
+      "share_with_any_common": 0.4948863072187469,
+      "shared_weight_mean": 0.04198440048936468
+    },
+    {
+      "a": "f18n30",
+      "b": "n30+shuffle",
+      "users_compared": 20143,
+      "jaccard_mean": 0.0005311550082229199,
+      "jaccard_median": 0.0,
+      "share_with_any_common": 0.02045375564712307,
+      "shared_weight_mean": 0.0010350060552167767
+    },
+    {
+      "a": "minilm",
+      "b": "n30+shuffle",
+      "users_compared": 20142,
+      "jaccard_mean": 0.000494130003560416,
+      "jaccard_median": 0.0,
+      "share_with_any_common": 0.01911428855128587,
+      "shared_weight_mean": 0.0009631695944000979
+    }
+  ]
+}
