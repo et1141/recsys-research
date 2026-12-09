@@ -1,0 +1,19 @@
+# 016 phase 1: do extracted-feature profiles help MF, and which feature groups?
+# Same split, MF grid and protocol as 013. Controls: MF without a profile
+# (λ = 0), shuffled feature profiles, and the MiniLM text profile from 013.
+dataset = "instruments-2018-l2o-v1"
+seeds = 3
+confirm_seeds = 3
+
+[params]
+epochs = 300
+
+[[arm]]
+method = "mf"
+params = { learning_rate = [1e-3, 1e-2], l2 = [0, 1e-4], similarity_weight = [0, 0.01, 0.1, 1] }
+profile = [
+  "minilm",
+  "f18", "f18+shuffle",
+  "n30", "n30+shuffle",
+  "f18-values", "f18-style", "f18-demo", "f18-expertise",
+]

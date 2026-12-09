@@ -6,3 +6,57 @@
 [minilm]
 source = "minilm"
 graph = { k = 20, weighting = "similarity" }
+
+# Extracted-feature profiles. Tables come from the central extraction store:
+# mixed18 = recipe b002ba05 (18 score/choice features, 18 per request),
+# noul30 = recipe 25858024 (legacy 30 NOUL, 30 per request). Score and choice use
+# distribution means; choice similarity ignores `unknown` and is 0 when unknown
+# is the argmax for either user (unknown_gate).
+
+[f18]
+source = "features"
+features = ["group:mixed18"]
+table = "mixed18"
+aggregation = { score = {}, choice = { unknown_gate = true } }
+similarity = "per_type"
+graph = { k = 20, weighting = "similarity" }
+
+[f18-values]
+source = "features"
+features = ["group:holbrook_values5"]
+table = "mixed18"
+aggregation = { score = {} }
+similarity = "per_type"
+graph = { k = 20, weighting = "similarity" }
+
+[f18-style]
+source = "features"
+features = ["group:review_style4"]
+table = "mixed18"
+aggregation = { score = {} }
+similarity = "per_type"
+graph = { k = 20, weighting = "similarity" }
+
+[f18-demo]
+source = "features"
+features = ["group:demographics6", "group:lifestyle2"]
+table = "mixed18"
+aggregation = { choice = { unknown_gate = true } }
+similarity = "per_type"
+graph = { k = 20, weighting = "similarity" }
+
+[f18-expertise]
+source = "features"
+features = ["expertise_technical_knowledge"]
+table = "mixed18"
+aggregation = { score = {} }
+similarity = "per_type"
+graph = { k = 20, weighting = "similarity" }
+
+[n30]
+source = "features"
+features = ["group:noul30"]
+table = "noul30"
+aggregation = { noul = { window = "max", user = "mean" } }
+similarity = "cosine"
+graph = { k = 20, weighting = "similarity" }
