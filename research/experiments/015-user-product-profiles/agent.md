@@ -163,3 +163,10 @@
 - `20489_1` Electronics products shard 1: pending for a GPU; the second 3090 is held by another user's job until about 07:00 UTC 2026-12-09.
 - `20490` Electronics users split: waits on `20489`.
 - Next: when `20488` finishes, verify the 3 groups are complete per review and that resume or errors left no gaps, then aggregate per user.
+
+### User-feature runs finished — 2026-12-09
+
+- `20490` Electronics users split: COMPLETED in 15 h 43 min; 132,801 of 132,801 requests, 0 errors.
+- `20488` Books users split: finished 2026-12-09 20:15 UTC after 31 h 38 min. Client summary `status: complete`, 239,621 succeeded, 1 row error. Slurm shows FAILED (exit 1) only because `cases.py` exits 1 when any row error occurs. The error is a context overflow: `AGNURT6BJA6DDBXSIIRHPN5AG5CA:Books:89#values`, 8,230 tokens against an 8,192 context. That review lacks the 12 value features.
+- Not yet done: completeness check (3 groups per review), fetching results, per-user aggregation.
+- Job `20533` (`review-values-v2-full-flash`, submitted 2026-12-09 10:35 UTC from the same account) was not started from this session; not touched.
