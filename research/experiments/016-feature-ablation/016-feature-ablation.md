@@ -1,5 +1,5 @@
 ---
-status: running
+status: analyzing
 ---
 
 # 016 — Extracted-feature profiles for MF: value and feature ablation
@@ -38,3 +38,9 @@ the neighbour penalty, beyond shuffled profiles, and which features carry the si
   MiniLM profiles.
 - [ISS-003](../../issues/ISS-003-feature-extraction/ISS-003.md): extraction and
   feature quality.
+
+## Result (phase 1)
+
+See [report](report.md). Full feature sets beat their shuffle controls on TEST NDCG@10
+(30 NOUL +7.8%, 18 score/choice +5.1%), about half of the MiniLM gain. Single feature
+groups are not separable from the control. Phase 2 awaits the researcher's decision.

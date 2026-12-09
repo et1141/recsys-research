@@ -5,7 +5,15 @@
 - 2026-12-09: ticket, spec and feature profiles written. Researcher chose phase A
   only (feature value and ablation); Flash vs Clef 27B is a later experiment.
   Executor: lab queue (RTX 3060), as requested by the researcher.
-- Next: export feature tables, pin their sha256, smoke, stage 1.
+- 2026-12-09: feature tables exported on lab03 from the central store; sha256 pinned
+  in 6456bbc (mixed18 0f7d79ce…, noul30 244bb155…). Smoke skipped on the
+  researcher's instruction (pipeline tested in 013/014).
+- 2026-12-09: stage 1, 336/336 runs finished at 6456bbc (queue jobs 1171–1506),
+  0 truncated. Selection committed in 15020ba.
+- 2026-12-09: stage 2, 30/30 runs finished at 15020ba. Local records:
+  `/Ziob/333490/recsys-runs/016-feature-ablation/<run_key>/record.json`; CSV exports
+  `results-stage1.csv`, `results-stage2.csv`; report written.
+- Next: researcher decides on phase 2 (see report, "Implications for phase 2").
 
 ## Protocol
 
