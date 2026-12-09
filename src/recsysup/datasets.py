@@ -47,7 +47,10 @@ DATASETS: dict[str, DatasetEntry] = {
         raw_sha256="e3ae8a3f0d70bf63242a49539a8847d30216a3aa2938c049c7f43d0473fef1bc",
         manifest_sha256="57c910c6d8447d9ca9ff382b92f1e20d79ce273f240a6fe3494b4433fb4f0c00",
         store_dataset="amazon-instruments-009-reviews-v1",
-        feature_tables={},
+        feature_tables={
+            "mixed18": "0f7d79ce82bcc5036c44e09c93eeb214e305e891a8831b719fa492b37b20b8ed",
+            "noul30": "244bb1552b1832c68cd65f2a9f5399b9a769e9fd8ba5f2e4f5607205677cf2b4",
+        },
     ),
 }
 
