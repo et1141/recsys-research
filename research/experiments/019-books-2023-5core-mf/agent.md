@@ -23,6 +23,20 @@
 - 2026-12-10: `spec.toml` finalized (496 cells / 1,488 Stage-1 runs + 39 Stage-2 runs; 13
   variants with exact real/+shuffle symmetry) and autonomous `tmux` pipeline `exp019-overnight`
   launched on `cymes` (`/Ziob/333490/recsys-scratch/019/overnight.log`).
+- 2026-12-10: `prepare-split books-2023-rich5-l2o-v1` completed on `cymes` (manifest SHA-256
+  `af4a30a196e7ebbab787431521c38d24aaae258d469c80239f032186a2d3bec6`, pinned in commit
+  `f7b714a` on `cymes`), all 20 sharded `minilm` + `qwen3_06b` embedding jobs merged &
+  verified, `graph_audit.json` computed, and `5/5` smoke runs passed.
+- 2026-12-10 (~21:32 CET): User authorized killing remaining Stage-1 jobs after `~572/1,488`
+  runs (`38.4%`, `0` errors) showed no semantic gain over shuffle on VALID (`emb=64, lr=0.001`:
+  `mf` `0.02892`, `mf+minilm` `0.02931`, `mf+minilm+shuffle` `0.02961`, `mf+qwen3_06b`
+  `0.02923`, `mf+qwen3_06b+shuffle` `0.02956`; `lr=0.003` degraded to `0.0265–0.0280`).
+  Zero-training graph audit (`graph_audit.json`) revealed strong **power-user hubness**:
+  real text neighbours have `mean_neighbour_user_degree = 63.9` (`minilm`) and `69.0`
+  (`qwen3_06b`) vs `14.0` (`shuffle`), despite 22–24× higher co-interaction Jaccard
+  (`0.00790`/`0.00837` vs `0.00036`) and `83%`/`86%` of users sharing >=1 book with top-20
+  neighbours. All W&B runs in group `019-books-2023-5core-mf` preserved as partial VALID
+  evidence; Stage 2 (TEST) was not run.
 
 ## Decisions
 
