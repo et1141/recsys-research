@@ -310,3 +310,68 @@ def test_minilm_cache_key_covers_device_type_and_manifest(tmp_path):
     assert cache_path(tmp_path, "m" * 64, "cpu") != cache_path(
         tmp_path, "n" * 64, "cpu"
     )
+    # Existing minilm cache filename must remain unchanged and distinct from new encoders.
+    minilm_p = cache_path(tmp_path, "m" * 64, "cuda", source="minilm")
+    qwen_p = cache_path(tmp_path, "m" * 64, "cuda", source="qwen3_06b")
+    bge_p = cache_path(tmp_path, "m" * 64, "cuda", source="bge_base")
+    assert minilm_p == cache_path(tmp_path, "m" * 64, "cuda")
+    assert minilm_p.name.startswith("minilm-")
+    assert qwen_p.name.startswith("qwen3_06b-")
+    assert bge_p.name.startswith("bge_base-")
+    assert len({minilm_p, qwen_p, bge_p}) == 3
+
+
+def test_pool_hidden_modes():
+    import torch
+
+    from recsysup.profiles.text import pool_hidden
+
+    tokens = torch.tensor(
+        [
+            [[1.0, 2.0], [3.0, 4.0], [9.0, 9.0]],
+            [[10.0, 20.0], [30.0, 40.0], [50.0, 60.0]],
+        ]
+    )
+    # Right-padded: row 0 has 2 tokens, row 1 has 3 tokens.
+    right_mask = torch.tensor([[1, 1, 0], [1, 1, 1]])
+    np.testing.assert_allclose(
+        pool_hidden(tokens, right_mask, "masked_mean").numpy(),
+        [[2.0, 3.0], [30.0, 40.0]],
+    )
+    np.testing.assert_allclose(
+        pool_hidden(tokens, right_mask, "cls").numpy(),
+        [[1.0, 2.0], [10.0, 20.0]],
+    )
+    np.testing.assert_allclose(
+        pool_hidden(tokens, right_mask, "last_token").numpy(),
+        [[3.0, 4.0], [50.0, 60.0]],
+    )
+    # Left-padded: row 0 has 1 pad then 2 tokens; last token is index -1 for both rows.
+    left_mask = torch.tensor([[0, 1, 1], [1, 1, 1]])
+    np.testing.assert_allclose(
+        pool_hidden(tokens, left_mask, "last_token").numpy(),
+        [[9.0, 9.0], [50.0, 60.0]],
+    )
+    with pytest.raises(ValueError, match="unknown pooling"):
+        pool_hidden(tokens, right_mask, "max")
+
+
+def test_qwen3_profile_build_uses_own_cache_and_identity(tmp_path):
+    split, texts, _ = make_split()
+    stage = split.stage(1)
+    entry = SimpleNamespace(name="toy")
+    profile = parse_profile("qwen", {"source": "qwen3_06b", "graph": {"k": 2}})
+    graph = build_graph(
+        profile,
+        stage,
+        entry,
+        seed=0,
+        cache_dir=tmp_path,
+        texts=lambda e, rids: {r: texts[r] for r in rids},
+        encoder=fake_encoder([]),
+    )
+    assert graph.info["source"]["encoder"] == "Qwen/Qwen3-Embedding-0.6B"
+    assert graph.info["source"]["pooling"] == "last_token"
+    assert cache_path(
+        tmp_path, stage.manifest_sha256, "cpu", source="qwen3_06b"
+    ).exists()

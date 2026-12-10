@@ -7,7 +7,12 @@ import numpy as np
 
 from recsysup.core import Graph, SpecError, StageData, canonical_json, stable_hash
 from recsysup.profiles.features import feature_profiles, load_table
-from recsysup.profiles.text import IDENTITY, cache_path, default_encoder, text_profiles
+from recsysup.profiles.text import (
+    TEXT_ENCODERS,
+    cache_path,
+    default_encoder,
+    text_profiles,
+)
 
 BLOCK = 256
 
@@ -114,8 +119,8 @@ def future_leakage(graph: Graph, stage: StageData, latest: np.ndarray) -> dict:
 
 def input_identity(profile: dict, entry) -> dict:
     """What a profile reads besides the split: the encoder or a pinned feature table."""
-    if profile["source"] == "minilm":
-        return dict(IDENTITY)
+    if profile["source"] in TEXT_ENCODERS:
+        return dict(TEXT_ENCODERS[profile["source"]])
     name = profile["table"]
     if name not in entry.feature_tables:
         raise SpecError(f"dataset {entry.name} has no feature table {name!r}")
@@ -145,17 +150,18 @@ def build_graph(
     """
     rows = stage.train
     users = sorted({r.user for r in rows})
-    if profile["source"] == "minilm":
+    if profile["source"] in TEXT_ENCODERS:
         if texts is None:
             from recsysup.datasets import raw_texts as texts
         review_texts = texts(entry, {r.review_id for r in rows})
+        src = profile["source"]
         built = text_profiles(
             profile,
             rows,
             users,
             review_texts,
-            path=cache_path(cache_dir, stage.manifest_sha256, device),
-            encode=encoder or default_encoder(device),
+            path=cache_path(cache_dir, stage.manifest_sha256, device, source=src),
+            encode=encoder or default_encoder(device, source=src),
         )
     else:
         if root is None:

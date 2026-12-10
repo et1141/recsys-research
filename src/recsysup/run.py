@@ -25,6 +25,7 @@ from typing import Any
 from recsysup.datasets import DATASETS, load_split
 from recsysup.methods import METHODS, model_class, recbole_keys
 from recsysup.profiles import build_graph
+from recsysup.profiles.text import TEXT_ENCODERS
 from recsysup.spec import Cell
 from recsysup.tracking import provenance
 from recsysup.training import engine
@@ -237,7 +238,7 @@ def run_cell(
                 "executor": executor,
                 "device": str(native.config["device"]),
                 "encoder_device": text_device
-                if (cell.profile_spec or {}).get("source") == "minilm"
+                if (cell.profile_spec or {}).get("source") in TEXT_ENCODERS
                 else None,
                 **versions(),
                 **hparams(native.config, method.base, cell.params),

@@ -108,6 +108,11 @@ def build_parser() -> argparse.ArgumentParser:
     sample.add_argument("target", type=Path, help="sampled .json.gz (new file)")
     sample.add_argument("--fraction", type=float, required=True)
     sample.add_argument("--salt", required=True)
+    sample.add_argument(
+        "--user-key",
+        default="reviewerID",
+        help="JSON key for user ID (default: reviewerID; amazon-2023: user_id)",
+    )
 
     features = commands.add_parser("export-features", help="export a feature table")
     features.add_argument("dataset")
@@ -150,7 +155,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(
                 json.dumps(
                     sample_users(
-                        args.source, args.target, fraction=args.fraction, salt=args.salt
+                        args.source,
+                        args.target,
+                        fraction=args.fraction,
+                        salt=args.salt,
+                        user_key=args.user_key,
                     ),
                     indent=2,
                 )

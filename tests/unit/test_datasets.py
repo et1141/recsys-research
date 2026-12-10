@@ -313,3 +313,83 @@ def test_core_parameter_and_validation(tmp_path, monkeypatch):
     assert manifest["counts"]["users"] == 7  # u9 (5 rows) dropped
     with pytest.raises(ValueError, match="core must be >= 3"):
         datasets.leave_last_two([], seed=0, core=2)
+
+
+def test_amazon_2023_format_split_texts_and_sampling(tmp_path, monkeypatch):
+    root = tmp_path / "data"
+    raw_path = root / "raw" / "books23.jsonl.gz"
+    raw_path.parent.mkdir(parents=True, exist_ok=True)
+    # 6 users x 5 items (each user & item has degree 5); timestamps in milliseconds.
+    rows_23 = []
+    for u in range(6):
+        for i in range(6):
+            if u == i:
+                continue
+            rows_23.append(
+                {
+                    "user_id": f"U{u}",
+                    "parent_asin": f"P{i}",
+                    "asin": f"A{i}",
+                    "timestamp": (1_700_000_000 + i * 3600) * 1000 + 456,
+                    "text": f"book review {u} {i}",
+                }
+            )
+    # Duplicate (U0, P1) with newer ms timestamp should win.
+    rows_23.append(
+        {
+            "user_id": "U0",
+            "parent_asin": "P1",
+            "asin": "A1",
+            "timestamp": (1_700_000_000 + 99 * 3600) * 1000 + 999,
+            "text": "updated 2023 review",
+        }
+    )
+    with gzip.open(raw_path, "wt", encoding="utf-8") as f:
+        for r in rows_23:
+            f.write(json.dumps(r) + "\n")
+
+    monkeypatch.setenv("RECSYSUP_DATA", str(root))
+    entry = DatasetEntry(
+        name="books23-toy",
+        directory="processed/books23-toy",
+        raw="raw/books23.jsonl.gz",
+        raw_sha256=sha256(raw_path),
+        manifest_sha256=None,
+        store_dataset="books23-store",
+        feature_tables={},
+        core=5,
+        format="amazon-2023",
+    )
+    monkeypatch.setitem(DATASETS, "books23-toy", entry)
+    manifest = prepare_leave_last_two("books23-toy")
+    assert manifest["format"] == "amazon-2023"
+    assert manifest["counts"]["users"] == 6
+    assert manifest["counts"]["items"] == 6
+    assert manifest["counts"]["core_rows"] == 30
+    assert manifest["ties"]["users_tied_valid_test"] == 0
+
+    digest = sha256(root / "processed" / "books23-toy" / "manifest.json")
+    monkeypatch.setitem(
+        DATASETS,
+        "books23-toy",
+        dataclasses.replace(entry, manifest_sha256=digest),
+    )
+    split = load_split("books23-toy")
+    all_rows = {(r.user, r.item): r for r in (*split.train, *split.valid, *split.test)}
+    # Timestamp converted from ms to seconds.
+    assert all_rows["U0", "P1"].time == 1_700_000_000 + 99 * 3600
+    assert all_rows["U0", "P1"].review_id == str(len(rows_23) - 1)
+    assert raw_texts(DATASETS["books23-toy"], {all_rows["U0", "P1"].review_id}) == {
+        all_rows["U0", "P1"].review_id: "updated 2023 review"
+    }
+
+    # sample_users with user_key="user_id"
+    sampled = tmp_path / "sampled23.jsonl.gz"
+    prov = datasets.sample_users(
+        raw_path, sampled, fraction=1.0, salt="s23", user_key="user_id"
+    )
+    assert prov["user_key"] == "user_id"
+    assert prov["users"] == 6 and prov["rows"] == len(rows_23)
+
+    with pytest.raises(ValueError, match="unknown dataset format"):
+        datasets.leave_last_two([], seed=0, fmt="amazon-1999")

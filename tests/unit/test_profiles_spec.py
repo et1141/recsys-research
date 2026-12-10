@@ -139,3 +139,15 @@ def test_invalid_name_and_shape():
         parse_profile("Bad Name", {"source": "minilm"})
     with pytest.raises(SpecError):
         parse_profile("bad", ["source"])
+
+
+@pytest.mark.parametrize("source", ["qwen3_06b", "bge_base"])
+def test_additional_text_encoder_sources(source):
+    p = parse_profile(source, {"source": source, "graph": {"k": 5}})
+    assert p == {
+        "source": source,
+        "similarity": "cosine",
+        "unit_dedup": False,
+        "graph": {"k": 5, "min_similarity": None, "weighting": "similarity"},
+        "shuffle": False,
+    }

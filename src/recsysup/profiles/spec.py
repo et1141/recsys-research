@@ -10,6 +10,7 @@ from pathlib import Path
 
 from recsysup.core import SpecError, check_keys
 from recsysup.profiles.aggregate import USER_NOUL, WINDOW_NOUL
+from recsysup.profiles.text import TEXT_ENCODERS
 
 FEATURES_DIR = Path(__file__).resolve().parents[3] / "configs" / "features"
 GRAPH_DEFAULTS = {"k": 20, "min_similarity": None, "weighting": "similarity"}
@@ -126,7 +127,7 @@ def parse_profile(name: str, raw: dict) -> dict:
         raise SpecError(f"{where}: invalid profile name")
     if not isinstance(raw, dict):
         raise SpecError(f"{where} must be a table")
-    source = _choose(f"{where}.source", raw.get("source"), {"minilm", "features"})
+    source = _choose(f"{where}.source", raw.get("source"), {"features", *TEXT_ENCODERS})
     required = {"source"}
     if source == "features":
         required |= {"features", "table", "aggregation", "similarity"}

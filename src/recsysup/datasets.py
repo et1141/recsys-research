@@ -20,8 +20,17 @@ SPLITS = ("train", "valid", "test")
 HEADER = "user\titem\ttime\treview_id\n"
 
 
-def rules(core: int) -> tuple[str, ...]:
+FORMATS = ("amazon-2018", "amazon-2023")
+
+
+def rules(core: int, fmt: str = "amazon-2018") -> tuple[str, ...]:
+    prefix = (
+        ("amazon-2023 fields: user_id, parent_asin, timestamp // 1000 (seconds), text",)
+        if fmt == "amazon-2023"
+        else ()
+    )
     return (
+        *prefix,
         "review_id = 0-based line index of the raw file",
         "latest row per (user, item); equal times keep the larger text, then the first line",
         "drop a user's later rows whose normalized non-empty text repeats an earlier row",
@@ -29,6 +38,24 @@ def rules(core: int) -> tuple[str, ...]:
         "order each user's rows by (time, sha256(f'{seed}|{user}|{item}'))",
         "last row = test, second-to-last = valid, rest = train",
     )
+
+
+def _extract_fields(record: dict, fmt: str) -> tuple[str, str, int, str]:
+    if fmt == "amazon-2018":
+        return (
+            record["reviewerID"],
+            record["asin"],
+            int(record["unixReviewTime"]),
+            record.get("reviewText") or "",
+        )
+    if fmt == "amazon-2023":
+        return (
+            record["user_id"],
+            record["parent_asin"],
+            int(record["timestamp"]) // 1000,
+            record.get("text") or "",
+        )
+    raise ValueError(f"unknown dataset format {fmt!r}")
 
 
 @dataclass(frozen=True)
@@ -41,6 +68,7 @@ class DatasetEntry:
     store_dataset: str  # extraction-store `reviews.dataset` value
     feature_tables: dict[str, str]  # name -> sha256 of <directory>/features/<name>.npz
     core: int = 5  # iterative k-core on users and items
+    format: str = "amazon-2018"  # raw JSONL schema: amazon-2018 | amazon-2023
 
 
 DATASETS: dict[str, DatasetEntry] = {
@@ -96,8 +124,11 @@ def _raw_records(entry: DatasetEntry):
 
 def raw_texts(entry: DatasetEntry, review_ids: set[str]) -> dict[str, str]:
     """Review text of each requested review_id, read from the verified raw file."""
+    if entry.format not in FORMATS:
+        raise ValueError(f"unknown dataset format {entry.format!r}")
+    text_key = "text" if entry.format == "amazon-2023" else "reviewText"
     texts = {
-        rid: record.get("reviewText") or ""
+        rid: record.get(text_key) or ""
         for rid, record in _raw_records(entry)
         if rid in review_ids
     }
@@ -114,7 +145,14 @@ def user_sampled(user: str, salt: str, fraction: float) -> bool:
     return int(digest[:15], 16) < fraction * 16**15
 
 
-def sample_users(source: Path, target: Path, *, fraction: float, salt: str) -> dict:
+def sample_users(
+    source: Path,
+    target: Path,
+    *,
+    fraction: float,
+    salt: str,
+    user_key: str = "reviewerID",
+) -> dict:
     """Copy every raw line of the sampled users, in source order, to ``target``.
 
     Writes a byte-reproducible gzip (mtime 0, no name) and ``<target>.json``
@@ -138,7 +176,7 @@ def sample_users(source: Path, target: Path, *, fraction: float, salt: str) -> d
         ):
             for line in lines:
                 counts["source_rows"] += 1
-                user = json.loads(line)["reviewerID"]
+                user = json.loads(line)[user_key]
                 if user_sampled(user, salt, fraction):
                     users.add(user)
                     counts["rows"] += 1
@@ -152,6 +190,7 @@ def sample_users(source: Path, target: Path, *, fraction: float, salt: str) -> d
         "source_sha256": sha256(source),
         "sampling": "every row of users with int(sha256(f'{salt}|{user}')[:15], 16) "
         "< fraction * 16**15",
+        "user_key": user_key,
         "salt": salt,
         "fraction": fraction,
         **counts,
@@ -169,19 +208,19 @@ def tie_key(seed: int, row: Row) -> tuple[int, str]:
 
 
 def leave_last_two(
-    records, seed: int, core: int = 5
+    records, seed: int, core: int = 5, fmt: str = "amazon-2018"
 ) -> tuple[dict[str, list[Row]], dict]:
     """Apply the protocol rules to (review_id, raw record) pairs."""
     if core < 3:
         raise ValueError("core must be >= 3 (leave-last-two needs train, valid, test)")
+    if fmt not in FORMATS:
+        raise ValueError(f"unknown dataset format {fmt!r}")
     latest: dict[tuple[str, str], tuple[Row, str]] = {}
     n_raw = 0
     for rid, record in records:
         n_raw += 1
-        row = Row(
-            record["reviewerID"], record["asin"], int(record["unixReviewTime"]), rid
-        )
-        text = record.get("reviewText") or ""
+        user, item, time_sec, text = _extract_fields(record, fmt)
+        row = Row(user, item, time_sec, rid)
         kept = latest.get((row.user, row.item))
         if kept is None or (row.time, text) > (kept[0].time, kept[1]):
             latest[(row.user, row.item)] = (row, text)
@@ -242,7 +281,9 @@ def prepare_leave_last_two(name: str, *, seed: int = 0) -> dict:
         raise FileExistsError(
             f"{directory} exists; prepared versions are not overwritten"
         )
-    splits, statistics = leave_last_two(_raw_records(entry), seed, entry.core)
+    splits, statistics = leave_last_two(
+        _raw_records(entry), seed, entry.core, entry.format
+    )
     staging = directory.with_name(f"{directory.name}.partial-{os.getpid()}")
     staging.mkdir(parents=True)
     files = {}
@@ -257,7 +298,8 @@ def prepare_leave_last_two(name: str, *, seed: int = 0) -> dict:
     manifest = {
         "dataset": name,
         "protocol": PROTOCOL_ID,
-        "rules": list(rules(entry.core)),
+        "format": entry.format,
+        "rules": list(rules(entry.core, entry.format)),
         "seed": seed,
         "raw": {"path": entry.raw, "sha256": entry.raw_sha256},
         **statistics,
