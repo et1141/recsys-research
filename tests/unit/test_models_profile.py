@@ -229,3 +229,35 @@ def test_two_epoch_fit(general, tmp_path):
     fit_two_epochs(
         tmp_path, config, build(cls, config, dataset, 0.1), train, valid, test
     )
+
+
+def test_bpr_inv_degree_penalty_weighting_matches_analytic(general):
+    _, cls, config, dataset, train, *_ = general
+    if cls is not ProfileBPR:
+        pytest.skip("BPR only")
+    batch = next(iter(train))
+    config["penalty_weighting"] = "inv_degree"
+    try:
+        model = build(cls, config, dataset, 0.5)
+    finally:
+        config["penalty_weighting"] = None
+    users = batch[model.USER_ID].unique()
+    users = users[model.neighbour_weights[users].sum(dim=1) > 0]
+    counts = torch.bincount(
+        dataset.inter_feat[model.USER_ID], minlength=model.n_users
+    ).float()
+    emb = model.user_embedding.weight
+    means = (
+        emb[model.neighbour_indices[users]] * model.neighbour_weights[users, :, None]
+    ).sum(dim=1)
+    expected = (
+        (emb[users] - means).square().sum(dim=1) * (1.0 / counts[users].clamp_min(1.0))
+    ).mean()
+    torch.testing.assert_close(model.loss_components(batch)["profile"], expected)
+
+    config["penalty_weighting"] = "bogus"
+    try:
+        with pytest.raises(ValueError, match="penalty_weighting"):
+            build(cls, config, dataset, 0.5)
+    finally:
+        config["penalty_weighting"] = None

@@ -26,3 +26,11 @@ graph = { k = 5, weighting = "similarity" }
 [qwen3_06b-k50]
 source = "qwen3_06b"
 graph = { k = 50, weighting = "similarity" }
+
+[qwen3_06b-abtt3-csls]
+source = "qwen3_06b"
+graph = { k = 20, weighting = "similarity", transform = "abtt3", csls = true }
+
+[qwen3_06b-abtt3-csls-idf]
+source = "qwen3_06b"
+graph = { k = 20, weighting = "idf_similarity", transform = "abtt3", csls = true }

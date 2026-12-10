@@ -67,7 +67,11 @@ FORBIDDEN = set(PROTOCOL) | {
     "repeatable",
     "valid_metric_bigger",
 }
-PROFILE_ONLY = {"neighbour_mode"}  # meaningless without a profile penalty
+PROFILE_ONLY = {
+    "neighbour_mode",
+    "penalty_weighting",
+}  # meaningless without a profile penalty
+PENALTY_WEIGHTINGS = ("uniform", "inv_degree")
 SHUFFLE = "+shuffle"
 NAME = re.compile(r"[a-z0-9][a-z0-9_-]*")
 
@@ -327,6 +331,13 @@ def make_cells(
                 f"{method}: similarity_weight > 0 needs neighbour_mode in {NEIGHBOUR_MODES}"
             )
         label = f"{method}-{mode}"  # each penalty is its own variant
+    if (pw := params.get("penalty_weighting")) is not None:
+        if pw not in PENALTY_WEIGHTINGS:
+            raise SpecError(
+                f"{method}: penalty_weighting must be in {PENALTY_WEIGHTINGS}, got {pw!r}"
+            )
+        if pw == "inv_degree":
+            label = f"{label}-invdeg"
     cells = []
     for name in profiles:
         profile = resolve_profile(name)

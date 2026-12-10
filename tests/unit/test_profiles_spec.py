@@ -151,3 +151,40 @@ def test_additional_text_encoder_sources(source):
         "graph": {"k": 5, "min_similarity": None, "weighting": "similarity"},
         "shuffle": False,
     }
+
+
+def test_graph_transform_and_csls_spec_validation():
+    default = parse_profile("a", {"source": "qwen3_06b"})
+    explicit_none = parse_profile(
+        "b", {"source": "qwen3_06b", "graph": {"transform": "none", "csls": False}}
+    )
+    assert stable_hash(default) == stable_hash(explicit_none)
+    assert "transform" not in default["graph"] and "csls" not in default["graph"]
+
+    dehub = parse_profile(
+        "c", {"source": "qwen3_06b", "graph": {"transform": "abtt3", "csls": True}}
+    )
+    assert dehub["graph"]["transform"] == "abtt3"
+    assert dehub["graph"]["csls"] is True
+    assert stable_hash(dehub) != stable_hash(default)
+
+    idf = parse_profile(
+        "d",
+        {
+            "source": "qwen3_06b",
+            "graph": {
+                "transform": "abtt3",
+                "csls": True,
+                "weighting": "idf_similarity",
+            },
+        },
+    )
+    assert idf["graph"]["weighting"] == "idf_similarity"
+    assert stable_hash(idf) != stable_hash(dehub)
+
+    with pytest.raises(SpecError, match="transform"):
+        parse_profile("bad", mixed(graph={"transform": "abtt3"}))
+    with pytest.raises(SpecError, match="csls"):
+        parse_profile("bad", {"source": "qwen3_06b", "graph": {"csls": 1}})
+    with pytest.raises(SpecError, match="transform"):
+        parse_profile("bad", {"source": "qwen3_06b", "graph": {"transform": "pca"}})

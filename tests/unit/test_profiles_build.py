@@ -375,3 +375,68 @@ def test_qwen3_profile_build_uses_own_cache_and_identity(tmp_path):
     assert cache_path(
         tmp_path, stage.manifest_sha256, "cpu", source="qwen3_06b"
     ).exists()
+
+
+def test_abtt3_csls_neighbours_positive_weights_and_dehubbing():
+    from recsysup.profiles.graph import neighbours
+
+    rng = np.random.default_rng(7)
+    n, d = 30, 16
+    # Shared cone direction + hub at row 0 (pure cone direction).
+    cone = np.ones((1, d), dtype=np.float64) / np.sqrt(d)
+    noise = rng.normal(size=(n, d)) * 0.25
+    vecs = cone + noise
+    vecs[0] = cone[0]  # artificial centroid hub
+    vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
+    evidence = np.ones(n, dtype=bool)
+    evidence[-1] = False  # user without evidence must stay zero-weight
+    vecs[-1] = 0.0
+    layout = [("vector", 0, d, -1)]
+
+    raw_p = parse_profile("raw", {"source": "qwen3_06b", "graph": {"k": 3}})
+    dehub_p = parse_profile(
+        "dehub",
+        {"source": "qwen3_06b", "graph": {"k": 3, "transform": "abtt3", "csls": True}},
+    )
+    raw_idx, _ = neighbours(vecs, evidence, layout, raw_p)
+    dehub_idx, dehub_w = neighbours(vecs, evidence, layout, dehub_p)
+
+    # Non-evidence user has zero weights; evidenced users with edges sum to 1 and are > 0.
+    assert not dehub_w[-1].any()
+    assert (dehub_w >= 0).all() and np.isfinite(dehub_w).all()
+    row_sums = dehub_w[:-1].sum(axis=1)
+    assert np.all(np.isclose(row_sums, 1.0, atol=1e-6) | np.isclose(row_sums, 0.0))
+
+    # Synthetic centroid hub at index 0 should be chosen far less often after abtt3+csls.
+    raw_hub_in = int((raw_idx[:-1] == 0).sum())
+    dehub_hub_in = int((dehub_idx[:-1] == 0).sum())
+    assert raw_hub_in > dehub_hub_in
+
+    # Permutation invariance: shuffling evidenced rows produces exact same in-degree multiset.
+    perm = np.arange(n)
+    perm[:-1] = rng.permutation(n - 1)
+    shuf_idx, _ = neighbours(vecs[perm], evidence, layout, dehub_p)
+    assert sorted(np.bincount(dehub_idx[:-1].ravel(), minlength=n)) == sorted(
+        np.bincount(shuf_idx[:-1].ravel(), minlength=n)
+    )
+
+
+def test_idf_similarity_weighting_downweights_high_degree_neighbours():
+    from recsysup.profiles.graph import neighbours
+
+    # User 0 has equal cosine similarity to user 1 (deg=2) and user 2 (deg=100).
+    vecs = np.array([[1.0, 0.0], [1.0, 0.0], [1.0, 0.0]], dtype=np.float64)
+    evidence = np.array([True, True, True])
+    degrees = np.array([5, 2, 100], dtype=np.int64)
+    layout = [("vector", 0, 2, -1)]
+    prof = parse_profile(
+        "idf", {"source": "qwen3_06b", "graph": {"k": 2, "weighting": "idf_similarity"}}
+    )
+    idx, w = neighbours(vecs, evidence, layout, prof, degrees=degrees)
+    assert idx[0].tolist() == [1, 2]
+    expected = np.array([1.0 / np.log1p(2), 1.0 / np.log1p(100)])
+    expected /= expected.sum()
+    np.testing.assert_allclose(w[0], expected, rtol=1e-6)
+    assert w[0, 0] > w[0, 1]
+    with pytest.raises(ValueError, match="degrees"):
+        neighbours(vecs, evidence, layout, prof)

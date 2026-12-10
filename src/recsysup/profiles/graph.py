@@ -49,10 +49,61 @@ def similarity_block(profiles, rows: slice, layout, profile: dict) -> np.ndarray
     return total / len(layout)
 
 
-def neighbours(profiles, evidence, layout, profile: dict):
+def _transform_profiles(
+    profiles: np.ndarray, evidence: np.ndarray, mode: str
+) -> np.ndarray:
+    """Optional mean-centering or All-but-the-Top (top-3 PC removal) on evidenced rows."""
+    if mode == "none" or not evidence.any():
+        return profiles
+    x = profiles[evidence].astype(np.float64)
+    if mode == "center":
+        x = x - x.mean(axis=0, keepdims=True)
+    elif mode == "abtt3":
+        xc = x - x.mean(axis=0, keepdims=True)
+        _, _, vt = np.linalg.svd(xc.T @ xc, full_matrices=False)
+        pcs = vt[: min(3, vt.shape[0])]
+        x = xc - (xc @ pcs.T) @ pcs
+    else:
+        raise ValueError(f"unknown graph transform {mode!r}")
+    norms = np.linalg.norm(x, axis=1, keepdims=True)
+    x = x / np.maximum(norms, 1e-12)
+    out = np.zeros_like(profiles, dtype=np.float64)
+    out[evidence] = x
+    return out
+
+
+def neighbours(profiles, evidence, layout, profile: dict, *, degrees=None):
     """Top-k / thresholded positive-similarity neighbours; ties by ascending position."""
     k, threshold = profile["graph"]["k"], profile["graph"]["min_similarity"]
+    transform = profile["graph"].get("transform", "none")
+    use_csls = profile["graph"].get("csls", False)
+    weighting = profile["graph"]["weighting"]
+    if weighting == "idf_similarity":
+        if degrees is None:
+            raise ValueError("weighting='idf_similarity' requires stage-train degrees")
+        deg_arr = np.asarray(degrees, dtype=np.float64)
+        if deg_arr.shape != (len(profiles),) or (deg_arr[evidence] < 1).any():
+            raise ValueError("degrees must be >= 1 for evidenced users")
+    profiles = _transform_profiles(profiles, evidence, transform)
     n = len(profiles)
+    rk = None
+    if use_csls:
+        k_csls = k if k is not None else 20
+        rk = np.zeros(n, dtype=np.float64)
+        for start in range(0, n, BLOCK):
+            block = similarity_block(
+                profiles, slice(start, start + BLOCK), layout, profile
+            )
+            for offset, row in enumerate(block):
+                anchor = start + offset
+                if not evidence[anchor]:
+                    continue
+                row[anchor] = 0
+                row[~evidence] = 0
+                pos = row[row > 0]
+                if len(pos) > k_csls:
+                    pos = np.partition(pos, -k_csls)[-k_csls:]
+                rk[anchor] = float(pos.mean()) if len(pos) else 0.0
     chosen: list[tuple[np.ndarray, np.ndarray]] = []
     for start in range(0, n, BLOCK):
         block = similarity_block(profiles, slice(start, start + BLOCK), layout, profile)
@@ -62,10 +113,11 @@ def neighbours(profiles, evidence, layout, profile: dict):
             row[~evidence] = 0
             ok = (row > 0) & (row >= threshold if threshold is not None else True)
             candidates = np.flatnonzero(ok) if evidence[anchor] else np.array([], int)
+            score = (2.0 * row - rk[anchor] - rk) if use_csls else row
             if k is not None and len(candidates) > k:
-                cut = np.partition(row[candidates], -k)[-k]
-                candidates = candidates[row[candidates] >= cut]
-            order = candidates[np.lexsort((candidates, -row[candidates]))][:k]
+                cut = np.partition(score[candidates], -k)[-k]
+                candidates = candidates[score[candidates] >= cut]
+            order = candidates[np.lexsort((candidates, -score[candidates]))][:k]
             chosen.append((order, row[order]))
     width = k if k is not None else max([1, *(len(c) for c, _ in chosen)])
     indices = np.zeros((n, width), dtype=np.int64)
@@ -73,10 +125,13 @@ def neighbours(profiles, evidence, layout, profile: dict):
     for anchor, (order, sims) in enumerate(chosen):
         if len(order):
             indices[anchor, : len(order)] = order
-            uniform = profile["graph"]["weighting"] == "uniform"
-            weights[anchor, : len(order)] = (
-                1 / len(order) if uniform else sims / sims.sum()
-            )
+            if weighting == "uniform":
+                weights[anchor, : len(order)] = 1 / len(order)
+            elif weighting == "idf_similarity":
+                raw_w = sims / np.log1p(deg_arr[order])
+                weights[anchor, : len(order)] = raw_w / raw_w.sum()
+            else:
+                weights[anchor, : len(order)] = sims / sims.sum()
     return indices, weights
 
 
@@ -177,7 +232,9 @@ def build_graph(
     position = {user: i for i, user in enumerate(users)}
     evidence = np.zeros(len(users), dtype=bool)
     latest = np.full(len(users), -np.inf)
+    degrees = np.zeros(len(users), dtype=np.int64)
     for r in rows:
+        degrees[position[r.user]] += 1
         if r.review_id in inputs:
             evidence[position[r.user]] = True
             latest[position[r.user]] = max(latest[position[r.user]], r.time)
@@ -186,7 +243,7 @@ def build_graph(
     if profile["shuffle"]:
         source = shuffle_sources(evidence, seed)
         profiles, latest = profiles[source], latest[source]
-    indices, weights = neighbours(profiles, evidence, layout, profile)
+    indices, weights = neighbours(profiles, evidence, layout, profile, degrees=degrees)
     tokens = np.array(users, dtype=str)
     graph = Graph(tokens, indices, weights, {})
     edges = int((weights > 0).sum())

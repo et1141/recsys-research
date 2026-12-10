@@ -26,7 +26,7 @@ METHODS: dict[str, Method] = {
         "recsysup.models.profile:ProfileBPR",
         "BPR",
         "interactions",
-        {"similarity_weight": 0.0, "l2": 0.0},
+        {"similarity_weight": 0.0, "l2": 0.0, "penalty_weighting": None},
     ),
     "lightgcn": Method(
         "recsysup.models.profile:ProfileLightGCN",

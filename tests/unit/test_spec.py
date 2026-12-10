@@ -329,3 +329,28 @@ params = { similarity_weight = 0.1, MAX_ITEM_LIST_LENGTH = [20, 50] }
     assert {c.params["MAX_ITEM_LIST_LENGTH"] for c in cells} == {20, 50}
     with pytest.raises(SpecError, match="integer"):
         load_spec(write(tmp_path, BASE + arm.replace("[20, 50]", "0")))
+
+
+def test_mf_penalty_weighting_names_variant_and_strips_on_baseline(tmp_path):
+    arm = """
+[[arm]]
+method = "mf"
+profile = "text"
+params = { similarity_weight = [0, 0.01], penalty_weighting = "inv_degree" }
+"""
+    cells = load_spec(write(tmp_path, BASE + arm)).cells
+    by_v = {c.variant: c for c in cells}
+    assert set(by_v) == {"mf", "mf-invdeg+text"}
+    assert "penalty_weighting" not in by_v["mf"].params
+    assert by_v["mf-invdeg+text"].params["penalty_weighting"] == "inv_degree"
+
+    # Default MF cell_id is unchanged when penalty_weighting is omitted.
+    plain = load_spec(write(tmp_path, BASE + MF)).cells
+    plain_base = next(
+        c for c in plain if c.variant == "mf" and c.params["learning_rate"] == 1e-3
+    )
+    assert "penalty_weighting" not in plain_base.params
+
+    bad = arm.replace("inv_degree", "bogus")
+    with pytest.raises(SpecError, match="penalty_weighting"):
+        load_spec(write(tmp_path, BASE + bad))

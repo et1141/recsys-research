@@ -50,14 +50,17 @@ def validate_neighbours(indices, weights, n_users: int):
     )
 
 
-def similarity_penalty(embeddings, users, indices, weights):
-    """Mean over unique batch users with neighbours of ||e_u - sum_v w_uv e_v||^2."""
+def similarity_penalty(embeddings, users, indices, weights, user_scales=None):
+    """Mean over unique batch users with neighbours of scale_u * ||e_u - sum_v w_uv e_v||^2."""
     users = users.unique()
     users = users[weights[users].sum(dim=1) > 0]
     if users.numel() == 0:
         return embeddings.sum() * 0
     means = (embeddings[indices[users]] * weights[users, :, None]).sum(dim=1)
-    return (embeddings[users] - means).square().sum(dim=1).mean()
+    sq = (embeddings[users] - means).square().sum(dim=1)
+    if user_scales is not None:
+        sq = sq * user_scales[users]
+    return sq.mean()
 
 
 class ProfileLoss:
@@ -65,16 +68,37 @@ class ProfileLoss:
 
     n_users: int
 
-    def init_profiles(self, config):
+    def init_profiles(self, config, dataset=None):
         self.similarity_weight = nonnegative(config, "similarity_weight")
+        pw = (
+            config["penalty_weighting"]
+            if "penalty_weighting" in config and config["penalty_weighting"] is not None
+            else "uniform"
+        )
+        if pw not in ("uniform", "inv_degree"):
+            raise ValueError(f"unknown penalty_weighting {pw!r}")
+        self.penalty_weighting = pw
         self.register_buffer("neighbour_indices", None, persistent=False)
         self.register_buffer("neighbour_weights", None, persistent=False)
+        scales = None
+        if pw == "inv_degree":
+            if dataset is None:
+                raise ValueError("penalty_weighting='inv_degree' requires dataset")
+            counts = torch.bincount(
+                dataset.inter_feat[self.USER_ID], minlength=self.n_users
+            ).float()
+            scales = torch.where(
+                counts > 0, 1.0 / counts.clamp_min(1.0), torch.zeros_like(counts)
+            )
+        self.register_buffer("user_penalty_scales", scales, persistent=False)
 
     def set_neighbours(self, indices, weights):
         indices, weights = validate_neighbours(indices, weights, self.n_users)
         device = next(self.parameters()).device
         self.neighbour_indices = indices.to(device)
         self.neighbour_weights = weights.to(device)
+        if self.user_penalty_scales is not None:
+            self.user_penalty_scales = self.user_penalty_scales.to(device)
 
     def require_graph(self):
         if self.neighbour_indices is None:
@@ -85,7 +109,11 @@ class ProfileLoss:
             return embeddings.sum() * 0
         self.require_graph()
         return similarity_penalty(
-            embeddings, users, self.neighbour_indices, self.neighbour_weights
+            embeddings,
+            users,
+            self.neighbour_indices,
+            self.neighbour_weights,
+            self.user_penalty_scales,
         )
 
     def calculate_loss(self, interaction):
@@ -99,7 +127,7 @@ class ProfileBPR(ProfileLoss, BPR):
     def __init__(self, config, dataset):
         super().__init__(config, dataset)
         self.l2 = nonnegative(config, "l2")
-        self.init_profiles(config)
+        self.init_profiles(config, dataset)
 
     def loss_components(self, interaction):
         users = interaction[self.USER_ID]

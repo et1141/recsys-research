@@ -14,6 +14,7 @@ from recsysup.profiles.text import TEXT_ENCODERS
 
 FEATURES_DIR = Path(__file__).resolve().parents[3] / "configs" / "features"
 GRAPH_DEFAULTS = {"k": 20, "min_similarity": None, "weighting": "similarity"}
+GRAPH_TRANSFORMS = ("none", "center", "abtt3")
 
 
 @cache
@@ -84,8 +85,8 @@ def _aggregation(where: str, kind: str, raw: dict) -> dict:
 
 
 def _graph(where: str, raw: dict) -> dict:
-    check_keys(where, raw, set(), set(GRAPH_DEFAULTS))
-    graph = {**GRAPH_DEFAULTS, **raw}
+    check_keys(where, raw, set(), {*GRAPH_DEFAULTS, "transform", "csls"})
+    graph = {**GRAPH_DEFAULTS, **{k: v for k, v in raw.items() if k in GRAPH_DEFAULTS}}
     k, threshold = graph["k"], graph["min_similarity"]
     if k is not None and (type(k) is not int or k < 1):
         raise SpecError(f"{where}.k must be a positive integer or null")
@@ -93,7 +94,21 @@ def _graph(where: str, raw: dict) -> dict:
         graph["min_similarity"] = _number(f"{where}.min_similarity", threshold, 0, 1)
     if k is None and threshold is None:
         raise SpecError(f"{where} needs k or min_similarity")
-    _choose(f"{where}.weighting", graph["weighting"], {"similarity", "uniform"})
+    _choose(
+        f"{where}.weighting",
+        graph["weighting"],
+        {"similarity", "uniform", "idf_similarity"},
+    )
+    transform = _choose(
+        f"{where}.transform", raw.get("transform", "none"), GRAPH_TRANSFORMS
+    )
+    if transform != "none":
+        graph["transform"] = transform
+    csls = raw.get("csls", False)
+    if type(csls) is not bool:
+        raise SpecError(f"{where}.csls must be a boolean")
+    if csls:
+        graph["csls"] = True
     return graph
 
 
@@ -159,6 +174,11 @@ def parse_profile(name: str, raw: dict) -> dict:
     if type(profile["unit_dedup"]) is not bool:
         raise SpecError(f"{where}.unit_dedup must be a boolean")
     profile["graph"] = _graph(f"{where}.graph", raw.get("graph", {}))
+    if (
+        profile["graph"].get("transform") is not None
+        and profile["similarity"] != "cosine"
+    ):
+        raise SpecError(f"{where}.graph.transform requires similarity='cosine'")
     # The shuffle control is the derived name ``<name>+shuffle`` (recsysup.spec).
     profile["shuffle"] = False
     return profile
