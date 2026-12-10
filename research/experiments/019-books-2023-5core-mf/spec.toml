@@ -1,0 +1,34 @@
+# 019: Matrix Factorization on text-rich Amazon Books 2023 5-core (min_words=50).
+# Compares baseline MF against MiniLM and Qwen3-Embedding-0.6B profiles (+ matched
+# shuffle controls) across wider lr, l2, embedding_size, small lambda (down to 1e-4),
+# and neighbourhood size k in {5, 20, 50}.
+dataset = "books-2023-rich5-l2o-v1"
+seeds = 3
+confirm_seeds = 3
+
+[params]
+epochs = 300
+
+# Arm 1: core wide grid at k = 20, embedding_size = 64 (348 cells / 1,044 runs)
+[[arm]]
+method = "mf"
+params = { embedding_size = 64, learning_rate = [1e-3, 3e-3, 1e-2], l2 = [0, 1e-5, 1e-4, 1e-3], similarity_weight = [0, 1e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 1.0] }
+profile = ["minilm", "minilm+shuffle", "qwen3_06b", "qwen3_06b+shuffle"]
+
+# Arm 2: larger capacity at k = 20, embedding_size = 128 (52 cells / 156 runs)
+[[arm]]
+method = "mf"
+params = { embedding_size = 128, learning_rate = [1e-3, 1e-2], l2 = [0, 1e-4], similarity_weight = [0, 1e-3, 1e-2, 1e-1] }
+profile = ["minilm", "minilm+shuffle", "qwen3_06b", "qwen3_06b+shuffle"]
+
+# Arm 3: sharper neighbourhood k = 5 ablation (48 cells / 144 runs)
+[[arm]]
+method = "mf"
+params = { embedding_size = 64, learning_rate = [1e-3, 1e-2], l2 = [0, 1e-4], similarity_weight = [1e-3, 1e-2, 1e-1] }
+profile = ["minilm-k5", "minilm-k5+shuffle", "qwen3_06b-k5", "qwen3_06b-k5+shuffle"]
+
+# Arm 4: broader neighbourhood k = 50 ablation (48 cells / 144 runs)
+[[arm]]
+method = "mf"
+params = { embedding_size = 64, learning_rate = [1e-3, 1e-2], l2 = [0, 1e-4], similarity_weight = [1e-3, 1e-2, 1e-1] }
+profile = ["minilm-k50", "minilm-k50+shuffle", "qwen3_06b-k50", "qwen3_06b-k50+shuffle"]

@@ -5,6 +5,24 @@
 - 2026-12-10: worktree `.claude/worktrees/exp-019-books-2023` created on branch
   `experiment/019-books-2023-5core-mf` from `experiment/014-unified-run-books` (`4e1fd54`).
   `014-unified-run-books` left untouched.
+- 2026-12-10: Implemented Amazon 2023 format (`user_id`, `parent_asin`, `timestamp // 1000`,
+  `text`), `DatasetEntry.min_words` filter, and pluggable frozen text encoders (`minilm`,
+  `qwen3_06b`, `bge_base`) with unit tests (`278` tests, `ruff` clean).
+- 2026-12-10: Downloaded `Books.jsonl.gz` (5.8 GB, 29,475,453 rows, SHA-256
+  `4de7e24e360344719136c9a5728a18b16548bb0d79aa2ccae62c7e3ef5df0482`) to
+  `/Ziob/333490/recsys-data/raw/amazon-2023/Books.jsonl.gz`.
+- 2026-12-10: `Qwen/Qwen3-Embedding-0.6B` CUDA preflight on RTX 3060 (`q` job 1225) **PASSED**
+  (`shape=(8, 1024)`, finite `float32`, off-diag cosine mean `0.4248`, padding invariance
+  cosine `0.999836`), weights cached in `/Ziob/333490/recsys-scratch/huggingface`.
+- 2026-12-10: Text-rich 5-core scan over `Books.jsonl.gz` (`salt="books-2023-rich5-019"`,
+  `min_words=50`): `frac=0.20` selected (`229,055` rows, `14,562` users, `24,582` items,
+  density `0.00064`, `15.73` rows/user, median `179` / mean `240.3` words/review, median
+  `1,022` / mean `3,383.8` TRAIN words/user, `0.00%` valid–test ties).
+- 2026-12-10: `Books_sample_019.jsonl.gz` prepared on `cymes` (`5,902,256` rows, `2,059,537`
+  users, SHA-256 `bf0d9e5f3eab21ff2ff3bdce02cfd95ddced800948bc8892b5890112c31ad542`).
+- 2026-12-10: `spec.toml` finalized (496 cells / 1,488 Stage-1 runs + 39 Stage-2 runs; 13
+  variants with exact real/+shuffle symmetry) and autonomous `tmux` pipeline `exp019-overnight`
+  launched on `cymes` (`/Ziob/333490/recsys-scratch/019/overnight.log`).
 
 ## Decisions
 
@@ -34,4 +52,10 @@
 
 ## Reviews
 
-- Pending independent pre-training review of code, tests, dataset manifest, and `spec.toml`.
+- 2026-12-10 (pre-training independent review by fresh subagent `e6a7a530`, reading
+  `research-review/SKILL.md` on diff `4e1fd54..70a6595` + `spec.toml`): **PASS**, `0` blocking
+  findings. Verified Amazon 2023 field mapping and ms->s conversion, row-local leakage-free
+  `min_words` placement, `TEXT_ENCODERS` backwards-compatible `minilm` identity/cache keys,
+  `last_token` left-padding & `bfloat16 -> float32` pooling, and exact 1:1 cell symmetry
+  between real and `+shuffle` controls in `spec.toml`. Non-blocking note: compare `k ∈ {5, 20, 50}`
+  on the shared 12-cell slice in `report.md`.

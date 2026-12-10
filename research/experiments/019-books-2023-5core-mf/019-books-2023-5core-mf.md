@@ -1,5 +1,5 @@
 ---
-status: implementing
+status: running
 ---
 
 # 019 — Matrix Factorization on Amazon Books 2023 5-core (MiniLM vs Qwen3-Embedding-0.6B)
