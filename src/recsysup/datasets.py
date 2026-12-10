@@ -96,6 +96,18 @@ DATASETS: dict[str, DatasetEntry] = {
         feature_tables={},
         core=10,
     ),
+    "books-2023-rich5-l2o-v1": DatasetEntry(
+        name="books-2023-rich5-l2o-v1",
+        directory="processed/books-2023-rich5-l2o-v1",
+        raw="raw/amazon-2023/Books_sample_019.jsonl.gz",
+        raw_sha256="bf0d9e5f3eab21ff2ff3bdce02cfd95ddced800948bc8892b5890112c31ad542",
+        manifest_sha256=None,
+        store_dataset="amazon-books-2023-rich5-019-reviews-v1",
+        feature_tables={},
+        core=5,
+        format="amazon-2023",
+        min_words=50,
+    ),
 }
 
 
