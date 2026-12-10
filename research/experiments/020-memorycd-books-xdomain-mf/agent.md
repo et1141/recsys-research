@@ -50,3 +50,14 @@
 1. Variant 4 (in-domain Books v2 profile): include or skip.
 2. Aggregation: reuse the 015 analysis aggregation or a plain mean of field scores.
 3. Compute budget and location.
+
+## Quick pilot (2026-12-10, researcher: "quick pilot, not a full experiment")
+
+- Script: `pilot/pilot.py` (outside the shared runner; exploratory only). Baseline grid
+  lr x l2 on VALID, lambda in {0.01, 0.1, 1} per profile on VALID, then seeds 0/1/42 on TEST;
+  early stopping on VALID, no TRAIN+VALID refit. Profile centring within domain only
+  (015 also centres within category).
+- v2 input is PARTIAL: the SSH stream broke (cluster unreachable), 84,624 of 115,193 rows.
+  xdomain profiles cover 211/285 users (median 107 reviews); books_v2 210/285 (median 11).
+  Rerun on the full file when the cluster is reachable.
+- First run: local, outputs in the job tmp dir (`result-partial.json`, `run-partial.log`).
