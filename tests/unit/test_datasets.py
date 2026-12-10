@@ -393,3 +393,57 @@ def test_amazon_2023_format_split_texts_and_sampling(tmp_path, monkeypatch):
 
     with pytest.raises(ValueError, match="unknown dataset format"):
         datasets.leave_last_two([], seed=0, fmt="amazon-1999")
+
+
+def test_min_words_filter_before_core(tmp_path, monkeypatch):
+    root = tmp_path / "data"
+    raw_path = root / "raw" / "rich.jsonl.gz"
+    raw_path.parent.mkdir(parents=True, exist_ok=True)
+    long_text = " ".join(f"word{k}" for k in range(12))
+    rows = []
+    # 6 users x 5 items with >= 10 words, plus u6 with short 2-word reviews.
+    for u in range(6):
+        for i in range(6):
+            if u == i:
+                continue
+            rows.append(
+                {
+                    "user_id": f"U{u}",
+                    "parent_asin": f"P{i}",
+                    "timestamp": (1_700_000_000 + i * 60) * 1000,
+                    "text": f"{long_text} u{u} i{i}",
+                }
+            )
+    for i in range(5):
+        rows.append(
+            {
+                "user_id": "U6",
+                "parent_asin": f"P{i}",
+                "timestamp": (1_700_000_000 + i * 60) * 1000,
+                "text": "too short",
+            }
+        )
+    with gzip.open(raw_path, "wt", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps(r) + "\n")
+    monkeypatch.setenv("RECSYSUP_DATA", str(root))
+    entry = DatasetEntry(
+        name="rich-toy",
+        directory="processed/rich-toy",
+        raw="raw/rich.jsonl.gz",
+        raw_sha256=sha256(raw_path),
+        manifest_sha256=None,
+        store_dataset="rich-store",
+        feature_tables={},
+        core=5,
+        format="amazon-2023",
+        min_words=10,
+    )
+    monkeypatch.setitem(DATASETS, "rich-toy", entry)
+    manifest = prepare_leave_last_two("rich-toy")
+    assert manifest["min_words"] == 10
+    assert "keep rows with >= 10 normalized words" in manifest["rules"]
+    assert manifest["counts"]["min_words_rows"] == 30
+    assert manifest["counts"]["users"] == 6  # U6 dropped by min_words before core
+    with pytest.raises(ValueError, match="min_words must be >= 0"):
+        datasets.leave_last_two([], seed=0, min_words=-1)

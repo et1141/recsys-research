@@ -25,8 +25,11 @@ and over the shuffled-profile control — and does a stronger modern encoder
 ## Steps
 
 - Data: Amazon Reviews 2023 Books (`Books.jsonl.gz`), deterministic user sample targeting
-  ~20–25k users after duplicate-pair removal, per-user normalized-text de-duplication,
-  iterative **5-core** on `(user_id, parent_asin)`, and leave-last-two splitting (`books-2023-l2o-v1`).
+  ~20–25k users after duplicate-pair removal, row-level text-richness filtering
+  (`min_words >= 50` normalized words per review, ensuring substantial prose per user while
+  preserving sparse 5-core interaction histories), per-user normalized-text de-duplication,
+  iterative **5-core** on `(user_id, parent_asin)`, and leave-last-two splitting
+  (`books-2023-rich5-l2o-v1`).
 - Profiles (exact 014 graph protocol):
   - `minilm` (`sentence-transformers/all-MiniLM-L6-v2`) and `minilm+shuffle`
   - `qwen3_06b` (`Qwen/Qwen3-Embedding-0.6B`, fallback `bge_base`) and `qwen3_06b+shuffle`

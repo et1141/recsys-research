@@ -23,16 +23,20 @@ HEADER = "user\titem\ttime\treview_id\n"
 FORMATS = ("amazon-2018", "amazon-2023")
 
 
-def rules(core: int, fmt: str = "amazon-2018") -> tuple[str, ...]:
+def rules(core: int, fmt: str = "amazon-2018", min_words: int = 0) -> tuple[str, ...]:
     prefix = (
         ("amazon-2023 fields: user_id, parent_asin, timestamp // 1000 (seconds), text",)
         if fmt == "amazon-2023"
         else ()
     )
+    word_rule = (
+        (f"keep rows with >= {min_words} normalized words",) if min_words > 0 else ()
+    )
     return (
         *prefix,
         "review_id = 0-based line index of the raw file",
         "latest row per (user, item); equal times keep the larger text, then the first line",
+        *word_rule,
         "drop a user's later rows whose normalized non-empty text repeats an earlier row",
         f"iterative {core}-core on rows: users >= {core}, items >= {core}",
         "order each user's rows by (time, sha256(f'{seed}|{user}|{item}'))",
@@ -69,6 +73,7 @@ class DatasetEntry:
     feature_tables: dict[str, str]  # name -> sha256 of <directory>/features/<name>.npz
     core: int = 5  # iterative k-core on users and items
     format: str = "amazon-2018"  # raw JSONL schema: amazon-2018 | amazon-2023
+    min_words: int = 0  # minimum normalized words per review (0 = no filter)
 
 
 DATASETS: dict[str, DatasetEntry] = {
@@ -208,13 +213,15 @@ def tie_key(seed: int, row: Row) -> tuple[int, str]:
 
 
 def leave_last_two(
-    records, seed: int, core: int = 5, fmt: str = "amazon-2018"
+    records, seed: int, core: int = 5, fmt: str = "amazon-2018", min_words: int = 0
 ) -> tuple[dict[str, list[Row]], dict]:
     """Apply the protocol rules to (review_id, raw record) pairs."""
     if core < 3:
         raise ValueError("core must be >= 3 (leave-last-two needs train, valid, test)")
     if fmt not in FORMATS:
         raise ValueError(f"unknown dataset format {fmt!r}")
+    if min_words < 0:
+        raise ValueError("min_words must be >= 0")
     latest: dict[tuple[str, str], tuple[Row, str]] = {}
     n_raw = 0
     for rid, record in records:
@@ -224,10 +231,16 @@ def leave_last_two(
         kept = latest.get((row.user, row.item))
         if kept is None or (row.time, text) > (kept[0].time, kept[1]):
             latest[(row.user, row.item)] = (row, text)
+    pairs = sorted(latest.values(), key=lambda p: (p[0].user, tie_key(seed, p[0])))
+    if min_words > 0:
+        pairs = [
+            (row, text)
+            for row, text in pairs
+            if len(normalize_text(text).split()) >= min_words
+        ]
+    n_min_words = len(pairs)
     rows, seen = [], set()
-    for row, text in sorted(
-        latest.values(), key=lambda p: (p[0].user, tie_key(seed, p[0]))
-    ):
+    for row, text in pairs:
         normalized = normalize_text(text)
         if normalized and (row.user, normalized) in seen:
             continue
@@ -237,6 +250,7 @@ def leave_last_two(
     counts = {
         "raw_rows": n_raw,
         "unique_pairs": len(latest),
+        **({"min_words_rows": n_min_words} if min_words > 0 else {}),
         "text_dedup_rows": len(rows),
     }
     while True:
@@ -282,7 +296,7 @@ def prepare_leave_last_two(name: str, *, seed: int = 0) -> dict:
             f"{directory} exists; prepared versions are not overwritten"
         )
     splits, statistics = leave_last_two(
-        _raw_records(entry), seed, entry.core, entry.format
+        _raw_records(entry), seed, entry.core, entry.format, entry.min_words
     )
     staging = directory.with_name(f"{directory.name}.partial-{os.getpid()}")
     staging.mkdir(parents=True)
@@ -299,7 +313,8 @@ def prepare_leave_last_two(name: str, *, seed: int = 0) -> dict:
         "dataset": name,
         "protocol": PROTOCOL_ID,
         "format": entry.format,
-        "rules": list(rules(entry.core, entry.format)),
+        **({"min_words": entry.min_words} if entry.min_words > 0 else {}),
+        "rules": list(rules(entry.core, entry.format, entry.min_words)),
         "seed": seed,
         "raw": {"path": entry.raw, "sha256": entry.raw_sha256},
         **statistics,

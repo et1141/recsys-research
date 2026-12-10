@@ -26,6 +26,11 @@
 - 2026-12-10: Budget & grid sizing rule: measure single-run MF wall time `t_run` on a lab RTX 3060
   and size Stage-1 grid to <= 5.5 hours on available idle GPUs, preserving exact real/shuffle
   tuning-budget symmetry.
+- 2026-12-10: User requested selecting a **text-rich** Books 2023 5-core split (substantial
+  review text per user, matching the thesis scenario). Implemented clean row-level
+  `DatasetEntry.min_words` filter applied before text dedup & iterative 5-core (zero leakage,
+  preserves 5-core interaction sparsity while guaranteeing rich prose on every review);
+  registered split name: `books-2023-rich5-l2o-v1`.
 
 ## Reviews
 
