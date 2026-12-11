@@ -6,6 +6,16 @@
   `experiment/020-books-2023-dehubbed-mf` from `experiment/019-books-2023-5core-mf` (`26951be`).
   Reuses pinned `books-2023-rich5-l2o-v1` (manifest `af4a30a1...`) and cached `qwen3_06b`
   CUDA review embeddings on `/Ziob/333490/recsys-runs/cache/`.
+- 2026-12-10: implementation committed (`64c1cfb`) after `283 passed, 4 skipped` unit tests,
+  `ruff` clean, and independent pre-training review `PASS`. Launched autonomous pipeline
+  `exp020-run` on `cymes` (10× RTX 3060s via `q`).
+- 2026-12-11 (03:15 CET): pipeline completed with 0 errors — 4/4 smoke, 150/150 Stage-1
+  VALID runs (`64c1cfb`), `exp select` committed on `cymes` (`26a6b00`), 27/27 Stage-2
+  TEST runs (`26a6b00`), and paired per-user TEST export (`N = 14,562`).
+- 2026-12-11: copied `selection.json` and `results-stage2.csv` into experiment folder,
+  generated 5 figures (`hubness.png`, `lambda.png`, `valid.png`, `test.png`, `paired.png`)
+  via `figures/plot.py`, obtained independent subagent ranking (`6c7127ea`), and wrote
+  final `report.md`.
 
 ## Decisions
 

@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 ---
 
 # 020 — De-hubbed Graph (`abtt3+csls`), IDF Edge Weighting, and Degree-Weighted Penalty (`λ / deg(u)`) on Books 2023 MF
@@ -36,3 +36,15 @@ finally enable `mf` with text profiles to beat both the baseline and matched `+s
 - All 150 Stage-1 and 27 Stage-2 runs are `done = true` in W&B (group `020-books-2023-dehubbed-mf`).
 - Paired per-user TEST analysis (`N = 14,562`) answers whether `abtt3+csls`, `idf_similarity`,
   and/or `inv_degree` deliver real semantic gain over matched `+shuffle` controls.
+
+## Result
+
+See [report](report.md). On Amazon Books 2023 rich 5-core (`books-2023-rich5-l2o-v1`,
+14,562 users, 150/150 Stage-1 + 27/27 Stage-2 runs), de-hubbing (`abtt3+csls`) unlocks a
+statistically significant semantic gain over matched `+shuffle` controls on TEST NDCG@10
+(**+4.91%**, `p = 3.79e-4`; `abtt3+csls-idf` **+3.18%**, `p = 2.98e-2`; strongest in
+`len <= 5` at `p = 1.07e-3`), reversing raw cosine's loss (`−1.39%`, `p = 0.322`). However,
+no variant significantly beats unpenalized `mf` on primary TEST NDCG@10 (`p ≥ 0.692`).
+Both degree-weighted arms (`-idf` and `inv_degree`) numerically beat both `mf` and
+`+shuffle`, with `mf-invdeg+qwen3_06b-abtt3-csls` leading overall (`0.02394` NDCG@10,
+`+3.08%` NDCG@20, `+4.96%` Recall@20 vs `mf`).
