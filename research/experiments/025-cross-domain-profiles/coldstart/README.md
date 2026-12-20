@@ -10,7 +10,7 @@ The original EXP-025 protocol scored only movies rated after 2012 and kept 280 V
 
 - **Main test (standard CDR cold-start).** VALID (1,000) and TEST (2,000) users keep their seeded split. All their movie ratings are hidden. Input: their pre-2012 Books reviews only. Targets: all their movie ratings, of any year, on catalogue films. VALID selects settings. TEST is evaluated once with frozen settings.
 - **Second test (chronological).** 3,585 natural cold readers. Input: pre-2012 Books reviews. Targets: movie ratings from 2012 on. Votes and popularity use pre-2012 ratings only.
-- **Positives.** Primary: every rating is a positive (implicit feedback). Secondary: ratings of at least 4 stars only. Votes and popularity use the same definition as the targets. Settings are selected on the primary VALID result only.
+- **Positives.** Two variants: every rating is a positive (implicit feedback), or only ratings of at least 4 stars. Votes and popularity use the same definition as the targets. Each variant selects its settings on its own VALID run.
 - **Catalogue.** 39,132 films with at least one extracted pre-2012 review, from independent film reviewers or TRAIN users. All methods rank the same candidates.
 - **Donors.** 13,235 TRAIN users: Books profiles, Books interactions and movie ratings. Popularity counts the ratings of all users outside the VALID, TEST and natural cohorts.
 
@@ -24,6 +24,13 @@ The original EXP-025 protocol scored only movies rated after 2012 and kept 280 V
 | JEV neighbours | Neighbours by the Books JEV profile: preferences, properties of the books read, genre, or all |
 | Genre neighbours | Neighbours by the Books genre mix only (does JEV add more than genre?) |
 | JEV user–item | Similarity of the user's profile to the film's profile (preference → film property, and properties of liked books → film properties), alone and as a re-ranking of the most popular films |
+
+**Profile variants (added 2026-12-20, before results).** JEV often extracts no preference from a review. If a user mentions a property of a work, the user probably cares about it. So the preference methods also run with a combined profile:
+
+- *pref*: the 8 preference axes.
+- *prefwork*: the 8 preference axes plus the 8 work-property axes from the user's own Books reviews. Neighbours use all 16 z-scored columns. User–item matching adds the z-scored preference and work values on each axis.
+
+Main comparison: profile {pref, prefwork} × positives {≥4 stars, all}.
 
 Every personalized method is also scored against shuffled users: each user gets another user's list. This tests if the lists are personal and not just good global lists.
 
