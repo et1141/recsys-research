@@ -43,3 +43,41 @@ Metrics: NDCG@10 (main), Recall@10 and HR@10. Paired bootstrap 95% intervals ove
 - The main test is not chronological. A user's Books profile can include reviews written after a hidden movie rating. This is the standard CDR protocol (CATN, EMCDR, PTUPCDR). The natural cohort keeps the chronological check.
 - TRAIN users' movie reviews also describe films. This is valid here: query users are disjoint, and the user–item methods learn nothing on TRAIN. A learned preference → property mapping would need the original separation.
 - `eda/reviews.pkl` (667,672 reviews, built before the extraction was complete) and the `eda/` code are not used.
+
+## Results · 20 December 2026
+
+**TL;DR.** Book-review JEV profiles find useful movie neighbours: about twice the popularity NDCG@10, and personal (shuffled-user control p = 0.001). They match but do not beat neighbours from co-reviewed books. Genre gives most of the gain. Direct user–film profile matching does not beat popularity. In the chronological natural cohort, no method beats popularity.
+
+TEST, 2,000 hidden users, NDCG@10 × 1000 (settings frozen on VALID):
+
+| Method | ≥4 stars | All ratings |
+|---|---:|---:|
+| Popularity | 11.7 | 12.7 |
+| Random neighbours | 13.3 | 14.8 |
+| Books CF | 22.1 | 27.1 |
+| JEV neighbours, pref | 16.9 | 18.7 |
+| JEV neighbours, prefwork | 18.8 | 19.2 |
+| Genre neighbours | 20.1 | 23.7 |
+| JEV neighbours, all | 21.2 | 24.8 |
+| User–item, item profile (rerank top 100) | 14.2 | 16.9 |
+| User–item, prefwork (rerank top 100) | 11.3 | 14.1 |
+
+- JEV neighbours (all) − popularity: +9.6 [+6.4, +12.8] and +12.1 [+9.0, +15.3]. JEV neighbours (all) − Books CF: −0.9 [−4.3, +2.5] and −2.2 [−5.5, +1.2].
+- prefwork − pref is small and positive: neighbours +1.8 [+0.4, +3.3] (≥4 stars) and +0.4 [−1.4, +2.3] (all). This is weak evidence after many comparisons.
+- User–item on the whole catalogue is close to 0. As a re-ranking of the 100 most popular films, it is close to popularity.
+- Natural cohort (3,585 users, chronological): popularity scores 4.7 (≥4 stars) and 3.9 (all). No method beats it: every CI of the gain includes 0. The best is genre neighbours with all ratings, +1.2 [−0.1, +2.5]. Raw user–item and random neighbours (all ratings) score lower than popularity.
+- Profile check: a user's Books and Movies profiles agree at r 0.37–0.52 on most dimensions, against ±0.02 for random pairs. Film properties described by *other* reviewers still correlate 0.13–0.40 with the user's Books profile. Writing style explains part of the preference agreement, most for complexity (0.48 → 0.22).
+
+Figures: [TEST](figures/ranking-test.png) · [VALID](figures/ranking-valid.png) · [natural](figures/ranking-natural.png) · [prefwork − pref, TEST](figures/prefwork-vs-pref-test.png) · [prefwork − pref, VALID](figures/prefwork-vs-pref-valid.png) · [profile consistency](figures/consistency.png). Numbers: `artifacts/*.json`.
+
+**Limitations.** No independent review: the researcher skipped it for time. Several selected settings lie at the edge of the grid (k = 2000, N = 100). Random neighbours show p = 0.004 on VALID ≥4 stars. Its donors do not depend on targets, so this is a chance result (1 of 4 runs).
+
+**Reproduce** (from this folder; outputs go to `data/local/exp025-coldstart`):
+
+```sh
+PY=../../../../.venv/bin/python   # repository venv
+$PY features.py && $PY -m pytest -q tests test_consistency.py
+for s in valid test natural; do for p in all liked; do $PY run.py --split $s --positives $p; done; done
+$PY consistency.py
+/opt/anaconda3/bin/python plot_ranking.py && /opt/anaconda3/bin/python plot_consistency.py
+```

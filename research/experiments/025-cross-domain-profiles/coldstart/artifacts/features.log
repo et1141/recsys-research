@@ -1,0 +1,14 @@
+manifest rows 1,141,021, shards 23,784
+recipe ('addon', 'books'): 510e8446d69b40811794f6ec7be713da348aa943749be87a4996463745c6ac3d
+recipe ('addon', 'movies'): 4d3531aa76be38786b9a7fd84edf4bbfc2c6c55e702de4076193f645c8b51fea
+recipe ('core12', 'books'): 7e088c575cdaddf31cae27956874fc7dc0c0e558efb82b12b1cfce4d0f5b706b
+recipe ('core12', 'movies'): 6c302b1f1818d09c6b9cc0234fcd490aa599663c8012521c56c70f163a5bbc1b
+reviews whose core12 and addon windows differ: 4445
+wrote /Users/adrianwalczak/Files/recsys-research/data/local/exp025-coldstart/reviews.parquet: 1,141,021 rows, 66 columns
+domain  role  split  
+books   user  natural     17167
+              test        36934
+              train      418922
+              valid       19071
+movies  item  film       357942
+        user  train      290985

@@ -1,0 +1,19 @@
+{
+ "tuned_on": "valid-all NDCG@10",
+ "selected": {
+  "pop": "pop",
+  "cf_books": "cf_books|k=2000|beta=0",
+  "nn_random": "nn_random|k=2000|beta=0",
+  "nn_pref": "nn_pref|k=2000|beta=0",
+  "nn_prefwork": "nn_prefwork|k=500|beta=0",
+  "nn_work": "nn_work|k=2000|beta=0",
+  "nn_genre": "nn_genre|k=2000|beta=1",
+  "nn_all": "nn_all|k=500|beta=0",
+  "ui_pref_raw": "ui_pref_raw",
+  "ui_pref_rerank": "ui_pref_rerank|N=100",
+  "ui_prefwork_raw": "ui_prefwork_raw",
+  "ui_prefwork_rerank": "ui_prefwork_rerank|N=100",
+  "ui_item_raw": "ui_item_raw",
+  "ui_item_rerank": "ui_item_rerank|N=100"
+ }
+}

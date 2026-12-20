@@ -1,0 +1,32 @@
+setup 3s: {'pop_pairs': 620371, 'vote_pairs': 209598, 'target_pairs': 16565, 'donors': 13235, 'donors_with_votes': 13099, 'books': 146728}
+  ranked users 500/3585
+  ranked users 1000/3585
+  ranked users 1500/3585
+  ranked users 2000/3585
+  ranked users 2500/3585
+  ranked users 3000/3585
+  ranked users 3500/3585
+  ranked users 3585/3585
+ranking 26s
+evaluation 43s
+
+natural / positives=liked: cohort 3585, evaluated 3416, no target 169
+method               config                            NDCG     Rec     HR    shuf      p  CI vs pop / cf_books / nn_random
+pop                  pop                             0.0047  0.0064  0.026     nan    nan  cf_books:+0.0009[-0.0004,+0.0023] nn_random:+0.0004[-0.0005,+0.0015]
+cf_books             cf_books|k=2000|beta=0          0.0038  0.0045  0.021  0.0022  0.001  pop:-0.0009[-0.0023,+0.0004] nn_random:-0.0005[-0.0019,+0.0009]
+nn_random            nn_random|k=2000|beta=1         0.0043  0.0048  0.022  0.0047  0.894  pop:-0.0004[-0.0015,+0.0005] cf_books:+0.0005[-0.0009,+0.0019]
+nn_pref              nn_pref|k=2000|beta=0           0.0050  0.0065  0.030  0.0038  0.005  pop:+0.0003[-0.0009,+0.0016] cf_books:+0.0012[-0.0002,+0.0028] nn_random:+0.0008[-0.0007,+0.0022]
+nn_prefwork          nn_prefwork|k=2000|beta=0       0.0050  0.0071  0.029  0.0037  0.003  pop:+0.0003[-0.0007,+0.0014] cf_books:+0.0013[-0.0001,+0.0026] nn_random:+0.0008[-0.0005,+0.0020]
+nn_work              nn_work|k=2000|beta=0           0.0047  0.0062  0.024  0.0037  0.007  pop:-0.0000[-0.0011,+0.0012] cf_books:+0.0009[-0.0005,+0.0024] nn_random:+0.0004[-0.0007,+0.0016]
+nn_genre             nn_genre|k=500|beta=0           0.0043  0.0053  0.024  0.0032  0.011  pop:-0.0004[-0.0017,+0.0010] cf_books:+0.0006[-0.0009,+0.0020] nn_random:+0.0001[-0.0013,+0.0014]
+nn_all               nn_all|k=500|beta=0             0.0052  0.0064  0.028  0.0033  0.001  pop:+0.0004[-0.0009,+0.0019] cf_books:+0.0014[-0.0001,+0.0030] nn_random:+0.0009[-0.0005,+0.0024]
+ui_pref_raw          ui_pref_raw                     0.0000  0.0000  0.000  0.0001  0.794  pop:-0.0047[-0.0059,-0.0036] cf_books:-0.0038[-0.0049,-0.0028] nn_random:-0.0042[-0.0055,-0.0031]
+ui_pref_rerank       ui_pref_rerank|N=100            0.0038  0.0051  0.021  0.0027  0.002  pop:-0.0009[-0.0024,+0.0007] cf_books:+0.0001[-0.0015,+0.0016] nn_random:-0.0004[-0.0020,+0.0012]
+ui_prefwork_raw      ui_prefwork_raw                 0.0005  0.0007  0.003  0.0001  0.002  pop:-0.0042[-0.0054,-0.0030] cf_books:-0.0032[-0.0044,-0.0022] nn_random:-0.0037[-0.0050,-0.0026]
+ui_prefwork_rerank   ui_prefwork_rerank|N=100        0.0035  0.0054  0.021  0.0026  0.017  pop:-0.0012[-0.0028,+0.0003] cf_books:-0.0003[-0.0018,+0.0012] nn_random:-0.0008[-0.0023,+0.0008]
+ui_item_raw          ui_item_raw                     0.0006  0.0010  0.005  0.0002  0.003  pop:-0.0041[-0.0053,-0.0029] cf_books:-0.0031[-0.0043,-0.0021] nn_random:-0.0036[-0.0048,-0.0025]
+ui_item_rerank       ui_item_rerank|N=100            0.0045  0.0059  0.025  0.0029  0.001  pop:-0.0002[-0.0018,+0.0014] cf_books:+0.0007[-0.0008,+0.0023] nn_random:+0.0002[-0.0014,+0.0019]
+nn_prefwork - nn_pref: +0.0000 [-0.0009, +0.0009]
+ui_prefwork_raw - ui_pref_raw: +0.0005 [+0.0002, +0.0009]
+ui_prefwork_rerank - ui_pref_rerank: -0.0004 [-0.0013, +0.0006]
+done 44s
