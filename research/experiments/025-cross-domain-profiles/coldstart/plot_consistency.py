@@ -1,7 +1,11 @@
-"""Figure for the profile sanity check. Reads only artifacts/consistency.json.
+"""Figures for the profile sanity check. Reads only artifacts/consistency.json.
 
 Usage:
-    python plot_consistency.py [--input artifacts/consistency.json] [--output figures/consistency.png]
+    python plot_consistency.py [--input artifacts/consistency.json] [--outdir figures]
+
+Writes consistency.png (per dimension) and consistency-genre.png (per genre).
+Bar = Pearson r across users between the user's Books profile and Movies profile;
+error bar = the 95% CI stored in the JSON (only for "same user" and "other reviewers").
 """
 
 import argparse
@@ -12,151 +16,130 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.patches import Patch  # noqa: E402
-from matplotlib.ticker import MaxNLocator  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
-R_COLOR, STYLE_COLOR, CEIL_COLOR, NULL_COLOR = "#257de0", "#f47230", "#191919", "#d9d9d9"
-OTHERS_COLOR = "#00b894"
-
-GROUP_TITLES = {"preferences": "Preferences", "work properties": "Work properties",
-                "author": "Author", "style": "Style reference"}
+BLUE, ORANGE, GREEN = "#257de0", "#f47230", "#00b894"
+ERR = {"lw": 1, "ecolor": "#555555"}
+plt.rcParams.update({
+    "font.size": 12,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.edgecolor": "#999999",
+    "axes.grid": True,
+    "grid.color": "#e6e6e6",
+    "grid.linewidth": 0.6,
+    "axes.axisbelow": True,
+})
+SERIES = [("same", "same user", BLUE), ("style", "same user, style removed", ORANGE),
+          ("other", "films described by other reviewers", GREEN)]
 
 
 def label(dim: str) -> str:
+    if dim == "log_chars":
+        return "review\nlength"
     for prefix in ("preference_", "work_"):
         if dim.startswith(prefix):
             dim = dim[len(prefix):]
-    if dim == "log_chars":
-        return "log(review length)"
-    return dim.replace("author_", "").replace("_", " ")
+    words = dim.replace("_", " ").split()
+    if len(words) >= 2:
+        k = (len(words) + 1) // 2
+        return " ".join(words[:k]) + "\n" + " ".join(words[k:])
+    return words[0]
 
 
-def nan(x):
-    return float("nan") if x is None else x
+def values(r):
+    """Per series: (r, lo, hi) or None when absent."""
+    out = {"same": (r["r"], *r["ci"])}
+    rs = r["style_controlled"]["r"]
+    out["style"] = None if rs is None else (rs, None, None)
+    ow = r.get("other_writers")
+    out["other"] = None if not ow else (ow["r"], *ow["ci"])
+    return out
 
 
-def panel_dimensions(ax, rows):
-    groups = list(dict.fromkeys(r["group"] for r in rows))
-    y, ticks, labels, headers = 0.0, [], [], []
-    pos = {}
-    for g in groups:
-        headers.append((y, GROUP_TITLES.get(g, g)))
-        y += 1.0
-        for r in (r for r in rows if r["group"] == g):
-            pos[r["dimension"]] = y
-            ticks.append(y)
-            labels.append(label(r["dimension"]))
-            y += 1.0
-        y += 0.4
-
-    for r in rows:
-        yy = pos[r["dimension"]]
-        lo, hi = r["null"]
-        ax.fill_betweenx([yy - 0.38, yy + 0.38], lo, hi, color=NULL_COLOR, lw=0, zorder=1)
-        ax.plot(r["ci"], [yy, yy], color=R_COLOR, lw=2, solid_capstyle="round", zorder=3)
-        ax.plot(r["r"], yy, "o", ms=7, color=R_COLOR, mec="white", mew=1.5, zorder=4)
-        rs = nan(r["style_controlled"]["r"])
-        ax.plot(rs, yy, "D", ms=6.5, mfc="none", mec=STYLE_COLOR, mew=1.8, zorder=5)
-        ax.plot(nan(r["ceiling"]), yy, "|", ms=13, mew=2, color=CEIL_COLOR, zorder=2)
-        if r.get("other_writers"):
-            ax.plot(r["other_writers"]["r"], yy, "^", ms=8, color=OTHERS_COLOR, mec="white",
-                    mew=1, zorder=5)
-
-    for yy, title in headers:
-        ax.text(0.0, yy, title, transform=ax.get_yaxis_transform(), ha="right", va="center",
-                fontsize=10.5, fontweight="bold", color=TEXT)
-    ax.set_yticks(ticks, labels)
-    ax.set_ylim(y - 0.4, -0.8)
-    ax.axvline(0, color=TEXT2, lw=0.8, zorder=0)
-    ax.set_xlabel("Pearson r across users, Books mean vs Movies mean", color=TEXT)
-    ax.set_title("Cross-domain consistency per dimension", loc="left", color=TEXT, fontsize=12)
-    handles = [
-        Line2D([], [], color=R_COLOR, marker="o", mec="white", lw=2, ms=7,
-               label="same user: r, 95% CI"),
-        Line2D([], [], ls="none", marker="D", mfc="none", mec=STYLE_COLOR, mew=1.8, ms=6.5,
-               label="same user, style removed"),
-        Line2D([], [], ls="none", marker="^", color=OTHERS_COLOR, mec="white", ms=8,
-               label="Movies side from other reviewers of the same films"),
-        Line2D([], [], ls="none", marker="|", color=CEIL_COLOR, mew=2, ms=13,
-               label="split-half ceiling"),
-        Patch(color=NULL_COLOR, label="random user pairs (95% range)"),
-    ]
-    return handles
+def draw(ax, names, vals, series, width):
+    used = set()
+    k = len(series)
+    for i, v in enumerate(vals):
+        for s, (key, lab, colour) in enumerate(series):
+            if v.get(key) is None:
+                continue
+            x = i + (s - (k - 1) / 2) * (width + 0.01)
+            r, lo, hi = v[key]
+            yerr = None if lo is None else [[r - lo], [hi - r]]
+            ax.bar(x, r, width, yerr=yerr, color=colour, capsize=2, error_kw=ERR,
+                   label=None if key in used else lab)
+            used.add(key)
+    ax.set_xticks(range(len(names)), names)
+    ax.grid(axis="x", visible=False)
+    ax.set_ylabel("Pearson r")
 
 
-def panel_genre(ax, genre, others=None):
-    rows = sorted(genre["per_genre"], key=lambda r: r["r"])
+def dims_figure(data, out):
+    rows = data["dimensions"]
+    top = [r for r in rows if r["group"] == "preferences"]
+    bottom = [r for r in rows if r["group"] in ("work properties", "author", "style")]
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(18, 11))
+    ymax = max(max(r["r"], r["ci"][1]) for r in rows) * 1.12
+    draw(a1, [label(r["dimension"]) for r in top], [values(r) for r in top], SERIES[:2], 0.38)
+    names = [label(r["dimension"]) for r in bottom]
+    draw(a2, names, [values(r) for r in bottom], SERIES, 0.27)
+    for ax, sub in ((a1, "Preferences"), (a2, "Work properties, author style and review length")):
+        ax.set_ylim(0, ymax)
+        ax.set_title(sub, loc="left", fontsize=13, fontweight="bold", pad=8)
+        ax.legend(frameon=False, loc="upper left", ncol=3, fontsize=12)
+    n = data["meta"]["n_users_both"]
+    nulls = max(max(abs(r["null"][0]), abs(r["null"][1])) for r in rows)
+    fig.suptitle(f"Do a user's Books and Movies profiles agree? Pearson r across {n:,} TRAIN "
+                 f"users (random user pairs: |r| < {nulls:.2f})", x=0.01, ha="left",
+                 fontsize=14, color="#444444")
+    fig.text(0.01, -0.005,
+             "Error bars: 95% bootstrap CI. Style removed: each domain residualized on the "
+             "user's mean log review length, author expertise and engagement (no CI stored).\n"
+             "Other reviewers: the Movies side is the mean profile of the user's films written "
+             "by independent film reviewers.", fontsize=11, color="#777777", ha="left",
+             va="top")
+    fig.tight_layout()
+    fig.savefig(out, dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
+def genre_figure(data, out):
+    genre, others = data["genre"], data.get("genre_other_writers")
+    rows = sorted(genre["per_genre"], key=lambda r: r["r"], reverse=True)
     other = {r["genre"]: r for r in others["per_genre"]} if others else {}
-    for i, r in enumerate(rows):
-        lo, hi = r["null"]
-        ax.fill_betweenx([i - 0.38, i + 0.38], lo, hi, color=NULL_COLOR, lw=0, zorder=1)
-        yo = i - 0.15 if other else i
-        ax.plot(r["ci"], [yo, yo], color=R_COLOR, lw=2, solid_capstyle="round", zorder=3)
-        ax.plot(r["r"], yo, "o", ms=7, color=R_COLOR, mec="white", mew=1.5, zorder=4)
-        if r["genre"] in other:
-            o = other[r["genre"]]
-            ax.plot(o["ci"], [i + 0.15] * 2, color=OTHERS_COLOR, lw=2, solid_capstyle="round",
-                    zorder=3)
-            ax.plot(o["r"], i + 0.15, "^", ms=8, color=OTHERS_COLOR, mec="white", mew=1,
-                    zorder=4)
-    ax.set_yticks(range(len(rows)), [r["genre"].replace("_", " ") for r in rows])
-    ax.set_ylim(-0.8, len(rows) - 0.2)
-    ax.axvline(0, color=TEXT2, lw=0.8, zorder=0)
-    ax.set_xlabel("Pearson r, genre share in Books vs Movies", color=TEXT)
-    ax.xaxis.set_major_locator(MaxNLocator(5))
-    ax.set_xlim(left=min(0.0, ax.get_xlim()[0]) - 0.02)
+    vals = [{"same": (r["r"], *r["ci"]),
+             "other": (other[r["genre"]]["r"], *other[r["genre"]]["ci"])
+             if r["genre"] in other else None} for r in rows]
+    fig, ax = plt.subplots(figsize=(18, 6.5))
+    draw(ax, [label(r["genre"]).replace(" ", "\n") for r in rows], vals,
+         [SERIES[0], SERIES[2]], 0.38)
+    ymax = max(v[k][2] for v in vals for k in v if v[k]) * 1.15
+    ax.set_ylim(0, ymax)
+    ax.set_ylabel("Pearson r, genre share")
+    ax.legend(frameon=False, loc="upper right", ncol=2, fontsize=12)
     cos = genre["cosine"]
-    sub = (f"15-genre mix cosine: same user {cos['same_user']:.2f}"
-           + (f" (other reviewers {others['cosine']['same_user']:.2f})" if others else "")
-           + f", random pairs {cos['random_pairs_mean']:.2f}")
-    ax.set_title("Genre share per genre", loc="left", color=TEXT, fontsize=12, pad=22)
-    ax.text(0, 1.01, sub, transform=ax.transAxes, ha="left", va="bottom", fontsize=9.5,
-            color=TEXT2)
-
-
-def style(ax):
-    ax.grid(axis="x", color=GRID, lw=0.8, zorder=0)
-    ax.set_axisbelow(True)
-    for side in ("top", "right", "left"):
-        ax.spines[side].set_visible(False)
-    ax.spines["bottom"].set_color(TEXT2)
-    ax.tick_params(colors=TEXT2, labelcolor=TEXT, length=0, labelsize=9.5)
-    ax.tick_params(axis="x", length=3)
+    oc = f", other reviewers {others['cosine']['same_user']:.2f}" if others else ""
+    ax.set_title(f"Genre share per genre, Books vs Movies (95% CI). 15-genre mix cosine: "
+                 f"same user {cos['same_user']:.2f}{oc}, random pairs "
+                 f"{cos['random_pairs_mean']:.2f}", loc="left", fontsize=13,
+                 color="#444444", pad=14)
+    fig.tight_layout()
+    fig.savefig(out, dpi=160, bbox_inches="tight")
+    plt.close(fig)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--input", type=Path, default=HERE / "artifacts" / "consistency.json")
-    ap.add_argument("--output", type=Path, default=HERE / "figures" / "consistency.png")
+    ap.add_argument("--outdir", type=Path, default=HERE / "figures")
     args = ap.parse_args()
     data = json.loads(args.input.read_text())
-
-    fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(14, 9), gridspec_kw={"width_ratios": [1.35, 1], "wspace": 0.32})
-    handles = panel_dimensions(ax1, data["dimensions"])
+    args.outdir.mkdir(parents=True, exist_ok=True)
+    dims_figure(data, args.outdir / "consistency.png")
     if data.get("genre"):
-        panel_genre(ax2, data["genre"], data.get("genre_other_writers"))
-    for ax in (ax1, ax2):
-        style(ax)
-    n = data["meta"]["n_users_both"]
-    fig.suptitle(f"Do Books and Movies JEV profiles of the same TRAIN user agree? "
-                 f"(n = {n:,} users with both domains)", x=0.01, ha="left", color=TEXT,
-                 fontsize=13)
-    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.01, 0.96), ncol=3,
-               frameon=False, fontsize=9.5, handletextpad=0.5, columnspacing=2.0)
-    fig.text(0.01, 0.005,
-             "Ceiling: sqrt of the Spearman-Brown-corrected within-Books and within-Movies "
-             "split-half r (users with >= 2 reviews). Style removed: each domain residualized "
-             "on its user mean log length, author expertise and engagement.\n"
-             "Other reviewers: the user's own Movies text is replaced by the mean profile of "
-             "the same films from independent film reviewers (work properties and genre only).",
-             fontsize=8.5, color=TEXT2, ha="left", va="bottom")
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(args.output, dpi=150, bbox_inches="tight", facecolor="white")
-    print(f"wrote {args.output}")
+        genre_figure(data, args.outdir / "consistency-genre.png")
+    print(f"wrote {args.outdir}/consistency*.png")
 
 
 if __name__ == "__main__":

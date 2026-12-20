@@ -1,14 +1,15 @@
 """Figures of the EXP-025 cold-start ranking evaluation. Reads only artifacts/.
 
 Usage: /opt/anaconda3/bin/python plot_ranking.py
-Writes figures/ranking-{valid,test,natural}.png and figures/prefwork-vs-pref-{valid,test}.png.
-The 95% CI of a method's mean NDCG@10 is a percentile bootstrap over users
+Writes figures/ranking-{valid,test,natural}.png and figures/variants.png.
+Bar = mean NDCG@10 over users; error bar = 95% percentile bootstrap CI over users
 (10,000 resamples, seed 0) on the stored per-user arrays.
 """
 
 from __future__ import annotations
 
 import json
+from functools import cache
 from pathlib import Path
 
 import matplotlib
@@ -22,22 +23,33 @@ HERE = Path(__file__).resolve().parent
 ART = HERE / "artifacts"
 FIG = HERE / "figures"
 
-POS = {"liked": ("≥4 stars", "#257de0"), "all": ("all ratings", "#f47230")}
-TEXT, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
-REFS = {"pop": "pop", "cf_books": "Books CF", "nn_random": "random nn"}
-REF_STYLE = {"pop": ":", "cf_books": "--", "nn_random": "-."}
-ROWS = [  # (method, label); None = group gap
-    ("nn_pref", "nn  pref"), ("nn_prefwork", "nn  prefwork"), ("nn_work", "nn  work"),
-    ("nn_genre", "nn  genre"), ("nn_all", "nn  all"), None,
-    ("ui_pref_raw", "ui  pref  (raw)"), ("ui_prefwork_raw", "ui  prefwork  (raw)"),
-    ("ui_item_raw", "ui  item  (raw)"), None,
-    ("ui_pref_rerank", "ui  pref  (rerank)"), ("ui_prefwork_rerank", "ui  prefwork  (rerank)"),
-    ("ui_item_rerank", "ui  item  (rerank)"), None,
-    ("cf_books", "Books CF"), ("nn_random", "random nn"), ("pop", "popularity"),
+BLUE, ORANGE = "#257de0", "#f47230"
+LIGHT_BLUE, DARK_BLUE = "#9cc5f2", "#1757a8"
+LIGHT_ORANGE, DARK_ORANGE = "#f9b48f", "#c4501a"
+POS = {"liked": ("≥4 stars", BLUE), "all": ("all ratings", ORANGE)}
+ERR = {"lw": 1, "ecolor": "#555555"}
+METHODS = [
+    ("pop", "Popularity"),
+    ("nn_random", "Random\nneighbours"),
+    ("cf_books", "Books CF"),
+    ("nn_genre", "Genre\nneighbours"),
+    ("nn_pref", "JEV neighbours\n(pref)"),
+    ("nn_prefwork", "JEV neighbours\n(prefwork)"),
+    ("nn_all", "JEV neighbours\n(all features)"),
+    ("ui_pref_rerank", "User–item\npref\n(rerank)"),
+    ("ui_prefwork_rerank", "User–item\nprefwork\n(rerank)"),
+    ("ui_item_rerank", "User–item\nitem profile\n(rerank)"),
 ]
-PAIR_LABELS = {"nn_prefwork - nn_pref": "nn: prefwork − pref",
-               "ui_prefwork_raw - ui_pref_raw": "ui raw: prefwork − pref",
-               "ui_prefwork_rerank - ui_pref_rerank": "ui rerank: prefwork − pref"}
+plt.rcParams.update({
+    "font.size": 12,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.edgecolor": "#999999",
+    "axes.grid": True,
+    "grid.color": "#e6e6e6",
+    "grid.linewidth": 0.6,
+    "axes.axisbelow": True,
+})
 
 
 def mean_ci(x: np.ndarray, n_boot: int = 10_000, seed: int = 0) -> tuple[float, float, float]:
@@ -47,115 +59,111 @@ def mean_ci(x: np.ndarray, n_boot: int = 10_000, seed: int = 0) -> tuple[float, 
     return float(x.mean()), float(lo), float(hi)
 
 
+@cache
 def load(split: str, pos: str):
     res = json.loads((ART / f"{split}-{pos}.json").read_text())
     per = pd.read_parquet(ART / f"{split}-{pos}-peruser.parquet")
     return res, per
 
 
-def style(ax) -> None:
-    for s in ("top", "right", "left"):
-        ax.spines[s].set_visible(False)
-    ax.spines["bottom"].set_color(MUTED)
-    ax.tick_params(colors=MUTED, labelcolor=TEXT, length=0)
-    ax.grid(axis="x", color=GRID, linewidth=0.8)
-    ax.set_axisbelow(True)
+@cache
+def stat(split: str, pos: str, method: str) -> tuple[float, float, float]:
+    _, per = load(split, pos)
+    return mean_ci(per[f"ndcg:{method}"].to_numpy())
+
+
+def bars(ax, x, mean, lo, hi, width, colour, label=None):
+    ax.bar(x, mean, width, yerr=[[mean - lo], [hi - mean]], color=colour, capsize=2,
+           error_kw=ERR, label=label)
+
+
+def finish(ax, ticks, labels, ylabel, ymax, title, note=None):
+    ax.set_xticks(ticks, labels)
+    ax.set_ylabel(ylabel)
+    ax.set_ylim(0, ymax)
+    ax.grid(axis="x", visible=False)
+    ax.legend(frameon=False, loc="upper left", fontsize=12)
+    ax.set_title(title, loc="left", fontsize=13, color="#444444", pad=28 if note else 14)
+    if note:
+        ax.text(0, 1.015, note, transform=ax.transAxes, fontsize=11, color="#777777",
+                va="bottom")
 
 
 def ranking_figure(split: str, title: str, out: Path) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(12, 7.2), sharey=True)
-    ypos, labels, y = [], [], 0.0
-    for r in ROWS:
-        if r is None:
-            y += 0.6
-            continue
-        ypos.append(y)
-        labels.append(r[1])
-        y += 1
-    xmax = 0.0
-    for ax, pos in zip(axes, ("liked", "all")):
-        res, per = load(split, pos)
-        name, colour = POS[pos]
-        for b, ls in REF_STYLE.items():
-            v = res["methods"][b]["ndcg"]
-            ax.axvline(v, color=MUTED, linestyle=ls, linewidth=1, zorder=1)
-        rows = [r for r in ROWS if r is not None]
-        for yy, (m, _) in zip(ypos, rows):
-            mean, lo, hi = mean_ci(per[f"ndcg:{m}"].to_numpy())
-            xmax = max(xmax, hi)
-            ref = m in REFS
-            c = MUTED if ref else colour
-            ax.plot([lo, hi], [yy, yy], color=c, linewidth=2, solid_capstyle="round", zorder=2)
-            ax.plot(mean, yy, "o", color=c, markersize=8, markeredgecolor="white",
-                    markeredgewidth=1.5, zorder=3)
-            sh = res["methods"][m].get("shuffle")
-            if sh is not None:
-                ax.plot(sh["shuffled"], yy, "o", markersize=7, markerfacecolor="none",
-                        markeredgecolor=MUTED, alpha=0.6, zorder=2)
-        ax.set_title(f"positives: {name}\n{res['evaluated']:,} of {res['cohort']:,} users with ≥1 target",
-                     color=TEXT, fontsize=11, loc="left")
-        ax.set_xlabel("NDCG@10 (mean over users, 95% bootstrap CI)", color=TEXT)
-        style(ax)
-    for ax in axes:
-        ax.set_xlim(-0.02 * xmax, xmax * 1.08)
-    axes[0].set_yticks(ypos)
-    axes[0].set_yticklabels(labels, fontsize=10)
-    axes[0].invert_yaxis()
-    # Legend: reference lines and shuffled marker.
-    handles = [plt.Line2D([], [], color=MUTED, linestyle=ls, linewidth=1, label=f"{REFS[b]} (mean)")
-               for b, ls in REF_STYLE.items()]
-    handles.append(plt.Line2D([], [], marker="o", linestyle="none", markerfacecolor="none",
-                              markeredgecolor=MUTED, alpha=0.6, markersize=7,
-                              label="shuffled users (expected NDCG@10)"))
-    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, fontsize=9.5,
-               labelcolor=TEXT, bbox_to_anchor=(0.55, 0.0))
-    fig.suptitle(title, color=TEXT, fontsize=13, x=0.01, ha="left")
-    fig.tight_layout(rect=(0, 0.05, 1, 0.97))
-    fig.savefig(out, dpi=150)
+    fig, ax = plt.subplots(figsize=(18, 6))
+    width = 0.38
+    stats = {p: [stat(split, p, m) for m, _ in METHODS] for p in POS}
+    ymax = max(h for p in POS for _, _, h in stats[p]) * 1.18
+    for j, (pos, (name, colour)) in enumerate(POS.items()):
+        base = stats[pos][0][0]
+        for i, (mean, lo, hi) in enumerate(stats[pos]):
+            x = i + (j - 0.5) * (width + 0.02)
+            bars(ax, x, mean, lo, hi, width, colour, name if i == 0 else None)
+            if i:
+                ax.text(x, hi + ymax * 0.012, f"{(mean / base - 1) * 100:+.1f}%",
+                        ha="center", fontsize=10.5, color="#333333")
+    finish(ax, range(len(METHODS)), [lab for _, lab in METHODS], "NDCG@10", ymax, title,
+           "Raw user–item scores (no rerank) are left out: their NDCG@10 is close to 0.")
+    fig.tight_layout()
+    fig.savefig(out, dpi=160, bbox_inches="tight")
     plt.close(fig)
 
 
-def pair_figure(split: str, title: str, out: Path) -> None:
-    fig, ax = plt.subplots(figsize=(9, 4.6))
-    keys = list(PAIR_LABELS)
-    for j, pos in enumerate(("liked", "all")):
-        res, _ = load(split, pos)
-        name, colour = POS[pos]
-        for i, k in enumerate(keys):
-            p = res["pairs"][k]
-            yy = i + (j - 0.5) * 0.28
-            ax.plot([p["lo"], p["hi"]], [yy, yy], color=colour, linewidth=2,
-                    solid_capstyle="round")
-            ax.plot(p["diff"], yy, "o", color=colour, markersize=8, markeredgecolor="white",
-                    markeredgewidth=1.5, label=f"{name} (n = {res['evaluated']:,})" if i == 0 else None)
-            ax.annotate(f"{p['diff']:+.4f}", (p["hi"], yy), xytext=(6, 0),
-                        textcoords="offset points", va="center", fontsize=9, color=TEXT)
-    ax.axvline(0, color=MUTED, linewidth=1)
-    ax.set_yticks(range(len(keys)))
-    ax.set_yticklabels([PAIR_LABELS[k] for k in keys], fontsize=10)
-    ax.invert_yaxis()
-    lo, hi = ax.get_xlim()
-    ax.set_xlim(lo, hi + (hi - lo) * 0.15)
-    ax.set_xlabel("paired difference in NDCG@10 (95% bootstrap CI over users)", color=TEXT)
-    style(ax)
-    ax.set_title(title, color=TEXT, fontsize=12, loc="left")
-    fig.legend(frameon=False, fontsize=9.5, loc="lower center", ncol=2, labelcolor=TEXT)
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
-    fig.savefig(out, dpi=150)
+def variants_figure(out: Path) -> None:
+    groups = [("JEV neighbours VALID", "valid", "nn"), ("JEV neighbours TEST", "test", "nn"),
+              ("User–item rerank VALID", "valid", "ui"), ("User–item rerank TEST", "test", "ui")]
+    series = [("liked", "pref", "pref, ≥4 stars", LIGHT_BLUE),
+              ("liked", "prefwork", "prefwork, ≥4 stars", DARK_BLUE),
+              ("all", "pref", "pref, all ratings", LIGHT_ORANGE),
+              ("all", "prefwork", "prefwork, all ratings", DARK_ORANGE)]
+
+    def method(kind, var):
+        return f"nn_{var}" if kind == "nn" else f"ui_{var}_rerank"
+
+    vals = {(g, s): stat(split, pos, method(kind, var))
+            for g, (_, split, kind) in enumerate(groups) for s, (pos, var, _, _) in enumerate(series)}
+    ymax = max(v[2] for v in vals.values()) * 1.18
+    fig, ax = plt.subplots(figsize=(14, 6))
+    width = 0.2
+    for g in range(len(groups)):
+        for s, (_, var, label, colour) in enumerate(series):
+            x = g + (s - 1.5) * (width + 0.01)
+            mean, lo, hi = vals[(g, s)]
+            bars(ax, x, mean, lo, hi, width, colour, label if g == 0 else None)
+            if var == "prefwork":
+                base = vals[(g, s - 1)][0]
+                ax.text(x, hi + ymax * 0.012, f"{(mean / base - 1) * 100:+.1f}%",
+                        ha="center", fontsize=10.5, color="#333333")
+    finish(ax, range(len(groups)), [g[0] for g in groups], "NDCG@10", ymax,
+           "Profile variants: preferences only (pref) vs preferences + work properties "
+           "(prefwork); NDCG@10, 95% CI",
+           "Δ above a prefwork bar: prefwork vs pref with the same positives.")
+    ax.legend(frameon=False, loc="upper left", fontsize=12, ncol=4)
+    fig.tight_layout()
+    fig.savefig(out, dpi=160, bbox_inches="tight")
     plt.close(fig)
 
 
 def main() -> None:
     FIG.mkdir(exist_ok=True)
-    names = {"valid": "VALID", "test": "TEST", "natural": "natural cold readers"}
+    notes = {"valid": "; optimistic: settings were selected on it",
+             "test": "",
+             "natural": "; chronological: ratings from 2012 on"}
     for split in ("valid", "test", "natural"):
-        cohort = json.loads((ART / f"{split}-all.json").read_text())["cohort"]
-        target = "chronological, movie ratings from 2012 on" if split == "natural" else "hidden movie ratings of any year"
-        ranking_figure(split, f"EXP-025 {names[split]} ({cohort:,} users): NDCG@10 "
-                       f"from Books profiles; targets = {target}", FIG / f"ranking-{split}.png")
-        if split != "natural":
-            pair_figure(split, f"EXP-025 {names[split]} ({cohort:,} users): prefwork − pref, NDCG@10",
-                        FIG / f"prefwork-vs-pref-{split}.png")
+        res_all, _ = load(split, "all")
+        res_liked, _ = load(split, "liked")
+        cohort = f"{res_all['cohort']:,} users"
+        if res_liked["evaluated"] != res_all["cohort"]:
+            cohort += f", {res_liked['evaluated']:,} with a ≥4-star target"
+        if res_all["evaluated"] != res_all["cohort"]:
+            cohort += f", {res_all['evaluated']:,} with any target"
+        title = (f"{split.upper() if split != 'natural' else 'Natural cold readers'} "
+                 f"({cohort}{notes[split]}): NDCG@10, mean with 95% bootstrap CI; "
+                 "Δ vs popularity")
+        ranking_figure(split, title, FIG / f"ranking-{split}.png")
+    variants_figure(FIG / "variants.png")
+    for old in FIG.glob("prefwork-vs-pref-*.png"):
+        old.unlink()
     print("wrote", sorted(p.name for p in FIG.glob("*.png")))
 
 

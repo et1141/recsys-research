@@ -68,7 +68,7 @@ TEST, 2,000 hidden users, NDCG@10 × 1000 (settings frozen on VALID):
 - Natural cohort (3,585 users, chronological): popularity scores 4.7 (≥4 stars) and 3.9 (all). No method beats it: every CI of the gain includes 0. The best is genre neighbours with all ratings, +1.2 [−0.1, +2.5]. Raw user–item and random neighbours (all ratings) score lower than popularity.
 - Profile check: a user's Books and Movies profiles agree at r 0.37–0.52 on most dimensions, against ±0.02 for random pairs. Film properties described by *other* reviewers still correlate 0.13–0.40 with the user's Books profile. Writing style explains part of the preference agreement, most for complexity (0.48 → 0.22).
 
-Figures: [TEST](figures/ranking-test.png) · [VALID](figures/ranking-valid.png) · [natural](figures/ranking-natural.png) · [prefwork − pref, TEST](figures/prefwork-vs-pref-test.png) · [prefwork − pref, VALID](figures/prefwork-vs-pref-valid.png) · [profile consistency](figures/consistency.png). Numbers: `artifacts/*.json`.
+Figures: [TEST](figures/ranking-test.png) · [VALID](figures/ranking-valid.png) · [natural](figures/ranking-natural.png) · [4 profile variants](figures/variants.png) · [profile consistency](figures/consistency.png) · [genre consistency](figures/consistency-genre.png). Numbers: `artifacts/*.json`.
 
 **Limitations.** No independent review: the researcher skipped it for time. Several selected settings lie at the edge of the grid (k = 2000, N = 100). Random neighbours show p = 0.004 on VALID ≥4 stars. Its donors do not depend on targets, so this is a chance result (1 of 4 runs).
 
