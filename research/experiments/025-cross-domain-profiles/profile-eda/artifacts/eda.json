@@ -1,0 +1,3356 @@
+{
+ "notes": {
+  "stated": "known_q > 0.5; score = q / known_q",
+  "copied_reviews_removed": 1511,
+  "work_vs_reader": "ICC(1); user ICC is on scores minus the mean of the other reviews of the same item; at most 50 random reviews per group.",
+  "match_same_review": "Both answers come from the same text as the rating, so this is a consistency check and not a prediction. CIs resample users.",
+  "match_independent": "Preference: user's Books reviews. Film property and film mean rating: other reviewers. Slope: stars per 1 SD x 1 SD, main effects included. slope_controlled compares films inside one user and controls film mean rating and its product with the preference. books_read uses the user's mean work score instead of the stated preference.",
+  "reviews_needed": "Mean of q (unknown = 0) over n reviews, two disjoint sets."
+ },
+ "counts": [
+  {
+   "split": "film",
+   "domain": "movies",
+   "reviews": 357471,
+   "users": 45698,
+   "items": 19914
+  },
+  {
+   "split": "natural",
+   "domain": "books",
+   "reviews": 17152,
+   "users": 3585,
+   "items": 14668
+  },
+  {
+   "split": "test",
+   "domain": "books",
+   "reviews": 36921,
+   "users": 2000,
+   "items": 27958
+  },
+  {
+   "split": "train",
+   "domain": "books",
+   "reviews": 418124,
+   "users": 13235,
+   "items": 135330
+  },
+  {
+   "split": "train",
+   "domain": "movies",
+   "reviews": 290778,
+   "users": 13235,
+   "items": 38131
+  },
+  {
+   "split": "valid",
+   "domain": "books",
+   "reviews": 19064,
+   "users": 1000,
+   "items": 15631
+  }
+ ],
+ "summary": {
+  "work_genre": {
+   "books": {
+    "stated_share": 0.99694459767822,
+    "stated_share_train": 0.9973787680209698
+   },
+   "movies": {
+    "stated_share": 0.969466979509417,
+    "stated_share_train": 0.9849988651135918
+   },
+   "stated_share_by_length_quartile": [
+    0.9379102029946351,
+    0.9901375332585858,
+    0.997676002443357,
+    0.9996242528953597
+   ]
+  },
+  "work_pace": {
+   "books": {
+    "stated_share": 0.3514221564504408,
+    "stated_share_train": 0.3546866479800251,
+    "mean": 0.0290537180614757,
+    "sd": 0.402758445840584,
+    "clear_share_of_stated": 0.3445203892493049
+   },
+   "movies": {
+    "stated_share": 0.30302399232393723,
+    "stated_share_train": 0.363786118619703,
+    "mean": -0.053332911116658735,
+    "sd": 0.4224332449992865,
+    "clear_share_of_stated": 0.3453610609107338
+   },
+   "stated_share_by_length_quartile": [
+    0.14794114452110715,
+    0.25722198985635103,
+    0.3736931901956792,
+    0.5170034343987695
+   ]
+  },
+  "work_complexity": {
+   "books": {
+    "stated_share": 0.9221411836070846,
+    "stated_share_train": 0.9289325654590505,
+    "mean": -0.1264246930329111,
+    "sd": 0.37665393408622777,
+    "clear_share_of_stated": 0.3255675346348441
+   },
+   "movies": {
+    "stated_share": 0.786649882992492,
+    "stated_share_train": 0.8733982625920805,
+    "mean": -0.2829468922384006,
+    "sd": 0.4059562890289673,
+    "clear_share_of_stated": 0.47963603918069597
+   },
+   "stated_share_by_length_quartile": [
+    0.5777375191413464,
+    0.8652996523884673,
+    0.9527968713797244,
+    0.9849736274695715
+   ]
+  },
+  "work_sensation_intensity": {
+   "books": {
+    "stated_share": 0.7734381520210234,
+    "stated_share_train": 0.7753704642641895,
+    "mean": -0.10807298980006332,
+    "sd": 0.3884350725627848,
+    "clear_share_of_stated": 0.4121565427939783
+   },
+   "movies": {
+    "stated_share": 0.8704895803927195,
+    "stated_share_train": 0.9054983526951833,
+    "mean": -0.01768164303902291,
+    "sd": 0.36772785102892297,
+    "clear_share_of_stated": 0.36222607364246295
+   },
+   "stated_share_by_length_quartile": [
+    0.7524607799507318,
+    0.8159064787900728,
+    0.8632878597456943,
+    0.8830829523187459
+   ]
+  },
+  "work_originality": {
+   "books": {
+    "stated_share": 0.7129998106912618,
+    "stated_share_train": 0.7227831935024059,
+    "mean": -0.013342505576740138,
+    "sd": 0.34036025412048926,
+    "clear_share_of_stated": 0.24238513827943667
+   },
+   "movies": {
+    "stated_share": 0.7576502239108738,
+    "stated_share_train": 0.8372022642703368,
+    "mean": -0.07254573069464058,
+    "sd": 0.39549969663129575,
+    "clear_share_of_stated": 0.3508060739576419
+   },
+   "stated_share_by_length_quartile": [
+    0.453810222968214,
+    0.7267295343270782,
+    0.8520540346984771,
+    0.9215742047856836
+   ]
+  },
+  "work_tonal_levity": {
+   "books": {
+    "stated_share": 0.8708609069313461,
+    "stated_share_train": 0.8761683137059819,
+    "mean": -0.17246225356956613,
+    "sd": 0.3748617104013151,
+    "clear_share_of_stated": 0.5228881305221822
+   },
+   "movies": {
+    "stated_share": 0.8657321492204384,
+    "stated_share_train": 0.9143814181265433,
+    "mean": -0.02600113232795877,
+    "sd": 0.4558310875683569,
+    "clear_share_of_stated": 0.5588852657650434
+   },
+   "stated_share_by_length_quartile": [
+    0.7252651755397247,
+    0.8664349256448739,
+    0.9227007519641641,
+    0.9576599734518868
+   ]
+  },
+  "work_character_vs_plot": {
+   "books": {
+    "stated_share": 0.7305200290680514,
+    "stated_share_train": 0.7350140149812018,
+    "mean": 0.13134966727075223,
+    "sd": 0.5066290863088071,
+    "clear_share_of_stated": 0.5740729388423856
+   },
+   "movies": {
+    "stated_share": 0.8121478012307,
+    "stated_share_train": 0.8628438189959351,
+    "mean": -0.14842989010788468,
+    "sd": 0.5038516780261125,
+    "clear_share_of_stated": 0.6230545098143498
+   },
+   "stated_share_by_length_quartile": [
+    0.6069900517560981,
+    0.7821751554410519,
+    0.8455313950304366,
+    0.8734785753917251
+   ]
+  },
+  "work_sexual_sensuality": {
+   "books": {
+    "stated_share": 0.21863937906733896,
+    "stated_share_train": 0.21979604136571926,
+    "mean": -0.25204299365216387,
+    "sd": 0.44741032096446637,
+    "clear_share_of_stated": 0.4756026031338156
+   },
+   "movies": {
+    "stated_share": 0.30358550495257225,
+    "stated_share_train": 0.3621113014051957,
+    "mean": -0.30583024024100774,
+    "sd": 0.41320100422611905,
+    "clear_share_of_stated": 0.5161611593554846
+   },
+   "stated_share_by_length_quartile": [
+    0.14984038657635337,
+    0.22349066650733007,
+    0.29989749134644417,
+    0.39482943890773475
+   ]
+  },
+  "work_character_warmth": {
+   "books": {
+    "stated_share": 0.5645756532678149,
+    "stated_share_train": 0.5695798375601496,
+    "mean": 0.23728513764089906,
+    "sd": 0.3494488722298822,
+    "clear_share_of_stated": 0.5050837557778146
+   },
+   "movies": {
+    "stated_share": 0.634219258340545,
+    "stated_share_train": 0.7184071697308599,
+    "mean": 0.19519955263171873,
+    "sd": 0.3811793443938428,
+    "clear_share_of_stated": 0.5021525933276904
+   },
+   "stated_share_by_length_quartile": [
+    0.40725426365824857,
+    0.5653485078010495,
+    0.684350579595161,
+    0.7601890675150825
+   ]
+  },
+  "preference_pace": {
+   "books": {
+    "stated_share": 0.10968304017619962,
+    "stated_share_train": 0.10988606250777282,
+    "mean": 0.6089452744972725,
+    "sd": 0.5697767519536576,
+    "clear_share_of_stated": 0.9362507655475752
+   },
+   "movies": {
+    "stated_share": 0.08426237448881525,
+    "stated_share_train": 0.09259641375895013,
+    "mean": 0.5103980873121654,
+    "sd": 0.6729231929433487,
+    "clear_share_of_stated": 0.9385423722607693
+   },
+   "stated_share_by_length_quartile": [
+    0.06571657842082579,
+    0.09121551563548942,
+    0.10833971086942784,
+    0.11567041009109233
+   ]
+  },
+  "preference_complexity": {
+   "books": {
+    "stated_share": 0.3448737025735811,
+    "stated_share_train": 0.34707168208474043,
+    "mean": 0.30171396416931134,
+    "sd": 0.7759564993807297,
+    "clear_share_of_stated": 0.9199931532318516
+   },
+   "movies": {
+    "stated_share": 0.22226644391275574,
+    "stated_share_train": 0.2700651356017305,
+    "mean": 0.5170136260305582,
+    "sd": 0.6759557594235598,
+    "clear_share_of_stated": 0.9352391660420311
+   },
+   "stated_share_by_length_quartile": [
+    0.12278144349404473,
+    0.23465008628779704,
+    0.3255808238606444,
+    0.4177605472563438
+   ]
+  },
+  "preference_intensity": {
+   "books": {
+    "stated_share": 0.1665794760829783,
+    "stated_share_train": 0.16787603677378002,
+    "mean": 0.5825443371060453,
+    "sd": 0.5892667898512126,
+    "clear_share_of_stated": 0.947442383361439
+   },
+   "movies": {
+    "stated_share": 0.22793864703223607,
+    "stated_share_train": 0.226709035759239,
+    "mean": 0.6438146905226246,
+    "sd": 0.5314940833992841,
+    "clear_share_of_stated": 0.9389757784530424
+   },
+   "stated_share_by_length_quartile": [
+    0.15714300732014141,
+    0.19922463999887527,
+    0.22004254811236634,
+    0.2296201091422431
+   ]
+  },
+  "preference_originality": {
+   "books": {
+    "stated_share": 0.27431243269870803,
+    "stated_share_train": 0.277479886349504,
+    "mean": 0.5463296784716792,
+    "sd": 0.5408535628794368,
+    "clear_share_of_stated": 0.900919419111154
+   },
+   "movies": {
+    "stated_share": 0.3614691268324363,
+    "stated_share_train": 0.4063890665731245,
+    "mean": 0.39428414063241524,
+    "sd": 0.644700809624289,
+    "clear_share_of_stated": 0.8721673594455492
+   },
+   "stated_share_by_length_quartile": [
+    0.20541949771705498,
+    0.3051495010772794,
+    0.3668967260421128,
+    0.4183364587064467
+   ]
+  },
+  "preference_tonal_levity": {
+   "books": {
+    "stated_share": 0.33380015918218625,
+    "stated_share_train": 0.3360342864796089,
+    "mean": 0.10850963423802962,
+    "sd": 0.7796649033895934,
+    "clear_share_of_stated": 0.856716854795924
+   },
+   "movies": {
+    "stated_share": 0.4606285547683066,
+    "stated_share_train": 0.5123461885011934,
+    "mean": 0.21374590269659,
+    "sd": 0.7785516312057014,
+    "clear_share_of_stated": 0.8618261096710672
+   },
+   "stated_share_by_length_quartile": [
+    0.31689309229545476,
+    0.38444289013155813,
+    0.4351913611885387,
+    0.48743880940842654
+   ]
+  },
+  "preference_character_vs_plot": {
+   "books": {
+    "stated_share": 0.3589212251735839,
+    "stated_share_train": 0.36080923362447503,
+    "mean": 0.23999626327318377,
+    "sd": 0.5665197055523169,
+    "clear_share_of_stated": 0.6729713481999047
+   },
+   "movies": {
+    "stated_share": 0.3753079449409101,
+    "stated_share_train": 0.42938599206267325,
+    "mean": 0.09270787602110998,
+    "sd": 0.6469675504147119,
+    "clear_share_of_stated": 0.7302758402420128
+   },
+   "stated_share_by_length_quartile": [
+    0.18391461119851985,
+    0.31707514243637375,
+    0.43054336607525256,
+    0.5417711384083774
+   ]
+  },
+  "preference_sexual_sensuality": {
+   "books": {
+    "stated_share": 0.05572394307710158,
+    "stated_share_train": 0.05474691718246262,
+    "mean": 0.18639568151988553,
+    "sd": 0.7316085950579069,
+    "clear_share_of_stated": 0.8393059360730594
+   },
+   "movies": {
+    "stated_share": 0.0684243246036631,
+    "stated_share_train": 0.0784481632035436,
+    "mean": 0.04576198824573901,
+    "sd": 0.734185266458094,
+    "clear_share_of_stated": 0.8270583461087564
+   },
+   "stated_share_by_length_quartile": [
+    0.04008381894826843,
+    0.05724167261249925,
+    0.06986386008270903,
+    0.08464844819957439
+   ]
+  },
+  "preference_character_warmth": {
+   "books": {
+    "stated_share": 0.230236065960864,
+    "stated_share_train": 0.23004658905013822,
+    "mean": 0.5903966042722559,
+    "sd": 0.49382685506832447,
+    "clear_share_of_stated": 0.8684861987869786
+   },
+   "movies": {
+    "stated_share": 0.22108479920524365,
+    "stated_share_train": 0.2718671976559437,
+    "mean": 0.5257299573983919,
+    "sd": 0.5486582975158596,
+    "clear_share_of_stated": 0.8538634365536778
+   },
+   "stated_share_by_length_quartile": [
+    0.10669745634721789,
+    0.19161514588085607,
+    0.26419499111825706,
+    0.33782474031309917
+   ]
+  },
+  "preference_genre": {
+   "books": {
+    "stated_share": 0.20887064106452577,
+    "stated_share_train": 0.21079153552534655,
+    "mean": 0.8551671708862445,
+    "sd": 0.3456197239909956,
+    "clear_share_of_stated": 0.9751388753532794
+   },
+   "movies": {
+    "stated_share": 0.21115188762342865,
+    "stated_share_train": 0.21103728617708356,
+    "mean": 0.8213093958172126,
+    "sd": 0.38320066102308503,
+    "clear_share_of_stated": 0.9704848808071362
+   },
+   "stated_share_by_length_quartile": [
+    0.14375019710768563,
+    0.19432855440700425,
+    0.23097446411143954,
+    0.27174241306897595
+   ]
+  },
+  "author_expertise": {
+   "books": {
+    "stated_share": 0.9966860792938987,
+    "stated_share_train": 0.9971372128842162,
+    "mean": 0.08591635246893922,
+    "sd": 0.24724526968068672,
+    "clear_share_of_stated": 0.10869161188073516
+   },
+   "movies": {
+    "stated_share": 0.9935857980498235,
+    "stated_share_train": 0.997472298454491,
+    "mean": 0.0759318779731901,
+    "sd": 0.2291983637840836,
+    "clear_share_of_stated": 0.0802200310204614
+   },
+   "stated_share_by_length_quartile": [
+    0.9824512837404556,
+    0.9982812736149139,
+    0.9992487379499674,
+    0.9997366258612335
+   ]
+  },
+  "author_engagement": {
+   "books": {
+    "stated_share": 0.6860324756086886,
+    "stated_share_train": 0.6867699534109498,
+    "mean": 0.18598632533290804,
+    "sd": 0.3110925406858995,
+    "clear_share_of_stated": 0.2630132840386801
+   },
+   "movies": {
+    "stated_share": 0.894764203261401,
+    "stated_share_train": 0.9028227720116377,
+    "mean": 0.28252896155049123,
+    "sd": 0.35236453625498265,
+    "clear_share_of_stated": 0.3956347085495578
+   },
+   "stated_share_by_length_quartile": [
+    0.6981922159108828,
+    0.7884630930748331,
+    0.8393036432698856,
+    0.8933510320754584
+   ]
+  }
+ },
+ "work_vs_reader": {
+  "books": {
+   "work": {
+    "pace": {
+     "item": {
+      "icc": 0.3059227838385733,
+      "icc_shuffled": 0.00042069815705904714,
+      "reviews": 133810,
+      "groups": 29501
+     },
+     "user": {
+      "icc": 0.0742221282745397,
+      "icc_shuffled": -0.0033096481708595163,
+      "reviews": 96169,
+      "groups": 9185
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.08948935545439174,
+      "icc_shuffled": -0.0035160429608297617,
+      "reviews": 57826,
+      "groups": 6421
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.1253460077619132,
+      "icc_shuffled": -0.002586777376711073,
+      "reviews": 115789,
+      "groups": 10660
+     }
+    },
+    "complexity": {
+     "item": {
+      "icc": 0.5103463920020137,
+      "icc_shuffled": -0.0007176164075955436,
+      "reviews": 382535,
+      "groups": 79064
+     },
+     "user": {
+      "icc": 0.08284813439377774,
+      "icc_shuffled": 0.0012587587943648523,
+      "reviews": 232002,
+      "groups": 16621
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.1052475252778607,
+      "icc_shuffled": 7.736149027780593e-06,
+      "reviews": 153708,
+      "groups": 13009
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.20711344638935061,
+      "icc_shuffled": -0.0006682171433700155,
+      "reviews": 255379,
+      "groups": 17385
+     }
+    },
+    "intensity": {
+     "item": {
+      "icc": 0.5446572554480322,
+      "icc_shuffled": -0.00024882882304012416,
+      "reviews": 318228,
+      "groups": 64102
+     },
+     "user": {
+      "icc": 0.09605073550334484,
+      "icc_shuffled": -0.0015711243204038464,
+      "reviews": 203174,
+      "groups": 15804
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.11611020580935574,
+      "icc_shuffled": 0.0011040629689857025,
+      "reviews": 136484,
+      "groups": 12286
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.2229359033617575,
+      "icc_shuffled": 0.0006097357968820736,
+      "reviews": 225414,
+      "groups": 16773
+     }
+    },
+    "originality": {
+     "item": {
+      "icc": 0.3952244156587614,
+      "icc_shuffled": -0.0013500236239981428,
+      "reviews": 287683,
+      "groups": 60650
+     },
+     "user": {
+      "icc": 0.10074654777537956,
+      "icc_shuffled": -6.731676451860324e-06,
+      "reviews": 180893,
+      "groups": 14122
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.12681168799486767,
+      "icc_shuffled": -0.00012512303798494428,
+      "reviews": 118293,
+      "groups": 10686
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.1775733114713789,
+      "icc_shuffled": 0.00010605152396785616,
+      "reviews": 203003,
+      "groups": 15189
+     }
+    },
+    "tonal_levity": {
+     "item": {
+      "icc": 0.7210861616571778,
+      "icc_shuffled": -0.001669853443170717,
+      "reviews": 361052,
+      "groups": 73005
+     },
+     "user": {
+      "icc": 0.05213229239544041,
+      "icc_shuffled": 0.0003427421873863792,
+      "reviews": 223413,
+      "groups": 16540
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.05940161934175354,
+      "icc_shuffled": -1.5809569851270677e-05,
+      "reviews": 151112,
+      "groups": 13218
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.21496406922858213,
+      "icc_shuffled": 8.25148562738744e-05,
+      "reviews": 245236,
+      "groups": 17328
+     }
+    },
+    "character_vs_plot": {
+     "item": {
+      "icc": 0.724493300013592,
+      "icc_shuffled": 0.0011935955639396617,
+      "reviews": 302862,
+      "groups": 60240
+     },
+     "user": {
+      "icc": 0.06186056534272712,
+      "icc_shuffled": -0.001172503579770029,
+      "reviews": 192216,
+      "groups": 15073
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.07342817281387777,
+      "icc_shuffled": -0.0010639381205945723,
+      "reviews": 130656,
+      "groups": 11841
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.2698341399007775,
+      "icc_shuffled": 0.00015280995705943637,
+      "reviews": 211022,
+      "groups": 15930
+     }
+    },
+    "sexual_sensuality": {
+     "item": {
+      "icc": 0.7806082020063432,
+      "icc_shuffled": -0.0021122509716768635,
+      "reviews": 79738,
+      "groups": 20137
+     },
+     "user": {
+      "icc": 0.0712004799438052,
+      "icc_shuffled": -0.0027639684014869673,
+      "reviews": 58227,
+      "groups": 6357
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.08524791215363674,
+      "icc_shuffled": -0.0022670963683016103,
+      "reviews": 29346,
+      "groups": 3978
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.3736758101165114,
+      "icc_shuffled": 0.0016706162984210582,
+      "reviews": 71679,
+      "groups": 7512
+     }
+    },
+    "character_warmth": {
+     "item": {
+      "icc": 0.5288833988663022,
+      "icc_shuffled": 0.0013465337481918913,
+      "reviews": 231689,
+      "groups": 46914
+     },
+     "user": {
+      "icc": 0.10388926195568272,
+      "icc_shuffled": -0.0004127855723546858,
+      "reviews": 150955,
+      "groups": 12901
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.12021550562885813,
+      "icc_shuffled": -0.0004593858288960884,
+      "reviews": 101347,
+      "groups": 9885
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.2408743324803412,
+      "icc_shuffled": 9.639534948508502e-05,
+      "reviews": 167668,
+      "groups": 13866
+     }
+    }
+   },
+   "preference": {
+    "pace": {
+     "item": {
+      "icc": 0.20487879158311165,
+      "icc_shuffled": -0.0024241349014705346,
+      "reviews": 34804,
+      "groups": 9262
+     },
+     "user": {
+      "icc": 0.06908166877262965,
+      "icc_shuffled": 0.0017877665777783372,
+      "reviews": 29468,
+      "groups": 4048
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.09467621880313243,
+      "icc_shuffled": 0.0032809288076981954,
+      "reviews": 11474,
+      "groups": 2073
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.14368761755011994,
+      "icc_shuffled": 0.0012430774440378074,
+      "reviews": 43561,
+      "groups": 5459
+     }
+    },
+    "complexity": {
+     "item": {
+      "icc": 0.3669756559712682,
+      "icc_shuffled": 0.001058485189132385,
+      "reviews": 122770,
+      "groups": 30590
+     },
+     "user": {
+      "icc": 0.06491063071597662,
+      "icc_shuffled": 0.0025692128690001973,
+      "reviews": 97973,
+      "groups": 10172
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.07671664264286608,
+      "icc_shuffled": 0.001809925786799962,
+      "reviews": 48418,
+      "groups": 6151
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.212730908279338,
+      "icc_shuffled": -0.0008740517346522382,
+      "reviews": 126386,
+      "groups": 12286
+     }
+    },
+    "intensity": {
+     "item": {
+      "icc": 0.7011617047775629,
+      "icc_shuffled": -0.0010379860428280823,
+      "reviews": 56636,
+      "groups": 14207
+     },
+     "user": {
+      "icc": 0.04755980927550296,
+      "icc_shuffled": 0.003946381629569122,
+      "reviews": 44903,
+      "groups": 5701
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.07286614799034742,
+      "icc_shuffled": 0.007002330987370959,
+      "reviews": 21147,
+      "groups": 3316
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.2779800026650767,
+      "icc_shuffled": 0.0010677402171289673,
+      "reviews": 60768,
+      "groups": 7232
+     }
+    },
+    "originality": {
+     "item": {
+      "icc": 0.2651219169512864,
+      "icc_shuffled": 0.0012027158897615449,
+      "reviews": 96887,
+      "groups": 23703
+     },
+     "user": {
+      "icc": 0.05048322651416647,
+      "icc_shuffled": -0.0024328932176203386,
+      "reviews": 77080,
+      "groups": 8568
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.05991015093404221,
+      "icc_shuffled": -0.00040197998605474595,
+      "reviews": 38430,
+      "groups": 5320
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.14036341380637937,
+      "icc_shuffled": 0.0010027965486982203,
+      "reviews": 100327,
+      "groups": 10513
+     }
+    },
+    "tonal_levity": {
+     "item": {
+      "icc": 0.7424357106577868,
+      "icc_shuffled": -0.0003387040145011304,
+      "reviews": 123500,
+      "groups": 28997
+     },
+     "user": {
+      "icc": 0.05452285928905059,
+      "icc_shuffled": -0.0014988770620078615,
+      "reviews": 94370,
+      "groups": 10059
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.07177143499328113,
+      "icc_shuffled": 0.000737112388692173,
+      "reviews": 51767,
+      "groups": 6565
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.24166992314594632,
+      "icc_shuffled": -0.0007442776803048002,
+      "reviews": 116426,
+      "groups": 11718
+     }
+    },
+    "character_vs_plot": {
+     "item": {
+      "icc": 0.30245492848397826,
+      "icc_shuffled": 0.0017768346991469842,
+      "reviews": 144116,
+      "groups": 29722
+     },
+     "user": {
+      "icc": 0.07928682075482944,
+      "icc_shuffled": -0.0005236849309135354,
+      "reviews": 101622,
+      "groups": 9313
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.10042569065250473,
+      "icc_shuffled": -0.0031812273328161405,
+      "reviews": 65550,
+      "groups": 7006
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.19901002103373433,
+      "icc_shuffled": 0.0005895994151873898,
+      "reviews": 116454,
+      "groups": 10321
+     }
+    },
+    "sexual_sensuality": {
+     "item": {
+      "icc": 0.49065872698398394,
+      "icc_shuffled": 0.0006498474290319376,
+      "reviews": 15649,
+      "groups": 4835
+     },
+     "user": {
+      "icc": 0.13257434751110228,
+      "icc_shuffled": 0.012181557213374937,
+      "reviews": 11653,
+      "groups": 1919
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.19851560453416528,
+      "icc_shuffled": -0.0120962409248215,
+      "reviews": 2946,
+      "groups": 669
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.4542020127969622,
+      "icc_shuffled": -0.003876301514538683,
+      "reviews": 19712,
+      "groups": 2949
+     }
+    },
+    "character_warmth": {
+     "item": {
+      "icc": 0.44301146095932425,
+      "icc_shuffled": 0.005546215103217559,
+      "reviews": 84771,
+      "groups": 20587
+     },
+     "user": {
+      "icc": 0.05433081361966374,
+      "icc_shuffled": -0.0017361711704883276,
+      "reviews": 65318,
+      "groups": 7053
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.06313201256952815,
+      "icc_shuffled": -0.0019604899715792864,
+      "reviews": 33847,
+      "groups": 4514
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.1946629806402494,
+      "icc_shuffled": -0.0010342145599534509,
+      "reviews": 80674,
+      "groups": 8342
+     }
+    }
+   }
+  },
+  "movies": {
+   "work": {
+    "pace": {
+     "item": {
+      "icc": 0.37252264524129913,
+      "icc_shuffled": -0.00014735375490232836,
+      "reviews": 165211,
+      "groups": 18907
+     },
+     "user": {
+      "icc": 0.09715831498943919,
+      "icc_shuffled": 0.004360645055711965,
+      "reviews": 134039,
+      "groups": 20187
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.10437008873106016,
+      "icc_shuffled": -0.0032375787602473356,
+      "reviews": 113289,
+      "groups": 17418
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.14784326797950686,
+      "icc_shuffled": -0.0004888387574546912,
+      "reviews": 139030,
+      "groups": 20778
+     }
+    },
+    "complexity": {
+     "item": {
+      "icc": 0.5624851584829283,
+      "icc_shuffled": 0.000715490223133215,
+      "reviews": 391849,
+      "groups": 30252
+     },
+     "user": {
+      "icc": 0.11457475080243609,
+      "icc_shuffled": 0.00032137960644686544,
+      "reviews": 367188,
+      "groups": 42955
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.12012245061792053,
+      "icc_shuffled": -0.0005867911613846624,
+      "reviews": 345026,
+      "groups": 41572
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.22967524725763253,
+      "icc_shuffled": -0.00014929096652602366,
+      "reviews": 370677,
+      "groups": 43085
+     }
+    },
+    "intensity": {
+     "item": {
+      "icc": 0.48574068030771905,
+      "icc_shuffled": -0.0003828912421843322,
+      "reviews": 424201,
+      "groups": 30841
+     },
+     "user": {
+      "icc": 0.12202037790715507,
+      "icc_shuffled": 0.0005297924008882132,
+      "reviews": 422401,
+      "groups": 49036
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.1257952628815146,
+      "icc_shuffled": 0.0005356168014892346,
+      "reviews": 401684,
+      "groups": 48204
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.21026251595131576,
+      "icc_shuffled": 0.0005364395361532122,
+      "reviews": 425938,
+      "groups": 49093
+     }
+    },
+    "originality": {
+     "item": {
+      "icc": 0.43754177642104625,
+      "icc_shuffled": 1.7816503485788065e-05,
+      "reviews": 373281,
+      "groups": 29273
+     },
+     "user": {
+      "icc": 0.10517043114047142,
+      "icc_shuffled": 0.0002596789377820707,
+      "reviews": 351451,
+      "groups": 41100
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.11023014991003872,
+      "icc_shuffled": 0.001160140768735569,
+      "reviews": 329661,
+      "groups": 39597
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.16135311947993466,
+      "icc_shuffled": 0.00031129883228660297,
+      "reviews": 355052,
+      "groups": 41247
+     }
+    },
+    "tonal_levity": {
+     "item": {
+      "icc": 0.7750593575752079,
+      "icc_shuffled": -0.001341298997358545,
+      "reviews": 417826,
+      "groups": 30124
+     },
+     "user": {
+      "icc": 0.05968658339953402,
+      "icc_shuffled": 0.0008229893668491513,
+      "reviews": 416423,
+      "groups": 48031
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.06200061623539814,
+      "icc_shuffled": 0.0016508942791448671,
+      "reviews": 395857,
+      "groups": 47008
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.21250905358071692,
+      "icc_shuffled": -0.00044291128117839837,
+      "reviews": 420040,
+      "groups": 48139
+     }
+    },
+    "character_vs_plot": {
+     "item": {
+      "icc": 0.7219454744943652,
+      "icc_shuffled": 0.0009536919653095328,
+      "reviews": 391445,
+      "groups": 28692
+     },
+     "user": {
+      "icc": 0.0905154448472338,
+      "icc_shuffled": -0.002176054983219649,
+      "reviews": 384737,
+      "groups": 45235
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.09461164436252033,
+      "icc_shuffled": 0.0007908049349386601,
+      "reviews": 365181,
+      "groups": 44007
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.292568310201722,
+      "icc_shuffled": -0.00046889599525593245,
+      "reviews": 388285,
+      "groups": 45406
+     }
+    },
+    "sexual_sensuality": {
+     "item": {
+      "icc": 0.7503992002126447,
+      "icc_shuffled": -0.0011367938935840708,
+      "reviews": 166568,
+      "groups": 17347
+     },
+     "user": {
+      "icc": 0.08798609291431804,
+      "icc_shuffled": 0.0024229144160253955,
+      "reviews": 139708,
+      "groups": 22074
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.09353707392956682,
+      "icc_shuffled": 0.0007265327342143172,
+      "reviews": 121714,
+      "groups": 19854
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.2934111447803468,
+      "icc_shuffled": -0.0053034542927788515,
+      "reviews": 143941,
+      "groups": 22534
+     }
+    },
+    "character_warmth": {
+     "item": {
+      "icc": 0.5906821814505029,
+      "icc_shuffled": -0.00012764861694681423,
+      "reviews": 325302,
+      "groups": 25766
+     },
+     "user": {
+      "icc": 0.12158577507288028,
+      "icc_shuffled": -0.000624483867235093,
+      "reviews": 295518,
+      "groups": 38741
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.12851058934361378,
+      "icc_shuffled": -0.002299874858379268,
+      "reviews": 275382,
+      "groups": 37121
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.2666586536466113,
+      "icc_shuffled": 0.0013959000328083117,
+      "reviews": 299227,
+      "groups": 38988
+     }
+    }
+   },
+   "preference": {
+    "pace": {
+     "item": {
+      "icc": 0.2900704505041028,
+      "icc_shuffled": 0.002116486711725896,
+      "reviews": 45998,
+      "groups": 7515
+     },
+     "user": {
+      "icc": 0.10939408076017475,
+      "icc_shuffled": 0.001742525920816908,
+      "reviews": 35214,
+      "groups": 7277
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.12070565504176035,
+      "icc_shuffled": -0.005729967302648249,
+      "reviews": 23543,
+      "groups": 5120
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.20278856448949753,
+      "icc_shuffled": 0.004843371683550749,
+      "reviews": 40259,
+      "groups": 8195
+     }
+    },
+    "complexity": {
+     "item": {
+      "icc": 0.36240239481126857,
+      "icc_shuffled": 0.0009323526567307819,
+      "reviews": 121044,
+      "groups": 14569
+     },
+     "user": {
+      "icc": 0.08461756530537048,
+      "icc_shuffled": -0.0007631647530150241,
+      "reviews": 105698,
+      "groups": 17923
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.08714674772295648,
+      "icc_shuffled": -0.00030082151335104326,
+      "reviews": 85865,
+      "groups": 14961
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.2167839053936338,
+      "icc_shuffled": -0.0004197576268856434,
+      "reviews": 111654,
+      "groups": 18717
+     }
+    },
+    "intensity": {
+     "item": {
+      "icc": 0.6943424517255182,
+      "icc_shuffled": 0.0013623179411189903,
+      "reviews": 119399,
+      "groups": 13413
+     },
+     "user": {
+      "icc": 0.09274949716114822,
+      "icc_shuffled": 0.0007447429435234737,
+      "reviews": 109607,
+      "groups": 18797
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.09233812731159442,
+      "icc_shuffled": -0.002215355392251027,
+      "reviews": 91400,
+      "groups": 15710
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.3028946873005724,
+      "icc_shuffled": -0.002117190033323588,
+      "reviews": 115279,
+      "groups": 19699
+     }
+    },
+    "originality": {
+     "item": {
+      "icc": 0.3658199004177842,
+      "icc_shuffled": -0.0017737145783274756,
+      "reviews": 195594,
+      "groups": 19829
+     },
+     "user": {
+      "icc": 0.0861957573589281,
+      "icc_shuffled": -0.0013605146342648732,
+      "reviews": 173694,
+      "groups": 26887
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.08658387453841525,
+      "icc_shuffled": 0.00033320677774834674,
+      "reviews": 150817,
+      "groups": 23750
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.22511961554861332,
+      "icc_shuffled": 0.0015492272802724212,
+      "reviews": 178897,
+      "groups": 27530
+     }
+    },
+    "tonal_levity": {
+     "item": {
+      "icc": 0.7303664840441012,
+      "icc_shuffled": 0.00039154257051997906,
+      "reviews": 248388,
+      "groups": 22205
+     },
+     "user": {
+      "icc": 0.07003683214166753,
+      "icc_shuffled": 0.0003962080166612793,
+      "reviews": 224799,
+      "groups": 33812
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.07155957734784392,
+      "icc_shuffled": -0.00020463987736509112,
+      "reviews": 202330,
+      "groups": 31252
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.24496444376858223,
+      "icc_shuffled": 0.0002487737907875508,
+      "reviews": 229796,
+      "groups": 34253
+     }
+    },
+    "character_vs_plot": {
+     "item": {
+      "icc": 0.4392366839080451,
+      "icc_shuffled": 0.000964425563354659,
+      "reviews": 193903,
+      "groups": 18274
+     },
+     "user": {
+      "icc": 0.1526692356292903,
+      "icc_shuffled": 0.0030441522665189905,
+      "reviews": 177768,
+      "groups": 25840
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.16007476433718765,
+      "icc_shuffled": -0.00028677371718341735,
+      "reviews": 158976,
+      "groups": 23598
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.31033121592391105,
+      "icc_shuffled": 0.0019582093065966854,
+      "reviews": 181948,
+      "groups": 26273
+     }
+    },
+    "sexual_sensuality": {
+     "item": {
+      "icc": 0.40584975095453474,
+      "icc_shuffled": 0.0005373182615434009,
+      "reviews": 37242,
+      "groups": 6731
+     },
+     "user": {
+      "icc": 0.15184052983611243,
+      "icc_shuffled": -0.0052524161945335735,
+      "reviews": 27709,
+      "groups": 5972
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.18901440654514934,
+      "icc_shuffled": 0.001775322100141575,
+      "reviews": 16519,
+      "groups": 3836
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.359132597171935,
+      "icc_shuffled": 0.000669135580928185,
+      "reviews": 32437,
+      "groups": 6816
+     }
+    },
+    "character_warmth": {
+     "item": {
+      "icc": 0.5066329051752794,
+      "icc_shuffled": 0.0006205040416638851,
+      "reviews": 125287,
+      "groups": 14292
+     },
+     "user": {
+      "icc": 0.06215269000322248,
+      "icc_shuffled": -0.00042380063800766265,
+      "reviews": 103382,
+      "groups": 17437
+     },
+     "user_items_with_5_other_reviews": {
+      "icc": 0.07117121654160215,
+      "icc_shuffled": -0.00024896478370523944,
+      "reviews": 85624,
+      "groups": 14747
+     },
+     "user_not_item_adjusted": {
+      "icc": 0.1706548805954324,
+      "icc_shuffled": 0.003087613538102717,
+      "reviews": 108368,
+      "groups": 18130
+     }
+    }
+   }
+  }
+ },
+ "genre_profile": {
+  "books": {
+   "domain_mean": {
+    "pace": 0.029282086786842198,
+    "complexity": -0.12639151275540747,
+    "intensity": -0.10813356648998355,
+    "originality": -0.013318405310400514,
+    "tonal_levity": -0.17251804334214663,
+    "character_vs_plot": 0.13138989660384692,
+    "sexual_sensuality": -0.25206045207365335,
+    "character_warmth": 0.23736239947090948
+   },
+   "genres": {
+    "action_adventure_war": {
+     "reviews": 5806,
+     "mean": {
+      "pace": 0.27150385321511894,
+      "complexity": -0.23207677391002857,
+      "intensity": 0.20771567359021414,
+      "originality": -0.18968881069399096,
+      "tonal_levity": -0.24639823821088727,
+      "character_vs_plot": -0.44158490399665434,
+      "sexual_sensuality": -0.2682323915660672,
+      "character_warmth": 0.15746883054723165
+     },
+     "stated": {
+      "pace": 3544,
+      "complexity": 5257,
+      "intensity": 5477,
+      "originality": 4207,
+      "tonal_levity": 5396,
+      "character_vs_plot": 5702,
+      "sexual_sensuality": 806,
+      "character_warmth": 3788
+     }
+    },
+    "biography_true_story": {
+     "reviews": 43825,
+     "mean": {
+      "pace": -0.03715004710297848,
+      "complexity": -0.19076531595027058,
+      "intensity": -0.1096286250622797,
+      "originality": 0.037576222981110165,
+      "tonal_levity": -0.2507968495618152,
+      "character_vs_plot": 0.462183340926992,
+      "sexual_sensuality": -0.20805211074104468,
+      "character_warmth": 0.25462724855616736
+     },
+     "stated": {
+      "pace": 14350,
+      "complexity": 40694,
+      "intensity": 40062,
+      "originality": 31055,
+      "tonal_levity": 41528,
+      "character_vs_plot": 41479,
+      "sexual_sensuality": 5858,
+      "character_warmth": 36679
+     }
+    },
+    "children_family": {
+     "reviews": 22260,
+     "mean": {
+      "pace": 0.057149615190945836,
+      "complexity": -0.5441412297110391,
+      "intensity": -0.43896088333572625,
+      "originality": -0.036465756716470475,
+      "tonal_levity": 0.3787012104320491,
+      "character_vs_plot": -0.08816873608766157,
+      "sexual_sensuality": -0.9130577532017116,
+      "character_warmth": 0.5439261707401035
+     },
+     "stated": {
+      "pace": 5307,
+      "complexity": 21078,
+      "intensity": 21156,
+      "originality": 18039,
+      "tonal_levity": 21740,
+      "character_vs_plot": 16011,
+      "sexual_sensuality": 11569,
+      "character_warmth": 17359
+     }
+    },
+    "comedy": {
+     "reviews": 9323,
+     "mean": {
+      "pace": 0.25680528797327484,
+      "complexity": -0.48607825119053566,
+      "intensity": -0.35994754587761507,
+      "originality": 0.14991351397266162,
+      "tonal_levity": 0.5718228754077072,
+      "character_vs_plot": 0.14555519024025707,
+      "sexual_sensuality": -0.19510320201668646,
+      "character_warmth": 0.11726772577957298
+     },
+     "stated": {
+      "pace": 2177,
+      "complexity": 8731,
+      "intensity": 8127,
+      "originality": 8259,
+      "tonal_levity": 9322,
+      "character_vs_plot": 5896,
+      "sexual_sensuality": 1992,
+      "character_warmth": 6243
+     }
+    },
+    "drama_literary": {
+     "reviews": 57945,
+     "mean": {
+      "pace": -0.1129744274191097,
+      "complexity": -0.010382657450790542,
+      "intensity": -0.049411842659447536,
+      "originality": 0.06366373871559616,
+      "tonal_levity": -0.20170898342721522,
+      "character_vs_plot": 0.40014698025449363,
+      "sexual_sensuality": -0.24729892893568947,
+      "character_warmth": 0.22080186587864437
+     },
+     "stated": {
+      "pace": 26194,
+      "complexity": 52231,
+      "intensity": 54106,
+      "originality": 43985,
+      "tonal_levity": 52408,
+      "character_vs_plot": 52530,
+      "sexual_sensuality": 17107,
+      "character_warmth": 47271
+     }
+    },
+    "historical_fiction": {
+     "reviews": 23098,
+     "mean": {
+      "pace": -0.07226802887544358,
+      "complexity": 0.005154702705652426,
+      "intensity": -0.022700773303030643,
+      "originality": -0.02542404920917358,
+      "tonal_levity": -0.28522338966149885,
+      "character_vs_plot": 0.12286845026211132,
+      "sexual_sensuality": -0.2881696547737235,
+      "character_warmth": 0.28695457625713033
+     },
+     "stated": {
+      "pace": 12340,
+      "complexity": 22156,
+      "intensity": 22294,
+      "originality": 19534,
+      "tonal_levity": 22512,
+      "character_vs_plot": 22189,
+      "sexual_sensuality": 8868,
+      "character_warmth": 19318
+     }
+    },
+    "horror_supernatural": {
+     "reviews": 19355,
+     "mean": {
+      "pace": 0.09439970356340104,
+      "complexity": -0.11264519965932579,
+      "intensity": 0.1739612445098053,
+      "originality": 0.057009379289530926,
+      "tonal_levity": -0.2984190553630637,
+      "character_vs_plot": -0.13211930958318,
+      "sexual_sensuality": -0.008748761754921073,
+      "character_warmth": 0.1348919436639467
+     },
+     "stated": {
+      "pace": 10725,
+      "complexity": 17873,
+      "intensity": 18810,
+      "originality": 18022,
+      "tonal_levity": 18351,
+      "character_vs_plot": 17685,
+      "sexual_sensuality": 6028,
+      "character_warmth": 14490
+     }
+    },
+    "instructional_fitness_howto": {
+     "reviews": 29636,
+     "mean": {
+      "pace": -0.0007944841537675698,
+      "complexity": -0.40847485223540914,
+      "intensity": -0.5977021234676801,
+      "originality": -0.0749133813414201,
+      "tonal_levity": 0.1253451865986583,
+      "character_vs_plot": -0.20487384167796607,
+      "sexual_sensuality": 0.10491037507993581,
+      "character_warmth": 0.3557081367958707
+     },
+     "stated": {
+      "pace": 1734,
+      "complexity": 26147,
+      "intensity": 7270,
+      "originality": 15596,
+      "tonal_levity": 10170,
+      "character_vs_plot": 3541,
+      "sexual_sensuality": 340,
+      "character_warmth": 908
+     }
+    },
+    "music_performance": {
+     "reviews": 342,
+     "mean": {
+      "pace": -0.39938908382015276,
+      "complexity": -0.3279488957896974,
+      "intensity": -0.3487734951579638,
+      "originality": -0.00444524845524698,
+      "tonal_levity": 0.1356344631426717,
+      "character_vs_plot": 0.3716127331421886,
+      "sexual_sensuality": -0.37675145097166335,
+      "character_warmth": 0.29012564183801537
+     },
+     "stated": {
+      "pace": 9,
+      "complexity": 173,
+      "intensity": 232,
+      "originality": 173,
+      "tonal_levity": 149,
+      "character_vs_plot": 51,
+      "sexual_sensuality": 14,
+      "character_warmth": 36
+     }
+    },
+    "mystery_crime_thriller": {
+     "reviews": 52146,
+     "mean": {
+      "pace": 0.16198110540302393,
+      "complexity": -0.05132732716189964,
+      "intensity": 0.08355129078330534,
+      "originality": -0.12294915776603935,
+      "tonal_levity": -0.2530524857939516,
+      "character_vs_plot": -0.2669995597099873,
+      "sexual_sensuality": -0.2249766086788443,
+      "character_warmth": 0.11904957098703904
+     },
+     "stated": {
+      "pace": 33267,
+      "complexity": 49921,
+      "intensity": 49857,
+      "originality": 43058,
+      "tonal_levity": 48923,
+      "character_vs_plot": 51238,
+      "sexual_sensuality": 11113,
+      "character_warmth": 40026
+     }
+    },
+    "nonfiction_informational": {
+     "reviews": 116795,
+     "mean": {
+      "pace": -0.029255664495054547,
+      "complexity": -0.04172096221342778,
+      "intensity": -0.2961827168288932,
+      "originality": 0.028529298690819098,
+      "tonal_levity": -0.3117785011137211,
+      "character_vs_plot": 0.25955439355290205,
+      "sexual_sensuality": -0.1036094120946005,
+      "character_warmth": 0.05470125371675346
+     },
+     "stated": {
+      "pace": 18517,
+      "complexity": 107659,
+      "intensity": 54972,
+      "originality": 61292,
+      "tonal_levity": 97550,
+      "character_vs_plot": 47899,
+      "sexual_sensuality": 2358,
+      "character_warmth": 19135
+     }
+    },
+    "other": {
+     "reviews": 1628,
+     "mean": {
+      "pace": -0.02067167349728249,
+      "complexity": -0.2892089310109622,
+      "intensity": -0.32903582730426506,
+      "originality": 0.13940935619237466,
+      "tonal_levity": 0.11696424303174141,
+      "character_vs_plot": -0.007574633666819978,
+      "sexual_sensuality": 0.4151559956733271,
+      "character_warmth": 0.16525227993691152
+     },
+     "stated": {
+      "pace": 99,
+      "complexity": 1076,
+      "intensity": 982,
+      "originality": 1118,
+      "tonal_levity": 761,
+      "character_vs_plot": 667,
+      "sexual_sensuality": 336,
+      "character_warmth": 240
+     }
+    },
+    "religion_spirituality": {
+     "reviews": 27931,
+     "mean": {
+      "pace": -0.08227835427644228,
+      "complexity": -0.11714082816020373,
+      "intensity": -0.4222277120347327,
+      "originality": -0.0008108922567156741,
+      "tonal_levity": -0.2916463764513962,
+      "character_vs_plot": 0.6934311501478045,
+      "sexual_sensuality": -0.7786741550864112,
+      "character_warmth": 0.47568138727621334
+     },
+     "stated": {
+      "pace": 4153,
+      "complexity": 25264,
+      "intensity": 22774,
+      "originality": 16581,
+      "tonal_levity": 26234,
+      "character_vs_plot": 18875,
+      "sexual_sensuality": 4062,
+      "character_warmth": 9583
+     }
+    },
+    "romance": {
+     "reviews": 30046,
+     "mean": {
+      "pace": 0.06084355102574481,
+      "complexity": -0.33223553063833555,
+      "intensity": -0.06342110842693108,
+      "originality": -0.25351207254767616,
+      "tonal_levity": 0.1052227453881904,
+      "character_vs_plot": 0.23243769553479163,
+      "sexual_sensuality": 0.03746082353017786,
+      "character_warmth": 0.33683858563243096
+     },
+     "stated": {
+      "pace": 15010,
+      "complexity": 28379,
+      "intensity": 29655,
+      "originality": 25793,
+      "tonal_levity": 27685,
+      "character_vs_plot": 29006,
+      "sexual_sensuality": 27316,
+      "character_warmth": 27966
+     }
+    },
+    "science_fiction_fantasy": {
+     "reviews": 49624,
+     "mean": {
+      "pace": 0.047394923034751506,
+      "complexity": 0.008477351386508998,
+      "intensity": 0.06114688892690261,
+      "originality": 0.04981217449209591,
+      "tonal_levity": -0.1554180469608418,
+      "character_vs_plot": -0.17870749862681928,
+      "sexual_sensuality": -0.32503139532927516,
+      "character_warmth": 0.2221977639513129
+     },
+     "stated": {
+      "pace": 24990,
+      "complexity": 46210,
+      "intensity": 43875,
+      "originality": 43492,
+      "tonal_levity": 45027,
+      "character_vs_plot": 46067,
+      "sexual_sensuality": 9639,
+      "character_warmth": 34284
+     }
+    }
+   }
+  },
+  "movies": {
+   "domain_mean": {
+    "pace": -0.05035243382740571,
+    "complexity": -0.2830334005491079,
+    "intensity": -0.01919758380662972,
+    "originality": -0.07265598521575713,
+    "tonal_levity": -0.026326412111996794,
+    "character_vs_plot": -0.14808371893255726,
+    "sexual_sensuality": -0.30654581698607275,
+    "character_warmth": 0.1956388771104867
+   },
+   "genres": {
+    "action_adventure_war": {
+     "reviews": 65426,
+     "mean": {
+      "pace": 0.18851092663266902,
+      "complexity": -0.37028224472862464,
+      "intensity": 0.17375028813117388,
+      "originality": -0.24334219617322145,
+      "tonal_levity": -0.1416245763575471,
+      "character_vs_plot": -0.5110331837397644,
+      "sexual_sensuality": -0.2954838380273721,
+      "character_warmth": 0.105646937793505
+     },
+     "stated": {
+      "pace": 31074,
+      "complexity": 52917,
+      "intensity": 58815,
+      "originality": 50846,
+      "tonal_levity": 57397,
+      "character_vs_plot": 63644,
+      "sexual_sensuality": 13809,
+      "character_warmth": 39716
+     }
+    },
+    "biography_true_story": {
+     "reviews": 22350,
+     "mean": {
+      "pace": -0.1931691205212164,
+      "complexity": -0.16743011489964454,
+      "intensity": 0.04672939136485333,
+      "originality": -0.02875200016494186,
+      "tonal_levity": -0.3446538610405428,
+      "character_vs_plot": 0.23587849667308636,
+      "sexual_sensuality": -0.32366259469263575,
+      "character_warmth": 0.2474922267722593
+     },
+     "stated": {
+      "pace": 6940,
+      "complexity": 18917,
+      "intensity": 21280,
+      "originality": 16531,
+      "tonal_levity": 21243,
+      "character_vs_plot": 21137,
+      "sexual_sensuality": 6030,
+      "character_warmth": 19219
+     }
+    },
+    "children_family": {
+     "reviews": 57261,
+     "mean": {
+      "pace": -0.03881985452675367,
+      "complexity": -0.5228519491428751,
+      "intensity": -0.2824680642513473,
+      "originality": -0.16042334517612553,
+      "tonal_levity": 0.41028579626267986,
+      "character_vs_plot": -0.19983264791653396,
+      "sexual_sensuality": -0.8097251461288564,
+      "character_warmth": 0.5200316690114012
+     },
+     "stated": {
+      "pace": 9520,
+      "complexity": 45929,
+      "intensity": 51393,
+      "originality": 42245,
+      "tonal_levity": 54987,
+      "character_vs_plot": 40783,
+      "sexual_sensuality": 29856,
+      "character_warmth": 44145
+     }
+    },
+    "comedy": {
+     "reviews": 72495,
+     "mean": {
+      "pace": 0.0241928641629169,
+      "complexity": -0.5453981827114781,
+      "intensity": -0.29682363440826065,
+      "originality": -0.01894207836520545,
+      "tonal_levity": 0.5939465512927146,
+      "character_vs_plot": -0.08908300644258246,
+      "sexual_sensuality": -0.208505073113181,
+      "character_warmth": 0.1841985508405508
+     },
+     "stated": {
+      "pace": 13183,
+      "complexity": 62717,
+      "intensity": 60709,
+      "originality": 60357,
+      "tonal_levity": 72367,
+      "character_vs_plot": 52252,
+      "sexual_sensuality": 24690,
+      "character_warmth": 52390
+     }
+    },
+    "drama_literary": {
+     "reviews": 88101,
+     "mean": {
+      "pace": -0.291167804041932,
+      "complexity": -0.03581002466221057,
+      "intensity": -0.014836203232750589,
+      "originality": 0.05287327016014648,
+      "tonal_levity": -0.22907504393605485,
+      "character_vs_plot": 0.3946068772207157,
+      "sexual_sensuality": -0.24974446083349255,
+      "character_warmth": 0.24141546029362115
+     },
+     "stated": {
+      "pace": 28743,
+      "complexity": 71498,
+      "intensity": 81755,
+      "originality": 65276,
+      "tonal_levity": 81200,
+      "character_vs_plot": 78875,
+      "sexual_sensuality": 33079,
+      "character_warmth": 71426
+     }
+    },
+    "historical_fiction": {
+     "reviews": 16207,
+     "mean": {
+      "pace": -0.2340180309025952,
+      "complexity": -0.051855823502658834,
+      "intensity": -0.013515286348809373,
+      "originality": -0.07050190439814848,
+      "tonal_levity": -0.2965994866808453,
+      "character_vs_plot": 0.02816269453347823,
+      "sexual_sensuality": -0.24662371143331133,
+      "character_warmth": 0.22967007544968804
+     },
+     "stated": {
+      "pace": 5708,
+      "complexity": 12965,
+      "intensity": 14925,
+      "originality": 12064,
+      "tonal_levity": 15337,
+      "character_vs_plot": 14188,
+      "sexual_sensuality": 6351,
+      "character_warmth": 11503
+     }
+    },
+    "horror_supernatural": {
+     "reviews": 68676,
+     "mean": {
+      "pace": -0.08429925292956507,
+      "complexity": -0.35312408182412747,
+      "intensity": 0.17564901017395315,
+      "originality": -0.0544686846752687,
+      "tonal_levity": -0.35839548843254676,
+      "character_vs_plot": -0.464318889147483,
+      "sexual_sensuality": -0.02067859859002085,
+      "character_warmth": -0.12605175160281443
+     },
+     "stated": {
+      "pace": 23722,
+      "complexity": 57936,
+      "intensity": 64352,
+      "originality": 63414,
+      "tonal_levity": 60548,
+      "character_vs_plot": 62161,
+      "sexual_sensuality": 12867,
+      "character_warmth": 37858
+     }
+    },
+    "instructional_fitness_howto": {
+     "reviews": 11164,
+     "mean": {
+      "pace": 0.04711638253426992,
+      "complexity": -0.6134545508977257,
+      "intensity": -0.4361944833630866,
+      "originality": -0.177340570055637,
+      "tonal_levity": 0.27825919463782983,
+      "character_vs_plot": -0.5883294633938384,
+      "sexual_sensuality": 0.1951015435028573,
+      "character_warmth": 0.44813968429714496
+     },
+     "stated": {
+      "pace": 4544,
+      "complexity": 8120,
+      "intensity": 7737,
+      "originality": 5457,
+      "tonal_levity": 3858,
+      "character_vs_plot": 3086,
+      "sexual_sensuality": 234,
+      "character_warmth": 515
+     }
+    },
+    "music_performance": {
+     "reviews": 27354,
+     "mean": {
+      "pace": -0.1063945344790511,
+      "complexity": -0.3786588843833053,
+      "intensity": -0.046443645390361964,
+      "originality": -0.07349675606179851,
+      "tonal_levity": 0.1393516510918224,
+      "character_vs_plot": 0.07575547833828114,
+      "sexual_sensuality": -0.24937530925909795,
+      "character_warmth": 0.3969224579802933
+     },
+     "stated": {
+      "pace": 3065,
+      "complexity": 12405,
+      "intensity": 24808,
+      "originality": 15733,
+      "tonal_levity": 17689,
+      "character_vs_plot": 10770,
+      "sexual_sensuality": 6256,
+      "character_warmth": 8820
+     }
+    },
+    "mystery_crime_thriller": {
+     "reviews": 64639,
+     "mean": {
+      "pace": 0.010250219958901668,
+      "complexity": -0.041434263868598324,
+      "intensity": 0.11507584173292495,
+      "originality": -0.046094914289172034,
+      "tonal_levity": -0.3083297075670206,
+      "character_vs_plot": -0.25961623167259007,
+      "sexual_sensuality": -0.14891969645590816,
+      "character_warmth": -0.028924283612877397
+     },
+     "stated": {
+      "pace": 28075,
+      "complexity": 56033,
+      "intensity": 59016,
+      "originality": 51725,
+      "tonal_levity": 59750,
+      "character_vs_plot": 61291,
+      "sexual_sensuality": 15055,
+      "character_warmth": 46024
+     }
+    },
+    "nonfiction_informational": {
+     "reviews": 16815,
+     "mean": {
+      "pace": -0.23096506002229686,
+      "complexity": -0.1348857775565587,
+      "intensity": -0.09926720566163379,
+      "originality": 0.10440500570346618,
+      "tonal_levity": -0.31562384040108693,
+      "character_vs_plot": -0.0884970572688605,
+      "sexual_sensuality": -0.10338932210475703,
+      "character_warmth": 0.14263327616908195
+     },
+     "stated": {
+      "pace": 3118,
+      "complexity": 12386,
+      "intensity": 12851,
+      "originality": 9468,
+      "tonal_levity": 13422,
+      "character_vs_plot": 9673,
+      "sexual_sensuality": 670,
+      "character_warmth": 5034
+     }
+    },
+    "other": {
+     "reviews": 8456,
+     "mean": {
+      "pace": 0.07996409346931303,
+      "complexity": -0.6349335685707723,
+      "intensity": 0.15051297153011145,
+      "originality": -0.3310882720728346,
+      "tonal_levity": 0.05308066061624501,
+      "character_vs_plot": -0.7027814551955529,
+      "sexual_sensuality": 0.3165019997378709,
+      "character_warmth": -0.07991912664709624
+     },
+     "stated": {
+      "pace": 3181,
+      "complexity": 7180,
+      "intensity": 6596,
+      "originality": 6387,
+      "tonal_levity": 2895,
+      "character_vs_plot": 7406,
+      "sexual_sensuality": 959,
+      "character_warmth": 1742
+     }
+    },
+    "religion_spirituality": {
+     "reviews": 5957,
+     "mean": {
+      "pace": -0.3301427937088439,
+      "complexity": -0.21873899162480642,
+      "intensity": -0.06591761545669877,
+      "originality": -0.04898720901320674,
+      "tonal_levity": -0.2968131715882036,
+      "character_vs_plot": 0.19544310232082374,
+      "sexual_sensuality": -0.7459506008025728,
+      "character_warmth": 0.45656767390528225
+     },
+     "stated": {
+      "pace": 1209,
+      "complexity": 4598,
+      "intensity": 5564,
+      "originality": 3958,
+      "tonal_levity": 5721,
+      "character_vs_plot": 4747,
+      "sexual_sensuality": 2264,
+      "character_warmth": 4346
+     }
+    },
+    "romance": {
+     "reviews": 34109,
+     "mean": {
+      "pace": -0.19466814002423694,
+      "complexity": -0.3850912449512209,
+      "intensity": -0.2171750429382147,
+      "originality": -0.210344450551255,
+      "tonal_levity": 0.1751588168264241,
+      "character_vs_plot": 0.27132754385002517,
+      "sexual_sensuality": -0.14310792179454276,
+      "character_warmth": 0.37587738519898717
+     },
+     "stated": {
+      "pace": 10752,
+      "complexity": 29777,
+      "intensity": 32697,
+      "originality": 28827,
+      "tonal_levity": 32241,
+      "character_vs_plot": 31398,
+      "sexual_sensuality": 31232,
+      "character_warmth": 30167
+     }
+    },
+    "science_fiction_fantasy": {
+     "reviews": 69446,
+     "mean": {
+      "pace": 0.008685397809024458,
+      "complexity": -0.15466140667215778,
+      "intensity": 0.10958386871733962,
+      "originality": -0.03599592895209208,
+      "tonal_levity": -0.0811057772599794,
+      "character_vs_plot": -0.41558145780245737,
+      "sexual_sensuality": -0.38788165709410544,
+      "character_warmth": 0.19509802407734883
+     },
+     "stated": {
+      "pace": 22318,
+      "complexity": 54948,
+      "intensity": 56484,
+      "originality": 57435,
+      "tonal_levity": 61199,
+      "character_vs_plot": 64002,
+      "sexual_sensuality": 13234,
+      "character_warmth": 37736
+     }
+    }
+   }
+  }
+ },
+ "match_same_review": {
+  "pace": {
+   "same": {
+    "rating": 4.480909452472491,
+    "ci": [
+     4.466374215566901,
+     4.496186993211397
+    ],
+    "n": 45258
+   },
+   "opposite": {
+    "rating": 2.2352979549235137,
+    "ci": [
+     2.2159540188949096,
+     2.253677435812291
+    ],
+    "n": 30659
+   },
+   "gap": 2.2456114975489774,
+   "gap_ci": [
+    2.2219681111559852,
+    2.2702211269013657
+   ],
+   "cells": {
+    "work_low_wants_low": {
+     "rating": 4.503839824465167,
+     "n": 7292
+    },
+    "work_low_wants_high": {
+     "rating": 2.171481619012254,
+     "n": 26930
+    },
+    "work_high_wants_low": {
+     "rating": 2.696165191740413,
+     "n": 3729
+    },
+    "work_high_wants_high": {
+     "rating": 4.476505294210609,
+     "n": 37966
+    }
+   }
+  },
+  "complexity": {
+   "same": {
+    "rating": 4.493879838368743,
+    "ci": [
+     4.475799745668884,
+     4.517906671777026
+    ],
+    "n": 101713
+   },
+   "opposite": {
+    "rating": 2.0581566239764855,
+    "ci": [
+     2.0408034661232373,
+     2.076333610393775
+    ],
+    "n": 47630
+   },
+   "gap": 2.4357232143922576,
+   "gap_ci": [
+    2.410902392492276,
+    2.463709550795854
+   ],
+   "cells": {
+    "work_low_wants_low": {
+     "rating": 4.3183508239280135,
+     "n": 45453
+    },
+    "work_low_wants_high": {
+     "rating": 2.0094165085388993,
+     "n": 42160
+    },
+    "work_high_wants_low": {
+     "rating": 2.4338208409506397,
+     "n": 5470
+    },
+    "work_high_wants_high": {
+     "rating": 4.635691432634198,
+     "n": 56260
+    }
+   }
+  },
+  "intensity": {
+   "same": {
+    "rating": 4.69151185038884,
+    "ci": [
+     4.682631808548679,
+     4.702369995188802
+    ],
+    "n": 129616
+   },
+   "opposite": {
+    "rating": 2.0117784483597783,
+    "ci": [
+     1.9859681481456146,
+     2.036727597123835
+    ],
+    "n": 10273
+   },
+   "gap": 2.679733402029062,
+   "gap_ci": [
+    2.652967175953132,
+    2.705749647415238
+   ],
+   "cells": {
+    "work_low_wants_low": {
+     "rating": 4.535503892278561,
+     "n": 19012
+    },
+    "work_low_wants_high": {
+     "rating": 1.9009214204368983,
+     "n": 9659
+    },
+    "work_high_wants_low": {
+     "rating": 3.755700325732899,
+     "n": 614
+    },
+    "work_high_wants_high": {
+     "rating": 4.718328451050595,
+     "n": 110604
+    }
+   }
+  },
+  "originality": {
+   "same": {
+    "rating": 4.488305475985205,
+    "ci": [
+     4.475382836472378,
+     4.502875092014503
+    ],
+    "n": 107871
+   },
+   "opposite": {
+    "rating": 2.0647797356828193,
+    "ci": [
+     2.0454410755418624,
+     2.0842766672494917
+    ],
+    "n": 45400
+   },
+   "gap": 2.4235257403023853,
+   "gap_ci": [
+    2.4012705783917934,
+    2.448237422639563
+   ],
+   "cells": {
+    "work_low_wants_low": {
+     "rating": 3.98599931495119,
+     "n": 23356
+    },
+    "work_low_wants_high": {
+     "rating": 2.0869763972764237,
+     "n": 41563
+    },
+    "work_high_wants_low": {
+     "rating": 1.8243419338024498,
+     "n": 3837
+    },
+    "work_high_wants_high": {
+     "rating": 4.627119446252145,
+     "n": 84515
+    }
+   }
+  },
+  "tonal_levity": {
+   "same": {
+    "rating": 4.445802193372857,
+    "ci": [
+     4.431318110117683,
+     4.4614091676640175
+    ],
+    "n": 297715
+   },
+   "opposite": {
+    "rating": 1.9336297760210803,
+    "ci": [
+     1.9084238571682561,
+     1.9637057186812736
+    ],
+    "n": 6072
+   },
+   "gap": 2.5121724173517768,
+   "gap_ci": [
+    2.479224485564146,
+    2.542560006284311
+   ],
+   "cells": {
+    "work_low_wants_low": {
+     "rating": 4.459652069401214,
+     "n": 129796
+    },
+    "work_low_wants_high": {
+     "rating": 2.028673835125448,
+     "n": 4464
+    },
+    "work_high_wants_low": {
+     "rating": 1.669776119402985,
+     "n": 1608
+    },
+    "work_high_wants_high": {
+     "rating": 4.4350966835200305,
+     "n": 167919
+    }
+   }
+  },
+  "character_vs_plot": {
+   "same": {
+    "rating": 4.225318314595382,
+    "ci": [
+     4.210016917995956,
+     4.23906490364627
+    ],
+    "n": 187943
+   },
+   "opposite": {
+    "rating": 2.3566433566433567,
+    "ci": [
+     2.3358854481771343,
+     2.376920228820504
+    ],
+    "n": 26312
+   },
+   "gap": 1.8686749579520257,
+   "gap_ci": [
+    1.8457636729764557,
+    1.8915406706920874
+   ],
+   "cells": {
+    "work_low_wants_low": {
+     "rating": 3.98114080896316,
+     "n": 84256
+    },
+    "work_low_wants_high": {
+     "rating": 2.3721013519563074,
+     "n": 22338
+    },
+    "work_high_wants_low": {
+     "rating": 2.269753397081027,
+     "n": 3974
+    },
+    "work_high_wants_high": {
+     "rating": 4.423736823324043,
+     "n": 103687
+    }
+   }
+  },
+  "sexual_sensuality": {
+   "same": {
+    "rating": 4.382855898050321,
+    "ci": [
+     4.35747382488555,
+     4.405950455582754
+    ],
+    "n": 27543
+   },
+   "opposite": {
+    "rating": 1.9697377269670477,
+    "ci": [
+     1.9346709326083016,
+     2.0040411742367703
+    ],
+    "n": 5948
+   },
+   "gap": 2.4131181710832736,
+   "gap_ci": [
+    2.37173169481794,
+    2.4548926544768515
+   ],
+   "cells": {
+    "work_low_wants_low": {
+     "rating": 4.475510035516643,
+     "n": 12107
+    },
+    "work_low_wants_high": {
+     "rating": 2.469291338582677,
+     "n": 635
+    },
+    "work_high_wants_low": {
+     "rating": 1.9100319969885187,
+     "n": 5313
+    },
+    "work_high_wants_high": {
+     "rating": 4.310183985488469,
+     "n": 15436
+    }
+   }
+  },
+  "character_warmth": {
+   "same": {
+    "rating": 4.605650766211592,
+    "ci": [
+     4.593726846876365,
+     4.617420725132766
+    ],
+    "n": 141149
+   },
+   "opposite": {
+    "rating": 1.8745965612346693,
+    "ci": [
+     1.8535818015173644,
+     1.8973562866917553
+    ],
+    "n": 17041
+   },
+   "gap": 2.7310542049769224,
+   "gap_ci": [
+    2.7055187183588933,
+    2.75589042544288
+   ],
+   "cells": {
+    "work_low_wants_low": {
+     "rating": 4.40623614600266,
+     "n": 6767
+    },
+    "work_low_wants_high": {
+     "rating": 1.86989946777055,
+     "n": 16910
+    },
+    "work_high_wants_low": {
+     "rating": 2.480916030534351,
+     "n": 131
+    },
+    "work_high_wants_high": {
+     "rating": 4.615692577875013,
+     "n": 134382
+    }
+   }
+  }
+ },
+ "match_independent": {
+  "pace": {
+   "stated_preference": {
+    "reviews": 77052,
+    "users": 4178,
+    "films": 4765,
+    "slope": 0.03543389974883268,
+    "ci": [
+     0.01949353221483336,
+     0.05218366985260101
+    ],
+    "slope_controlled": 0.031953584960397234,
+    "slope_controlled_ci": [
+     0.018782848611251318,
+     0.04527918425210404
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.04212009019997066,
+      "ci": [
+       -0.08471361402445172,
+       -0.0028069915559304098
+      ],
+      "n": 19263
+     },
+     "top": {
+      "residual": -0.005076298915641543,
+      "ci": [
+       -0.06222864774203019,
+       0.0458467485254072
+      ],
+      "n": 19263
+     },
+     "gap": 0.037043791284329115,
+     "gap_ci": [
+      -0.006165870759449801,
+      0.08031442523962602
+     ]
+    },
+    "null": {
+     "mean": -0.0002256377080077647,
+     "range": [
+      -0.018048797225244693,
+      0.015534158752439318
+     ],
+     "p_two_sided": 0.004975124378109453
+    }
+   },
+   "books_read": {
+    "reviews": 117530,
+    "users": 7807,
+    "films": 4905,
+    "slope": 0.0042522844276516045,
+    "ci": [
+     -0.012104287717823127,
+     0.021887663530247962
+    ],
+    "slope_controlled": 0.010995581401625812,
+    "slope_controlled_ci": [
+     -0.002263391541899383,
+     0.025535615112415984
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.04217826268503312,
+      "ci": [
+       -0.07922466729912236,
+       -0.0017808198561112853
+      ],
+      "n": 29383
+     },
+     "top": {
+      "residual": -0.06405577172561744,
+      "ci": [
+       -0.10412569989494498,
+       -0.019923800307102328
+      ],
+      "n": 29383
+     },
+     "gap": -0.021877509040584317,
+     "gap_ci": [
+      -0.05386902266670646,
+      0.012011382186361753
+     ]
+    },
+    "null": {
+     "mean": 0.0005310518099015993,
+     "range": [
+      -0.013694835782923936,
+      0.01568823131337235
+     ],
+     "p_two_sided": 0.5671641791044776
+    }
+   }
+  },
+  "complexity": {
+   "stated_preference": {
+    "reviews": 182452,
+    "users": 9417,
+    "films": 13855,
+    "slope": 0.05861838101060633,
+    "ci": [
+     0.04015712577911139,
+     0.07492619381825726
+    ],
+    "slope_controlled": 0.049028751351611,
+    "slope_controlled_ci": [
+     0.038821871031274234,
+     0.05854158903683569
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.09910582437726179,
+      "ci": [
+       -0.1343510159734001,
+       -0.06506420128357489
+      ],
+      "n": 45613
+     },
+     "top": {
+      "residual": 0.016994494241289897,
+      "ci": [
+       -0.01913289485575411,
+       0.05624649632033671
+      ],
+      "n": 45613
+     },
+     "gap": 0.11610031861855169,
+     "gap_ci": [
+      0.07671475243693782,
+      0.1574057846660644
+     ]
+    },
+    "null": {
+     "mean": -0.0005100355042672862,
+     "range": [
+      -0.01709181809245658,
+      0.016319945391460724
+     ],
+     "p_two_sided": 0.004975124378109453
+    }
+   },
+   "books_read": {
+    "reviews": 221753,
+    "users": 12672,
+    "films": 14212,
+    "slope": 0.05751323828071671,
+    "ci": [
+     0.04251896378704485,
+     0.07324563080409205
+    ],
+    "slope_controlled": 0.04508408962482748,
+    "slope_controlled_ci": [
+     0.03455478834865146,
+     0.05539201133019487
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.10422394447990423,
+      "ci": [
+       -0.1377218953547834,
+       -0.07083605331540582
+      ],
+      "n": 55439
+     },
+     "top": {
+      "residual": 0.0391323791573776,
+      "ci": [
+       0.001568978721435178,
+       0.07862370991387102
+      ],
+      "n": 55439
+     },
+     "gap": 0.14335632363728182,
+     "gap_ci": [
+      0.10878868581679932,
+      0.18423906533784223
+     ]
+    },
+    "null": {
+     "mean": 0.0008329144422904542,
+     "range": [
+      -0.013905787615612192,
+      0.014805569663492373
+     ],
+     "p_two_sided": 0.004975124378109453
+    }
+   }
+  },
+  "intensity": {
+   "stated_preference": {
+    "reviews": 147285,
+    "users": 5803,
+    "films": 15255,
+    "slope": 0.011183459140986549,
+    "ci": [
+     -0.00183953280040233,
+     0.022323966836590745
+    ],
+    "slope_controlled": 0.009717345174046784,
+    "slope_controlled_ci": [
+     0.0008401607626593192,
+     0.018041924781134748
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": 0.0006120556995672262,
+      "ci": [
+       -0.036019781730899245,
+       0.035389192522300654
+      ],
+      "n": 36822
+     },
+     "top": {
+      "residual": 0.009140836198791455,
+      "ci": [
+       -0.030326566904569245,
+       0.05222922939102845
+      ],
+      "n": 36822
+     },
+     "gap": 0.00852878049922423,
+     "gap_ci": [
+      -0.020848692838568796,
+      0.04244758252738119
+     ]
+    },
+    "null": {
+     "mean": 0.0003868014090815435,
+     "range": [
+      -0.00913185997724123,
+      0.009860356905956748
+     ],
+     "p_two_sided": 0.029850746268656716
+    }
+   },
+   "books_read": {
+    "reviews": 227312,
+    "users": 12395,
+    "films": 16294,
+    "slope": 0.023638733880642228,
+    "ci": [
+     0.013734440546310846,
+     0.034076952554515434
+    ],
+    "slope_controlled": 0.01159994140968764,
+    "slope_controlled_ci": [
+     0.004304413282532291,
+     0.019167064949516782
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.04339140850194684,
+      "ci": [
+       -0.07225042181601321,
+       -0.013582998776447914
+      ],
+      "n": 56828
+     },
+     "top": {
+      "residual": 0.04788078588942769,
+      "ci": [
+       0.015235725950961362,
+       0.08057129212395348
+      ],
+      "n": 56828
+     },
+     "gap": 0.09127219439137453,
+     "gap_ci": [
+      0.06359583563117285,
+      0.11946528060043293
+     ]
+    },
+    "null": {
+     "mean": 0.00030068427603492735,
+     "range": [
+      -0.008218585594312107,
+      0.007756512360806324
+     ],
+     "p_two_sided": 0.004975124378109453
+    }
+   }
+  },
+  "originality": {
+   "stated_preference": {
+    "reviews": 172563,
+    "users": 8224,
+    "films": 13074,
+    "slope": 0.0732391455185126,
+    "ci": [
+     0.05370154527460949,
+     0.09138884409919121
+    ],
+    "slope_controlled": 0.05723215216624696,
+    "slope_controlled_ci": [
+     0.04554184209852662,
+     0.06916236975645348
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.10041883138896608,
+      "ci": [
+       -0.1488395817538523,
+       -0.04799635793121749
+      ],
+      "n": 43141
+     },
+     "top": {
+      "residual": 0.02447660127354556,
+      "ci": [
+       -0.00701437683151033,
+       0.05990442849642008
+      ],
+      "n": 43141
+     },
+     "gap": 0.12489543266251164,
+     "gap_ci": [
+      0.0815756561808117,
+      0.166260243717955
+     ]
+    },
+    "null": {
+     "mean": 0.0005498140683201489,
+     "range": [
+      -0.015410095333628401,
+      0.016658397419892775
+     ],
+     "p_two_sided": 0.004975124378109453
+    }
+   },
+   "books_read": {
+    "reviews": 208969,
+    "users": 11401,
+    "films": 13285,
+    "slope": 0.026387586199560636,
+    "ci": [
+     0.011494610897123433,
+     0.04019623726626374
+    ],
+    "slope_controlled": 0.03344141158654413,
+    "slope_controlled_ci": [
+     0.02319538870799745,
+     0.044235823643958554
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.09653889541515108,
+      "ci": [
+       -0.13274715680376006,
+       -0.05124761604922286
+      ],
+      "n": 52243
+     },
+     "top": {
+      "residual": -0.025928396584252743,
+      "ci": [
+       -0.05886766158108545,
+       0.009707770449548183
+      ],
+      "n": 52243
+     },
+     "gap": 0.07061049883089834,
+     "gap_ci": [
+      0.030202844221143204,
+      0.10624231877395028
+     ]
+    },
+    "null": {
+     "mean": 0.00026397586402741153,
+     "range": [
+      -0.011621557646779615,
+      0.013947488218120077
+     ],
+     "p_two_sided": 0.004975124378109453
+    }
+   }
+  },
+  "tonal_levity": {
+   "stated_preference": {
+    "reviews": 189998,
+    "users": 9085,
+    "films": 15296,
+    "slope": 0.03760491983601896,
+    "ci": [
+     0.022517594038144465,
+     0.05390566797066884
+    ],
+    "slope_controlled": 0.024537841516256726,
+    "slope_controlled_ci": [
+     0.013465978403872524,
+     0.03599078643960118
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.048019654825829525,
+      "ci": [
+       -0.07660752696373734,
+       -0.02030723884282754
+      ],
+      "n": 47500
+     },
+     "top": {
+      "residual": 0.029993534799364945,
+      "ci": [
+       -0.011852660410375356,
+       0.0741106512184696
+      ],
+      "n": 47500
+     },
+     "gap": 0.07801318962519446,
+     "gap_ci": [
+      0.03619917838000572,
+      0.11789871487969933
+     ]
+    },
+    "null": {
+     "mean": -0.0006827800904808785,
+     "range": [
+      -0.014253853820724494,
+      0.012347054533885952
+     ],
+     "p_two_sided": 0.004975124378109453
+    }
+   },
+   "books_read": {
+    "reviews": 227658,
+    "users": 12661,
+    "films": 15603,
+    "slope": 0.023215804223720885,
+    "ci": [
+     0.009765219201090882,
+     0.03705577207166203
+    ],
+    "slope_controlled": 0.019844963159096382,
+    "slope_controlled_ci": [
+     0.009996460821679232,
+     0.03146909050634024
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.047787711426641226,
+      "ci": [
+       -0.08062656175887169,
+       -0.014856742423432363
+      ],
+      "n": 56915
+     },
+     "top": {
+      "residual": 0.0022716975874978525,
+      "ci": [
+       -0.033129289385633455,
+       0.04046004410773355
+      ],
+      "n": 56915
+     },
+     "gap": 0.05005940901413908,
+     "gap_ci": [
+      0.01239708604297799,
+      0.08689276458471791
+     ]
+    },
+    "null": {
+     "mean": 9.757461628447338e-05,
+     "range": [
+      -0.012307058500056456,
+      0.012115878264500139
+     ],
+     "p_two_sided": 0.004975124378109453
+    }
+   }
+  },
+  "character_vs_plot": {
+   "stated_preference": {
+    "reviews": 169597,
+    "users": 7935,
+    "films": 13905,
+    "slope": 0.03758073683027135,
+    "ci": [
+     0.02055184368504904,
+     0.054369379285954575
+    ],
+    "slope_controlled": 0.030404139106128658,
+    "slope_controlled_ci": [
+     0.018048076369088506,
+     0.042278123341434076
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.1063624837054346,
+      "ci": [
+       -0.14404886724465982,
+       -0.06934292777000127
+      ],
+      "n": 42400
+     },
+     "top": {
+      "residual": -0.019296079053415828,
+      "ci": [
+       -0.06435965179682276,
+       0.028641847017518013
+      ],
+      "n": 42400
+     },
+     "gap": 0.08706640465201876,
+     "gap_ci": [
+      0.04873574245353877,
+      0.12949212611873756
+     ]
+    },
+    "null": {
+     "mean": 0.0007659078723964004,
+     "range": [
+      -0.0156410804670912,
+      0.015764245565925795
+     ],
+     "p_two_sided": 0.004975124378109453
+    }
+   },
+   "books_read": {
+    "reviews": 215187,
+    "users": 11780,
+    "films": 14340,
+    "slope": 0.031023078946365225,
+    "ci": [
+     0.0147022807854318,
+     0.047364475658023604
+    ],
+    "slope_controlled": 0.023804880226858647,
+    "slope_controlled_ci": [
+     0.013049283104301744,
+     0.035180745547587995
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.07082084189867847,
+      "ci": [
+       -0.1070541365834129,
+       -0.032413662066736806
+      ],
+      "n": 53797
+     },
+     "top": {
+      "residual": -0.010857276178259372,
+      "ci": [
+       -0.043333356027362366,
+       0.023247733287781076
+      ],
+      "n": 53797
+     },
+     "gap": 0.0599635657204191,
+     "gap_ci": [
+      0.0220730835286527,
+      0.09857106643923441
+     ]
+    },
+    "null": {
+     "mean": 0.0003608490904913003,
+     "range": [
+      -0.012566930404586306,
+      0.014106533711985437
+     ],
+     "p_two_sided": 0.004975124378109453
+    }
+   }
+  },
+  "sexual_sensuality": {
+   "stated_preference": {
+    "reviews": 49686,
+    "users": 2294,
+    "films": 5139,
+    "slope": 0.06124031450678501,
+    "ci": [
+     0.03684334217371702,
+     0.08580002669156801
+    ],
+    "slope_controlled": 0.049754222558196504,
+    "slope_controlled_ci": [
+     0.03265355408062557,
+     0.06804203092137945
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.045412216575675686,
+      "ci": [
+       -0.09709803860910388,
+       0.007685446384440233
+      ],
+      "n": 12422
+     },
+     "top": {
+      "residual": 0.02279299632288805,
+      "ci": [
+       -0.027984880756935747,
+       0.07536976511180903
+      ],
+      "n": 12422
+     },
+     "gap": 0.06820521289856374,
+     "gap_ci": [
+      0.02215607907174666,
+      0.11374222493733438
+     ]
+    },
+    "null": {
+     "mean": 0.00011164439079913835,
+     "range": [
+      -0.020043149024352794,
+      0.02183771805134685
+     ],
+     "p_two_sided": 0.004975124378109453
+    }
+   },
+   "books_read": {
+    "reviews": 88860,
+    "users": 5610,
+    "films": 5379,
+    "slope": 0.019277557087507287,
+    "ci": [
+     0.0031994440613530373,
+     0.03540407074734965
+    ],
+    "slope_controlled": 0.03258646039446676,
+    "slope_controlled_ci": [
+     0.018691331840343592,
+     0.04581368237116958
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.038189808577225925,
+      "ci": [
+       -0.07982060852845949,
+       0.002115575550125929
+      ],
+      "n": 22215
+     },
+     "top": {
+      "residual": 0.03132028831856643,
+      "ci": [
+       -0.00697281289580373,
+       0.06813950574042044
+      ],
+      "n": 22215
+     },
+     "gap": 0.06951009689579235,
+     "gap_ci": [
+      0.038498187769207194,
+      0.10019726179231331
+     ]
+    },
+    "null": {
+     "mean": 0.0008621466887747423,
+     "range": [
+      -0.015748831181206176,
+      0.016353482053021125
+     ],
+     "p_two_sided": 0.014925373134328358
+    }
+   }
+  },
+  "character_warmth": {
+   "stated_preference": {
+    "reviews": 140359,
+    "users": 6511,
+    "films": 11083,
+    "slope": 0.025682301044089778,
+    "ci": [
+     0.01465743728723277,
+     0.0371919671608847
+    ],
+    "slope_controlled": 0.038692433858921564,
+    "slope_controlled_ci": [
+     0.029668020461076274,
+     0.04688154068867911
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.05510500918023478,
+      "ci": [
+       -0.09181233557429336,
+       -0.01524532990192888
+      ],
+      "n": 35090
+     },
+     "top": {
+      "residual": -0.009263635724464465,
+      "ci": [
+       -0.05415627418849984,
+       0.036760285229421846
+      ],
+      "n": 35090
+     },
+     "gap": 0.045841373455770315,
+     "gap_ci": [
+      0.007182390336732831,
+      0.0824661382148463
+     ]
+    },
+    "null": {
+     "mean": 0.0001512008962376968,
+     "range": [
+      -0.012170691974571633,
+      0.012122833188202172
+     ],
+     "p_two_sided": 0.004975124378109453
+    }
+   },
+   "books_read": {
+    "reviews": 188241,
+    "users": 10349,
+    "films": 11335,
+    "slope": 0.017204191431853862,
+    "ci": [
+     0.004170328287427337,
+     0.02960666013244678
+    ],
+    "slope_controlled": 0.04364303700793782,
+    "slope_controlled_ci": [
+     0.03201237107123833,
+     0.05542396694146371
+    ],
+    "quartiles": {
+     "bottom": {
+      "residual": -0.0798879707686642,
+      "ci": [
+       -0.11627022891138482,
+       -0.04560745248980246
+      ],
+      "n": 47061
+     },
+     "top": {
+      "residual": -0.06532678353995955,
+      "ci": [
+       -0.10122287321013242,
+       -0.03179213715223085
+      ],
+      "n": 47061
+     },
+     "gap": 0.014561187228704656,
+     "gap_ci": [
+      -0.018263667912256906,
+      0.04723059472610961
+     ]
+    },
+    "null": {
+     "mean": -7.903321501084165e-06,
+     "range": [
+      -0.00935017748388851,
+      0.011430277178748297
+     ],
+     "p_two_sided": 0.009950248756218905
+    }
+   }
+  }
+ },
+ "reviews_needed": {
+  "users": 2082,
+  "sizes": [
+   1,
+   2,
+   5,
+   10,
+   20
+  ],
+  "work": {
+   "pace": [
+    0.07317738597104273,
+    0.12006647229576388,
+    0.2618039580170516,
+    0.41491064104619496,
+    0.5766865104495247
+   ],
+   "complexity": [
+    0.16892704423735666,
+    0.29501637966709315,
+    0.5115394013136545,
+    0.6764609600535831,
+    0.8052052855446667
+   ],
+   "intensity": [
+    0.18568178345459915,
+    0.320634481965049,
+    0.531089016393981,
+    0.6963734199191954,
+    0.8181708408867452
+   ],
+   "originality": [
+    0.13995269352276524,
+    0.23243084255257043,
+    0.440428097105699,
+    0.6152882246049358,
+    0.7569053888402439
+   ],
+   "tonal_levity": [
+    0.16427993913240957,
+    0.28691197137300944,
+    0.4965218464243327,
+    0.6624348230750534,
+    0.7994720446342811
+   ],
+   "character_vs_plot": [
+    0.18848297217425541,
+    0.32566270809966325,
+    0.5448780358635279,
+    0.7038261109712114,
+    0.8245377847440052
+   ],
+   "sexual_sensuality": [
+    0.22585154292261964,
+    0.3858910956019691,
+    0.6005088289284067,
+    0.7551777637726764,
+    0.8583730122044562
+   ],
+   "character_warmth": [
+    0.20383664395082776,
+    0.33313950185687435,
+    0.5540012300673931,
+    0.7144680718589638,
+    0.831584544472989
+   ]
+  },
+  "preference": {
+   "pace": [
+    0.10196748046035939,
+    0.16596490444759263,
+    0.352700492582057,
+    0.5189776369869658,
+    0.6862888174976003
+   ],
+   "complexity": [
+    0.1255372544976405,
+    0.23325764790744347,
+    0.4291209615533189,
+    0.6030235415728803,
+    0.7499168096456674
+   ],
+   "intensity": [
+    0.17887725971077875,
+    0.30462360768245406,
+    0.5185736450352827,
+    0.6830860649313838,
+    0.8132576988641989
+   ],
+   "originality": [
+    0.11499501297163432,
+    0.21555708328621143,
+    0.4100911647370564,
+    0.5815891784182896,
+    0.7314047412942657
+   ],
+   "tonal_levity": [
+    0.1268927244639915,
+    0.2419817796416343,
+    0.43722383694788,
+    0.6081628562140464,
+    0.7582478504196538
+   ],
+   "character_vs_plot": [
+    0.12469182225292093,
+    0.22146981939979385,
+    0.41687906526258905,
+    0.5876192752325752,
+    0.7388117383177844
+   ],
+   "sexual_sensuality": [
+    0.19853325816178818,
+    0.3508482253464993,
+    0.5714989758860753,
+    0.7281547754785413,
+    0.8410145237826872
+   ],
+   "character_warmth": [
+    0.18606490391645317,
+    0.3087096336909449,
+    0.52821892590424,
+    0.6873188051191096,
+    0.8140161993421289
+   ]
+  }
+ },
+ "preference_work_correlation": {
+  "pace": {
+   "n": 108193,
+   "r": 0.10964866288899959,
+   "r_by_star_rating": {
+    "1": -0.8386228349096457,
+    "2": -0.81430599642564,
+    "3": -0.4232818188833036,
+    "4": 0.5699160306054829,
+    "5": 0.8856413326468674
+   }
+  },
+  "complexity": {
+   "n": 311341,
+   "r": 0.4543347077449534,
+   "r_by_star_rating": {
+    "1": -0.5067959227390243,
+    "2": -0.48213728968003455,
+    "3": -0.023323565277520688,
+    "4": 0.7776094951513048,
+    "5": 0.8890862891096555
+   }
+  },
+  "intensity": {
+   "n": 228922,
+   "r": 0.6637926516624707,
+   "r_by_star_rating": {
+    "1": -0.3693114438966356,
+    "2": -0.1620460213597591,
+    "3": 0.3946457252976132,
+    "4": 0.8812690873990195,
+    "5": 0.8726489704825423
+   }
+  },
+  "originality": {
+   "n": 364576,
+   "r": 0.4065740222094791,
+   "r_by_star_rating": {
+    "1": -0.7162766931173581,
+    "2": -0.5964093796239133,
+    "3": 0.063345888594155,
+    "4": 0.8017625102002092,
+    "5": 0.8940400856270116
+   }
+  },
+  "tonal_levity": {
+   "n": 462093,
+   "r": 0.9089481370489924,
+   "r_by_star_rating": {
+    "1": 0.23949934725247923,
+    "2": 0.38217191000531514,
+    "3": 0.791205933743187,
+    "4": 0.9604079109447375,
+    "5": 0.9708331577902065
+   }
+  },
+  "character_vs_plot": {
+   "n": 416458,
+   "r": 0.6936794320884242,
+   "r_by_star_rating": {
+    "1": 0.08462777684449384,
+    "2": 0.12294641768025799,
+    "3": 0.3903617970640324,
+    "4": 0.8496040235747286,
+    "5": 0.9317948121077221
+   }
+  },
+  "sexual_sensuality": {
+   "n": 70495,
+   "r": 0.5567398865726363,
+   "r_by_star_rating": {
+    "1": -0.323898963265897,
+    "2": -0.16204578663527733,
+    "3": 0.3430575687360205,
+    "4": 0.7628916094787637,
+    "5": 0.8844370170034246
+   }
+  },
+  "character_warmth": {
+   "n": 255424,
+   "r": 0.5177862075367867,
+   "r_by_star_rating": {
+    "1": -0.24109612928904914,
+    "2": -0.16783691322630556,
+    "3": 0.21449724530081213,
+    "4": 0.8095330097777944,
+    "5": 0.9022822472153466
+   }
+  }
+ }
+}

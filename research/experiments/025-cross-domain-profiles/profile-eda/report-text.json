@@ -1,0 +1,33 @@
+{
+ "title": "What do the review features tell us?",
+ "subtitle": "EXP-025, Amazon 2014 Books and Movies, reviews before 2012. An LLM (JEV) read 1,141,021 reviews and answered 20 questions about each one. Scores go from -1 (first word of the scale) to +1 (second word).",
+ "main": [
+  "The features describe the works well. Different people who review the same book or film give similar answers (agreement 0.31 to 0.78; random groups give 0).",
+  "Taste stated in book reviews predicts how the same person rates films, although the texts are separate. The effect is clear on 7 of 8 scales but small: at most about 0.12 star between the best and the worst match.",
+  "Weak point: one answer to \"what does this reader like\" says more about the work than about the reader (agreement within a reader only 0.05 to 0.15). A profile needs many reviews: with 5 book reviews it is noisy, with 20 it is fairly stable.",
+  "Pace and sensuality are rarely stated as a taste (6 to 11% of reviews)."
+ ],
+ "pairs": "Two people describe the same property of the same work, but one wants it and the other does not. The top bar is the property of the work, the lower bar is the taste of the reader. The pairs are chosen by hand from the strongest candidates.",
+ "ends": "Each film gets the mean score from independent reviewers (at least 40 clear answers per film). They are not the readers for whom we recommend. Wrestling, stand-up, fitness discs, seasons and collections are left out. The lists are not edited by hand.",
+ "features": "Short reviews with a very high or very low score. They are chosen by hand from the top of each ranking, so they show what a feature means, not how often it is right (see part 6 for that).",
+ "figures": [
+  {"file": "coverage.png", "title": "How often does a review say anything about each feature?",
+   "says": "Most reviews say what the work is like. Far fewer say what the reader likes: 33 to 46% for tone, only 8 to 11% for pace and 6 to 7% for sensuality."},
+  {"file": "genre-profile.png", "title": "Do the features make sense for known genres?",
+   "says": "Yes. Children's works are simple, calm, light, chaste and warm. Comedy is light, action is fast and driven by plot, literary drama is driven by characters. Books and films show the same pattern. The genre comes from the same LLM, so this is a check of common sense, not independent proof."},
+  {"file": "work-vs-reader.png", "title": "Do the answers follow the work or the reader?",
+   "says": "\"What the work is like\" behaves as it should: different reviewers of one work agree. \"What I like\" does not behave as hoped: it also follows the work much more than the reader. The reason is visible inside single reviews: in 5-star reviews the stated taste almost copies the property of the work (correlation 0.87 to 0.97), and in 1-star reviews it is weak or reversed (-0.84 to 0.24). So one answer means \"I liked or disliked this property here\", not yet a lasting taste."},
+  {"file": "reviews-needed.png", "title": "How many reviews make a stable profile?",
+   "says": "Two profiles of one reader, made from different reviews, correlate 0.35 to 0.57 with 5 reviews and 0.69 to 0.84 with 20. Part of this stability is the choice of books, not only the stated taste. The median TRAIN reader has only 10 book reviews, so many profiles are noisy."},
+  {"file": "match-rating-same-review.png", "title": "Are works that conflict with the stated taste rated lower?",
+   "says": "Yes, by 1.9 to 2.7 stars. But taste, property and stars come from one text, so this shows only that the answers fit the review."},
+  {"file": "match-rating-independent.png", "title": "Does taste from book reviews predict film ratings?",
+   "says": "This is the strict test: taste comes from the reader's book reviews, the film property comes from other people. A better match gives a higher rating on all eight scales; for intensity the interval includes zero. With shuffled readers the effect disappears. The effect is small: the best and worst match differ by 0.01 to 0.12 star."}
+ ],
+ "limits": [
+  "Pace is the weakest scale: reviewers agree least on it, it is rarely stated as a taste, and it sometimes means the speed of an exercise or of the editing.",
+  "There is no gore or violence feature. That question was not run.",
+  "Books and Movies on Amazon also contain fitness discs, meditation CDs, cookbooks and Bibles. They reach the ends of some scales.",
+  "The film test uses only films that the reader chose to review. It says nothing about films that the reader avoided."
+ ]
+}

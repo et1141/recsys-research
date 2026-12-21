@@ -1,0 +1,788 @@
+{
+ "summary": {
+  "stated_n": 64,
+  "stated_same_pole": 47,
+  "stated_same_pole_ci95": [
+   0.615,
+   0.827
+  ],
+  "stated_opposite_pole": 0,
+  "stated_no_evidence_in_text": 17,
+  "unknown_n": 32,
+  "unknown_confirmed": 32,
+  "unknown_confirmed_ci95": [
+   0.893,
+   1.0
+  ]
+ },
+ "reviews": [
+  {
+   "domain": "movies",
+   "review_id": "595611",
+   "axis": "complexity",
+   "score": -0.019,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "3031038",
+   "axis": "sexual_sensuality",
+   "score": -0.023,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "651926",
+   "axis": "sexual_sensuality",
+   "score": -0.592,
+   "model": "L",
+   "judge": "L"
+  },
+  {
+   "domain": "books",
+   "review_id": "1313344",
+   "axis": "sexual_sensuality",
+   "score": 0.635,
+   "model": "H",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "755045",
+   "axis": "originality",
+   "score": 0.744,
+   "model": "H",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "3190336",
+   "axis": "complexity",
+   "score": 0.63,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "1085377",
+   "axis": "tonal_levity",
+   "score": 0.933,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "279030",
+   "axis": "originality",
+   "score": -0.455,
+   "model": "L",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "1305472",
+   "axis": "intensity",
+   "score": 0.362,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "700543",
+   "axis": "intensity",
+   "score": -0.021,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "236990",
+   "axis": "complexity",
+   "score": -0.492,
+   "model": "L",
+   "judge": "L"
+  },
+  {
+   "domain": "movies",
+   "review_id": "891558",
+   "axis": "complexity",
+   "score": 0.088,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "1058706",
+   "axis": "character_warmth",
+   "score": -0.01,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "541163",
+   "axis": "complexity",
+   "score": -0.438,
+   "model": "L",
+   "judge": "L"
+  },
+  {
+   "domain": "movies",
+   "review_id": "907899",
+   "axis": "tonal_levity",
+   "score": -0.001,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "1168866",
+   "axis": "originality",
+   "score": -0.694,
+   "model": "L",
+   "judge": "L"
+  },
+  {
+   "domain": "movies",
+   "review_id": "149953",
+   "axis": "pace",
+   "score": 0.006,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "4311575",
+   "axis": "character_vs_plot",
+   "score": -0.013,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "6550248",
+   "axis": "complexity",
+   "score": -0.428,
+   "model": "L",
+   "judge": "L"
+  },
+  {
+   "domain": "movies",
+   "review_id": "425980",
+   "axis": "character_warmth",
+   "score": -0.007,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "500818",
+   "axis": "pace",
+   "score": 0.631,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "875416",
+   "axis": "complexity",
+   "score": -0.491,
+   "model": "L",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "667188",
+   "axis": "character_vs_plot",
+   "score": 0.604,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "books",
+   "review_id": "3827514",
+   "axis": "pace",
+   "score": 0.507,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "514547",
+   "axis": "originality",
+   "score": -0.071,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "277723",
+   "axis": "character_warmth",
+   "score": 0.612,
+   "model": "H",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "974741",
+   "axis": "tonal_levity",
+   "score": 0.028,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "1615806",
+   "axis": "intensity",
+   "score": 0.469,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "997984",
+   "axis": "tonal_levity",
+   "score": 0.926,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "594227",
+   "axis": "tonal_levity",
+   "score": 0.78,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "books",
+   "review_id": "3447698",
+   "axis": "character_warmth",
+   "score": 0.721,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "43898",
+   "axis": "intensity",
+   "score": -0.728,
+   "model": "L",
+   "judge": "L"
+  },
+  {
+   "domain": "movies",
+   "review_id": "980864",
+   "axis": "character_vs_plot",
+   "score": 0.72,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "books",
+   "review_id": "3637305",
+   "axis": "complexity",
+   "score": -0.077,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "26292",
+   "axis": "intensity",
+   "score": 0.026,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "580194",
+   "axis": "originality",
+   "score": 0.742,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "486074",
+   "axis": "originality",
+   "score": 0.673,
+   "model": "H",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "1172758",
+   "axis": "character_warmth",
+   "score": 0.835,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "369323",
+   "axis": "tonal_levity",
+   "score": 0.921,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "1199387",
+   "axis": "tonal_levity",
+   "score": 0.885,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "96418",
+   "axis": "pace",
+   "score": 0.01,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "329834",
+   "axis": "character_warmth",
+   "score": 0.083,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "2815795",
+   "axis": "sexual_sensuality",
+   "score": -0.013,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "699756",
+   "axis": "intensity",
+   "score": 0.5,
+   "model": "H",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "338477",
+   "axis": "character_warmth",
+   "score": 0.862,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "608729",
+   "axis": "intensity",
+   "score": 0.495,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "93959",
+   "axis": "intensity",
+   "score": 0.488,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "952310",
+   "axis": "complexity",
+   "score": 0.815,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "books",
+   "review_id": "4976481",
+   "axis": "sexual_sensuality",
+   "score": 0.389,
+   "model": "H",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "7273384",
+   "axis": "pace",
+   "score": -0.616,
+   "model": "L",
+   "judge": "L"
+  },
+  {
+   "domain": "movies",
+   "review_id": "391809",
+   "axis": "sexual_sensuality",
+   "score": -0.016,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "759337",
+   "axis": "sexual_sensuality",
+   "score": -0.45,
+   "model": "L",
+   "judge": "L"
+  },
+  {
+   "domain": "books",
+   "review_id": "1582414",
+   "axis": "character_warmth",
+   "score": 0.872,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "974417",
+   "axis": "pace",
+   "score": 0.888,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "451047",
+   "axis": "intensity",
+   "score": -0.0,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "84130",
+   "axis": "character_warmth",
+   "score": 0.788,
+   "model": "H",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "86014",
+   "axis": "character_vs_plot",
+   "score": -0.842,
+   "model": "L",
+   "judge": "L"
+  },
+  {
+   "domain": "movies",
+   "review_id": "532607",
+   "axis": "originality",
+   "score": 0.01,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "6773778",
+   "axis": "pace",
+   "score": 0.621,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "56010",
+   "axis": "originality",
+   "score": 0.333,
+   "model": "H",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "277473",
+   "axis": "character_warmth",
+   "score": 0.69,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "17768",
+   "axis": "pace",
+   "score": -0.0,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "654578",
+   "axis": "character_vs_plot",
+   "score": 0.026,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "951985",
+   "axis": "intensity",
+   "score": 0.001,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "60677",
+   "axis": "character_vs_plot",
+   "score": -0.51,
+   "model": "L",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "2818125",
+   "axis": "character_vs_plot",
+   "score": 0.902,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "548736",
+   "axis": "tonal_levity",
+   "score": -0.482,
+   "model": "L",
+   "judge": "L"
+  },
+  {
+   "domain": "movies",
+   "review_id": "652500",
+   "axis": "sexual_sensuality",
+   "score": -0.649,
+   "model": "L",
+   "judge": "L"
+  },
+  {
+   "domain": "movies",
+   "review_id": "481309",
+   "axis": "intensity",
+   "score": 0.894,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "1262134",
+   "axis": "tonal_levity",
+   "score": 0.002,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "658182",
+   "axis": "character_vs_plot",
+   "score": -0.045,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "155554",
+   "axis": "character_vs_plot",
+   "score": 0.471,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "708877",
+   "axis": "sexual_sensuality",
+   "score": -0.724,
+   "model": "L",
+   "judge": "L"
+  },
+  {
+   "domain": "books",
+   "review_id": "168814",
+   "axis": "character_vs_plot",
+   "score": -0.385,
+   "model": "L",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "215054",
+   "axis": "complexity",
+   "score": 0.529,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "books",
+   "review_id": "5265099",
+   "axis": "pace",
+   "score": 0.411,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "767418",
+   "axis": "tonal_levity",
+   "score": 0.449,
+   "model": "H",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "4968031",
+   "axis": "sexual_sensuality",
+   "score": -0.472,
+   "model": "L",
+   "judge": "U"
+  },
+  {
+   "domain": "books",
+   "review_id": "59830",
+   "axis": "pace",
+   "score": 0.587,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "78151",
+   "axis": "originality",
+   "score": -0.057,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "1083730",
+   "axis": "pace",
+   "score": 0.937,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "1088070",
+   "axis": "tonal_levity",
+   "score": 0.709,
+   "model": "H",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "300053",
+   "axis": "character_warmth",
+   "score": 0.009,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "353275",
+   "axis": "originality",
+   "score": 0.364,
+   "model": "H",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "298888",
+   "axis": "pace",
+   "score": 0.034,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "654101",
+   "axis": "originality",
+   "score": 0.907,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "1229447",
+   "axis": "sexual_sensuality",
+   "score": -0.789,
+   "model": "L",
+   "judge": "L"
+  },
+  {
+   "domain": "books",
+   "review_id": "3678007",
+   "axis": "character_warmth",
+   "score": 0.915,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "books",
+   "review_id": "1571814",
+   "axis": "complexity",
+   "score": 0.84,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "movies",
+   "review_id": "558141",
+   "axis": "tonal_levity",
+   "score": 0.053,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "651167",
+   "axis": "complexity",
+   "score": -0.013,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "401710",
+   "axis": "sexual_sensuality",
+   "score": -0.039,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "577162",
+   "axis": "character_vs_plot",
+   "score": -0.356,
+   "model": "L",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "210754",
+   "axis": "intensity",
+   "score": 0.797,
+   "model": "H",
+   "judge": "H"
+  },
+  {
+   "domain": "books",
+   "review_id": "6635705",
+   "axis": "character_vs_plot",
+   "score": -0.039,
+   "model": "U",
+   "judge": "U"
+  },
+  {
+   "domain": "movies",
+   "review_id": "1337929",
+   "axis": "originality",
+   "score": -0.041,
+   "model": "U",
+   "judge": "U"
+  }
+ ]
+}

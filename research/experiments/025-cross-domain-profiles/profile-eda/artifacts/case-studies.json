@@ -1,0 +1,1166 @@
+{
+ "pairs": [
+  {
+   "axis": "pace",
+   "reviews": [
+    {
+     "domain": "movies",
+     "review_id": "619220",
+     "title": "Lost in Translation",
+     "stars": 1,
+     "quote": "one of the slowest most boring movies I've ever had to suffer through … I fell asleep twice",
+     "work": -0.98,
+     "preference": 0.94
+    },
+    {
+     "domain": "movies",
+     "review_id": "619879",
+     "title": "Lost in Translation",
+     "stars": 5,
+     "quote": "a detached masterpiece of escapism … you will fall in love with it. With everything. The characters. The story. And the \"slowness\".",
+     "work": -0.67,
+     "preference": -0.92
+    }
+   ]
+  },
+  {
+   "axis": "complexity",
+   "reviews": [
+    {
+     "domain": "movies",
+     "review_id": "1305158",
+     "title": "Inception",
+     "stars": 1,
+     "quote": "Inside a dream, are they dreaming, or are they dreaming about dreaming? Who gives a crap?",
+     "work": 0.86,
+     "preference": -0.91
+    },
+    {
+     "domain": "movies",
+     "review_id": "1305435",
+     "title": "Inception",
+     "stars": 5,
+     "quote": "I have seen it 3 times so far and still have questions … If you enjoy movies that make you think for days after viewing it then this is the movie for you.",
+     "work": 0.73,
+     "preference": 0.97
+    }
+   ]
+  },
+  {
+   "axis": "tone",
+   "reviews": [
+    {
+     "domain": "books",
+     "review_id": "910355",
+     "title": "The Road",
+     "stars": 2,
+     "quote": "This book is bleak and depressing. … There is no hope, no love, and no good character interaction. Just doom and despair.",
+     "work": -0.95,
+     "preference": 0.89
+    },
+    {
+     "domain": "books",
+     "review_id": "910476",
+     "title": "The Road",
+     "stars": 5,
+     "quote": "it is very intense, invigorating and often times very depressing and extremely solemn. A magnificent volume in the library of great fiction",
+     "work": -0.72,
+     "preference": -0.93
+    }
+   ]
+  },
+  {
+   "axis": "character",
+   "reviews": [
+    {
+     "domain": "movies",
+     "review_id": "509543",
+     "title": "Saving Private Ryan",
+     "stars": 2,
+     "quote": "Too Much Blood and Guts … Do people actually like seeing such gore??? … I thought the film would focus more on relationships",
+     "work": -0.52,
+     "preference": 0.9
+    },
+    {
+     "domain": "movies",
+     "review_id": "509750",
+     "title": "Saving Private Ryan",
+     "stars": 5,
+     "quote": "The action in this moive is so strong that you feel as though you are right there with the troops fighting every step of the way.",
+     "work": -0.72,
+     "preference": -0.93
+    }
+   ]
+  },
+  {
+   "axis": "originality",
+   "reviews": [
+    {
+     "domain": "movies",
+     "review_id": "500818",
+     "title": "Punch-Drunk Love",
+     "stars": 1,
+     "quote": "I found Punch Drunk Love to be too bizarre and random … akin to staring at a blank wall for 2 hours",
+     "work": 0.65,
+     "preference": -0.93
+    },
+    {
+     "domain": "movies",
+     "review_id": "500897",
+     "title": "Punch-Drunk Love",
+     "stars": 5,
+     "quote": "I've never loved a movie like this before. … i've never been much into conventional movies",
+     "work": 0.45,
+     "preference": 0.92
+    }
+   ]
+  },
+  {
+   "axis": "intensity",
+   "reviews": [
+    {
+     "domain": "movies",
+     "review_id": "1293562",
+     "title": "Paranormal Activity",
+     "stars": 4,
+     "quote": "I'm a wimp. I can't handle stuff like this anymore.",
+     "work": 0.5,
+     "preference": -0.71
+    },
+    {
+     "domain": "movies",
+     "review_id": "1293707",
+     "title": "Paranormal Activity",
+     "stars": 5,
+     "quote": "scared me half to death. I'm a big fan of these types of films",
+     "work": 0.5,
+     "preference": 0.9
+    }
+   ]
+  },
+  {
+   "axis": "erotic",
+   "reviews": [
+    {
+     "domain": "books",
+     "review_id": "2284692",
+     "title": "Witch Fire",
+     "stars": 1,
+     "quote": "I read to expand my mind, not my libido. … Sex scenes should be the icing, not the whole cake.",
+     "work": 0.85,
+     "preference": -0.89
+    },
+    {
+     "domain": "books",
+     "review_id": "2284686",
+     "title": "Witch Fire",
+     "stars": 5,
+     "quote": "Its a very good book for anyoe who loves a steamy romp with a witchy twist.",
+     "work": 0.52,
+     "preference": 0.96
+    }
+   ]
+  }
+ ],
+ "features": [
+  {
+   "feature": "Pace",
+   "note": "",
+   "reviews": [
+    {
+     "domain": "movies",
+     "review_id": "1321877",
+     "title": "Faster",
+     "stars": 5,
+     "quote": "If your doctor tells you NOT to elevate your heart rate, DO NOT WATCH this movie!",
+     "score": 0.96,
+     "column": "work_pace"
+    },
+    {
+     "domain": "movies",
+     "review_id": "147950",
+     "title": "Ronin",
+     "stars": 5,
+     "quote": "FAST, FAST, FAST PACED. HIGH SPEED CAR CHASES THROUGH THE WHOLE MOVIE.",
+     "score": 0.95,
+     "column": "work_pace"
+    },
+    {
+     "domain": "books",
+     "review_id": "4487480",
+     "title": "The Oblivion Society",
+     "stars": 1,
+     "quote": "This book moves so slowly it must have molasses in it somewhere.",
+     "score": -0.98,
+     "column": "work_pace"
+    },
+    {
+     "domain": "movies",
+     "review_id": "637754",
+     "title": "King Kong",
+     "stars": 5,
+     "quote": "I love a long movie that is not rushed, wish they all were 3 hours plus.",
+     "score": -0.92,
+     "column": "preference_pace"
+    },
+    {
+     "domain": "books",
+     "review_id": "3337209",
+     "title": "a literary novel",
+     "stars": 2,
+     "quote": "It's descriptive and therefore a slower pace. I like face-paced, mainstream fiction that moves the plot forward with action.",
+     "score": 0.96,
+     "column": "preference_pace"
+    }
+   ]
+  },
+  {
+   "feature": "Family and children",
+   "note": "",
+   "reviews": [
+    {
+     "domain": "movies",
+     "review_id": "845683",
+     "title": "Dora the Explorer - Dora's Ultimate Adventure Collection",
+     "stars": 4,
+     "quote": "My daughter loves Dora the Explorer, so this dvd set saves many a crabby day.",
+     "score": 0.97,
+     "column": "genre_children_family"
+    },
+    {
+     "domain": "movies",
+     "review_id": "870969",
+     "title": "Peppa Pig - Muddy Puddles and other stories",
+     "stars": 5,
+     "quote": "had to get this video for my little boy-he really loves Peppa Pig",
+     "score": 0.97,
+     "column": "genre_children_family"
+    },
+    {
+     "domain": "books",
+     "review_id": "715761",
+     "title": "Spot, a lift-the-flap book",
+     "stars": 5,
+     "quote": "The squeals that greet each opened flap makes these lift the flap books a worthy splurge!",
+     "score": 0.96,
+     "column": "genre_children_family"
+    }
+   ]
+  },
+  {
+   "feature": "Horror and gore",
+   "note": "Gore has no feature of its own: the violence question was not run. These reviews are found by the horror genre and by a taste for intense works.",
+   "reviews": [
+    {
+     "domain": "movies",
+     "review_id": "1037851",
+     "title": "Saw III",
+     "stars": 1,
+     "quote": "horror is now only blood blood and torture",
+     "score": 0.95,
+     "column": "genre_horror_supernatural"
+    },
+    {
+     "domain": "books",
+     "review_id": "2583146",
+     "title": "Cujo",
+     "stars": 5,
+     "quote": "read it with the lights on and the windows up. Man's best friend has become your worst nightmare!",
+     "score": 0.93,
+     "column": "genre_horror_supernatural"
+    },
+    {
+     "domain": "movies",
+     "review_id": "731258",
+     "title": "Island of Death",
+     "stars": 4,
+     "quote": "I consider muself as a GORE HOUND. … I have never seen what I just saw on this dvd.",
+     "score": 0.87,
+     "column": "preference_intensity"
+    }
+   ]
+  },
+  {
+   "feature": "Calm",
+   "note": "",
+   "reviews": [
+    {
+     "domain": "movies",
+     "review_id": "1078678",
+     "title": "Midsomer Murders: Set 9",
+     "stars": 4,
+     "quote": "no foul language, no nudity, no fast car chases, no bang, bang. They are just so relaxing to watch",
+     "score": -0.95,
+     "column": "preference_intensity"
+    },
+    {
+     "domain": "books",
+     "review_id": "505393",
+     "title": "Goodnight Moon",
+     "stars": 5,
+     "quote": "The words have a soothing rhythm and the rabbit's room gets darker as one moves through the book.",
+     "score": -0.94,
+     "column": "work_sensation_intensity"
+    }
+   ]
+  },
+  {
+   "feature": "Tone",
+   "note": "",
+   "reviews": [
+    {
+     "domain": "books",
+     "review_id": "138036",
+     "title": "The Rocky Road to Romance",
+     "stars": 4,
+     "quote": "Many times I just want a lighthearted romance with no deep analysis or problems to weigh me down.",
+     "score": 0.97,
+     "column": "preference_tonal_levity"
+    },
+    {
+     "domain": "movies",
+     "review_id": "1370236",
+     "title": "Wallander",
+     "stars": 2,
+     "quote": "I feel like the baby seal after it's clubbed when watching. The mood is relentlessly depressing",
+     "score": -0.93,
+     "column": "work_tonal_levity"
+    }
+   ]
+  },
+  {
+   "feature": "Originality",
+   "note": "",
+   "reviews": [
+    {
+     "domain": "movies",
+     "review_id": "687377",
+     "title": "Donnie Darko",
+     "stars": 4,
+     "quote": "there are new and fresh ideas out there if Hollywood would just stop making sequel after sequel",
+     "score": 0.97,
+     "column": "preference_originality"
+    },
+    {
+     "domain": "movies",
+     "review_id": "655566",
+     "title": "Bee Movie",
+     "stars": 1,
+     "quote": "I mean, bees suing people and falling in love with a girl??",
+     "score": 0.85,
+     "column": "work_originality"
+    },
+    {
+     "domain": "books",
+     "review_id": "2182623",
+     "title": "a spy thriller",
+     "stars": 2,
+     "quote": "The book reads like it was written by committee.",
+     "score": -0.95,
+     "column": "work_originality"
+    }
+   ]
+  },
+  {
+   "feature": "Complexity",
+   "note": "",
+   "reviews": [
+    {
+     "domain": "movies",
+     "review_id": "458558",
+     "title": "What Dreams May Come",
+     "stars": 5,
+     "quote": "I've watched it dozens of times and still manage to find something different each time that makes me love it more.",
+     "score": 0.98,
+     "column": "preference_complexity"
+    },
+    {
+     "domain": "movies",
+     "review_id": "1310533",
+     "title": "The A-Team",
+     "stars": 3,
+     "quote": "The movie was too complicated to follow. If there is a second movie, I hope that it is simpler",
+     "score": -0.96,
+     "column": "preference_complexity"
+    }
+   ]
+  },
+  {
+   "feature": "Focus: plot or characters",
+   "note": "",
+   "reviews": [
+    {
+     "domain": "movies",
+     "review_id": "32655",
+     "title": "The Shawshank Redemption",
+     "stars": 5,
+     "quote": "This movie does what others don't, and that's focus on character rather than sex or violence.",
+     "score": 0.94,
+     "column": "preference_character_vs_plot"
+    },
+    {
+     "domain": "movies",
+     "review_id": "1039528",
+     "title": "Zoom - Academy for Superheroes",
+     "stars": 3,
+     "quote": "if they had more action and less talking this movie would be very good.",
+     "score": -0.97,
+     "column": "preference_character_vs_plot"
+    }
+   ]
+  },
+  {
+   "feature": "Warmth",
+   "note": "",
+   "reviews": [
+    {
+     "domain": "movies",
+     "review_id": "707181",
+     "title": "Last Orders",
+     "stars": 5,
+     "quote": "It's about kind, happy people who love each other. What more could anyone possibly want in a film?",
+     "score": 0.89,
+     "column": "work_character_warmth"
+    },
+    {
+     "domain": "movies",
+     "review_id": "140503",
+     "title": "Six Degrees of Separation",
+     "stars": 1,
+     "quote": "Not even one single likable character in the entire movie.",
+     "score": -0.89,
+     "column": "work_character_warmth"
+    }
+   ]
+  }
+ ],
+ "errors": [
+  {
+   "domain": "movies",
+   "review_id": "567453",
+   "title": "Dr. T & the Women",
+   "stars": 1,
+   "quote": "Agony, pure agony! One of the most painful films I've ever seen!",
+   "score": 0.87,
+   "column": "work_sensation_intensity",
+   "why": "The film is bad, not intense. The model took the insult literally."
+  },
+  {
+   "domain": "movies",
+   "review_id": "1008971",
+   "title": "Fat-Burning Kickboxing Workout for Dummies",
+   "stars": 1,
+   "quote": "These may be basic moves but the pace is much too fast.",
+   "score": 0.95,
+   "column": "work_pace",
+   "why": "Pace of an exercise video, not of a story."
+  },
+  {
+   "domain": "movies",
+   "review_id": "277723",
+   "title": "A Christmas Story",
+   "stars": 1,
+   "quote": "that little kid drives me nuts",
+   "score": 0.61,
+   "column": "preference_character_warmth",
+   "why": "One annoying character became a wish for warm characters."
+  },
+  {
+   "domain": "books",
+   "review_id": "1313344",
+   "title": "Two for the Dough",
+   "stars": 5,
+   "quote": "With Joe Morelli as a sexy supporting character",
+   "score": 0.63,
+   "column": "preference_sexual_sensuality",
+   "why": "One word (\"sexy\") became a taste for erotic books."
+  }
+ ],
+ "film_ends": {
+  "pace": {
+   "films": 233,
+   "low": [
+    {
+     "title": "Elephant",
+     "score": -0.7,
+     "n": 55
+    },
+    {
+     "title": "Lost in Translation",
+     "score": -0.67,
+     "n": 162
+    },
+    {
+     "title": "The New World",
+     "score": -0.61,
+     "n": 47
+    },
+    {
+     "title": "2001: A Space Odyssey",
+     "score": -0.61,
+     "n": 116
+    },
+    {
+     "title": "The Thin Red Line",
+     "score": -0.6,
+     "n": 81
+    },
+    {
+     "title": "There Will Be Blood",
+     "score": -0.58,
+     "n": 57
+    }
+   ],
+   "high": [
+    {
+     "title": "Commando",
+     "score": 0.71,
+     "n": 44
+    },
+    {
+     "title": "Run Lola Run",
+     "score": 0.67,
+     "n": 70
+    },
+    {
+     "title": "Speed",
+     "score": 0.65,
+     "n": 46
+    },
+    {
+     "title": "Transporter 2",
+     "score": 0.58,
+     "n": 41
+    },
+    {
+     "title": "Taken",
+     "score": 0.56,
+     "n": 77
+    },
+    {
+     "title": "The Transporter",
+     "score": 0.55,
+     "n": 57
+    }
+   ]
+  },
+  "complexity": {
+   "films": 985,
+   "low": [
+    {
+     "title": "Jackass: The Movie",
+     "score": -0.87,
+     "n": 54
+    },
+    {
+     "title": "Spice World",
+     "score": -0.83,
+     "n": 46
+    },
+    {
+     "title": "House Of The Dead",
+     "score": -0.83,
+     "n": 79
+    },
+    {
+     "title": "Commando",
+     "score": -0.81,
+     "n": 62
+    },
+    {
+     "title": "Kung Pow! Enter the Fist",
+     "score": -0.8,
+     "n": 55
+    },
+    {
+     "title": "The Dukes of Hazzard",
+     "score": -0.8,
+     "n": 54
+    }
+   ],
+   "high": [
+    {
+     "title": "Mulholland Drive",
+     "score": 0.66,
+     "n": 193
+    },
+    {
+     "title": "Memento",
+     "score": 0.6,
+     "n": 214
+    },
+    {
+     "title": "Lost Highway",
+     "score": 0.54,
+     "n": 57
+    },
+    {
+     "title": "Eraserhead",
+     "score": 0.49,
+     "n": 66
+    },
+    {
+     "title": "Waking Life",
+     "score": 0.48,
+     "n": 41
+    },
+    {
+     "title": "Inception",
+     "score": 0.47,
+     "n": 169
+    }
+   ]
+  },
+  "intensity": {
+   "films": 1205,
+   "low": [
+    {
+     "title": "Schoolhouse Rock! - Money Rock",
+     "score": -0.58,
+     "n": 40
+    },
+    {
+     "title": "A Charlie Brown Christmas",
+     "score": -0.51,
+     "n": 41
+    },
+    {
+     "title": "Christmas with the Kranks",
+     "score": -0.48,
+     "n": 40
+    },
+    {
+     "title": "My Neighbor Totoro",
+     "score": -0.48,
+     "n": 64
+    },
+    {
+     "title": "Kiki's Delivery Service",
+     "score": -0.47,
+     "n": 49
+    },
+    {
+     "title": "Persuasion",
+     "score": -0.47,
+     "n": 68
+    }
+   ],
+   "high": [
+    {
+     "title": "Grave of the Fireflies",
+     "score": 0.58,
+     "n": 90
+    },
+    {
+     "title": "Schindler's List",
+     "score": 0.56,
+     "n": 96
+    },
+    {
+     "title": "United 93",
+     "score": 0.55,
+     "n": 88
+    },
+    {
+     "title": "Irreversible",
+     "score": 0.55,
+     "n": 110
+    },
+    {
+     "title": "City of God",
+     "score": 0.52,
+     "n": 62
+    },
+    {
+     "title": "Requiem for a Dream - Director's Cut",
+     "score": 0.51,
+     "n": 206
+    }
+   ]
+  },
+  "originality": {
+   "films": 986,
+   "low": [
+    {
+     "title": "Jaws 3",
+     "score": -0.62,
+     "n": 48
+    },
+    {
+     "title": "Superman IV: The Quest for Peace",
+     "score": -0.62,
+     "n": 45
+    },
+    {
+     "title": "Transformers: Revenge of the Fallen",
+     "score": -0.61,
+     "n": 128
+    },
+    {
+     "title": "The Dukes of Hazzard",
+     "score": -0.6,
+     "n": 49
+    },
+    {
+     "title": "S.W.A.T.",
+     "score": -0.6,
+     "n": 42
+    },
+    {
+     "title": "Firewall",
+     "score": -0.59,
+     "n": 40
+    }
+   ],
+   "high": [
+    {
+     "title": "Eraserhead",
+     "score": 0.76,
+     "n": 73
+    },
+    {
+     "title": "Salo",
+     "score": 0.65,
+     "n": 50
+    },
+    {
+     "title": "Mulholland Drive",
+     "score": 0.64,
+     "n": 190
+    },
+    {
+     "title": "Lost Highway",
+     "score": 0.63,
+     "n": 58
+    },
+    {
+     "title": "Gummo",
+     "score": 0.59,
+     "n": 42
+    },
+    {
+     "title": "Waking Life",
+     "score": 0.57,
+     "n": 41
+    }
+   ]
+  },
+  "tone": {
+   "films": 1216,
+   "low": [
+    {
+     "title": "Cannibal Holocaust",
+     "score": -0.8,
+     "n": 66
+    },
+    {
+     "title": "Irreversible",
+     "score": -0.78,
+     "n": 109
+    },
+    {
+     "title": "Henry: Portrait of a Serial Killer",
+     "score": -0.77,
+     "n": 48
+    },
+    {
+     "title": "Inside",
+     "score": -0.76,
+     "n": 60
+    },
+    {
+     "title": "Hellraiser",
+     "score": -0.76,
+     "n": 76
+    },
+    {
+     "title": "Texas Chainsaw Massacre",
+     "score": -0.74,
+     "n": 192
+    }
+   ],
+   "high": [
+    {
+     "title": "Airplane",
+     "score": 0.79,
+     "n": 60
+    },
+    {
+     "title": "Dumb and Dumber",
+     "score": 0.79,
+     "n": 92
+    },
+    {
+     "title": "Kung Pow! Enter the Fist",
+     "score": 0.75,
+     "n": 58
+    },
+    {
+     "title": "Happy Gilmore",
+     "score": 0.74,
+     "n": 50
+    },
+    {
+     "title": "Spaceballs",
+     "score": 0.74,
+     "n": 74
+    },
+    {
+     "title": "Rat Race",
+     "score": 0.74,
+     "n": 50
+    }
+   ]
+  },
+  "character": {
+   "films": 1118,
+   "low": [
+    {
+     "title": "Crank 2",
+     "score": -0.79,
+     "n": 42
+    },
+    {
+     "title": "Commando",
+     "score": -0.79,
+     "n": 65
+    },
+    {
+     "title": "Destroy All Monsters",
+     "score": -0.79,
+     "n": 40
+    },
+    {
+     "title": "Crank",
+     "score": -0.78,
+     "n": 47
+    },
+    {
+     "title": "Street Fighter",
+     "score": -0.78,
+     "n": 43
+    },
+    {
+     "title": "Mortal Kombat 2",
+     "score": -0.78,
+     "n": 44
+    }
+   ],
+   "high": [
+    {
+     "title": "The Hours",
+     "score": 0.67,
+     "n": 56
+    },
+    {
+     "title": "Eraserhead",
+     "score": 0.63,
+     "n": 63
+    },
+    {
+     "title": "Capote",
+     "score": 0.63,
+     "n": 54
+    },
+    {
+     "title": "Revolutionary Road",
+     "score": 0.63,
+     "n": 47
+    },
+    {
+     "title": "Ghost World",
+     "score": 0.61,
+     "n": 64
+    },
+    {
+     "title": "Lost in Translation",
+     "score": 0.61,
+     "n": 217
+    }
+   ]
+  },
+  "erotic": {
+   "films": 229,
+   "low": [
+    {
+     "title": "Dumbo",
+     "score": -0.92,
+     "n": 48
+    },
+    {
+     "title": "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
+     "score": -0.92,
+     "n": 82
+    },
+    {
+     "title": "Willy Wonka & the Chocolate Factory",
+     "score": -0.91,
+     "n": 43
+    },
+    {
+     "title": "Toy Story",
+     "score": -0.91,
+     "n": 44
+    },
+    {
+     "title": "Polar Express",
+     "score": -0.91,
+     "n": 74
+    },
+    {
+     "title": "The Iron Giant",
+     "score": -0.91,
+     "n": 50
+    }
+   ],
+   "high": [
+    {
+     "title": "Caligula",
+     "score": 0.65,
+     "n": 86
+    },
+    {
+     "title": "Salo",
+     "score": 0.65,
+     "n": 40
+    },
+    {
+     "title": "Crash",
+     "score": 0.6,
+     "n": 44
+    },
+    {
+     "title": "Showgirls",
+     "score": 0.58,
+     "n": 72
+    },
+    {
+     "title": "I Spit on Your Grave",
+     "score": 0.56,
+     "n": 63
+    },
+    {
+     "title": "Boogie Nights",
+     "score": 0.55,
+     "n": 89
+    }
+   ]
+  },
+  "warmth": {
+   "films": 726,
+   "low": [
+    {
+     "title": "Henry: Portrait of a Serial Killer",
+     "score": -0.7,
+     "n": 45
+    },
+    {
+     "title": "Salo",
+     "score": -0.69,
+     "n": 44
+    },
+    {
+     "title": "Maniac",
+     "score": -0.63,
+     "n": 53
+    },
+    {
+     "title": "American Psycho",
+     "score": -0.63,
+     "n": 96
+    },
+    {
+     "title": "Jason Goes to Hell",
+     "score": -0.6,
+     "n": 62
+    },
+    {
+     "title": "Jason X",
+     "score": -0.59,
+     "n": 110
+    }
+   ],
+   "high": [
+    {
+     "title": "Mary Poppins",
+     "score": 0.72,
+     "n": 79
+    },
+    {
+     "title": "My Neighbor Totoro",
+     "score": 0.72,
+     "n": 57
+    },
+    {
+     "title": "It's a Wonderful Life",
+     "score": 0.7,
+     "n": 78
+    },
+    {
+     "title": "The Sound of Music",
+     "score": 0.69,
+     "n": 127
+    },
+    {
+     "title": "Miracle on 34th Street",
+     "score": 0.68,
+     "n": 52
+    },
+    {
+     "title": "Amelie",
+     "score": 0.68,
+     "n": 117
+    }
+   ]
+  }
+ },
+ "readers": [
+  {
+   "n_books": 10,
+   "n_films": 32,
+   "above_average": {
+    "genre_action_adventure_war": 9.5,
+    "preference_pace": 0.8,
+    "genre_science_fiction_fantasy": 0.7
+   },
+   "below_average": {
+    "preference_complexity": -0.8,
+    "preference_character_vs_plot": -2.2
+   },
+   "books": [
+    {
+     "domain": "books",
+     "review_id": "2256499",
+     "title": "Fatal Terrain",
+     "stars": 5,
+     "quote": "the Chinese are going to invade Taiwan … Join Patrick McLanahan, Brad Elliot, and Jon Masters in this exciting book to defeat the Chinese War Machine."
+    },
+    {
+     "domain": "books",
+     "review_id": "2250651",
+     "title": "Sky Masters",
+     "stars": 5,
+     "quote": "He is to fly his brand new, B-2A Spirit Stealth Bomber, over to the Philippines … Go out and get this book and all of the Dale Brown books."
+    }
+   ],
+   "recommended": [
+    {
+     "title": "Saving Private Ryan",
+     "hit": true
+    },
+    {
+     "title": "The Lord of the Rings: The Fellowship of the Ring",
+     "hit": false
+    },
+    {
+     "title": "Star Wars - Episode I, The Phantom Menace",
+     "hit": false
+    },
+    {
+     "title": "Black Hawk Down",
+     "hit": true
+    },
+    {
+     "title": "We Were Soldiers",
+     "hit": false
+    },
+    {
+     "title": "Serenity",
+     "hit": false
+    },
+    {
+     "title": "Casino Royale",
+     "hit": false
+    },
+    {
+     "title": "The Patriot",
+     "hit": false
+    },
+    {
+     "title": "Pearl Harbor",
+     "hit": true
+    },
+    {
+     "title": "300",
+     "hit": false
+    }
+   ]
+  },
+  {
+   "n_books": 15,
+   "n_films": 5,
+   "above_average": {
+    "genre_historical_fiction": 3.7,
+    "genre_romance": 2.7,
+    "genre_drama_literary": 1.7
+   },
+   "below_average": {
+    "genre_nonfiction_informational": -1.1,
+    "preference_originality": -1.2
+   },
+   "books": [
+    {
+     "domain": "books",
+     "review_id": "5248326",
+     "title": "Darcy's Dreams: A Sequel to the Fitzwilliam Darcy Story",
+     "stars": 5,
+     "quote": "I enjoyed this book as I have for all the P and P sequels."
+    },
+    {
+     "domain": "books",
+     "review_id": "5385383",
+     "title": "A Noteworthy Courtship",
+     "stars": 5,
+     "quote": "thought the author took a great twist to getting Darcy and Elizabeth together"
+    }
+   ],
+   "recommended": [
+    {
+     "title": "Pride & Prejudice",
+     "hit": false
+    },
+    {
+     "title": "Jane Austen's Pride and Prejudice Six Piece Collector's",
+     "hit": true
+    },
+    {
+     "title": "Marie Antoinette",
+     "hit": false
+    },
+    {
+     "title": "Persuasion",
+     "hit": true
+    },
+    {
+     "title": "The Phantom of the Opera",
+     "hit": false
+    },
+    {
+     "title": "The Young Victoria",
+     "hit": false
+    },
+    {
+     "title": "The Other Boleyn Girl",
+     "hit": false
+    },
+    {
+     "title": "Love Actually",
+     "hit": false
+    },
+    {
+     "title": "Twilight",
+     "hit": false
+    },
+    {
+     "title": "Jane Eyre",
+     "hit": false
+    }
+   ]
+  }
+ ],
+ "test_hit_rate_at_10": {
+  "nn_all": 0.1535,
+  "cf_books": 0.1405,
+  "pop": 0.09
+ }
+}
