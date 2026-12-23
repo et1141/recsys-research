@@ -1,0 +1,164 @@
+{
+ "features": [
+  {
+   "id": "work_action_density",
+   "version": 1,
+   "description": "Talk-driven versus action-filled.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How much is the film carried by talk and quiet scenes versus physical action? Judge the amount of action, not pace, gore or story quality.",
+    "criteria": {
+     "almost_all_talk": "Explicitly dialogue only, with no real action.",
+     "mostly_talk": "Mainly talk, with little action.",
+     "balanced_mix": "Both talk and action are prominent.",
+     "much_action": "Frequent action scenes.",
+     "nonstop_action": "Action and set pieces dominate throughout.",
+     "unknown": "No evidence about the amount of action or dialogue."
+    }
+   }
+  },
+  {
+   "id": "preference_action_density",
+   "version": 1,
+   "description": "Reviewer's taste for dialogue versus action.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests dialogue-driven scenes or plenty of action. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which balance does the reviewer want? Complaining of too much action or praising dialogue favours dialogue_driven; wanting more action or praising it favours action_filled.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding action or dialogue.",
+     "dialogue_driven": "Wants talk and quiet scenes over action.",
+     "either": "Enjoys both talk and action.",
+     "action_filled": "Wants plenty of action."
+    }
+   }
+  },
+  {
+   "id": "work_plausibility",
+   "version": 1,
+   "description": "Far-fetched versus believable events, science and logic.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How far-fetched versus believable are the events, science and logic? Judge believability, not plot confusion, visual style or accuracy about real history.",
+    "criteria": {
+     "wildly_far_fetched": "Events, science or logic are wildly unbelievable.",
+     "often_far_fetched": "Several notable stretches of belief.",
+     "partly_plausible": "Some parts believable, others far-fetched.",
+     "mostly_plausible": "Mostly believable with minor stretches.",
+     "fully_plausible": "Explicitly logical and believable.",
+     "unknown": "No evidence about plausibility."
+    }
+   }
+  },
+  {
+   "id": "preference_plausibility",
+   "version": 1,
+   "description": "Reviewer's tolerance for far-fetched content versus demand for plausibility.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests far-fetched fun with suspended disbelief or plausible events and logic. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which standard of believability does the reviewer want? Happily accepting far-fetched content favours suspends_disbelief; objecting to implausibility or praising believability favours needs_plausibility.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding plausibility.",
+     "suspends_disbelief": "Happily accepts far-fetched events.",
+     "either": "Enjoys both far-fetched and plausible stories.",
+     "needs_plausibility": "Needs events and logic to hold up."
+    }
+   }
+  },
+  {
+   "id": "work_candid_portrayal",
+   "version": 1,
+   "description": "Reverent tribute versus warts-and-all portrait of real subjects.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Are real people or institutions shown as a respectful tribute, or candidly with flaws and wrongs? Judge portrayal, not factual accuracy or likeability. Fiction without real subjects is unknown.",
+    "criteria": {
+     "pure_tribute": "Wholly admiring or idealized.",
+     "mostly_reverent": "Mainly respectful, with few flaws shown.",
+     "balanced_portrait": "Both merits and flaws are shown.",
+     "mostly_candid": "Flaws or wrongs are prominent.",
+     "harsh_expose": "A critical exposure of faults or wrongdoing.",
+     "unknown": "No evidence about how real subjects are portrayed."
+    }
+   }
+  },
+  {
+   "id": "preference_candid_portrayal",
+   "version": 1,
+   "description": "Reviewer's taste for tributes versus candid portraits.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests respectful tribute or candid exposure of real people or institutions. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of portrait does the reviewer want? Praising tribute or objecting to muckraking favours reverent_tribute; praising candor or objecting to whitewashing favours candid_exposure.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding portraits of real subjects.",
+     "reverent_tribute": "Wants an admiring, respectful portrait.",
+     "either": "Welcomes both tribute and candor.",
+     "candid_exposure": "Wants flaws and wrongs shown."
+    }
+   }
+  },
+  {
+   "id": "work_period_immersion",
+   "version": 1,
+   "description": "Contemporary setting versus immersion in a past era.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the story set in the present, or does it evoke a past era as an attraction? Judge the depicted setting, not the film's release age or style.",
+    "criteria": {
+     "clearly_present_day": "Explicitly set in the present.",
+     "mostly_contemporary": "Contemporary with slight past elements.",
+     "past_backdrop": "Set in the past as background.",
+     "evocative_past": "The past era is clearly evoked.",
+     "immersive_past": "Immersion in the era is a main attraction.",
+     "unknown": "No evidence about the period of the setting."
+    }
+   }
+  },
+  {
+   "id": "preference_period_immersion",
+   "version": 1,
+   "description": "Reviewer's taste for present-day versus past-era settings.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests present-day settings or immersion in a past era. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which setting does the reviewer want? Preferring modern settings or disliking period pieces favours contemporary_setting; praising or seeking a past era favours past_era.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding story setting periods.",
+     "contemporary_setting": "Prefers present-day stories.",
+     "either": "Enjoys both present and past settings.",
+     "past_era": "Seeks stories set in other times."
+    }
+   }
+  },
+  {
+   "id": "work_role_reinvention",
+   "version": 1,
+   "description": "Signature persona versus role against type.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the lead play their familiar persona or against type? Judge casting pattern, not acting quality or fame. No comparison with other roles is unknown.",
+    "criteria": {
+     "pure_persona": "Entirely the performer's signature persona.",
+     "mostly_familiar": "Close to their usual roles.",
+     "some_stretch": "Familiar traits with a new side.",
+     "against_type": "Clearly unlike their usual roles.",
+     "total_transformation": "A striking, complete transformation.",
+     "unknown": "No evidence about usual persona or against type."
+    }
+   }
+  },
+  {
+   "id": "preference_role_reinvention",
+   "version": 1,
+   "description": "Reviewer's taste for familiar versus surprising roles.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests stars in their familiar persona or in surprising roles. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which casting does the reviewer want? Wanting the usual persona favours familiar_persona; praising or wanting roles against type favours surprising_role.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding familiar or unexpected roles.",
+     "familiar_persona": "Wants stars in their usual roles.",
+     "either": "Enjoys both familiar and surprising roles.",
+     "surprising_role": "Wants stars to play against type."
+    }
+   }
+  }
+ ]
+}

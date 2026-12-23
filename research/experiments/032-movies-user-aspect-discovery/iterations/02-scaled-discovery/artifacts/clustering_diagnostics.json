@@ -1,0 +1,178 @@
+{
+  "iterations": [
+    "i1",
+    "i2"
+  ],
+  "content_mentions": 1484,
+  "noise_mentions_filtered": 195,
+  "pole_swap_median_cosine_iter01": 0.9929,
+  "pole_orders_averaged": false,
+  "chosen_distance_threshold": 0.46,
+  "cosine_silhouette": 0.11457892507314682,
+  "n_clusters_total": 458,
+  "n_clusters_ge3": 175,
+  "n_clusters_eq2": 100,
+  "n_singletons": 183,
+  "share_in_ge3": 0.7419137466307277,
+  "largest_share": 0.04649595687331536,
+  "pre_cluster_user_taste_share": 0.7999,
+  "cluster_ge3_majority_taste_share": 0.8286,
+  "random_grouping_majority_taste_baseline": 0.904,
+  "n_label_batches": 10,
+  "n_clusters_to_label": 203,
+  "threshold_scan": [
+    {
+      "threshold": 0.24,
+      "n_clusters": 1329,
+      "n_clusters_ge3": 23,
+      "n_singletons": 1216,
+      "largest_share": 0.006738544474393531,
+      "share_in_ge3": 0.05929919137466307,
+      "cosine_silhouette": 0.04574226960539818
+    },
+    {
+      "threshold": 0.26,
+      "n_clusters": 1274,
+      "n_clusters_ge3": 33,
+      "n_singletons": 1122,
+      "largest_share": 0.006738544474393531,
+      "share_in_ge3": 0.08355795148247978,
+      "cosine_silhouette": 0.05966326221823692
+    },
+    {
+      "threshold": 0.28,
+      "n_clusters": 1208,
+      "n_clusters_ge3": 46,
+      "n_singletons": 1017,
+      "largest_share": 0.006738544474393531,
+      "share_in_ge3": 0.1192722371967655,
+      "cosine_silhouette": 0.07294732332229614
+    },
+    {
+      "threshold": 0.3,
+      "n_clusters": 1120,
+      "n_clusters_ge3": 70,
+      "n_singletons": 885,
+      "largest_share": 0.008086253369272238,
+      "share_in_ge3": 0.18126684636118598,
+      "cosine_silhouette": 0.08584483712911606
+    },
+    {
+      "threshold": 0.32,
+      "n_clusters": 1035,
+      "n_clusters_ge3": 85,
+      "n_singletons": 765,
+      "largest_share": 0.011455525606469003,
+      "share_in_ge3": 0.23517520215633422,
+      "cosine_silhouette": 0.09615272283554077
+    },
+    {
+      "threshold": 0.34,
+      "n_clusters": 951,
+      "n_clusters_ge3": 106,
+      "n_singletons": 671,
+      "largest_share": 0.013477088948787063,
+      "share_in_ge3": 0.3133423180592992,
+      "cosine_silhouette": 0.10345183312892914
+    },
+    {
+      "threshold": 0.36,
+      "n_clusters": 867,
+      "n_clusters_ge3": 131,
+      "n_singletons": 557,
+      "largest_share": 0.01752021563342318,
+      "share_in_ge3": 0.3834231805929919,
+      "cosine_silhouette": 0.11198972165584564
+    },
+    {
+      "threshold": 0.38,
+      "n_clusters": 783,
+      "n_clusters_ge3": 145,
+      "n_singletons": 462,
+      "largest_share": 0.018194070080862535,
+      "share_in_ge3": 0.45148247978436656,
+      "cosine_silhouette": 0.11639958620071411
+    },
+    {
+      "threshold": 0.4,
+      "n_clusters": 697,
+      "n_clusters_ge3": 167,
+      "n_singletons": 379,
+      "largest_share": 0.025606469002695417,
+      "share_in_ge3": 0.5411051212938005,
+      "cosine_silhouette": 0.1177506148815155
+    },
+    {
+      "threshold": 0.42,
+      "n_clusters": 615,
+      "n_clusters_ge3": 174,
+      "n_singletons": 302,
+      "largest_share": 0.0330188679245283,
+      "share_in_ge3": 0.6091644204851752,
+      "cosine_silhouette": 0.11800604313611984
+    },
+    {
+      "threshold": 0.44,
+      "n_clusters": 533,
+      "n_clusters_ge3": 185,
+      "n_singletons": 233,
+      "largest_share": 0.03369272237196765,
+      "share_in_ge3": 0.6880053908355795,
+      "cosine_silhouette": 0.12164989113807678
+    },
+    {
+      "threshold": 0.46,
+      "n_clusters": 458,
+      "n_clusters_ge3": 175,
+      "n_singletons": 183,
+      "largest_share": 0.04649595687331536,
+      "share_in_ge3": 0.7419137466307277,
+      "cosine_silhouette": 0.11457892507314682
+    },
+    {
+      "threshold": 0.48,
+      "n_clusters": 384,
+      "n_clusters_ge3": 167,
+      "n_singletons": 140,
+      "largest_share": 0.0545822102425876,
+      "share_in_ge3": 0.8018867924528302,
+      "cosine_silhouette": 0.10986687988042831
+    },
+    {
+      "threshold": 0.5,
+      "n_clusters": 334,
+      "n_clusters_ge3": 160,
+      "n_singletons": 112,
+      "largest_share": 0.06536388140161725,
+      "share_in_ge3": 0.8409703504043127,
+      "cosine_silhouette": 0.1060042679309845
+    },
+    {
+      "threshold": 0.52,
+      "n_clusters": 284,
+      "n_clusters_ge3": 141,
+      "n_singletons": 95,
+      "largest_share": 0.07210242587601078,
+      "share_in_ge3": 0.8712938005390836,
+      "cosine_silhouette": 0.09489478915929794
+    },
+    {
+      "threshold": 0.54,
+      "n_clusters": 237,
+      "n_clusters_ge3": 127,
+      "n_singletons": 71,
+      "largest_share": 0.0747978436657682,
+      "share_in_ge3": 0.8995956873315364,
+      "cosine_silhouette": 0.09219241142272949
+    },
+    {
+      "threshold": 0.56,
+      "n_clusters": 198,
+      "n_clusters_ge3": 113,
+      "n_singletons": 56,
+      "largest_share": 0.0747978436657682,
+      "share_in_ge3": 0.9231805929919138,
+      "cosine_silhouette": 0.08362675458192825
+    }
+  ]
+}

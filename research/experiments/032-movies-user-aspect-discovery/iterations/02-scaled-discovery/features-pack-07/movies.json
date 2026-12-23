@@ -1,0 +1,132 @@
+{
+ "features": [
+  {
+   "id": "work_workout_difficulty",
+   "version": 1,
+   "description": "Gentle versus strenuous instructional routines.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. For fitness, dance or instructional videos, how demanding are the routines? Judge difficulty, not pace of a story or teaching quality. Other titles are unknown.",
+    "criteria": {
+     "very_easy": "Very gentle, basic routines.",
+     "fairly_easy": "Accessible to beginners.",
+     "moderate_level": "Intermediate or mixed difficulty.",
+     "fairly_hard": "Challenging and strenuous.",
+     "very_hard": "Highly advanced or exhausting.",
+     "unknown": "No evidence about routine difficulty."
+    }
+   }
+  },
+  {
+   "id": "preference_workout_difficulty",
+   "version": 1,
+   "description": "Reviewer's taste for easy versus demanding sessions.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests easy, accessible routines or hard, advanced ones. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which difficulty does the reviewer want? Saying it is too hard or praising gentleness favours gentle_routines; saying it is too easy or praising challenge favours strenuous_routines.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding routine difficulty.",
+     "gentle_routines": "Wants easy, accessible sessions.",
+     "either": "Enjoys both gentle and hard sessions.",
+     "strenuous_routines": "Wants hard, advanced sessions."
+    }
+   }
+  },
+  {
+   "id": "work_foreign_authenticity",
+   "version": 1,
+   "description": "Localized for Anglo-American viewers versus native to another culture.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. For foreign-culture material, is it adapted to Anglo-American sensibility or shown in its own cultural terms? Judge cultural framing, not subtitle quality. Domestic titles are unknown.",
+    "criteria": {
+     "fully_localized": "Thoroughly Americanized or anglicized.",
+     "mostly_localized": "Largely adapted for a domestic audience.",
+     "cultural_blend": "Mixes foreign and familiar elements.",
+     "mostly_native": "Clearly rooted in another culture.",
+     "fully_native": "Deeply foreign, entirely on its own terms.",
+     "unknown": "No evidence about cultural origin or localization."
+    }
+   }
+  },
+  {
+   "id": "preference_foreign_authenticity",
+   "version": 1,
+   "description": "Reviewer's taste for culturally familiar versus authentic foreign works.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests culturally familiar or localized versions, or authentic foreign works. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which cultural framing does the reviewer want? Preferring domestic versions or finding foreignness off-putting favours familiar_localized; seeking or praising foreign authenticity favours foreign_authentic.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding foreign versus familiar culture.",
+     "familiar_localized": "Prefers culturally familiar or localized works.",
+     "either": "Enjoys both familiar and foreign works.",
+     "foreign_authentic": "Seeks works in their native culture."
+    }
+   }
+  },
+  {
+   "id": "work_romance_earnestness",
+   "version": 1,
+   "description": "Cynical or restrained versus earnest, sweet romance.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the romance cynical, gritty or understated, or sincere, sweet and passionate? Judge the romance only, not sex or general sentiment. No romance is unknown.",
+    "criteria": {
+     "very_cynical": "Openly cynical or harsh romance.",
+     "restrained_dry": "Understated, dry or unsentimental romance.",
+     "mixed_romance": "Both sweet and unsentimental sides.",
+     "mostly_sweet": "Sincere, warm or gentle romance.",
+     "intensely_earnest": "Very sweet, passionate or idealized romance.",
+     "unknown": "No evidence about the tone of the romance."
+    }
+   }
+  },
+  {
+   "id": "preference_romance_earnestness",
+   "version": 1,
+   "description": "Reviewer's taste for cynical or restrained versus sweet romance.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests cynical or restrained romance or earnest, sweet, passionate romance. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of romance does the reviewer want? Rejecting sappiness or praising dry romance favours cynical_restrained; praising or wanting sweet, passionate romance favours earnest_sweet.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding romantic tone.",
+     "cynical_restrained": "Wants cynical or understated romance.",
+     "either": "Enjoys both restrained and sweet romance.",
+     "earnest_sweet": "Wants sincere, sweet or passionate romance."
+    }
+   }
+  },
+  {
+   "id": "work_shown_threat",
+   "version": 1,
+   "description": "Suggested menace versus openly shown threat.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. For horror or thrillers, is the menace hidden or psychological, or is the monster or killer shown directly? Judge visibility, not gore or scariness. Other titles are unknown.",
+    "criteria": {
+     "wholly_suggested": "Menace is never seen; purely implied.",
+     "mostly_suggested": "Mainly psychological or glimpsed.",
+     "partly_shown": "Builds unseen, then clearly shows.",
+     "mostly_shown": "Monster or killer is often seen.",
+     "fully_shown": "The threat is displayed fully and directly.",
+     "unknown": "No evidence about whether the threat is seen."
+    }
+   }
+  },
+  {
+   "id": "preference_shown_threat",
+   "version": 1,
+   "description": "Reviewer's taste for suggested versus visible threats.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests unseen or psychological menace, or visible monsters and killers. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of threat does the reviewer want? Praising suggestion or mocking the shown monster favours suggested_menace; wanting to see the monster or killer favours visible_threat.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding shown or suggested threats.",
+     "suggested_menace": "Wants menace hidden or psychological.",
+     "either": "Enjoys both suggested and shown threats.",
+     "visible_threat": "Wants the monster or killer shown."
+    }
+   }
+  }
+ ]
+}

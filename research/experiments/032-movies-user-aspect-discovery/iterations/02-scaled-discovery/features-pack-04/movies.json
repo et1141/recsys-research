@@ -1,0 +1,164 @@
+{
+ "features": [
+  {
+   "id": "work_bad_movie_fun",
+   "version": 1,
+   "description": "Straight competent entertainment versus laughably cheap or cheesy filmmaking.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How laughably cheap, cheesy or inept is the film made to sound? Judge only that laughable quality, not a low rating, intended comedy or genre.",
+    "criteria": {
+     "explicitly_well_made": "Explicitly polished, straight and competently made.",
+     "mostly_solid": "Mostly solid, with minor cheap touches.",
+     "some_cheese": "Noticeably cheap or cheesy in places.",
+     "very_cheesy": "Largely cheap, cheesy or inept.",
+     "laughably_bad": "So cheap or inept that it is laughable.",
+     "unknown": "No evidence about cheapness, cheese or competent craft."
+    }
+   }
+  },
+  {
+   "id": "preference_bad_movie_fun",
+   "version": 1,
+   "description": "Reviewer's taste for so-bad-it's-good entertainment.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests straight competent filmmaking or laughably cheap, cheesy films as fun. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of filmmaking does the reviewer want? Saying cheesiness or ineptness is no fun favours straight_quality; enjoying a film because it is laughably bad favours enjoys_bad_fun.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding laughably bad films.",
+     "straight_quality": "Finds laughable cheapness no fun; wants competence.",
+     "either": "Enjoys both competent and laughably bad films.",
+     "enjoys_bad_fun": "Enjoys cheap or cheesy films as fun."
+    }
+   }
+  },
+  {
+   "id": "work_protagonist_admirability",
+   "version": 1,
+   "description": "Flawed or unlikable leads versus admirable leads.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Are the central characters flawed, abrasive or morally grey, or decent and likeable? Judge the characters, not acting, warmth of tone or how interesting they are.",
+    "criteria": {
+     "clearly_unlikable": "Leads are nasty, selfish or hard to like.",
+     "mostly_flawed": "Leads are notably flawed or morally grey.",
+     "mixed_leads": "Both admirable and unpleasant sides or leads.",
+     "mostly_likeable": "Leads are mostly decent and likeable.",
+     "clearly_admirable": "Leads are good people to root for.",
+     "unknown": "No evidence about how likeable or decent the leads are."
+    }
+   }
+  },
+  {
+   "id": "preference_protagonist_admirability",
+   "version": 1,
+   "description": "Reviewer's taste for flawed versus admirable leads.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests flawed, morally grey leads or decent, likeable leads. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of lead does the reviewer want? Enjoying flawed or unpleasant leads favours flawed_leads; wanting someone to root for favours admirable_leads.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding lead likeability.",
+     "flawed_leads": "Accepts or enjoys flawed, morally grey leads.",
+     "either": "Enjoys both flawed and admirable leads.",
+     "admirable_leads": "Wants decent leads to root for."
+    }
+   }
+  },
+  {
+   "id": "work_faith_affirmation",
+   "version": 1,
+   "description": "Secular or critical treatment of religion versus faith affirmation.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the film question or mock religion, or affirm religious faith and values? Judge religious stance only, not wholesomeness or general morals. No mention of religion is unknown.",
+    "criteria": {
+     "critical_mocking": "Openly criticizes or mocks religion.",
+     "sceptical_secular": "Sceptical or explicitly secular treatment.",
+     "mixed_stance": "Religion is present without a clear side.",
+     "faith_friendly": "Treats faith sympathetically.",
+     "faith_affirming": "Openly affirms or promotes religious faith.",
+     "unknown": "No evidence about the treatment of religion."
+    }
+   }
+  },
+  {
+   "id": "preference_faith_affirmation",
+   "version": 1,
+   "description": "Reviewer's taste for secular or critical versus faith-affirming treatment.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests secular or critical treatment of religion or affirmation of faith. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which treatment of religion does the reviewer want? Rejecting religious preaching or enjoying religious satire favours secular_critical; praising faith content or objecting to irreverence favours faith_affirming.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding religion in films.",
+     "secular_critical": "Wants secular or critical treatment.",
+     "either": "Welcomes both secular and faith-affirming treatment.",
+     "faith_affirming": "Wants faith and religious values affirmed."
+    }
+   }
+  },
+  {
+   "id": "work_director_loyalty",
+   "version": 1,
+   "description": "Title taken alone versus part of a filmmaker's body of work.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the review say the title offers or relies on a particular filmmaker's signature or body of work? Judge the filmmaker link, not actors or franchise.",
+    "criteria": {
+     "no_filmmaker_mark": "Explicitly lacks any filmmaker signature.",
+     "weak_mark": "Filmmaker is said to matter little.",
+     "some_mark": "Linked to the filmmaker's other work.",
+     "strong_mark": "Clearly bears the filmmaker's signature.",
+     "defined_by_maker": "Presented mainly as that filmmaker's work.",
+     "unknown": "No evidence about a filmmaker's mark."
+    }
+   }
+  },
+  {
+   "id": "preference_director_loyalty",
+   "version": 1,
+   "description": "Reviewer's habit of judging by filmmaker versus title alone.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests taking a title on its own or following and judging by its filmmaker. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which basis does the reviewer want? Saying a filmmaker's name is not enough favours title_alone; following or valuing a title for its filmmaker favours follows_filmmaker.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding filmmakers.",
+     "title_alone": "Judges each title apart from its maker.",
+     "either": "Values both the filmmaker and the title itself.",
+     "follows_filmmaker": "Follows and judges by filmmakers."
+    }
+   }
+  },
+  {
+   "id": "work_real_life_basis",
+   "version": 1,
+   "description": "Invented story versus drawn from real people or events.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the story invented, or drawn from real people and events? Judge the basis, not accuracy or realistic style. No evidence is unknown.",
+    "criteria": {
+     "wholly_invented": "Explicitly fiction or fantasy.",
+     "loosely_inspired": "Only loosely inspired by reality.",
+     "mixed_basis": "Invented story within real events.",
+     "based_on_truth": "Based on a true story or person.",
+     "direct_real_record": "Documents real people or events directly.",
+     "unknown": "No evidence about whether it is drawn from reality."
+    }
+   }
+  },
+  {
+   "id": "preference_real_life_basis",
+   "version": 1,
+   "description": "Reviewer's draw to invented versus real-life stories.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests invented stories or stories from real life. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which story basis does the reviewer want? Preferring invention or fantasy over reality favours invented_stories; valuing that it is true or real favours real_life_stories.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding invented or real stories.",
+     "invented_stories": "Drawn to invented stories.",
+     "either": "Enjoys both invented and real stories.",
+     "real_life_stories": "Drawn to real people and events."
+    }
+   }
+  }
+ ]
+}

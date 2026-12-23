@@ -1,0 +1,132 @@
+{
+ "features": [
+  {
+   "id": "work_genre_purity",
+   "version": 1,
+   "description": "Blends or drifts across genres versus stays in one.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the film mix or drift between genres, or stay within one clear genre? Judge genre boundaries, not which genre, originality or quality.",
+    "criteria": {
+     "wild_genre_mix": "Jumps between many genres.",
+     "clear_blend": "Notably blends or shifts genre.",
+     "slight_crossover": "Mostly one genre with some crossover.",
+     "mostly_pure": "Stays close to its genre.",
+     "pure_genre": "Explicitly a pure, typical example of its genre.",
+     "unknown": "No evidence about genre blending or purity."
+    }
+   }
+  },
+  {
+   "id": "preference_genre_purity",
+   "version": 1,
+   "description": "Reviewer's taste for genre blends versus pure genre.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests genre blends and turns or exactly the promised genre. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which genre approach does the reviewer want? Enjoying blends or genre turns favours genre_blend; objecting to drift or praising pure genre favours pure_genre.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding genre blending.",
+     "genre_blend": "Welcomes blends and genre turns.",
+     "either": "Enjoys both blends and pure genre.",
+     "pure_genre": "Wants exactly the promised genre."
+    }
+   }
+  },
+  {
+   "id": "work_music_prominence",
+   "version": 1,
+   "description": "Little or quiet music versus prominent expressive music.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How prominent is music in the title? Judge presence and role, not whether it is good. No mention of music is unknown.",
+    "criteria": {
+     "explicitly_no_music": "Explicitly has little or no music.",
+     "subtle_music": "Music is stated to be quiet or unobtrusive.",
+     "noticeable_music": "Music is a noticeable part.",
+     "prominent_music": "Music strongly drives the mood.",
+     "music_dominant": "Music is a central feature throughout.",
+     "unknown": "No evidence about how prominent the music is."
+    }
+   }
+  },
+  {
+   "id": "preference_music_prominence",
+   "version": 1,
+   "description": "Reviewer's taste for restrained versus prominent music.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests sparse, unobtrusive music or a prominent, expressive score. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which amount of music does the reviewer want? Calling music intrusive or praising restraint favours sparse_music; wanting more music or praising its impact favours prominent_music.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding musical prominence.",
+     "sparse_music": "Wants little or unobtrusive music.",
+     "either": "Enjoys both restrained and prominent music.",
+     "prominent_music": "Wants rich, noticeable music."
+    }
+   }
+  },
+  {
+   "id": "work_direct_footage",
+   "version": 1,
+   "description": "Talk about the subject versus showing it directly.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. For non-fiction video, is it mostly people discussing the subject, or direct footage of the performance or event? Fiction is unknown.",
+    "criteria": {
+     "all_talk": "Almost entirely interviews or narration.",
+     "mostly_talk": "Mainly commentary with some footage.",
+     "talk_footage_mix": "Both commentary and footage.",
+     "mostly_footage": "Mainly the performance or event itself.",
+     "all_footage": "Shows it directly, with little or no commentary.",
+     "unknown": "No evidence about commentary versus direct footage."
+    }
+   }
+  },
+  {
+   "id": "preference_direct_footage",
+   "version": 1,
+   "description": "Reviewer's taste for commentary versus direct footage.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests interviews and recollections, or direct footage of the performance or event. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which presentation does the reviewer want? Enjoying interviews or recollections favours commentary; wanting more footage or less talk favours direct_footage.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding commentary or footage.",
+     "commentary": "Wants interviews and recollections.",
+     "either": "Enjoys both commentary and footage.",
+     "direct_footage": "Wants the performance or event itself."
+    }
+   }
+  },
+  {
+   "id": "work_black_and_white",
+   "version": 1,
+   "description": "Colour versus black-and-white images.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the film in colour or black-and-white? Judge only the stated image type, not age, retro style or disc quality. No mention of colour is unknown.",
+    "criteria": {
+     "vivid_colour": "Explicitly rich or vivid colour.",
+     "plain_colour": "In colour, or colorized.",
+     "colour_and_mono": "Mixes colour and black-and-white.",
+     "black_white": "In black-and-white.",
+     "stylized_mono": "Black-and-white used as deliberate visual style.",
+     "unknown": "No evidence about colour or black-and-white."
+    }
+   }
+  },
+  {
+   "id": "preference_black_and_white",
+   "version": 1,
+   "description": "Reviewer's taste for colour versus black-and-white.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests colour images or black-and-white images. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of image does the reviewer want? Preferring colour or disliking black-and-white favours colour; praising or wanting black-and-white favours black_and_white.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding colour or black-and-white.",
+     "colour": "Prefers colour or colorization.",
+     "either": "Enjoys both colour and black-and-white.",
+     "black_and_white": "Enjoys black-and-white images."
+    }
+   }
+  }
+ ]
+}

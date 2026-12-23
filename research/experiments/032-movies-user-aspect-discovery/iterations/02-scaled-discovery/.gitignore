@@ -1,0 +1,9 @@
+artifacts/*
+!artifacts/synthesis.json
+!artifacts/synthesis_v1.json
+!artifacts/questions.json
+!artifacts/audit_rubric.json
+!artifacts/candidate_support.csv
+!artifacts/clustering_diagnostics.json
+!artifacts/pilot/
+__pycache__/

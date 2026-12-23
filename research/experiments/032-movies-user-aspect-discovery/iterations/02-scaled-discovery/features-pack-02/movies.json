@@ -1,0 +1,164 @@
+{
+ "features": [
+  {
+   "id": "work_factual_accuracy",
+   "version": 1,
+   "description": "Freely altered facts versus following the record on real matters.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. For real events or facts, how freely does the film alter them versus keep to the record? Judge accuracy only, not faithfulness to a book or realism of fiction. Purely invented stories are unknown.",
+    "criteria": {
+     "mostly_invented": "Real events or facts are heavily invented or distorted.",
+     "notable_liberties": "Clear inaccuracies, slant or added drama.",
+     "mixed_record": "Both accurate and altered parts are noted.",
+     "mostly_accurate": "Largely accurate with minor liberties.",
+     "strictly_factual": "Closely follows the documented record.",
+     "unknown": "No evidence about accuracy about real events or facts."
+    }
+   }
+  },
+  {
+   "id": "preference_factual_accuracy",
+   "version": 1,
+   "description": "Reviewer's taste for dramatic license versus factual accuracy.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests dramatic license or factual accuracy about real matters. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which treatment of facts does the reviewer want? Accepting or enjoying invented drama favours dramatic_license; objecting to errors or praising accuracy favours factual_accuracy.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding factual accuracy.",
+     "dramatic_license": "Accepts facts altered for drama or argument.",
+     "either": "Accepts both dramatized and strictly factual treatment.",
+     "factual_accuracy": "Wants real matters shown accurately."
+    }
+   }
+  },
+  {
+   "id": "work_star_driven",
+   "version": 1,
+   "description": "Story or ensemble draw versus reliance on a star.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the review say the title stands on story or ensemble, or relies on a particular performer's presence? Judge the source of appeal, not acting quality or looks.",
+    "criteria": {
+     "ensemble_or_story": "Explicitly carried by story or ensemble, not any star.",
+     "mostly_ensemble": "Story or group matters more than the lead.",
+     "shared_draw": "A star and the rest both matter.",
+     "star_important": "A named performer is a major attraction.",
+     "star_vehicle": "Carried by one star; the main reason to watch.",
+     "unknown": "No evidence about reliance on a star versus story or ensemble."
+    }
+   }
+  },
+  {
+   "id": "preference_star_driven",
+   "version": 1,
+   "description": "Reviewer's taste for choosing by star versus by the title itself.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests choosing or judging titles by their stars or apart from the cast. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which basis does the reviewer want? Saying a star's name is not enough favours apart_from_stars; seeking or enjoying a title for its star favours follows_stars.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding star appeal.",
+     "apart_from_stars": "Judges by story or ensemble, not star names.",
+     "either": "Values both stars and the rest.",
+     "follows_stars": "Chooses or enjoys titles for their stars."
+    }
+   }
+  },
+  {
+   "id": "work_art_house_form",
+   "version": 1,
+   "description": "Plain storytelling versus artsy experimental form.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How plain and story-first versus dreamlike, experimental or artistic is the filmmaking form? Judge form, not strange events, unclear meaning or quality.",
+    "criteria": {
+     "very_plain": "Explicitly straightforward, conventional, story-first filmmaking.",
+     "mostly_plain": "Mostly conventional with a few stylish touches.",
+     "some_artistry": "Noticeable artistic style alongside clear storytelling.",
+     "largely_artsy": "Markedly art-house, poetic or stylized form.",
+     "experimental": "Strongly experimental, dreamlike or self-consciously artistic.",
+     "unknown": "No evidence about plain or artistic form."
+    }
+   }
+  },
+  {
+   "id": "preference_art_house_form",
+   "version": 1,
+   "description": "Reviewer's taste for plain storytelling versus art-house form.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests plain story-first filmmaking or artsy, experimental form. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which film form does the reviewer want? Objecting to artsiness or wanting plain storytelling favours plain_storytelling; appreciating experimental or artistic form favours artistic_form.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding art-house form.",
+     "plain_storytelling": "Wants conventional, story-first filmmaking.",
+     "either": "Enjoys both plain and artistic form.",
+     "artistic_form": "Appreciates experimental or art-house form."
+    }
+   }
+  },
+  {
+   "id": "work_social_issues",
+   "version": 1,
+   "description": "Escapist subject versus confronting social reality.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the film leave social problems aside, or confront injustice or hardship? Judge subject matter, not dark mood or political side. No evidence either way is unknown.",
+    "criteria": {
+     "pure_escapism": "Explicitly escapist and free of social problems.",
+     "light_touch": "Social problems appear only slightly.",
+     "notable_theme": "A social problem is a notable theme.",
+     "major_subject": "Injustice or hardship is a major subject.",
+     "direct_confrontation": "Centrally and unflinchingly confronts social reality.",
+     "unknown": "No evidence about social problems as subject matter."
+    }
+   }
+  },
+  {
+   "id": "preference_social_issues",
+   "version": 1,
+   "description": "Reviewer's taste for escapism versus social reality.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests escapism from social problems or stories confronting them. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which subject matter does the reviewer want? Avoiding heavy issues or praising escapism favours escapist_subject; seeking or praising social reality favours social_reality.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding social subject matter.",
+     "escapist_subject": "Wants social problems left aside.",
+     "either": "Welcomes both escapism and social subjects.",
+     "social_reality": "Seeks films about hard social realities."
+    }
+   }
+  },
+  {
+   "id": "work_slapstick",
+   "version": 1,
+   "description": "Verbal wit versus physical slapstick.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the comedy carried by words or by pratfalls and physical gags? Judge the delivery, not crudeness or violence. Non-comedies are unknown.",
+    "criteria": {
+     "purely_verbal": "Humor comes from dialogue and wordplay.",
+     "mostly_verbal": "Mainly verbal, with few physical gags.",
+     "verbal_physical_mix": "Both verbal and physical comedy.",
+     "mostly_physical": "Mainly physical gags.",
+     "pure_slapstick": "Driven by slapstick and pratfalls.",
+     "unknown": "No evidence about verbal versus physical comedy."
+    }
+   }
+  },
+  {
+   "id": "preference_slapstick",
+   "version": 1,
+   "description": "Reviewer's taste for verbal comedy versus slapstick.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests verbal or dry wit, or physical slapstick. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which comedy delivery does the reviewer want? Disliking slapstick or praising verbal wit favours verbal_wit; enjoying pratfalls or physical gags favours physical_slapstick.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding comedy delivery.",
+     "verbal_wit": "Wants comedy carried by words.",
+     "either": "Enjoys both verbal and physical comedy.",
+     "physical_slapstick": "Wants pratfalls and physical gags."
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,164 @@
+{
+ "features": [
+  {
+   "id": "work_scenic_beauty",
+   "version": 1,
+   "description": "Visuals in the background versus scenic beauty as a draw.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How much is beautiful scenery or imagery a feature of the film? Judge beauty on screen, not disc picture quality, visual effects or budget.",
+    "criteria": {
+     "explicitly_plain": "Explicitly drab, plain or visually unremarkable.",
+     "background_visuals": "Visuals are noted as secondary.",
+     "some_beauty": "Some attractive scenery or shots.",
+     "notably_beautiful": "Scenery or imagery is a clear strength.",
+     "visual_feast": "Lush visuals are a main reason to watch.",
+     "unknown": "No evidence about scenery or visual beauty."
+    }
+   }
+  },
+  {
+   "id": "preference_scenic_beauty",
+   "version": 1,
+   "description": "Reviewer's taste for story over visuals versus visual beauty.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests story and acting over pretty pictures or beautiful scenery and imagery. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which priority does the reviewer want? Saying pretty visuals are not what matters favours story_over_visuals; praising or wanting beautiful imagery favours visual_beauty.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding visual beauty.",
+     "story_over_visuals": "Says beauty matters little beside story or acting.",
+     "either": "Values both visuals and story.",
+     "visual_beauty": "Watches for lush scenery and images."
+    }
+   }
+  },
+  {
+   "id": "work_informational_value",
+   "version": 1,
+   "description": "Pure story versus substantial real information.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How much does the title inform or teach about a real subject? Judge amount of information, not its accuracy or moral lessons. No evidence is unknown.",
+    "criteria": {
+     "no_information": "Explicitly pure entertainment or uninformative.",
+     "little_information": "Shallow or incidental information.",
+     "some_information": "A fair amount of real information.",
+     "informative": "Clearly informative about its subject.",
+     "deeply_informative": "Rich, detailed teaching is central.",
+     "unknown": "No evidence about informational content."
+    }
+   }
+  },
+  {
+   "id": "preference_informational_value",
+   "version": 1,
+   "description": "Reviewer's taste for pure entertainment versus learning.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests story and entertainment alone or learning about real subjects. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which purpose does the reviewer want? Objecting to lectures or wanting only entertainment favours pure_entertainment; wanting or praising information and depth favours wants_to_learn.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding information versus entertainment.",
+     "pure_entertainment": "Watches for story or fun, not facts.",
+     "either": "Values both entertainment and learning.",
+     "wants_to_learn": "Watches to learn about real subjects."
+    }
+   }
+  },
+  {
+   "id": "work_alternative_claims",
+   "version": 1,
+   "description": "Mainstream or debunking versus conspiracy and alternative claims.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the review say the title offers debunking or mainstream explanation, or advances conspiracy or alternative claims? Fictional plots alone are unknown.",
+    "criteria": {
+     "actively_debunks": "Debunks conspiracy or fringe claims.",
+     "mainstream_account": "Keeps to mainstream explanations.",
+     "weighs_both": "Weighs alternative and mainstream views.",
+     "raises_alternatives": "Suggests alternative explanations.",
+     "advocates_claims": "Strongly argues a conspiracy or alternative claim.",
+     "unknown": "No evidence about conspiracy or mainstream claims."
+    }
+   }
+  },
+  {
+   "id": "preference_alternative_claims",
+   "version": 1,
+   "description": "Reviewer's scepticism versus openness to alternative claims.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests debunking and evidence, or conspiracy and alternative explanations. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of explanation does the reviewer want? Dismissing conspiracy claims or praising debunking favours sceptical_mainstream; welcoming hidden-truth or alternative claims favours open_to_alternatives.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding conspiracy or alternative claims.",
+     "sceptical_mainstream": "Wants mainstream or debunking accounts.",
+     "either": "Open to both, without a fixed leaning.",
+     "open_to_alternatives": "Receptive to conspiracy or alternative claims."
+    }
+   }
+  },
+  {
+   "id": "work_mythic_hero",
+   "version": 1,
+   "description": "Vulnerable human hero versus tough mythic icon.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the hero vulnerable and fallible, or a supremely capable icon? Judge the hero's strength, not morals, likeability or acting. No clear hero is unknown.",
+    "criteria": {
+     "very_vulnerable": "Hero is fragile, fallible or often fails.",
+     "mostly_human": "Capable but clearly vulnerable.",
+     "mixed_hero": "Both toughness and weakness are prominent.",
+     "mostly_iconic": "Tough and highly competent.",
+     "invincible_icon": "Larger-than-life, seemingly unbeatable hero.",
+     "unknown": "No evidence about the hero's vulnerability or toughness."
+    }
+   }
+  },
+  {
+   "id": "preference_mythic_hero",
+   "version": 1,
+   "description": "Reviewer's taste for vulnerable versus iconic heroes.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests human, vulnerable heroes or tough, iconic ones. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of hero does the reviewer want? Praising vulnerability or mocking invincibility favours vulnerable_hero; wanting toughness or objecting to weakness favours iconic_hero.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding hero toughness.",
+     "vulnerable_hero": "Wants human, fallible heroes.",
+     "either": "Enjoys both vulnerable and iconic heroes.",
+     "iconic_hero": "Wants tough, supremely capable heroes."
+    }
+   }
+  },
+  {
+   "id": "work_classic_repertoire",
+   "version": 1,
+   "description": "Newer or harder music versus classic veteran repertoire.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. For concerts, music videos or musicals, is the music current or harder-edged, or classic songs by veteran performers? Other titles are unknown.",
+    "criteria": {
+     "new_or_hard": "Distinctly current or harder-edged music.",
+     "mostly_newer": "Mainly newer material.",
+     "old_new_mix": "Mixes classic and newer material.",
+     "mostly_classic": "Mainly older favourites.",
+     "veteran_classics": "Classic songs by legacy performers.",
+     "unknown": "No evidence about the age or style of the music."
+    }
+   }
+  },
+  {
+   "id": "preference_classic_repertoire",
+   "version": 1,
+   "description": "Reviewer's taste for newer styles versus classic performers and songs.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests newer or harder music, or classic songs and veteran performers. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which repertoire does the reviewer want? Wanting newer or harder material favours newer_styles; seeking or praising classics and veterans favours classic_repertoire.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding music era or style.",
+     "newer_styles": "Wants current or harder-edged music.",
+     "either": "Enjoys both newer and classic music.",
+     "classic_repertoire": "Wants classic songs and veteran performers."
+    }
+   }
+  }
+ ]
+}

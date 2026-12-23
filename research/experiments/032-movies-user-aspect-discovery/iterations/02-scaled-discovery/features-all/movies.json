@@ -1,0 +1,1220 @@
+{
+ "features": [
+  {
+   "id": "work_adaptation_fidelity_v2",
+   "version": 1,
+   "description": "Loose creative reinvention versus strict faithfulness to a book, comic, show, or original film source.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. For an adaptation or remake, how freely does it depart from versus closely follow its source material (plot, characters, lore, spirit)? Non-adaptations or reviews that do not discuss source fidelity are unknown.",
+    "criteria": {
+     "very_loose_reinvention": "Heavily alters, cuts, or reimagines the source plot, characters, or lore.",
+     "leaning_loose": "Noticeable departures, omissions, or modernization relative to the source.",
+     "spirit_faithful": "Preserves core spirit and themes while streamlining details.",
+     "leaning_faithful": "Closely follows the source with minor adjustments.",
+     "strictly_faithful": "Closely honors the source's plot, characters, dialogue, and canon details.",
+     "unknown": "Not an adaptation/remake or no evidence about source fidelity."
+    }
+   }
+  },
+  {
+   "id": "preference_adaptation_fidelity_v2",
+   "version": 1,
+   "description": "Reviewer's taste for reinterpreting versus following a source.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests free reinterpretation or close following of a source or earlier version. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which adaptation stance does the reviewer want? Praising creative changes or wanting a fresh take favours loose_reinvention; criticizing departures or praising faithfulness favours strict_fidelity.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding source fidelity.",
+     "loose_reinvention": "Wants free changes to the source.",
+     "either": "Welcomes both changed and faithful versions.",
+     "strict_fidelity": "Wants the source followed closely."
+    }
+   }
+  },
+  {
+   "id": "work_factual_accuracy",
+   "version": 1,
+   "description": "Freely altered facts versus following the record on real matters.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. For real events or facts, how freely does the film alter them versus keep to the record? Judge accuracy only, not faithfulness to a book or realism of fiction. Purely invented stories are unknown.",
+    "criteria": {
+     "mostly_invented": "Real events or facts are heavily invented or distorted.",
+     "notable_liberties": "Clear inaccuracies, slant or added drama.",
+     "mixed_record": "Both accurate and altered parts are noted.",
+     "mostly_accurate": "Largely accurate with minor liberties.",
+     "strictly_factual": "Closely follows the documented record.",
+     "unknown": "No evidence about accuracy about real events or facts."
+    }
+   }
+  },
+  {
+   "id": "preference_factual_accuracy",
+   "version": 1,
+   "description": "Reviewer's taste for dramatic license versus factual accuracy.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests dramatic license or factual accuracy about real matters. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which treatment of facts does the reviewer want? Accepting or enjoying invented drama favours dramatic_license; objecting to errors or praising accuracy favours factual_accuracy.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding factual accuracy.",
+     "dramatic_license": "Accepts facts altered for drama or argument.",
+     "either": "Accepts both dramatized and strictly factual treatment.",
+     "factual_accuracy": "Wants real matters shown accurately."
+    }
+   }
+  },
+  {
+   "id": "work_star_driven",
+   "version": 1,
+   "description": "Story or ensemble draw versus reliance on a star.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the review say the title stands on story or ensemble, or relies on a particular performer's presence? Judge the source of appeal, not acting quality or looks.",
+    "criteria": {
+     "ensemble_or_story": "Explicitly carried by story or ensemble, not any star.",
+     "mostly_ensemble": "Story or group matters more than the lead.",
+     "shared_draw": "A star and the rest both matter.",
+     "star_important": "A named performer is a major attraction.",
+     "star_vehicle": "Carried by one star; the main reason to watch.",
+     "unknown": "No evidence about reliance on a star versus story or ensemble."
+    }
+   }
+  },
+  {
+   "id": "preference_star_driven",
+   "version": 1,
+   "description": "Reviewer's taste for choosing by star versus by the title itself.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests choosing or judging titles by their stars or apart from the cast. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which basis does the reviewer want? Saying a star's name is not enough favours apart_from_stars; seeking or enjoying a title for its star favours follows_stars.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding star appeal.",
+     "apart_from_stars": "Judges by story or ensemble, not star names.",
+     "either": "Values both stars and the rest.",
+     "follows_stars": "Chooses or enjoys titles for their stars."
+    }
+   }
+  },
+  {
+   "id": "work_bad_movie_fun",
+   "version": 1,
+   "description": "Straight competent entertainment versus laughably cheap or cheesy filmmaking.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How laughably cheap, cheesy or inept is the film made to sound? Judge only that laughable quality, not a low rating, intended comedy or genre.",
+    "criteria": {
+     "explicitly_well_made": "Explicitly polished, straight and competently made.",
+     "mostly_solid": "Mostly solid, with minor cheap touches.",
+     "some_cheese": "Noticeably cheap or cheesy in places.",
+     "very_cheesy": "Largely cheap, cheesy or inept.",
+     "laughably_bad": "So cheap or inept that it is laughable.",
+     "unknown": "No evidence about cheapness, cheese or competent craft."
+    }
+   }
+  },
+  {
+   "id": "preference_bad_movie_fun",
+   "version": 1,
+   "description": "Reviewer's taste for so-bad-it's-good entertainment.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests straight competent filmmaking or laughably cheap, cheesy films as fun. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of filmmaking does the reviewer want? Saying cheesiness or ineptness is no fun favours straight_quality; enjoying a film because it is laughably bad favours enjoys_bad_fun.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding laughably bad films.",
+     "straight_quality": "Finds laughable cheapness no fun; wants competence.",
+     "either": "Enjoys both competent and laughably bad films.",
+     "enjoys_bad_fun": "Enjoys cheap or cheesy films as fun."
+    }
+   }
+  },
+  {
+   "id": "work_protagonist_admirability",
+   "version": 1,
+   "description": "Flawed or unlikable leads versus admirable leads.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Are the central characters flawed, abrasive or morally grey, or decent and likeable? Judge the characters, not acting, warmth of tone or how interesting they are.",
+    "criteria": {
+     "clearly_unlikable": "Leads are nasty, selfish or hard to like.",
+     "mostly_flawed": "Leads are notably flawed or morally grey.",
+     "mixed_leads": "Both admirable and unpleasant sides or leads.",
+     "mostly_likeable": "Leads are mostly decent and likeable.",
+     "clearly_admirable": "Leads are good people to root for.",
+     "unknown": "No evidence about how likeable or decent the leads are."
+    }
+   }
+  },
+  {
+   "id": "preference_protagonist_admirability",
+   "version": 1,
+   "description": "Reviewer's taste for flawed versus admirable leads.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests flawed, morally grey leads or decent, likeable leads. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of lead does the reviewer want? Enjoying flawed or unpleasant leads favours flawed_leads; wanting someone to root for favours admirable_leads.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding lead likeability.",
+     "flawed_leads": "Accepts or enjoys flawed, morally grey leads.",
+     "either": "Enjoys both flawed and admirable leads.",
+     "admirable_leads": "Wants decent leads to root for."
+    }
+   }
+  },
+  {
+   "id": "work_humor_subtlety_v2",
+   "version": 1,
+   "description": "Subtle, dry, understated wit versus broad, silly, slapstick, or crude comedy.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Where does the film's humor style sit between subtle, dry, clever understatement and broad, silly, goofy, slapstick, or crude/vulgar comedy? Serious works with no humor cues are unknown.",
+    "criteria": {
+     "very_subtle_dry_wit": "Dry, understated, clever, dialogue-driven, or deadpan wit.",
+     "leaning_subtle": "Mostly restrained, smart, or situational humor with few broad gags.",
+     "mixed_humor": "Balances clever lines with accessible broad or playful comedy.",
+     "leaning_broad_silly": "Mostly goofy, slapstick, farcical, or broad comedic gags.",
+     "very_crude_lowbrow": "Strongly vulgar, scatological, shock-value, or outrageous lowbrow comedy.",
+     "unknown": "No evidence about humor style (subtle/dry versus broad/crude)."
+    }
+   }
+  },
+  {
+   "id": "preference_humor_subtlety_v2",
+   "version": 1,
+   "description": "Reviewer's taste for subtle wit versus broad or crude comedy.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests subtle, dry wit or broad, silly or crude comedy. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which humor style does the reviewer want? Criticizing crude or silly jokes or praising dry wit favours subtle_dry_wit; enjoying goofy, broad or crude gags favours broad_crude.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding humor style.",
+     "subtle_dry_wit": "Wants understated, dry or clever wit.",
+     "either": "Enjoys both subtle and broad humor.",
+     "broad_crude": "Wants silly, broad or crude comedy."
+    }
+   }
+  },
+  {
+   "id": "work_action_density",
+   "version": 1,
+   "description": "Talk-driven versus action-filled.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How much is the film carried by talk and quiet scenes versus physical action? Judge the amount of action, not pace, gore or story quality.",
+    "criteria": {
+     "almost_all_talk": "Explicitly dialogue only, with no real action.",
+     "mostly_talk": "Mainly talk, with little action.",
+     "balanced_mix": "Both talk and action are prominent.",
+     "much_action": "Frequent action scenes.",
+     "nonstop_action": "Action and set pieces dominate throughout.",
+     "unknown": "No evidence about the amount of action or dialogue."
+    }
+   }
+  },
+  {
+   "id": "preference_action_density",
+   "version": 1,
+   "description": "Reviewer's taste for dialogue versus action.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests dialogue-driven scenes or plenty of action. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which balance does the reviewer want? Complaining of too much action or praising dialogue favours dialogue_driven; wanting more action or praising it favours action_filled.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding action or dialogue.",
+     "dialogue_driven": "Wants talk and quiet scenes over action.",
+     "either": "Enjoys both talk and action.",
+     "action_filled": "Wants plenty of action."
+    }
+   }
+  },
+  {
+   "id": "work_narrative_ambiguity",
+   "version": 1,
+   "description": "Clear and explained versus open to interpretation.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the film state and resolve its meaning and events, or leave them open or symbolic? Judge openness, not complexity, plot errors or a cancelled series.",
+    "criteria": {
+     "fully_explained": "Explicitly clear, spelled out and resolved.",
+     "mostly_clear": "Easy to understand, with few open points.",
+     "some_open": "Some questions are left to the viewer.",
+     "mostly_ambiguous": "Largely ambiguous, symbolic or unresolved.",
+     "deeply_open": "Cryptic; meaning is wholly open to interpretation.",
+     "unknown": "No evidence about clarity or ambiguity."
+    }
+   }
+  },
+  {
+   "id": "preference_narrative_ambiguity",
+   "version": 1,
+   "description": "Reviewer's taste for clear answers versus open questions.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests clear, resolved stories or ambiguous ones open to interpretation. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of story does the reviewer want? Wanting answers or complaining of obscurity favours clear_answers; enjoying open questions or no spoon-feeding favours open_interpretation.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding clarity or ambiguity.",
+     "clear_answers": "Wants meaning and events explained.",
+     "either": "Enjoys both clear and open stories.",
+     "open_interpretation": "Enjoys ambiguity and interpreting it."
+    }
+   }
+  },
+  {
+   "id": "work_absurdist_weirdness",
+   "version": 1,
+   "description": "Conventional story world versus bizarre or absurd.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How conventional versus strange, quirky or absurd are the story world and events? Judge weirdness, not originality, camp or poor quality.",
+    "criteria": {
+     "very_conventional": "Explicitly ordinary, conventional and coherent.",
+     "mostly_conventional": "Mostly ordinary with slight quirks.",
+     "somewhat_quirky": "Noticeably quirky or offbeat.",
+     "very_strange": "Largely bizarre or surreal.",
+     "wholly_absurd": "Wildly absurd; normal logic does not apply.",
+     "unknown": "No evidence about conventionality or strangeness."
+    }
+   }
+  },
+  {
+   "id": "preference_absurdist_weirdness",
+   "version": 1,
+   "description": "Reviewer's taste for conventional versus offbeat, absurd material.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests conventional storytelling or quirky, absurd material. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of material does the reviewer want? Complaining it is too weird or praising normality favours conventional_logic; enjoying quirkiness or absurdity favours offbeat_absurd.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding weird or conventional material.",
+     "conventional_logic": "Wants conventional, coherent storytelling.",
+     "either": "Enjoys both conventional and absurd material.",
+     "offbeat_absurd": "Likes quirky, bizarre or absurd material."
+    }
+   }
+  },
+  {
+   "id": "work_art_house_form",
+   "version": 1,
+   "description": "Plain storytelling versus artsy experimental form.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How plain and story-first versus dreamlike, experimental or artistic is the filmmaking form? Judge form, not strange events, unclear meaning or quality.",
+    "criteria": {
+     "very_plain": "Explicitly straightforward, conventional, story-first filmmaking.",
+     "mostly_plain": "Mostly conventional with a few stylish touches.",
+     "some_artistry": "Noticeable artistic style alongside clear storytelling.",
+     "largely_artsy": "Markedly art-house, poetic or stylized form.",
+     "experimental": "Strongly experimental, dreamlike or self-consciously artistic.",
+     "unknown": "No evidence about plain or artistic form."
+    }
+   }
+  },
+  {
+   "id": "preference_art_house_form",
+   "version": 1,
+   "description": "Reviewer's taste for plain storytelling versus art-house form.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests plain story-first filmmaking or artsy, experimental form. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which film form does the reviewer want? Objecting to artsiness or wanting plain storytelling favours plain_storytelling; appreciating experimental or artistic form favours artistic_form.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding art-house form.",
+     "plain_storytelling": "Wants conventional, story-first filmmaking.",
+     "either": "Enjoys both plain and artistic form.",
+     "artistic_form": "Appreciates experimental or art-house form."
+    }
+   }
+  },
+  {
+   "id": "work_nostalgia_attachment",
+   "version": 1,
+   "description": "Judged on present merits versus valued for personal memories.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the review say the title offers or relies on personal memories of childhood or youth? Judge this viewer connection, not the film's age, setting or retro style.",
+    "criteria": {
+     "no_nostalgia_pull": "Explicitly holds no nostalgic value.",
+     "memory_faded": "Old memories are noted but no longer carry it.",
+     "some_memories": "Memories add somewhat to its appeal.",
+     "strong_memories": "Revisiting past memories is a major draw.",
+     "mainly_nostalgia": "Valued mainly for childhood or youth memories.",
+     "unknown": "No evidence about personal nostalgia."
+    }
+   }
+  },
+  {
+   "id": "preference_nostalgia_attachment",
+   "version": 1,
+   "description": "Reviewer's taste for nostalgic value versus fresh judgment.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests judging a title afresh or valuing it for memories it revives. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which basis does the reviewer want? Rejecting nostalgia or judging on present merits favours present_merits; treasuring the memories revived favours nostalgic_value.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding nostalgia.",
+     "present_merits": "Judges afresh; memories should not decide.",
+     "either": "Values both present merit and memories.",
+     "nostalgic_value": "Values titles for the memories they revive."
+    }
+   }
+  },
+  {
+   "id": "work_inspirational_message",
+   "version": 1,
+   "description": "No intended lesson versus uplifting lesson.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How strongly does the film deliver a life lesson or inspiring message? Judge the message only, not a happy ending, sentiment or political argument.",
+    "criteria": {
+     "explicitly_no_lesson": "Explicitly has no lesson or message.",
+     "faint_lesson": "Only a slight or incidental lesson.",
+     "some_message": "A recognizable positive message.",
+     "clear_message": "Clearly teaches or inspires.",
+     "message_driven": "The lesson or inspiration is its central purpose.",
+     "unknown": "No evidence about a lesson or message."
+    }
+   }
+  },
+  {
+   "id": "preference_inspirational_message",
+   "version": 1,
+   "description": "Reviewer's taste for message-free versus inspiring stories.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests lesson-free entertainment or an inspiring, teaching message. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which approach does the reviewer want? Disliking preaching or praising the lack of lessons favours no_lesson; praising or wanting a positive lesson favours uplifting_lesson.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding lessons or messages.",
+     "no_lesson": "Wants entertainment without being taught.",
+     "either": "Enjoys titles with or without lessons.",
+     "uplifting_lesson": "Wants an inspiring or teaching message."
+    }
+   }
+  },
+  {
+   "id": "work_plausibility",
+   "version": 1,
+   "description": "Far-fetched versus believable events, science and logic.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How far-fetched versus believable are the events, science and logic? Judge believability, not plot confusion, visual style or accuracy about real history.",
+    "criteria": {
+     "wildly_far_fetched": "Events, science or logic are wildly unbelievable.",
+     "often_far_fetched": "Several notable stretches of belief.",
+     "partly_plausible": "Some parts believable, others far-fetched.",
+     "mostly_plausible": "Mostly believable with minor stretches.",
+     "fully_plausible": "Explicitly logical and believable.",
+     "unknown": "No evidence about plausibility."
+    }
+   }
+  },
+  {
+   "id": "preference_plausibility",
+   "version": 1,
+   "description": "Reviewer's tolerance for far-fetched content versus demand for plausibility.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests far-fetched fun with suspended disbelief or plausible events and logic. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which standard of believability does the reviewer want? Happily accepting far-fetched content favours suspends_disbelief; objecting to implausibility or praising believability favours needs_plausibility.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding plausibility.",
+     "suspends_disbelief": "Happily accepts far-fetched events.",
+     "either": "Enjoys both far-fetched and plausible stories.",
+     "needs_plausibility": "Needs events and logic to hold up."
+    }
+   }
+  },
+  {
+   "id": "work_scenic_beauty",
+   "version": 1,
+   "description": "Visuals in the background versus scenic beauty as a draw.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How much is beautiful scenery or imagery a feature of the film? Judge beauty on screen, not disc picture quality, visual effects or budget.",
+    "criteria": {
+     "explicitly_plain": "Explicitly drab, plain or visually unremarkable.",
+     "background_visuals": "Visuals are noted as secondary.",
+     "some_beauty": "Some attractive scenery or shots.",
+     "notably_beautiful": "Scenery or imagery is a clear strength.",
+     "visual_feast": "Lush visuals are a main reason to watch.",
+     "unknown": "No evidence about scenery or visual beauty."
+    }
+   }
+  },
+  {
+   "id": "preference_scenic_beauty",
+   "version": 1,
+   "description": "Reviewer's taste for story over visuals versus visual beauty.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests story and acting over pretty pictures or beautiful scenery and imagery. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which priority does the reviewer want? Saying pretty visuals are not what matters favours story_over_visuals; praising or wanting beautiful imagery favours visual_beauty.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding visual beauty.",
+     "story_over_visuals": "Says beauty matters little beside story or acting.",
+     "either": "Values both visuals and story.",
+     "visual_beauty": "Watches for lush scenery and images."
+    }
+   }
+  },
+  {
+   "id": "work_faith_affirmation",
+   "version": 1,
+   "description": "Secular or critical treatment of religion versus faith affirmation.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the film question or mock religion, or affirm religious faith and values? Judge religious stance only, not wholesomeness or general morals. No mention of religion is unknown.",
+    "criteria": {
+     "critical_mocking": "Openly criticizes or mocks religion.",
+     "sceptical_secular": "Sceptical or explicitly secular treatment.",
+     "mixed_stance": "Religion is present without a clear side.",
+     "faith_friendly": "Treats faith sympathetically.",
+     "faith_affirming": "Openly affirms or promotes religious faith.",
+     "unknown": "No evidence about the treatment of religion."
+    }
+   }
+  },
+  {
+   "id": "preference_faith_affirmation",
+   "version": 1,
+   "description": "Reviewer's taste for secular or critical versus faith-affirming treatment.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests secular or critical treatment of religion or affirmation of faith. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which treatment of religion does the reviewer want? Rejecting religious preaching or enjoying religious satire favours secular_critical; praising faith content or objecting to irreverence favours faith_affirming.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding religion in films.",
+     "secular_critical": "Wants secular or critical treatment.",
+     "either": "Welcomes both secular and faith-affirming treatment.",
+     "faith_affirming": "Wants faith and religious values affirmed."
+    }
+   }
+  },
+  {
+   "id": "work_candid_portrayal",
+   "version": 1,
+   "description": "Reverent tribute versus warts-and-all portrait of real subjects.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Are real people or institutions shown as a respectful tribute, or candidly with flaws and wrongs? Judge portrayal, not factual accuracy or likeability. Fiction without real subjects is unknown.",
+    "criteria": {
+     "pure_tribute": "Wholly admiring or idealized.",
+     "mostly_reverent": "Mainly respectful, with few flaws shown.",
+     "balanced_portrait": "Both merits and flaws are shown.",
+     "mostly_candid": "Flaws or wrongs are prominent.",
+     "harsh_expose": "A critical exposure of faults or wrongdoing.",
+     "unknown": "No evidence about how real subjects are portrayed."
+    }
+   }
+  },
+  {
+   "id": "preference_candid_portrayal",
+   "version": 1,
+   "description": "Reviewer's taste for tributes versus candid portraits.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests respectful tribute or candid exposure of real people or institutions. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of portrait does the reviewer want? Praising tribute or objecting to muckraking favours reverent_tribute; praising candor or objecting to whitewashing favours candid_exposure.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding portraits of real subjects.",
+     "reverent_tribute": "Wants an admiring, respectful portrait.",
+     "either": "Welcomes both tribute and candor.",
+     "candid_exposure": "Wants flaws and wrongs shown."
+    }
+   }
+  },
+  {
+   "id": "work_political_viewpoint",
+   "version": 1,
+   "description": "Clear of politics versus openly political.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the film stay clear of politics or argue a political viewpoint? Judge strength of stance, not which side or mere social topics. No mention of politics is unknown.",
+    "criteria": {
+     "explicitly_apolitical": "Explicitly avoids politics.",
+     "little_politics": "Only slight or incidental politics.",
+     "some_viewpoint": "Political themes with a restrained viewpoint.",
+     "clear_viewpoint": "Clearly argues or satirizes from a side.",
+     "openly_partisan": "Forcefully partisan throughout.",
+     "unknown": "No evidence about political content."
+    }
+   }
+  },
+  {
+   "id": "preference_political_viewpoint",
+   "version": 1,
+   "description": "Reviewer's taste for apolitical versus politically outspoken films.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests films free of politics or films taking a political position, whatever its side. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which approach does the reviewer want? Objecting to politics itself or praising its absence favours apolitical; praising or wanting political argument or satire favours political_viewpoint.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding political viewpoints in films.",
+     "apolitical": "Wants entertainment without politics.",
+     "either": "Welcomes both apolitical and political films.",
+     "political_viewpoint": "Wants films that take a political position."
+    }
+   }
+  },
+  {
+   "id": "work_workout_difficulty",
+   "version": 1,
+   "description": "Gentle versus strenuous instructional routines.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. For fitness, dance or instructional videos, how demanding are the routines? Judge difficulty, not pace of a story or teaching quality. Other titles are unknown.",
+    "criteria": {
+     "very_easy": "Very gentle, basic routines.",
+     "fairly_easy": "Accessible to beginners.",
+     "moderate_level": "Intermediate or mixed difficulty.",
+     "fairly_hard": "Challenging and strenuous.",
+     "very_hard": "Highly advanced or exhausting.",
+     "unknown": "No evidence about routine difficulty."
+    }
+   }
+  },
+  {
+   "id": "preference_workout_difficulty",
+   "version": 1,
+   "description": "Reviewer's taste for easy versus demanding sessions.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests easy, accessible routines or hard, advanced ones. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which difficulty does the reviewer want? Saying it is too hard or praising gentleness favours gentle_routines; saying it is too easy or praising challenge favours strenuous_routines.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding routine difficulty.",
+     "gentle_routines": "Wants easy, accessible sessions.",
+     "either": "Enjoys both gentle and hard sessions.",
+     "strenuous_routines": "Wants hard, advanced sessions."
+    }
+   }
+  },
+  {
+   "id": "work_cast_attractiveness",
+   "version": 1,
+   "description": "Looks play no role versus attractive performers as a draw.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the review say the title offers or relies on attractive performers? Judge looks only, not acting, fame or sex scenes. No mention of looks is unknown.",
+    "criteria": {
+     "looks_irrelevant": "Explicitly offers no appeal based on looks.",
+     "looks_minor": "Looks are noted as beside the point.",
+     "some_appeal": "Attractive performers add some appeal.",
+     "major_appeal": "Attractiveness is a clear attraction.",
+     "main_draw": "Good-looking performers are the main draw.",
+     "unknown": "No evidence about performers' looks."
+    }
+   }
+  },
+  {
+   "id": "preference_cast_attractiveness",
+   "version": 1,
+   "description": "Reviewer's taste regarding attractive performers.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests performers' looks mattering little or attractive performers to enjoy. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which role for looks does the reviewer want? Dismissing eye candy as a reason to watch favours looks_unimportant; enjoying or wanting attractive performers favours attractive_cast.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding performers' looks.",
+     "looks_unimportant": "Says looks should not carry a title.",
+     "either": "Enjoys looks but does not depend on them.",
+     "attractive_cast": "Enjoyment depends on attractive performers."
+    }
+   }
+  },
+  {
+   "id": "work_social_issues",
+   "version": 1,
+   "description": "Escapist subject versus confronting social reality.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the film leave social problems aside, or confront injustice or hardship? Judge subject matter, not dark mood or political side. No evidence either way is unknown.",
+    "criteria": {
+     "pure_escapism": "Explicitly escapist and free of social problems.",
+     "light_touch": "Social problems appear only slightly.",
+     "notable_theme": "A social problem is a notable theme.",
+     "major_subject": "Injustice or hardship is a major subject.",
+     "direct_confrontation": "Centrally and unflinchingly confronts social reality.",
+     "unknown": "No evidence about social problems as subject matter."
+    }
+   }
+  },
+  {
+   "id": "preference_social_issues",
+   "version": 1,
+   "description": "Reviewer's taste for escapism versus social reality.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests escapism from social problems or stories confronting them. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which subject matter does the reviewer want? Avoiding heavy issues or praising escapism favours escapist_subject; seeking or praising social reality favours social_reality.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding social subject matter.",
+     "escapist_subject": "Wants social problems left aside.",
+     "either": "Welcomes both escapism and social subjects.",
+     "social_reality": "Seeks films about hard social realities."
+    }
+   }
+  },
+  {
+   "id": "work_foreign_authenticity",
+   "version": 1,
+   "description": "Localized for Anglo-American viewers versus native to another culture.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. For foreign-culture material, is it adapted to Anglo-American sensibility or shown in its own cultural terms? Judge cultural framing, not subtitle quality. Domestic titles are unknown.",
+    "criteria": {
+     "fully_localized": "Thoroughly Americanized or anglicized.",
+     "mostly_localized": "Largely adapted for a domestic audience.",
+     "cultural_blend": "Mixes foreign and familiar elements.",
+     "mostly_native": "Clearly rooted in another culture.",
+     "fully_native": "Deeply foreign, entirely on its own terms.",
+     "unknown": "No evidence about cultural origin or localization."
+    }
+   }
+  },
+  {
+   "id": "preference_foreign_authenticity",
+   "version": 1,
+   "description": "Reviewer's taste for culturally familiar versus authentic foreign works.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests culturally familiar or localized versions, or authentic foreign works. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which cultural framing does the reviewer want? Preferring domestic versions or finding foreignness off-putting favours familiar_localized; seeking or praising foreign authenticity favours foreign_authentic.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding foreign versus familiar culture.",
+     "familiar_localized": "Prefers culturally familiar or localized works.",
+     "either": "Enjoys both familiar and foreign works.",
+     "foreign_authentic": "Seeks works in their native culture."
+    }
+   }
+  },
+  {
+   "id": "work_family_coviewing",
+   "version": 1,
+   "description": "Adult viewing versus family co-viewing.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the title meant for adults only, or suitable and enjoyable for children and adults together? Judge audience fit, not quality. Child-only material sits in the middle.",
+    "criteria": {
+     "strictly_adult": "Clearly unsuitable for children.",
+     "mainly_adult": "Better for adults or mature teens.",
+     "partly_shared": "Children only, or shareable with reservations.",
+     "family_suitable": "Suitable for the family.",
+     "all_ages_enjoy": "Children and adults are said to enjoy it together.",
+     "unknown": "No evidence about suitability for family viewing."
+    }
+   }
+  },
+  {
+   "id": "preference_family_coviewing",
+   "version": 1,
+   "description": "Reviewer's concern for sharing with children versus adult viewing.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests adult content without child concerns or titles to share with children. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which audience fit does the reviewer want? Wanting adult content or finding it too childish favours adult_viewing; seeking or praising shared family viewing favours family_viewing.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding adult or family viewing.",
+     "adult_viewing": "Chooses for adults, without family concerns.",
+     "either": "Values both adult and family viewing.",
+     "family_viewing": "Looks for titles to share with children."
+    }
+   }
+  },
+  {
+   "id": "work_genre_purity",
+   "version": 1,
+   "description": "Blends or drifts across genres versus stays in one.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the film mix or drift between genres, or stay within one clear genre? Judge genre boundaries, not which genre, originality or quality.",
+    "criteria": {
+     "wild_genre_mix": "Jumps between many genres.",
+     "clear_blend": "Notably blends or shifts genre.",
+     "slight_crossover": "Mostly one genre with some crossover.",
+     "mostly_pure": "Stays close to its genre.",
+     "pure_genre": "Explicitly a pure, typical example of its genre.",
+     "unknown": "No evidence about genre blending or purity."
+    }
+   }
+  },
+  {
+   "id": "preference_genre_purity",
+   "version": 1,
+   "description": "Reviewer's taste for genre blends versus pure genre.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests genre blends and turns or exactly the promised genre. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which genre approach does the reviewer want? Enjoying blends or genre turns favours genre_blend; objecting to drift or praising pure genre favours pure_genre.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding genre blending.",
+     "genre_blend": "Welcomes blends and genre turns.",
+     "either": "Enjoys both blends and pure genre.",
+     "pure_genre": "Wants exactly the promised genre."
+    }
+   }
+  },
+  {
+   "id": "work_romance_earnestness",
+   "version": 1,
+   "description": "Cynical or restrained versus earnest, sweet romance.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the romance cynical, gritty or understated, or sincere, sweet and passionate? Judge the romance only, not sex or general sentiment. No romance is unknown.",
+    "criteria": {
+     "very_cynical": "Openly cynical or harsh romance.",
+     "restrained_dry": "Understated, dry or unsentimental romance.",
+     "mixed_romance": "Both sweet and unsentimental sides.",
+     "mostly_sweet": "Sincere, warm or gentle romance.",
+     "intensely_earnest": "Very sweet, passionate or idealized romance.",
+     "unknown": "No evidence about the tone of the romance."
+    }
+   }
+  },
+  {
+   "id": "preference_romance_earnestness",
+   "version": 1,
+   "description": "Reviewer's taste for cynical or restrained versus sweet romance.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests cynical or restrained romance or earnest, sweet, passionate romance. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of romance does the reviewer want? Rejecting sappiness or praising dry romance favours cynical_restrained; praising or wanting sweet, passionate romance favours earnest_sweet.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding romantic tone.",
+     "cynical_restrained": "Wants cynical or understated romance.",
+     "either": "Enjoys both restrained and sweet romance.",
+     "earnest_sweet": "Wants sincere, sweet or passionate romance."
+    }
+   }
+  },
+  {
+   "id": "work_slapstick",
+   "version": 1,
+   "description": "Verbal wit versus physical slapstick.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the comedy carried by words or by pratfalls and physical gags? Judge the delivery, not crudeness or violence. Non-comedies are unknown.",
+    "criteria": {
+     "purely_verbal": "Humor comes from dialogue and wordplay.",
+     "mostly_verbal": "Mainly verbal, with few physical gags.",
+     "verbal_physical_mix": "Both verbal and physical comedy.",
+     "mostly_physical": "Mainly physical gags.",
+     "pure_slapstick": "Driven by slapstick and pratfalls.",
+     "unknown": "No evidence about verbal versus physical comedy."
+    }
+   }
+  },
+  {
+   "id": "preference_slapstick",
+   "version": 1,
+   "description": "Reviewer's taste for verbal comedy versus slapstick.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests verbal or dry wit, or physical slapstick. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which comedy delivery does the reviewer want? Disliking slapstick or praising verbal wit favours verbal_wit; enjoying pratfalls or physical gags favours physical_slapstick.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding comedy delivery.",
+     "verbal_wit": "Wants comedy carried by words.",
+     "either": "Enjoys both verbal and physical comedy.",
+     "physical_slapstick": "Wants pratfalls and physical gags."
+    }
+   }
+  },
+  {
+   "id": "work_informational_value",
+   "version": 1,
+   "description": "Pure story versus substantial real information.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How much does the title inform or teach about a real subject? Judge amount of information, not its accuracy or moral lessons. No evidence is unknown.",
+    "criteria": {
+     "no_information": "Explicitly pure entertainment or uninformative.",
+     "little_information": "Shallow or incidental information.",
+     "some_information": "A fair amount of real information.",
+     "informative": "Clearly informative about its subject.",
+     "deeply_informative": "Rich, detailed teaching is central.",
+     "unknown": "No evidence about informational content."
+    }
+   }
+  },
+  {
+   "id": "preference_informational_value",
+   "version": 1,
+   "description": "Reviewer's taste for pure entertainment versus learning.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests story and entertainment alone or learning about real subjects. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which purpose does the reviewer want? Objecting to lectures or wanting only entertainment favours pure_entertainment; wanting or praising information and depth favours wants_to_learn.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding information versus entertainment.",
+     "pure_entertainment": "Watches for story or fun, not facts.",
+     "either": "Values both entertainment and learning.",
+     "wants_to_learn": "Watches to learn about real subjects."
+    }
+   }
+  },
+  {
+   "id": "work_shown_threat",
+   "version": 1,
+   "description": "Suggested menace versus openly shown threat.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. For horror or thrillers, is the menace hidden or psychological, or is the monster or killer shown directly? Judge visibility, not gore or scariness. Other titles are unknown.",
+    "criteria": {
+     "wholly_suggested": "Menace is never seen; purely implied.",
+     "mostly_suggested": "Mainly psychological or glimpsed.",
+     "partly_shown": "Builds unseen, then clearly shows.",
+     "mostly_shown": "Monster or killer is often seen.",
+     "fully_shown": "The threat is displayed fully and directly.",
+     "unknown": "No evidence about whether the threat is seen."
+    }
+   }
+  },
+  {
+   "id": "preference_shown_threat",
+   "version": 1,
+   "description": "Reviewer's taste for suggested versus visible threats.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests unseen or psychological menace, or visible monsters and killers. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of threat does the reviewer want? Praising suggestion or mocking the shown monster favours suggested_menace; wanting to see the monster or killer favours visible_threat.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding shown or suggested threats.",
+     "suggested_menace": "Wants menace hidden or psychological.",
+     "either": "Enjoys both suggested and shown threats.",
+     "visible_threat": "Wants the monster or killer shown."
+    }
+   }
+  },
+  {
+   "id": "work_alternative_claims",
+   "version": 1,
+   "description": "Mainstream or debunking versus conspiracy and alternative claims.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the review say the title offers debunking or mainstream explanation, or advances conspiracy or alternative claims? Fictional plots alone are unknown.",
+    "criteria": {
+     "actively_debunks": "Debunks conspiracy or fringe claims.",
+     "mainstream_account": "Keeps to mainstream explanations.",
+     "weighs_both": "Weighs alternative and mainstream views.",
+     "raises_alternatives": "Suggests alternative explanations.",
+     "advocates_claims": "Strongly argues a conspiracy or alternative claim.",
+     "unknown": "No evidence about conspiracy or mainstream claims."
+    }
+   }
+  },
+  {
+   "id": "preference_alternative_claims",
+   "version": 1,
+   "description": "Reviewer's scepticism versus openness to alternative claims.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests debunking and evidence, or conspiracy and alternative explanations. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of explanation does the reviewer want? Dismissing conspiracy claims or praising debunking favours sceptical_mainstream; welcoming hidden-truth or alternative claims favours open_to_alternatives.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding conspiracy or alternative claims.",
+     "sceptical_mainstream": "Wants mainstream or debunking accounts.",
+     "either": "Open to both, without a fixed leaning.",
+     "open_to_alternatives": "Receptive to conspiracy or alternative claims."
+    }
+   }
+  },
+  {
+   "id": "work_plot_twists",
+   "version": 1,
+   "description": "Straightforward story versus twisting puzzle.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the story direct and easy to follow ahead, or built on mystery and twists? Judge puzzle structure, not unclear meaning or quality of predictability.",
+    "criteria": {
+     "very_straightforward": "Explicitly simple and direct, with no twists.",
+     "mostly_direct": "Few surprises or light mystery.",
+     "some_twists": "Noticeable mystery or some twists.",
+     "twisty": "Intricate mystery that keeps viewers guessing.",
+     "puzzle_box": "Layered twists and puzzle are central.",
+     "unknown": "No evidence about twists or mystery."
+    }
+   }
+  },
+  {
+   "id": "preference_plot_twists",
+   "version": 1,
+   "description": "Reviewer's taste for straightforward stories versus puzzles.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests a straightforward story or mysteries and twists. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which story design does the reviewer want? Praising simplicity or disliking convoluted twists favours straightforward; wanting or enjoying twists and guessing favours twisting_puzzle.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding twists or mysteries.",
+     "straightforward": "Wants a direct, simple line.",
+     "either": "Enjoys both simple and twisting stories.",
+     "twisting_puzzle": "Enjoys mysteries and twists to solve."
+    }
+   }
+  },
+  {
+   "id": "work_music_prominence",
+   "version": 1,
+   "description": "Little or quiet music versus prominent expressive music.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How prominent is music in the title? Judge presence and role, not whether it is good. No mention of music is unknown.",
+    "criteria": {
+     "explicitly_no_music": "Explicitly has little or no music.",
+     "subtle_music": "Music is stated to be quiet or unobtrusive.",
+     "noticeable_music": "Music is a noticeable part.",
+     "prominent_music": "Music strongly drives the mood.",
+     "music_dominant": "Music is a central feature throughout.",
+     "unknown": "No evidence about how prominent the music is."
+    }
+   }
+  },
+  {
+   "id": "preference_music_prominence",
+   "version": 1,
+   "description": "Reviewer's taste for restrained versus prominent music.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests sparse, unobtrusive music or a prominent, expressive score. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which amount of music does the reviewer want? Calling music intrusive or praising restraint favours sparse_music; wanting more music or praising its impact favours prominent_music.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding musical prominence.",
+     "sparse_music": "Wants little or unobtrusive music.",
+     "either": "Enjoys both restrained and prominent music.",
+     "prominent_music": "Wants rich, noticeable music."
+    }
+   }
+  },
+  {
+   "id": "work_director_loyalty",
+   "version": 1,
+   "description": "Title taken alone versus part of a filmmaker's body of work.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the review say the title offers or relies on a particular filmmaker's signature or body of work? Judge the filmmaker link, not actors or franchise.",
+    "criteria": {
+     "no_filmmaker_mark": "Explicitly lacks any filmmaker signature.",
+     "weak_mark": "Filmmaker is said to matter little.",
+     "some_mark": "Linked to the filmmaker's other work.",
+     "strong_mark": "Clearly bears the filmmaker's signature.",
+     "defined_by_maker": "Presented mainly as that filmmaker's work.",
+     "unknown": "No evidence about a filmmaker's mark."
+    }
+   }
+  },
+  {
+   "id": "preference_director_loyalty",
+   "version": 1,
+   "description": "Reviewer's habit of judging by filmmaker versus title alone.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests taking a title on its own or following and judging by its filmmaker. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which basis does the reviewer want? Saying a filmmaker's name is not enough favours title_alone; following or valuing a title for its filmmaker favours follows_filmmaker.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding filmmakers.",
+     "title_alone": "Judges each title apart from its maker.",
+     "either": "Values both the filmmaker and the title itself.",
+     "follows_filmmaker": "Follows and judges by filmmakers."
+    }
+   }
+  },
+  {
+   "id": "work_real_life_basis",
+   "version": 1,
+   "description": "Invented story versus drawn from real people or events.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the story invented, or drawn from real people and events? Judge the basis, not accuracy or realistic style. No evidence is unknown.",
+    "criteria": {
+     "wholly_invented": "Explicitly fiction or fantasy.",
+     "loosely_inspired": "Only loosely inspired by reality.",
+     "mixed_basis": "Invented story within real events.",
+     "based_on_truth": "Based on a true story or person.",
+     "direct_real_record": "Documents real people or events directly.",
+     "unknown": "No evidence about whether it is drawn from reality."
+    }
+   }
+  },
+  {
+   "id": "preference_real_life_basis",
+   "version": 1,
+   "description": "Reviewer's draw to invented versus real-life stories.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests invented stories or stories from real life. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which story basis does the reviewer want? Preferring invention or fantasy over reality favours invented_stories; valuing that it is true or real favours real_life_stories.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding invented or real stories.",
+     "invented_stories": "Drawn to invented stories.",
+     "either": "Enjoys both invented and real stories.",
+     "real_life_stories": "Drawn to real people and events."
+    }
+   }
+  },
+  {
+   "id": "work_period_immersion",
+   "version": 1,
+   "description": "Contemporary setting versus immersion in a past era.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the story set in the present, or does it evoke a past era as an attraction? Judge the depicted setting, not the film's release age or style.",
+    "criteria": {
+     "clearly_present_day": "Explicitly set in the present.",
+     "mostly_contemporary": "Contemporary with slight past elements.",
+     "past_backdrop": "Set in the past as background.",
+     "evocative_past": "The past era is clearly evoked.",
+     "immersive_past": "Immersion in the era is a main attraction.",
+     "unknown": "No evidence about the period of the setting."
+    }
+   }
+  },
+  {
+   "id": "preference_period_immersion",
+   "version": 1,
+   "description": "Reviewer's taste for present-day versus past-era settings.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests present-day settings or immersion in a past era. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which setting does the reviewer want? Preferring modern settings or disliking period pieces favours contemporary_setting; praising or seeking a past era favours past_era.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding story setting periods.",
+     "contemporary_setting": "Prefers present-day stories.",
+     "either": "Enjoys both present and past settings.",
+     "past_era": "Seeks stories set in other times."
+    }
+   }
+  },
+  {
+   "id": "work_mythic_hero",
+   "version": 1,
+   "description": "Vulnerable human hero versus tough mythic icon.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the hero vulnerable and fallible, or a supremely capable icon? Judge the hero's strength, not morals, likeability or acting. No clear hero is unknown.",
+    "criteria": {
+     "very_vulnerable": "Hero is fragile, fallible or often fails.",
+     "mostly_human": "Capable but clearly vulnerable.",
+     "mixed_hero": "Both toughness and weakness are prominent.",
+     "mostly_iconic": "Tough and highly competent.",
+     "invincible_icon": "Larger-than-life, seemingly unbeatable hero.",
+     "unknown": "No evidence about the hero's vulnerability or toughness."
+    }
+   }
+  },
+  {
+   "id": "preference_mythic_hero",
+   "version": 1,
+   "description": "Reviewer's taste for vulnerable versus iconic heroes.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests human, vulnerable heroes or tough, iconic ones. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of hero does the reviewer want? Praising vulnerability or mocking invincibility favours vulnerable_hero; wanting toughness or objecting to weakness favours iconic_hero.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding hero toughness.",
+     "vulnerable_hero": "Wants human, fallible heroes.",
+     "either": "Enjoys both vulnerable and iconic heroes.",
+     "iconic_hero": "Wants tough, supremely capable heroes."
+    }
+   }
+  },
+  {
+   "id": "work_role_reinvention",
+   "version": 1,
+   "description": "Signature persona versus role against type.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the lead play their familiar persona or against type? Judge casting pattern, not acting quality or fame. No comparison with other roles is unknown.",
+    "criteria": {
+     "pure_persona": "Entirely the performer's signature persona.",
+     "mostly_familiar": "Close to their usual roles.",
+     "some_stretch": "Familiar traits with a new side.",
+     "against_type": "Clearly unlike their usual roles.",
+     "total_transformation": "A striking, complete transformation.",
+     "unknown": "No evidence about usual persona or against type."
+    }
+   }
+  },
+  {
+   "id": "preference_role_reinvention",
+   "version": 1,
+   "description": "Reviewer's taste for familiar versus surprising roles.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests stars in their familiar persona or in surprising roles. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which casting does the reviewer want? Wanting the usual persona favours familiar_persona; praising or wanting roles against type favours surprising_role.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding familiar or unexpected roles.",
+     "familiar_persona": "Wants stars in their usual roles.",
+     "either": "Enjoys both familiar and surprising roles.",
+     "surprising_role": "Wants stars to play against type."
+    }
+   }
+  },
+  {
+   "id": "work_classic_repertoire",
+   "version": 1,
+   "description": "Newer or harder music versus classic veteran repertoire.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. For concerts, music videos or musicals, is the music current or harder-edged, or classic songs by veteran performers? Other titles are unknown.",
+    "criteria": {
+     "new_or_hard": "Distinctly current or harder-edged music.",
+     "mostly_newer": "Mainly newer material.",
+     "old_new_mix": "Mixes classic and newer material.",
+     "mostly_classic": "Mainly older favourites.",
+     "veteran_classics": "Classic songs by legacy performers.",
+     "unknown": "No evidence about the age or style of the music."
+    }
+   }
+  },
+  {
+   "id": "preference_classic_repertoire",
+   "version": 1,
+   "description": "Reviewer's taste for newer styles versus classic performers and songs.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests newer or harder music, or classic songs and veteran performers. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which repertoire does the reviewer want? Wanting newer or harder material favours newer_styles; seeking or praising classics and veterans favours classic_repertoire.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding music era or style.",
+     "newer_styles": "Wants current or harder-edged music.",
+     "either": "Enjoys both newer and classic music.",
+     "classic_repertoire": "Wants classic songs and veteran performers."
+    }
+   }
+  },
+  {
+   "id": "work_direct_footage",
+   "version": 1,
+   "description": "Talk about the subject versus showing it directly.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. For non-fiction video, is it mostly people discussing the subject, or direct footage of the performance or event? Fiction is unknown.",
+    "criteria": {
+     "all_talk": "Almost entirely interviews or narration.",
+     "mostly_talk": "Mainly commentary with some footage.",
+     "talk_footage_mix": "Both commentary and footage.",
+     "mostly_footage": "Mainly the performance or event itself.",
+     "all_footage": "Shows it directly, with little or no commentary.",
+     "unknown": "No evidence about commentary versus direct footage."
+    }
+   }
+  },
+  {
+   "id": "preference_direct_footage",
+   "version": 1,
+   "description": "Reviewer's taste for commentary versus direct footage.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests interviews and recollections, or direct footage of the performance or event. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which presentation does the reviewer want? Enjoying interviews or recollections favours commentary; wanting more footage or less talk favours direct_footage.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding commentary or footage.",
+     "commentary": "Wants interviews and recollections.",
+     "either": "Enjoys both commentary and footage.",
+     "direct_footage": "Wants the performance or event itself."
+    }
+   }
+  },
+  {
+   "id": "work_black_and_white",
+   "version": 1,
+   "description": "Colour versus black-and-white images.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the film in colour or black-and-white? Judge only the stated image type, not age, retro style or disc quality. No mention of colour is unknown.",
+    "criteria": {
+     "vivid_colour": "Explicitly rich or vivid colour.",
+     "plain_colour": "In colour, or colorized.",
+     "colour_and_mono": "Mixes colour and black-and-white.",
+     "black_white": "In black-and-white.",
+     "stylized_mono": "Black-and-white used as deliberate visual style.",
+     "unknown": "No evidence about colour or black-and-white."
+    }
+   }
+  },
+  {
+   "id": "preference_black_and_white",
+   "version": 1,
+   "description": "Reviewer's taste for colour versus black-and-white.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests colour images or black-and-white images. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of image does the reviewer want? Preferring colour or disliking black-and-white favours colour; praising or wanting black-and-white favours black_and_white.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding colour or black-and-white.",
+     "colour": "Prefers colour or colorization.",
+     "either": "Enjoys both colour and black-and-white.",
+     "black_and_white": "Enjoys black-and-white images."
+    }
+   }
+  }
+ ]
+}

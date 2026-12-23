@@ -1,0 +1,384 @@
+{
+ "axes": [
+  {
+   "axis": "adaptation_fidelity",
+   "applies_to": "adaptations, remakes, stagings",
+   "work_question": "For an adaptation or remake, how freely does it depart from versus closely follow its source material (plot, characters, lore, spirit)? Non-adaptations or reviews that do not discuss source fidelity are unknown.",
+   "work_low": "Heavily alters, cuts, or reimagines the source plot, characters, or lore. / Noticeable departures, omissions, or modernization relative to the source.",
+   "work_mid": "Preserves core spirit and themes while streamlining details.",
+   "work_high": "Closely follows the source with minor adjustments. / Closely honors the source's plot, characters, dialogue, and canon details.",
+   "preference_low": "Wants free changes to the source.",
+   "preference_high": "Wants the source followed closely."
+  },
+  {
+   "axis": "factual_accuracy_vs_dramatic_license",
+   "applies_to": "historical, biographical, war, true-story and documentary titles",
+   "work_question": "For real events or facts, how freely does the film alter them versus keep to the record? Judge accuracy only, not faithfulness to a book or realism of fiction. Purely invented stories are unknown.",
+   "work_low": "Real events or facts are heavily invented or distorted. / Clear inaccuracies, slant or added drama.",
+   "work_mid": "Both accurate and altered parts are noted.",
+   "work_high": "Largely accurate with minor liberties. / Closely follows the documented record.",
+   "preference_low": "Accepts facts altered for drama or argument.",
+   "preference_high": "Wants real matters shown accurately."
+  },
+  {
+   "axis": "star_driven_viewing",
+   "applies_to": "all",
+   "work_question": "Does the review say the title stands on story or ensemble, or relies on a particular performer's presence? Judge the source of appeal, not acting quality or looks.",
+   "work_low": "Explicitly carried by story or ensemble, not any star. / Story or group matters more than the lead.",
+   "work_mid": "A star and the rest both matter.",
+   "work_high": "A named performer is a major attraction. / Carried by one star; the main reason to watch.",
+   "preference_low": "Judges by story or ensemble, not star names.",
+   "preference_high": "Chooses or enjoys titles for their stars."
+  },
+  {
+   "axis": "ironic_bad_movie_enjoyment",
+   "applies_to": "low-budget, B, horror and science-fiction films",
+   "work_question": "How laughably cheap, cheesy or inept is the film made to sound? Judge only that laughable quality, not a low rating, intended comedy or genre.",
+   "work_low": "Explicitly polished, straight and competently made. / Mostly solid, with minor cheap touches.",
+   "work_mid": "Noticeably cheap or cheesy in places.",
+   "work_high": "Largely cheap, cheesy or inept. / So cheap or inept that it is laughable.",
+   "preference_low": "Finds laughable cheapness no fun; wants competence.",
+   "preference_high": "Enjoys cheap or cheesy films as fun."
+  },
+  {
+   "axis": "protagonist_moral_admirability",
+   "applies_to": "all narrative works",
+   "work_question": "Are the central characters flawed, abrasive or morally grey, or decent and likeable? Judge the characters, not acting, warmth of tone or how interesting they are.",
+   "work_low": "Leads are nasty, selfish or hard to like. / Leads are notably flawed or morally grey.",
+   "work_mid": "Both admirable and unpleasant sides or leads.",
+   "work_high": "Leads are mostly decent and likeable. / Leads are good people to root for.",
+   "preference_low": "Accepts or enjoys flawed, morally grey leads.",
+   "preference_high": "Wants decent leads to root for."
+  },
+  {
+   "axis": "humor_subtlety_vs_crudeness",
+   "applies_to": "comedy",
+   "work_question": "Where does the film's humor style sit between subtle, dry, clever understatement and broad, silly, goofy, slapstick, or crude/vulgar comedy? Serious works with no humor cues are unknown.",
+   "work_low": "Dry, understated, clever, dialogue-driven, or deadpan wit. / Mostly restrained, smart, or situational humor with few broad gags.",
+   "work_mid": "Balances clever lines with accessible broad or playful comedy.",
+   "work_high": "Mostly goofy, slapstick, farcical, or broad comedic gags. / Strongly vulgar, scatological, shock-value, or outrageous lowbrow comedy.",
+   "preference_low": "Wants understated, dry or clever wit.",
+   "preference_high": "Wants silly, broad or crude comedy."
+  },
+  {
+   "axis": "action_density_vs_dialogue",
+   "applies_to": "action-capable films and drama",
+   "work_question": "How much is the film carried by talk and quiet scenes versus physical action? Judge the amount of action, not pace, gore or story quality.",
+   "work_low": "Explicitly dialogue only, with no real action. / Mainly talk, with little action.",
+   "work_mid": "Both talk and action are prominent.",
+   "work_high": "Frequent action scenes. / Action and set pieces dominate throughout.",
+   "preference_low": "Wants talk and quiet scenes over action.",
+   "preference_high": "Wants plenty of action."
+  },
+  {
+   "axis": "narrative_ambiguity_vs_clarity",
+   "applies_to": "narrative films and series",
+   "work_question": "Does the film state and resolve its meaning and events, or leave them open or symbolic? Judge openness, not complexity, plot errors or a cancelled series.",
+   "work_low": "Explicitly clear, spelled out and resolved. / Easy to understand, with few open points.",
+   "work_mid": "Some questions are left to the viewer.",
+   "work_high": "Largely ambiguous, symbolic or unresolved. / Cryptic; meaning is wholly open to interpretation.",
+   "preference_low": "Wants meaning and events explained.",
+   "preference_high": "Enjoys ambiguity and interpreting it."
+  },
+  {
+   "axis": "absurdist_weirdness_vs_conventional",
+   "applies_to": "comedy, fantasy and genre titles",
+   "work_question": "How conventional versus strange, quirky or absurd are the story world and events? Judge weirdness, not originality, camp or poor quality.",
+   "work_low": "Explicitly ordinary, conventional and coherent. / Mostly ordinary with slight quirks.",
+   "work_mid": "Noticeably quirky or offbeat.",
+   "work_high": "Largely bizarre or surreal. / Wildly absurd; normal logic does not apply.",
+   "preference_low": "Wants conventional, coherent storytelling.",
+   "preference_high": "Likes quirky, bizarre or absurd material."
+  },
+  {
+   "axis": "art_house_stylization",
+   "applies_to": "art-house, independent, drama",
+   "work_question": "How plain and story-first versus dreamlike, experimental or artistic is the filmmaking form? Judge form, not strange events, unclear meaning or quality.",
+   "work_low": "Explicitly straightforward, conventional, story-first filmmaking. / Mostly conventional with a few stylish touches.",
+   "work_mid": "Noticeable artistic style alongside clear storytelling.",
+   "work_high": "Markedly art-house, poetic or stylized form. / Strongly experimental, dreamlike or self-consciously artistic.",
+   "preference_low": "Wants conventional, story-first filmmaking.",
+   "preference_high": "Appreciates experimental or art-house form."
+  },
+  {
+   "axis": "personal_nostalgia_attachment",
+   "applies_to": "older TV, films, music and variety",
+   "work_question": "Does the review say the title offers or relies on personal memories of childhood or youth? Judge this viewer connection, not the film's age, setting or retro style.",
+   "work_low": "Explicitly holds no nostalgic value. / Old memories are noted but no longer carry it.",
+   "work_mid": "Memories add somewhat to its appeal.",
+   "work_high": "Revisiting past memories is a major draw. / Valued mainly for childhood or youth memories.",
+   "preference_low": "Judges afresh; memories should not decide.",
+   "preference_high": "Values titles for the memories they revive."
+  },
+  {
+   "axis": "inspirational_message",
+   "applies_to": "drama, family, children's, true stories",
+   "work_question": "How strongly does the film deliver a life lesson or inspiring message? Judge the message only, not a happy ending, sentiment or political argument.",
+   "work_low": "Explicitly has no lesson or message. / Only a slight or incidental lesson.",
+   "work_mid": "A recognizable positive message.",
+   "work_high": "Clearly teaches or inspires. / The lesson or inspiration is its central purpose.",
+   "preference_low": "Wants entertainment without being taught.",
+   "preference_high": "Wants an inspiring or teaching message."
+  },
+  {
+   "axis": "plausibility_strictness",
+   "applies_to": "science fiction, thriller, action",
+   "work_question": "How far-fetched versus believable are the events, science and logic? Judge believability, not plot confusion, visual style or accuracy about real history.",
+   "work_low": "Events, science or logic are wildly unbelievable. / Several notable stretches of belief.",
+   "work_mid": "Some parts believable, others far-fetched.",
+   "work_high": "Mostly believable with minor stretches. / Explicitly logical and believable.",
+   "preference_low": "Happily accepts far-fetched events.",
+   "preference_high": "Needs events and logic to hold up."
+  },
+  {
+   "axis": "scenic_visual_beauty",
+   "applies_to": "all",
+   "work_question": "How much is beautiful scenery or imagery a feature of the film? Judge beauty on screen, not disc picture quality, visual effects or budget.",
+   "work_low": "Explicitly drab, plain or visually unremarkable. / Visuals are noted as secondary.",
+   "work_mid": "Some attractive scenery or shots.",
+   "work_high": "Scenery or imagery is a clear strength. / Lush visuals are a main reason to watch.",
+   "preference_low": "Says beauty matters little beside story or acting.",
+   "preference_high": "Watches for lush scenery and images."
+  },
+  {
+   "axis": "religious_faith_affirmation",
+   "applies_to": "religious, faith-themed and satire titles",
+   "work_question": "Does the film question or mock religion, or affirm religious faith and values? Judge religious stance only, not wholesomeness or general morals. No mention of religion is unknown.",
+   "work_low": "Openly criticizes or mocks religion. / Sceptical or explicitly secular treatment.",
+   "work_mid": "Religion is present without a clear side.",
+   "work_high": "Treats faith sympathetically. / Openly affirms or promotes religious faith.",
+   "preference_low": "Wants secular or critical treatment.",
+   "preference_high": "Wants faith and religious values affirmed."
+  },
+  {
+   "axis": "candid_vs_reverent_portrayal",
+   "applies_to": "biographies, documentaries, reality shows",
+   "work_question": "Are real people or institutions shown as a respectful tribute, or candidly with flaws and wrongs? Judge portrayal, not factual accuracy or likeability. Fiction without real subjects is unknown.",
+   "work_low": "Wholly admiring or idealized. / Mainly respectful, with few flaws shown.",
+   "work_mid": "Both merits and flaws are shown.",
+   "work_high": "Flaws or wrongs are prominent. / A critical exposure of faults or wrongdoing.",
+   "preference_low": "Wants an admiring, respectful portrait.",
+   "preference_high": "Wants flaws and wrongs shown."
+  },
+  {
+   "axis": "ideological_partisanship",
+   "applies_to": "documentaries, satire, war, historical and topical titles",
+   "work_question": "Does the film stay clear of politics or argue a political viewpoint? Judge strength of stance, not which side or mere social topics. No mention of politics is unknown.",
+   "work_low": "Explicitly avoids politics. / Only slight or incidental politics.",
+   "work_mid": "Political themes with a restrained viewpoint.",
+   "work_high": "Clearly argues or satirizes from a side. / Forcefully partisan throughout.",
+   "preference_low": "Wants entertainment without politics.",
+   "preference_high": "Wants films that take a political position."
+  },
+  {
+   "axis": "instructional_difficulty_level",
+   "applies_to": "fitness, dance and instructional videos",
+   "work_question": "For fitness, dance or instructional videos, how demanding are the routines? Judge difficulty, not pace of a story or teaching quality. Other titles are unknown.",
+   "work_low": "Very gentle, basic routines. / Accessible to beginners.",
+   "work_mid": "Intermediate or mixed difficulty.",
+   "work_high": "Challenging and strenuous. / Highly advanced or exhausting.",
+   "preference_low": "Wants easy, accessible sessions.",
+   "preference_high": "Wants hard, advanced sessions."
+  },
+  {
+   "axis": "cast_attractiveness_appeal",
+   "applies_to": "all",
+   "work_question": "Does the review say the title offers or relies on attractive performers? Judge looks only, not acting, fame or sex scenes. No mention of looks is unknown.",
+   "work_low": "Explicitly offers no appeal based on looks. / Looks are noted as beside the point.",
+   "work_mid": "Attractive performers add some appeal.",
+   "work_high": "Attractiveness is a clear attraction. / Good-looking performers are the main draw.",
+   "preference_low": "Says looks should not carry a title.",
+   "preference_high": "Enjoyment depends on attractive performers."
+  },
+  {
+   "axis": "social_issue_confrontation",
+   "applies_to": "drama, documentary, historical",
+   "work_question": "Does the film leave social problems aside, or confront injustice or hardship? Judge subject matter, not dark mood or political side. No evidence either way is unknown.",
+   "work_low": "Explicitly escapist and free of social problems. / Social problems appear only slightly.",
+   "work_mid": "A social problem is a notable theme.",
+   "work_high": "Injustice or hardship is a major subject. / Centrally and unflinchingly confronts social reality.",
+   "preference_low": "Wants social problems left aside.",
+   "preference_high": "Seeks films about hard social realities."
+  },
+  {
+   "axis": "foreign_cultural_authenticity",
+   "applies_to": "foreign-origin titles, remakes, dubs",
+   "work_question": "For foreign-culture material, is it adapted to Anglo-American sensibility or shown in its own cultural terms? Judge cultural framing, not subtitle quality. Domestic titles are unknown.",
+   "work_low": "Thoroughly Americanized or anglicized. / Largely adapted for a domestic audience.",
+   "work_mid": "Mixes foreign and familiar elements.",
+   "work_high": "Clearly rooted in another culture. / Deeply foreign, entirely on its own terms.",
+   "preference_low": "Prefers culturally familiar or localized works.",
+   "preference_high": "Seeks works in their native culture."
+  },
+  {
+   "axis": "family_coviewing_vs_adult_only",
+   "applies_to": "family, children's and mainstream titles",
+   "work_question": "Is the title meant for adults only, or suitable and enjoyable for children and adults together? Judge audience fit, not quality. Child-only material sits in the middle.",
+   "work_low": "Clearly unsuitable for children. / Better for adults or mature teens.",
+   "work_mid": "Children only, or shareable with reservations.",
+   "work_high": "Suitable for the family. / Children and adults are said to enjoy it together.",
+   "preference_low": "Chooses for adults, without family concerns.",
+   "preference_high": "Looks for titles to share with children."
+  },
+  {
+   "axis": "genre_promise_fulfillment",
+   "applies_to": "genre titles",
+   "work_question": "Does the film mix or drift between genres, or stay within one clear genre? Judge genre boundaries, not which genre, originality or quality.",
+   "work_low": "Jumps between many genres. / Notably blends or shifts genre.",
+   "work_mid": "Mostly one genre with some crossover.",
+   "work_high": "Stays close to its genre. / Explicitly a pure, typical example of its genre.",
+   "preference_low": "Welcomes blends and genre turns.",
+   "preference_high": "Wants exactly the promised genre."
+  },
+  {
+   "axis": "romance_earnestness_vs_cynicism",
+   "applies_to": "romance and romantic subplots",
+   "work_question": "Is the romance cynical, gritty or understated, or sincere, sweet and passionate? Judge the romance only, not sex or general sentiment. No romance is unknown.",
+   "work_low": "Openly cynical or harsh romance. / Understated, dry or unsentimental romance.",
+   "work_mid": "Both sweet and unsentimental sides.",
+   "work_high": "Sincere, warm or gentle romance. / Very sweet, passionate or idealized romance.",
+   "preference_low": "Wants cynical or understated romance.",
+   "preference_high": "Wants sincere, sweet or passionate romance."
+  },
+  {
+   "axis": "physical_slapstick_comedy",
+   "applies_to": "comedy, animation",
+   "work_question": "Is the comedy carried by words or by pratfalls and physical gags? Judge the delivery, not crudeness or violence. Non-comedies are unknown.",
+   "work_low": "Humor comes from dialogue and wordplay. / Mainly verbal, with few physical gags.",
+   "work_mid": "Both verbal and physical comedy.",
+   "work_high": "Mainly physical gags. / Driven by slapstick and pratfalls.",
+   "preference_low": "Wants comedy carried by words.",
+   "preference_high": "Wants pratfalls and physical gags."
+  },
+  {
+   "axis": "informational_value",
+   "applies_to": "documentary, educational, fact-based titles",
+   "work_question": "How much does the title inform or teach about a real subject? Judge amount of information, not its accuracy or moral lessons. No evidence is unknown.",
+   "work_low": "Explicitly pure entertainment or uninformative. / Shallow or incidental information.",
+   "work_mid": "A fair amount of real information.",
+   "work_high": "Clearly informative about its subject. / Rich, detailed teaching is central.",
+   "preference_low": "Watches for story or fun, not facts.",
+   "preference_high": "Watches to learn about real subjects."
+  },
+  {
+   "axis": "shown_vs_suggested_threat",
+   "applies_to": "horror, thriller, creature films",
+   "work_question": "For horror or thrillers, is the menace hidden or psychological, or is the monster or killer shown directly? Judge visibility, not gore or scariness. Other titles are unknown.",
+   "work_low": "Menace is never seen; purely implied. / Mainly psychological or glimpsed.",
+   "work_mid": "Builds unseen, then clearly shows.",
+   "work_high": "Monster or killer is often seen. / The threat is displayed fully and directly.",
+   "preference_low": "Wants menace hidden or psychological.",
+   "preference_high": "Wants the monster or killer shown."
+  },
+  {
+   "axis": "alternative_claims_receptiveness",
+   "applies_to": "documentaries, mystery and political titles",
+   "work_question": "Does the review say the title offers debunking or mainstream explanation, or advances conspiracy or alternative claims? Fictional plots alone are unknown.",
+   "work_low": "Debunks conspiracy or fringe claims. / Keeps to mainstream explanations.",
+   "work_mid": "Weighs alternative and mainstream views.",
+   "work_high": "Suggests alternative explanations. / Strongly argues a conspiracy or alternative claim.",
+   "preference_low": "Wants mainstream or debunking accounts.",
+   "preference_high": "Receptive to conspiracy or alternative claims."
+  },
+  {
+   "axis": "plot_twist_puzzle",
+   "applies_to": "mystery, thriller, serials",
+   "work_question": "Is the story direct and easy to follow ahead, or built on mystery and twists? Judge puzzle structure, not unclear meaning or quality of predictability.",
+   "work_low": "Explicitly simple and direct, with no twists. / Few surprises or light mystery.",
+   "work_mid": "Noticeable mystery or some twists.",
+   "work_high": "Intricate mystery that keeps viewers guessing. / Layered twists and puzzle are central.",
+   "preference_low": "Wants a direct, simple line.",
+   "preference_high": "Enjoys mysteries and twists to solve."
+  },
+  {
+   "axis": "musical_score_prominence",
+   "applies_to": "all",
+   "work_question": "How prominent is music in the title? Judge presence and role, not whether it is good. No mention of music is unknown.",
+   "work_low": "Explicitly has little or no music. / Music is stated to be quiet or unobtrusive.",
+   "work_mid": "Music is a noticeable part.",
+   "work_high": "Music strongly drives the mood. / Music is a central feature throughout.",
+   "preference_low": "Wants little or unobtrusive music.",
+   "preference_high": "Wants rich, noticeable music."
+  },
+  {
+   "axis": "director_auteur_loyalty",
+   "applies_to": "all",
+   "work_question": "Does the review say the title offers or relies on a particular filmmaker's signature or body of work? Judge the filmmaker link, not actors or franchise.",
+   "work_low": "Explicitly lacks any filmmaker signature. / Filmmaker is said to matter little.",
+   "work_mid": "Linked to the filmmaker's other work.",
+   "work_high": "Clearly bears the filmmaker's signature. / Presented mainly as that filmmaker's work.",
+   "preference_low": "Judges each title apart from its maker.",
+   "preference_high": "Follows and judges by filmmakers."
+  },
+  {
+   "axis": "real_life_basis_appeal",
+   "applies_to": "drama, war, crime, biography, documentary",
+   "work_question": "Is the story invented, or drawn from real people and events? Judge the basis, not accuracy or realistic style. No evidence is unknown.",
+   "work_low": "Explicitly fiction or fantasy. / Only loosely inspired by reality.",
+   "work_mid": "Invented story within real events.",
+   "work_high": "Based on a true story or person. / Documents real people or events directly.",
+   "preference_low": "Drawn to invented stories.",
+   "preference_high": "Drawn to real people and events."
+  },
+  {
+   "axis": "period_setting_immersion",
+   "applies_to": "period dramas, historical and older titles",
+   "work_question": "Is the story set in the present, or does it evoke a past era as an attraction? Judge the depicted setting, not the film's release age or style.",
+   "work_low": "Explicitly set in the present. / Contemporary with slight past elements.",
+   "work_mid": "Set in the past as background.",
+   "work_high": "The past era is clearly evoked. / Immersion in the era is a main attraction.",
+   "preference_low": "Prefers present-day stories.",
+   "preference_high": "Seeks stories set in other times."
+  },
+  {
+   "axis": "humanized_hero_vs_mythic_escapism",
+   "applies_to": "action, spy, superhero and franchise films",
+   "work_question": "Is the hero vulnerable and fallible, or a supremely capable icon? Judge the hero's strength, not morals, likeability or acting. No clear hero is unknown.",
+   "work_low": "Hero is fragile, fallible or often fails. / Capable but clearly vulnerable.",
+   "work_mid": "Both toughness and weakness are prominent.",
+   "work_high": "Tough and highly competent. / Larger-than-life, seemingly unbeatable hero.",
+   "preference_low": "Wants human, fallible heroes.",
+   "preference_high": "Wants tough, supremely capable heroes."
+  },
+  {
+   "axis": "actor_persona_vs_reinvention",
+   "applies_to": "star-led films",
+   "work_question": "Does the lead play their familiar persona or against type? Judge casting pattern, not acting quality or fame. No comparison with other roles is unknown.",
+   "work_low": "Entirely the performer's signature persona. / Close to their usual roles.",
+   "work_mid": "Familiar traits with a new side.",
+   "work_high": "Clearly unlike their usual roles. / A striking, complete transformation.",
+   "preference_low": "Wants stars in their usual roles.",
+   "preference_high": "Wants stars to play against type."
+  },
+  {
+   "axis": "classic_vs_contemporary_music",
+   "applies_to": "concerts, music videos, musicals",
+   "work_question": "For concerts, music videos or musicals, is the music current or harder-edged, or classic songs by veteran performers? Other titles are unknown.",
+   "work_low": "Distinctly current or harder-edged music. / Mainly newer material.",
+   "work_mid": "Mixes classic and newer material.",
+   "work_high": "Mainly older favourites. / Classic songs by legacy performers.",
+   "preference_low": "Wants current or harder-edged music.",
+   "preference_high": "Wants classic songs and veteran performers."
+  },
+  {
+   "axis": "documentary_footage_vs_commentary",
+   "applies_to": "music, war, fan and children's non-fiction video",
+   "work_question": "For non-fiction video, is it mostly people discussing the subject, or direct footage of the performance or event? Fiction is unknown.",
+   "work_low": "Almost entirely interviews or narration. / Mainly commentary with some footage.",
+   "work_mid": "Both commentary and footage.",
+   "work_high": "Mainly the performance or event itself. / Shows it directly, with little or no commentary.",
+   "preference_low": "Wants interviews and recollections.",
+   "preference_high": "Wants the performance or event itself."
+  },
+  {
+   "axis": "visual_stylization_bw_vs_color",
+   "applies_to": "black-and-white titles",
+   "work_question": "Is the film in colour or black-and-white? Judge only the stated image type, not age, retro style or disc quality. No mention of colour is unknown.",
+   "work_low": "Explicitly rich or vivid colour. / In colour, or colorized.",
+   "work_mid": "Mixes colour and black-and-white.",
+   "work_high": "In black-and-white. / Black-and-white used as deliberate visual style.",
+   "preference_low": "Prefers colour or colorization.",
+   "preference_high": "Enjoys black-and-white images."
+  }
+ ]
+}

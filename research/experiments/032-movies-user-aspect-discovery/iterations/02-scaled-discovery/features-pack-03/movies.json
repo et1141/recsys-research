@@ -1,0 +1,164 @@
+{
+ "features": [
+  {
+   "id": "work_absurdist_weirdness",
+   "version": 1,
+   "description": "Conventional story world versus bizarre or absurd.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How conventional versus strange, quirky or absurd are the story world and events? Judge weirdness, not originality, camp or poor quality.",
+    "criteria": {
+     "very_conventional": "Explicitly ordinary, conventional and coherent.",
+     "mostly_conventional": "Mostly ordinary with slight quirks.",
+     "somewhat_quirky": "Noticeably quirky or offbeat.",
+     "very_strange": "Largely bizarre or surreal.",
+     "wholly_absurd": "Wildly absurd; normal logic does not apply.",
+     "unknown": "No evidence about conventionality or strangeness."
+    }
+   }
+  },
+  {
+   "id": "preference_absurdist_weirdness",
+   "version": 1,
+   "description": "Reviewer's taste for conventional versus offbeat, absurd material.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests conventional storytelling or quirky, absurd material. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of material does the reviewer want? Complaining it is too weird or praising normality favours conventional_logic; enjoying quirkiness or absurdity favours offbeat_absurd.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding weird or conventional material.",
+     "conventional_logic": "Wants conventional, coherent storytelling.",
+     "either": "Enjoys both conventional and absurd material.",
+     "offbeat_absurd": "Likes quirky, bizarre or absurd material."
+    }
+   }
+  },
+  {
+   "id": "work_nostalgia_attachment",
+   "version": 1,
+   "description": "Judged on present merits versus valued for personal memories.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the review say the title offers or relies on personal memories of childhood or youth? Judge this viewer connection, not the film's age, setting or retro style.",
+    "criteria": {
+     "no_nostalgia_pull": "Explicitly holds no nostalgic value.",
+     "memory_faded": "Old memories are noted but no longer carry it.",
+     "some_memories": "Memories add somewhat to its appeal.",
+     "strong_memories": "Revisiting past memories is a major draw.",
+     "mainly_nostalgia": "Valued mainly for childhood or youth memories.",
+     "unknown": "No evidence about personal nostalgia."
+    }
+   }
+  },
+  {
+   "id": "preference_nostalgia_attachment",
+   "version": 1,
+   "description": "Reviewer's taste for nostalgic value versus fresh judgment.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests judging a title afresh or valuing it for memories it revives. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which basis does the reviewer want? Rejecting nostalgia or judging on present merits favours present_merits; treasuring the memories revived favours nostalgic_value.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding nostalgia.",
+     "present_merits": "Judges afresh; memories should not decide.",
+     "either": "Values both present merit and memories.",
+     "nostalgic_value": "Values titles for the memories they revive."
+    }
+   }
+  },
+  {
+   "id": "work_inspirational_message",
+   "version": 1,
+   "description": "No intended lesson versus uplifting lesson.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. How strongly does the film deliver a life lesson or inspiring message? Judge the message only, not a happy ending, sentiment or political argument.",
+    "criteria": {
+     "explicitly_no_lesson": "Explicitly has no lesson or message.",
+     "faint_lesson": "Only a slight or incidental lesson.",
+     "some_message": "A recognizable positive message.",
+     "clear_message": "Clearly teaches or inspires.",
+     "message_driven": "The lesson or inspiration is its central purpose.",
+     "unknown": "No evidence about a lesson or message."
+    }
+   }
+  },
+  {
+   "id": "preference_inspirational_message",
+   "version": 1,
+   "description": "Reviewer's taste for message-free versus inspiring stories.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests lesson-free entertainment or an inspiring, teaching message. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which approach does the reviewer want? Disliking preaching or praising the lack of lessons favours no_lesson; praising or wanting a positive lesson favours uplifting_lesson.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding lessons or messages.",
+     "no_lesson": "Wants entertainment without being taught.",
+     "either": "Enjoys titles with or without lessons.",
+     "uplifting_lesson": "Wants an inspiring or teaching message."
+    }
+   }
+  },
+  {
+   "id": "work_cast_attractiveness",
+   "version": 1,
+   "description": "Looks play no role versus attractive performers as a draw.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the review say the title offers or relies on attractive performers? Judge looks only, not acting, fame or sex scenes. No mention of looks is unknown.",
+    "criteria": {
+     "looks_irrelevant": "Explicitly offers no appeal based on looks.",
+     "looks_minor": "Looks are noted as beside the point.",
+     "some_appeal": "Attractive performers add some appeal.",
+     "major_appeal": "Attractiveness is a clear attraction.",
+     "main_draw": "Good-looking performers are the main draw.",
+     "unknown": "No evidence about performers' looks."
+    }
+   }
+  },
+  {
+   "id": "preference_cast_attractiveness",
+   "version": 1,
+   "description": "Reviewer's taste regarding attractive performers.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests performers' looks mattering little or attractive performers to enjoy. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which role for looks does the reviewer want? Dismissing eye candy as a reason to watch favours looks_unimportant; enjoying or wanting attractive performers favours attractive_cast.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding performers' looks.",
+     "looks_unimportant": "Says looks should not carry a title.",
+     "either": "Enjoys looks but does not depend on them.",
+     "attractive_cast": "Enjoyment depends on attractive performers."
+    }
+   }
+  },
+  {
+   "id": "work_plot_twists",
+   "version": 1,
+   "description": "Straightforward story versus twisting puzzle.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the story direct and easy to follow ahead, or built on mystery and twists? Judge puzzle structure, not unclear meaning or quality of predictability.",
+    "criteria": {
+     "very_straightforward": "Explicitly simple and direct, with no twists.",
+     "mostly_direct": "Few surprises or light mystery.",
+     "some_twists": "Noticeable mystery or some twists.",
+     "twisty": "Intricate mystery that keeps viewers guessing.",
+     "puzzle_box": "Layered twists and puzzle are central.",
+     "unknown": "No evidence about twists or mystery."
+    }
+   }
+  },
+  {
+   "id": "preference_plot_twists",
+   "version": 1,
+   "description": "Reviewer's taste for straightforward stories versus puzzles.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests a straightforward story or mysteries and twists. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which story design does the reviewer want? Praising simplicity or disliking convoluted twists favours straightforward; wanting or enjoying twists and guessing favours twisting_puzzle.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding twists or mysteries.",
+     "straightforward": "Wants a direct, simple line.",
+     "either": "Enjoys both simple and twisting stories.",
+     "twisting_puzzle": "Enjoys mysteries and twists to solve."
+    }
+   }
+  }
+ ]
+}

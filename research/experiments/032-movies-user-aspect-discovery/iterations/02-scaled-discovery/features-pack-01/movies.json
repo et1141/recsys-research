@@ -1,0 +1,164 @@
+{
+ "features": [
+  {
+   "id": "work_adaptation_fidelity_v2",
+   "version": 1,
+   "description": "Loose creative reinvention versus strict faithfulness to a book, comic, show, or original film source.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. For an adaptation or remake, how freely does it depart from versus closely follow its source material (plot, characters, lore, spirit)? Non-adaptations or reviews that do not discuss source fidelity are unknown.",
+    "criteria": {
+     "very_loose_reinvention": "Heavily alters, cuts, or reimagines the source plot, characters, or lore.",
+     "leaning_loose": "Noticeable departures, omissions, or modernization relative to the source.",
+     "spirit_faithful": "Preserves core spirit and themes while streamlining details.",
+     "leaning_faithful": "Closely follows the source with minor adjustments.",
+     "strictly_faithful": "Closely honors the source's plot, characters, dialogue, and canon details.",
+     "unknown": "Not an adaptation/remake or no evidence about source fidelity."
+    }
+   }
+  },
+  {
+   "id": "preference_adaptation_fidelity_v2",
+   "version": 1,
+   "description": "Reviewer's taste for reinterpreting versus following a source.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests free reinterpretation or close following of a source or earlier version. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which adaptation stance does the reviewer want? Praising creative changes or wanting a fresh take favours loose_reinvention; criticizing departures or praising faithfulness favours strict_fidelity.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding source fidelity.",
+     "loose_reinvention": "Wants free changes to the source.",
+     "either": "Welcomes both changed and faithful versions.",
+     "strict_fidelity": "Wants the source followed closely."
+    }
+   }
+  },
+  {
+   "id": "work_humor_subtlety_v2",
+   "version": 1,
+   "description": "Subtle, dry, understated wit versus broad, silly, slapstick, or crude comedy.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Where does the film's humor style sit between subtle, dry, clever understatement and broad, silly, goofy, slapstick, or crude/vulgar comedy? Serious works with no humor cues are unknown.",
+    "criteria": {
+     "very_subtle_dry_wit": "Dry, understated, clever, dialogue-driven, or deadpan wit.",
+     "leaning_subtle": "Mostly restrained, smart, or situational humor with few broad gags.",
+     "mixed_humor": "Balances clever lines with accessible broad or playful comedy.",
+     "leaning_broad_silly": "Mostly goofy, slapstick, farcical, or broad comedic gags.",
+     "very_crude_lowbrow": "Strongly vulgar, scatological, shock-value, or outrageous lowbrow comedy.",
+     "unknown": "No evidence about humor style (subtle/dry versus broad/crude)."
+    }
+   }
+  },
+  {
+   "id": "preference_humor_subtlety_v2",
+   "version": 1,
+   "description": "Reviewer's taste for subtle wit versus broad or crude comedy.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests subtle, dry wit or broad, silly or crude comedy. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which humor style does the reviewer want? Criticizing crude or silly jokes or praising dry wit favours subtle_dry_wit; enjoying goofy, broad or crude gags favours broad_crude.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding humor style.",
+     "subtle_dry_wit": "Wants understated, dry or clever wit.",
+     "either": "Enjoys both subtle and broad humor.",
+     "broad_crude": "Wants silly, broad or crude comedy."
+    }
+   }
+  },
+  {
+   "id": "work_narrative_ambiguity",
+   "version": 1,
+   "description": "Clear and explained versus open to interpretation.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the film state and resolve its meaning and events, or leave them open or symbolic? Judge openness, not complexity, plot errors or a cancelled series.",
+    "criteria": {
+     "fully_explained": "Explicitly clear, spelled out and resolved.",
+     "mostly_clear": "Easy to understand, with few open points.",
+     "some_open": "Some questions are left to the viewer.",
+     "mostly_ambiguous": "Largely ambiguous, symbolic or unresolved.",
+     "deeply_open": "Cryptic; meaning is wholly open to interpretation.",
+     "unknown": "No evidence about clarity or ambiguity."
+    }
+   }
+  },
+  {
+   "id": "preference_narrative_ambiguity",
+   "version": 1,
+   "description": "Reviewer's taste for clear answers versus open questions.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests clear, resolved stories or ambiguous ones open to interpretation. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which kind of story does the reviewer want? Wanting answers or complaining of obscurity favours clear_answers; enjoying open questions or no spoon-feeding favours open_interpretation.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding clarity or ambiguity.",
+     "clear_answers": "Wants meaning and events explained.",
+     "either": "Enjoys both clear and open stories.",
+     "open_interpretation": "Enjoys ambiguity and interpreting it."
+    }
+   }
+  },
+  {
+   "id": "work_political_viewpoint",
+   "version": 1,
+   "description": "Clear of politics versus openly political.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Does the film stay clear of politics or argue a political viewpoint? Judge strength of stance, not which side or mere social topics. No mention of politics is unknown.",
+    "criteria": {
+     "explicitly_apolitical": "Explicitly avoids politics.",
+     "little_politics": "Only slight or incidental politics.",
+     "some_viewpoint": "Political themes with a restrained viewpoint.",
+     "clear_viewpoint": "Clearly argues or satirizes from a side.",
+     "openly_partisan": "Forcefully partisan throughout.",
+     "unknown": "No evidence about political content."
+    }
+   }
+  },
+  {
+   "id": "preference_political_viewpoint",
+   "version": 1,
+   "description": "Reviewer's taste for apolitical versus politically outspoken films.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests films free of politics or films taking a political position, whatever its side. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which approach does the reviewer want? Objecting to politics itself or praising its absence favours apolitical; praising or wanting political argument or satire favours political_viewpoint.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding political viewpoints in films.",
+     "apolitical": "Wants entertainment without politics.",
+     "either": "Welcomes both apolitical and political films.",
+     "political_viewpoint": "Wants films that take a political position."
+    }
+   }
+  },
+  {
+   "id": "work_family_coviewing",
+   "version": 1,
+   "description": "Adult viewing versus family co-viewing.",
+   "question": {
+    "type": "choice",
+    "instructions": "WORK. Is the title meant for adults only, or suitable and enjoyable for children and adults together? Judge audience fit, not quality. Child-only material sits in the middle.",
+    "criteria": {
+     "strictly_adult": "Clearly unsuitable for children.",
+     "mainly_adult": "Better for adults or mature teens.",
+     "partly_shared": "Children only, or shareable with reservations.",
+     "family_suitable": "Suitable for the family.",
+     "all_ages_enjoy": "Children and adults are said to enjoy it together.",
+     "unknown": "No evidence about suitability for family viewing."
+    }
+   }
+  },
+  {
+   "id": "preference_family_coviewing",
+   "version": 1,
+   "description": "Reviewer's concern for sharing with children versus adult viewing.",
+   "question": {
+    "type": "choice",
+    "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests adult content without child concerns or titles to share with children. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which audience fit does the reviewer want? Wanting adult content or finding it too childish favours adult_viewing; seeking or praising shared family viewing favours family_viewing.",
+    "criteria": {
+     "unknown": "Default. No direct expression of taste regarding adult or family viewing.",
+     "adult_viewing": "Chooses for adults, without family concerns.",
+     "either": "Values both adult and family viewing.",
+     "family_viewing": "Looks for titles to share with children."
+    }
+   }
+  }
+ ]
+}

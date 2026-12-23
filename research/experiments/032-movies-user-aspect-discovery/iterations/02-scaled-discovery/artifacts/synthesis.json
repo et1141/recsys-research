@@ -1,0 +1,1665 @@
+{
+ "candidates": [
+  {
+   "canonical_id": "adaptation_fidelity",
+   "name": "Loose Reinvention vs. Source Fidelity",
+   "low_pole": "source or traditional version freely reinterpreted",
+   "high_pole": "stays close to the source or traditional version",
+   "work_question": "Does this film or production reinvent its source (book, earlier version, traditional staging) or follow it closely?",
+   "preference_question": "Does the viewer welcome reinterpretation of a source or want it followed faithfully?",
+   "source_clusters": [
+    "k001",
+    "k185",
+    "k016",
+    "k042",
+    "k150",
+    "k253",
+    "k255"
+   ],
+   "applies_to": "adaptations, remakes, stagings",
+   "closest_known_axis": "franchise_continuity_vs_reinvention",
+   "difference": "It compares a work with its source, not a sequel with its own series.",
+   "confusion_risk": "franchise continuity; factual accuracy about real events",
+   "note": "033 defer. Opera/ballet staging (k054) removed: a different question, with only 3 true units. Standalone-clarity mentions are not counted.",
+   "n_units_verified": 35,
+   "evidence_mentions": [
+    "i1:c0_open_1:20",
+    "i1:c0_open_1:73",
+    "i1:c0_open_2:117",
+    "i1:c2_same_user_1:10",
+    "i2:c0_open_02:16",
+    "i2:c0_open_02:18",
+    "i2:c0_open_03:36",
+    "i2:c0_open_03:54",
+    "i2:c0_open_04:12",
+    "i2:c0_open_04:27",
+    "i2:c0_open_05:3",
+    "i2:c0_open_05:8",
+    "i2:c0_open_05:44",
+    "i2:c0_open_06:14",
+    "i2:c0_open_06:28",
+    "i2:c0_open_09:52",
+    "i2:c0_open_10:51",
+    "i2:c0_open_10:55",
+    "i2:c1_same_film_06:4",
+    "i2:c2_same_user_01:0",
+    "i2:c2_same_user_03:17",
+    "i2:c3_cf_twins_08:0",
+    "i1:c0_open_2:3",
+    "i1:c2_same_user_1:7",
+    "i1:c3_cf_twins_2:14",
+    "i2:c2_same_user_03:39",
+    "i2:c2_same_user_06:0",
+    "i2:c3_cf_twins_03:9",
+    "i2:c3_cf_twins_04:6",
+    "i1:c3_cf_twins_1:17",
+    "i1:c3_cf_twins_2:32",
+    "i2:c1_same_film_04:7",
+    "i2:c0_open_10:8",
+    "i2:c0_open_06:66",
+    "i2:c0_open_06:8"
+   ]
+  },
+  {
+   "canonical_id": "factual_accuracy_vs_dramatic_license",
+   "name": "Dramatic License vs. Factual Accuracy",
+   "low_pole": "real events or facts freely altered for drama or argument",
+   "high_pole": "follows the documented record closely",
+   "work_question": "Does this film take liberties with real events and facts or keep to the record?",
+   "preference_question": "Does the viewer accept invented or slanted treatment of real matters, or demand accuracy?",
+   "source_clusters": [
+    "k007",
+    "k101",
+    "k149",
+    "k073",
+    "k043",
+    "k039",
+    "k120",
+    "k169"
+   ],
+   "applies_to": "historical, biographical, war, true-story and documentary titles",
+   "closest_known_axis": "adaptation_fidelity",
+   "difference": "The reference is real history, not a fictional source text.",
+   "confusion_risk": "adaptation fidelity; plausibility of fiction; grounded realism",
+   "note": "k073: factual-rigour representatives only (the ideological part is left out); k043: military and tactical realism; k039: biopic fidelity and invented romance; k149: fidelity to true history; k120: factual vs dramatised true crime; k169: biopic accuracy.",
+   "n_units_verified": 27,
+   "evidence_mentions": [
+    "i1:c0_open_2:80",
+    "i1:c0_open_2:105",
+    "i2:c0_open_01:41",
+    "i2:c0_open_03:4",
+    "i2:c0_open_07:17",
+    "i2:c0_open_08:61",
+    "i2:c0_open_09:38",
+    "i2:c0_open_09:56",
+    "i2:c0_open_10:2",
+    "i2:c0_open_10:13",
+    "i2:c0_open_10:64",
+    "i2:c1_same_film_01:15",
+    "i2:c2_same_user_03:28",
+    "i2:c2_same_user_05:24",
+    "i2:c2_same_user_06:16",
+    "i1:c0_open_2:87",
+    "i1:c2_same_user_1:4",
+    "i2:c1_same_film_07:23",
+    "i2:c0_open_04:33",
+    "i2:c0_open_01:73",
+    "i2:c0_open_05:49",
+    "i1:c0_open_1:37",
+    "i2:c1_same_film_05:1",
+    "i2:c0_open_04:3",
+    "i2:c0_open_04:67",
+    "i2:c0_open_10:30",
+    "i2:c1_same_film_02:15"
+   ]
+  },
+  {
+   "canonical_id": "star_driven_viewing",
+   "name": "Ensemble or Story Draw vs. Star Vehicle",
+   "low_pole": "film stands on story or ensemble",
+   "high_pole": "film is carried by a star's presence",
+   "work_question": "Is this film a vehicle for a particular star?",
+   "preference_question": "Does the viewer choose and judge films by who stars in them, or apart from the cast?",
+   "source_clusters": [
+    "k004",
+    "k016",
+    "k041",
+    "k181"
+   ],
+   "applies_to": "all",
+   "closest_known_axis": "acting_and_casting_quality",
+   "difference": "It asks whether a star's presence matters, not whether the acting is good.",
+   "confusion_risk": "praise of acting quality; cast attractiveness",
+   "note": "k016: star-driven-lens representatives; k041: star-comic representatives; k181: star-fandom choice representative.",
+   "n_units_verified": 20,
+   "evidence_mentions": [
+    "i1:c1_same_film_2:49",
+    "i2:c0_open_01:53",
+    "i2:c0_open_02:52",
+    "i2:c0_open_03:53",
+    "i2:c0_open_04:72",
+    "i2:c0_open_06:45",
+    "i2:c0_open_07:11",
+    "i2:c0_open_07:25",
+    "i2:c0_open_08:48",
+    "i2:c0_open_09:15",
+    "i2:c0_open_09:16",
+    "i2:c0_open_10:40",
+    "i2:c1_same_film_07:8",
+    "i2:c2_same_user_02:4",
+    "i2:c2_same_user_03:14",
+    "i2:c2_same_user_06:7",
+    "i2:c3_cf_twins_02:1",
+    "i2:c0_open_01:67",
+    "i1:c0_open_1:84",
+    "i2:c0_open_08:62"
+   ]
+  },
+  {
+   "canonical_id": "ironic_bad_movie_enjoyment",
+   "name": "Bad Is Bad vs. So Bad It's Good",
+   "low_pole": "straight, competently made entertainment",
+   "high_pole": "cheap, inept or cheesy filmmaking enjoyed as fun",
+   "work_question": "Is this film's appeal (or risk) that it is laughably cheap or inept?",
+   "preference_question": "Does the viewer enjoy laughably bad films or only dislike them?",
+   "source_clusters": [
+    "k014",
+    "k009",
+    "k033",
+    "k259"
+   ],
+   "applies_to": "low-budget, B, horror and science-fiction films",
+   "closest_known_axis": "grounded_realism_vs_theatricality",
+   "difference": "It concerns enjoyment of ineptness, not a deliberately theatrical tone.",
+   "confusion_risk": "deliberate camp; comedy; general low rating",
+   "note": "k009 and k033: the so-bad-it's-good and campy-slasher representatives; k153: the camp-fun representative; k259: trashy B-movie fun. Niche-leaning but broad across genres.",
+   "n_units_verified": 19,
+   "evidence_mentions": [
+    "i1:c0_open_1:40",
+    "i1:c1_same_film_1:2",
+    "i1:c1_same_film_2:43",
+    "i1:c1_same_film_2:48",
+    "i1:c2_same_user_1:6",
+    "i2:c0_open_03:24",
+    "i2:c0_open_10:12",
+    "i2:c1_same_film_03:11",
+    "i2:c1_same_film_04:6",
+    "i2:c1_same_film_05:6",
+    "i2:c2_same_user_03:23",
+    "i2:c0_open_10:24",
+    "i2:c1_same_film_03:19",
+    "i2:c1_same_film_04:1",
+    "i2:c1_same_film_06:16",
+    "i2:c0_open_02:62",
+    "i2:c1_same_film_08:15",
+    "i2:c1_same_film_08:21",
+    "i2:c1_same_film_02:2"
+   ]
+  },
+  {
+   "canonical_id": "protagonist_moral_admirability",
+   "name": "Flawed or Unlikable Leads vs. Admirable Leads",
+   "low_pole": "flawed, abrasive or morally grey protagonists",
+   "high_pole": "decent, likeable protagonists to root for",
+   "work_question": "Are the central characters admirable or flawed and unlikable?",
+   "preference_question": "Does the viewer need characters to root for, or accept and enjoy morally flawed ones?",
+   "source_clusters": [
+    "k026",
+    "k074",
+    "k122",
+    "k041",
+    "k215",
+    "k268"
+   ],
+   "applies_to": "all narrative works",
+   "closest_known_axis": "character_warmth",
+   "difference": "It is about the moral standing and likability of leads, not the warmth of relationships.",
+   "confusion_risk": "character_warmth; acting quality; boring characters",
+   "note": "Narrower than character_warmth. k122: unlikable-character representatives (not the sex part); k041 and k215: unlikable-character representatives.",
+   "n_units_verified": 19,
+   "evidence_mentions": [
+    "i1:c0_open_2:31",
+    "i1:c0_open_2:38",
+    "i2:c0_open_02:17",
+    "i2:c0_open_03:1",
+    "i2:c0_open_04:15",
+    "i2:c0_open_08:27",
+    "i2:c0_open_10:11",
+    "i2:c1_same_film_08:22",
+    "i2:c2_same_user_01:6",
+    "i1:c1_same_film_1:16",
+    "i2:c0_open_03:6",
+    "i2:c0_open_09:28",
+    "i2:c2_same_user_05:26",
+    "i2:c0_open_06:16",
+    "i2:c1_same_film_05:16",
+    "i2:c2_same_user_05:9",
+    "i2:c0_open_02:30",
+    "i2:c1_same_film_07:4",
+    "i2:c1_same_film_06:18"
+   ]
+  },
+  {
+   "canonical_id": "humor_subtlety_vs_crudeness",
+   "name": "Subtle or Dry Wit vs. Broad Silly Humor",
+   "low_pole": "restrained, dry or understated wit",
+   "high_pole": "broad, silly or crude gags",
+   "work_question": "Is the humour subtle or broad and crude?",
+   "preference_question": "Does the viewer prefer clever restrained wit or broad silly humour?",
+   "source_clusters": [
+    "k000a",
+    "k168",
+    "k068"
+   ],
+   "applies_to": "comedy",
+   "closest_known_axis": "irreverent_profanity_offensiveness_tolerance",
+   "difference": "It is sophistication and breadth of the joke, not offensiveness.",
+   "confusion_risk": "profanity; tonal_levity; unfunny as quality",
+   "note": "033 defer. k068: humour-subtlety representatives.",
+   "n_units_verified": 18,
+   "evidence_mentions": [
+    "i1:c0_open_1:23",
+    "i1:c0_open_1:51",
+    "i1:c0_open_2:73",
+    "i2:c0_open_01:61",
+    "i2:c0_open_04:39",
+    "i2:c0_open_06:35",
+    "i2:c0_open_08:8",
+    "i2:c0_open_08:83",
+    "i2:c1_same_film_02:10",
+    "i2:c1_same_film_03:18",
+    "i2:c1_same_film_07:25",
+    "i2:c1_same_film_08:2",
+    "i2:c2_same_user_06:11",
+    "i2:c0_open_09:48",
+    "i2:c1_same_film_08:0",
+    "i2:c3_cf_twins_03:1",
+    "i1:c0_open_1:21",
+    "i1:c0_open_2:109"
+   ]
+  },
+  {
+   "canonical_id": "action_density_vs_dialogue",
+   "name": "Talk-Driven vs. Action-Filled",
+   "low_pole": "mostly dialogue and quiet scenes",
+   "high_pole": "frequent action and physical set pieces",
+   "work_question": "Is this film carried by talk or by action scenes?",
+   "preference_question": "Does the viewer want plenty of action or prefer dialogue-driven scenes?",
+   "source_clusters": [
+    "k025",
+    "k031",
+    "k062",
+    "k193",
+    "k258",
+    "k184"
+   ],
+   "applies_to": "action-capable films and drama",
+   "closest_known_axis": "sensation_intensity",
+   "difference": "It counts the share of action against talk, not how intense the experience is.",
+   "confusion_risk": "pace; character_vs_plot; violence",
+   "note": "k062: fight-quantity representatives; k025: dialogue-vs-action representatives; k153: talk-vs-action representative. Expect high correlation with pace and sensation_intensity; test incremental value.",
+   "n_units_verified": 18,
+   "evidence_mentions": [
+    "i1:c0_open_2:47",
+    "i2:c0_open_02:61",
+    "i2:c0_open_04:5",
+    "i1:c0_open_2:19",
+    "i1:c0_open_1:56",
+    "i2:c0_open_01:26",
+    "i2:c0_open_02:32",
+    "i2:c0_open_05:14",
+    "i2:c0_open_06:11",
+    "i2:c2_same_user_04:14",
+    "i2:c2_same_user_04:19",
+    "i2:c0_open_02:26",
+    "i2:c0_open_08:88",
+    "i2:c0_open_10:43",
+    "i1:c0_open_2:57",
+    "i2:c0_open_07:5",
+    "i2:c0_open_09:43",
+    "i1:c0_open_1:126",
+    "i1:c0_open_2:20"
+   ]
+  },
+  {
+   "canonical_id": "narrative_ambiguity_vs_clarity",
+   "name": "Clear and Explained vs. Open to Interpretation",
+   "low_pole": "meaning and events stated and resolved",
+   "high_pole": "ambiguous, symbolic or unresolved",
+   "work_question": "Does this film explain itself and resolve its story, or leave it open?",
+   "preference_question": "Does the viewer want clear answers or enjoy interpreting open questions?",
+   "source_clusters": [
+    "k060",
+    "k083",
+    "k088",
+    "k162",
+    "k236",
+    "k119"
+   ],
+   "applies_to": "narrative films and series",
+   "closest_known_axis": "complexity",
+   "difference": "A film can be simple yet open-ended, or complex yet fully explained.",
+   "confusion_risk": "complexity; confusing bad writing; cancelled series",
+   "note": "Resolved-vs-open ending (k162, k236) merged in. k119: the unexplained-psychology representative; k088: abstract-vs-concrete and symbolism representatives.",
+   "n_units_verified": 17,
+   "evidence_mentions": [
+    "i2:c0_open_01:58",
+    "i2:c0_open_02:4",
+    "i2:c0_open_06:57",
+    "i2:c0_open_08:68",
+    "i2:c0_open_09:59",
+    "i2:c0_open_02:11",
+    "i2:c0_open_04:21",
+    "i2:c0_open_07:75",
+    "i2:c1_same_film_01:13",
+    "i2:c1_same_film_02:5",
+    "i1:c0_open_1:10",
+    "i2:c0_open_04:20",
+    "i2:c0_open_04:44",
+    "i2:c0_open_05:11",
+    "i2:c0_open_06:31",
+    "i2:c0_open_07:19",
+    "i2:c1_same_film_07:24"
+   ]
+  },
+  {
+   "canonical_id": "absurdist_weirdness_vs_conventional",
+   "name": "Conventional Logic vs. Offbeat Absurdity",
+   "low_pole": "conventional, coherent story world",
+   "high_pole": "bizarre, quirky or absurd",
+   "work_question": "Is this film conventional or strange and absurd?",
+   "preference_question": "Does the viewer like quirky, absurd material or prefer conventional storytelling?",
+   "source_clusters": [
+    "k000d",
+    "k000f",
+    "k070",
+    "k140",
+    "k216"
+   ],
+   "applies_to": "comedy, fantasy and genre titles",
+   "closest_known_axis": "originality",
+   "difference": "Oddity and nonsense logic, not newness of the premise.",
+   "confusion_risk": "originality; theatrical camp; so-bad-it's-good",
+   "note": "Registry deferred (low coverage, overlap with originality). k070 quirky whimsy merged in; k216 is slasher-only support.",
+   "n_units_verified": 16,
+   "evidence_mentions": [
+    "i1:c0_open_1:125",
+    "i1:c1_same_film_2:40",
+    "i2:c0_open_02:50",
+    "i2:c0_open_05:10",
+    "i2:c1_same_film_07:12",
+    "i1:c3_cf_twins_1:34",
+    "i2:c0_open_05:67",
+    "i2:c1_same_film_01:11",
+    "i1:c0_open_1:45",
+    "i1:c0_open_1:100",
+    "i2:c0_open_05:45",
+    "i2:c0_open_10:63",
+    "i1:c0_open_2:59",
+    "i1:c1_same_film_2:31",
+    "i1:c3_cf_twins_1:20",
+    "i2:c3_cf_twins_03:5"
+   ]
+  },
+  {
+   "canonical_id": "art_house_stylization",
+   "name": "Plain Storytelling vs. Artsy Experimental Form",
+   "low_pole": "conventional, story-first filmmaking",
+   "high_pole": "dreamlike, experimental or self-consciously artistic form",
+   "work_question": "Is this film formally artsy or experimental?",
+   "preference_question": "Does the viewer appreciate art-house form or want plain storytelling?",
+   "source_clusters": [
+    "k163",
+    "k225",
+    "k083",
+    "k010"
+   ],
+   "applies_to": "art-house, independent, drama",
+   "closest_known_axis": "complexity",
+   "difference": "It is the formal style, not the difficulty of the content.",
+   "confusion_risk": "narrative ambiguity; originality; pretentiousness as quality",
+   "note": "k010: offbeat-vs-mainstream representatives. Expect correlation with narrative ambiguity.",
+   "n_units_verified": 13,
+   "evidence_mentions": [
+    "i2:c0_open_05:24",
+    "i2:c0_open_10:15",
+    "i2:c0_open_10:66",
+    "i2:c0_open_01:10",
+    "i2:c0_open_06:17",
+    "i2:c0_open_02:11",
+    "i2:c0_open_04:21",
+    "i2:c0_open_07:75",
+    "i2:c1_same_film_01:13",
+    "i2:c1_same_film_02:5",
+    "i2:c0_open_02:29",
+    "i2:c0_open_04:28",
+    "i2:c0_open_07:33"
+   ]
+  },
+  {
+   "canonical_id": "personal_nostalgia_attachment",
+   "name": "Fresh Judgment vs. Nostalgic Attachment",
+   "low_pole": "judged on present merits",
+   "high_pole": "valued for memories of childhood or youth",
+   "work_question": "Is this a title that viewers revisit for personal nostalgia?",
+   "preference_question": "Does the viewer value works for the memories they revive, or judge them afresh?",
+   "source_clusters": [
+    "k059",
+    "k102",
+    "k134",
+    "k158",
+    "k147"
+   ],
+   "applies_to": "older TV, films, music and variety",
+   "closest_known_axis": "vintage_era_vs_modern_style",
+   "difference": "It is the viewer's personal history with a title, not an old-fashioned style.",
+   "confusion_risk": "vintage style; franchise loyalty; rewatching",
+   "note": "k158: childhood-attachment representative; k102 and k134: nostalgia for performers.",
+   "n_units_verified": 12,
+   "evidence_mentions": [
+    "i2:c0_open_01:1",
+    "i2:c0_open_03:74",
+    "i2:c0_open_05:26",
+    "i2:c1_same_film_07:15",
+    "i2:c2_same_user_05:3",
+    "i2:c0_open_03:59",
+    "i2:c2_same_user_05:2",
+    "i1:c0_open_1:127",
+    "i1:c0_open_2:119",
+    "i2:c0_open_02:25",
+    "i2:c2_same_user_04:3",
+    "i1:c2_same_user_1:5"
+   ]
+  },
+  {
+   "canonical_id": "inspirational_message",
+   "name": "No Lesson vs. Uplifting Lesson",
+   "low_pole": "no intended lesson or uplift",
+   "high_pole": "delivers an inspiring or teaching message",
+   "work_question": "Does this film push a life lesson or inspirational message?",
+   "preference_question": "Does the viewer like a clear positive message or dislike being taught?",
+   "source_clusters": [
+    "k224",
+    "k237",
+    "k249",
+    "k272",
+    "k119",
+    "k158",
+    "k213"
+   ],
+   "applies_to": "drama, family, children's, true stories",
+   "closest_known_axis": "ending_optimism_vs_bleak_tragedy",
+   "difference": "A lesson can come with a sad ending, and a happy ending can carry no lesson.",
+   "confusion_risk": "happy ending; sentimentality; political message",
+   "note": "k119: message-driven representative; k158: message-to-children representative.",
+   "n_units_verified": 12,
+   "evidence_mentions": [
+    "i2:c0_open_01:5",
+    "i2:c2_same_user_03:3",
+    "i2:c0_open_02:56",
+    "i2:c0_open_07:44",
+    "i2:c0_open_05:30",
+    "i2:c0_open_09:46",
+    "i2:c1_same_film_08:13",
+    "i2:c2_same_user_02:20",
+    "i2:c2_same_user_06:13",
+    "i2:c0_open_03:7",
+    "i1:c2_same_user_2:19",
+    "i2:c0_open_08:73"
+   ]
+  },
+  {
+   "canonical_id": "plausibility_strictness",
+   "name": "Suspended Disbelief vs. Demand for Plausibility",
+   "low_pole": "far-fetched logic, science or events",
+   "high_pole": "events, science and logic hold up",
+   "work_question": "Does this film rely on far-fetched logic or science?",
+   "preference_question": "Does the viewer happily suspend disbelief or need the story to be plausible?",
+   "source_clusters": [
+    "k094",
+    "k125",
+    "k104",
+    "k020"
+   ],
+   "applies_to": "science fiction, thriller, action",
+   "closest_known_axis": "grounded_realism_vs_theatricality",
+   "difference": "It is causal and factual plausibility, not stylistic restraint versus camp.",
+   "confusion_risk": "plot coherence quality; grounded realism; factual accuracy",
+   "note": "High risk: close to the rejected plot_coherence_and_engagement quality proxy. Kept because reviewers state the threshold itself. k020: believability representatives.",
+   "n_units_verified": 12,
+   "evidence_mentions": [
+    "i1:c0_open_1:88",
+    "i1:c0_open_2:53",
+    "i2:c0_open_04:52",
+    "i2:c0_open_08:41",
+    "i1:c0_open_1:22",
+    "i1:c0_open_2:97",
+    "i2:c0_open_06:10",
+    "i2:c0_open_07:29",
+    "i2:c0_open_09:35",
+    "i2:c0_open_10:27",
+    "i2:c0_open_08:18",
+    "i2:c2_same_user_03:5"
+   ]
+  },
+  {
+   "canonical_id": "scenic_visual_beauty",
+   "name": "Plain Visuals vs. Scenic Beauty",
+   "low_pole": "imagery stays in the background to story",
+   "high_pole": "lush scenery and images are a main draw",
+   "work_question": "Is beautiful scenery or imagery a main feature of this film?",
+   "preference_question": "Does the viewer watch for visual beauty or mainly for story and acting?",
+   "source_clusters": [
+    "k046",
+    "k160",
+    "k240",
+    "k248"
+   ],
+   "applies_to": "all",
+   "closest_known_axis": "production_polish_and_directing",
+   "difference": "It is picturesque imagery as a draw, not competent production.",
+   "confusion_risk": "production quality; visual effects; picture quality of the disc",
+   "note": "k030 removed (labelled quality). Risk: still partly a quality judgement.",
+   "n_units_verified": 12,
+   "evidence_mentions": [
+    "i1:c0_open_1:95",
+    "i2:c0_open_02:47",
+    "i2:c0_open_08:33",
+    "i2:c0_open_08:70",
+    "i2:c2_same_user_03:7",
+    "i2:c2_same_user_05:8",
+    "i2:c0_open_04:25",
+    "i2:c0_open_06:22",
+    "i2:c0_open_09:10",
+    "i2:c0_open_03:30",
+    "i2:c0_open_05:58",
+    "i2:c0_open_09:60"
+   ]
+  },
+  {
+   "canonical_id": "religious_faith_affirmation",
+   "name": "Secular or Sceptical vs. Faith-Affirming",
+   "low_pole": "secular, critical or irreverent about religion",
+   "high_pole": "affirms religious faith and values",
+   "work_question": "Does this film affirm religious faith, ignore it or question it?",
+   "preference_question": "Does the viewer want faith affirmed or prefer secular or critical treatment?",
+   "source_clusters": [
+    "k076",
+    "k252",
+    "k172",
+    "k105"
+   ],
+   "applies_to": "religious, faith-themed and satire titles",
+   "closest_known_axis": "ideological_partisanship",
+   "difference": "Religion, not party politics.",
+   "confusion_risk": "offensiveness tolerance; inspirational message; wholesomeness",
+   "note": "Narrow but clear poles. k172: moral-and-religious representative; k105: religious-satire representatives.",
+   "n_units_verified": 10,
+   "evidence_mentions": [
+    "i1:c1_same_film_2:37",
+    "i2:c0_open_01:68",
+    "i2:c0_open_06:3",
+    "i2:c0_open_06:19",
+    "i2:c1_same_film_03:5",
+    "i2:c0_open_05:40",
+    "i2:c0_open_08:81",
+    "i2:c2_same_user_06:17",
+    "i1:c1_same_film_1:23",
+    "i2:c0_open_07:41"
+   ]
+  },
+  {
+   "canonical_id": "candid_vs_reverent_portrayal",
+   "name": "Reverent Portrait vs. Warts-and-All Exposure",
+   "low_pole": "respectful tribute to real people or institutions",
+   "high_pole": "candid or critical portrait that shows flaws and wrongs",
+   "work_question": "Does this film idealise its real subjects or show their flaws?",
+   "preference_question": "Does the viewer prefer admiring portraits or candid exposure?",
+   "source_clusters": [
+    "k141",
+    "k161",
+    "k181",
+    "k270",
+    "k098",
+    "k007"
+   ],
+   "applies_to": "biographies, documentaries, reality shows",
+   "closest_known_axis": "factual_accuracy_vs_dramatic_license",
+   "difference": "Flattery versus exposure, both of which can be accurate.",
+   "confusion_risk": "factual accuracy; bias; protagonist likability",
+   "note": "Includes the honour-or-criticise military mentions (k098): the same question for real institutions. Celebrity-scandal mentions are a looser part.",
+   "n_units_verified": 10,
+   "evidence_mentions": [
+    "i1:c0_open_2:90",
+    "i2:c0_open_05:32",
+    "i2:c0_open_04:36",
+    "i2:c1_same_film_03:17",
+    "i2:c1_same_film_04:2",
+    "i1:c0_open_2:52",
+    "i1:c1_same_film_2:15",
+    "i2:c0_open_09:1",
+    "i2:c1_same_film_05:3",
+    "i2:c2_same_user_01:3"
+   ]
+  },
+  {
+   "canonical_id": "ideological_partisanship",
+   "name": "Apolitical Entertainment vs. Openly Political Viewpoint",
+   "low_pole": "stays clear of politics",
+   "high_pole": "argues or satirises from an open political viewpoint",
+   "work_question": "Does this film keep clear of politics or push a political viewpoint?",
+   "preference_question": "Does the viewer prefer films free of politics, or films that take a political position?",
+   "applies_to": "documentaries, satire, war, historical and topical titles",
+   "closest_known_axis": "social_issue_confrontation",
+   "difference": "It is about taking a political side, not about showing hardship or social problems.",
+   "confusion_risk": "agreement with the slant (left or right); social-issue subject matter",
+   "note": "Reopened. Registry rejected it only for lack of mentions ('0 mentions in Movies discovery; sparse in EXP-026'); the present clusters contradict that. It does not measure which side the viewer is on.",
+   "reopened": true,
+   "source_clusters": [
+    "k027",
+    "k213",
+    "k073"
+   ],
+   "n_units_verified": 10,
+   "evidence_mentions": [
+    "i1:c1_same_film_2:9",
+    "i2:c0_open_03:33",
+    "i2:c0_open_03:45",
+    "i2:c0_open_05:4",
+    "i2:c0_open_05:5",
+    "i2:c0_open_10:28",
+    "i2:c1_same_film_05:9",
+    "i2:c1_same_film_05:13",
+    "i2:c1_same_film_08:9",
+    "i1:c2_same_user_2:19",
+    "i2:c1_same_film_01:14"
+   ]
+  },
+  {
+   "canonical_id": "instructional_difficulty_level",
+   "name": "Beginner-Friendly vs. Demanding Workout",
+   "low_pole": "gentle, easy routines",
+   "high_pole": "strenuous, advanced routines",
+   "work_question": "How demanding is this instructional programme?",
+   "preference_question": "Does the viewer want easy, accessible sessions or hard, advanced ones?",
+   "source_clusters": [
+    "k038",
+    "k115",
+    "k097"
+   ],
+   "applies_to": "fitness, dance and instructional videos",
+   "closest_known_axis": "complexity",
+   "difference": "Physical difficulty, not narrative complexity.",
+   "confusion_risk": "pace; sensation intensity",
+   "note": "Registry backlog. Narrow niche with strong support. k097: difficulty representatives.",
+   "n_units_verified": 9,
+   "evidence_mentions": [
+    "i1:c0_open_2:28",
+    "i2:c0_open_01:20",
+    "i2:c0_open_02:44",
+    "i2:c0_open_06:33",
+    "i2:c0_open_09:31",
+    "i2:c2_same_user_03:1",
+    "i1:c3_cf_twins_2:3",
+    "i1:c3_cf_twins_2:4",
+    "i2:c2_same_user_03:0",
+    "i2:c0_open_06:36",
+    "i2:c1_same_film_08:6"
+   ]
+  },
+  {
+   "canonical_id": "cast_attractiveness_appeal",
+   "name": "Looks Irrelevant vs. Attractive Cast as Draw",
+   "low_pole": "cast appearance plays no role",
+   "high_pole": "attractive performers are a main draw",
+   "work_question": "Does this film showcase attractive performers?",
+   "preference_question": "Does the viewer's enjoyment depend on how attractive the performers are?",
+   "source_clusters": [
+    "k072",
+    "k092",
+    "k046",
+    "k206",
+    "k004"
+   ],
+   "applies_to": "all",
+   "closest_known_axis": "sexual_sensuality",
+   "difference": "Attraction to performers without erotic content.",
+   "confusion_risk": "sexual content; star loyalty",
+   "note": "k072: attractiveness representatives; k046: one representative; k206: young-persona representative.",
+   "n_units_verified": 9,
+   "evidence_mentions": [
+    "i1:c0_open_1:106",
+    "i2:c2_same_user_02:10",
+    "i2:c2_same_user_05:17",
+    "i1:c0_open_1:62",
+    "i1:c0_open_2:112",
+    "i1:c1_same_film_2:21",
+    "i2:c0_open_02:47",
+    "i2:c0_open_02:48",
+    "i2:c0_open_07:25"
+   ]
+  },
+  {
+   "canonical_id": "social_issue_confrontation",
+   "name": "Escapist Subject vs. Confronting Social Reality",
+   "low_pole": "leaves social problems aside",
+   "high_pole": "confronts injustice, hardship or social problems",
+   "work_question": "Does this film confront real social problems or historical injustice?",
+   "preference_question": "Does the viewer seek films about hard social realities or avoid them?",
+   "source_clusters": [
+    "k112",
+    "k167",
+    "k199",
+    "k254",
+    "k187",
+    "k164"
+   ],
+   "applies_to": "drama, documentary, historical",
+   "closest_known_axis": "narrative_substance_vs_escapist_fluff",
+   "difference": "It is the presence of a social subject, not general depth or quality.",
+   "confusion_risk": "bleak tone; political slant; intellectual depth",
+   "note": "Close to a rejected theme; narrower (subject matter). k112: social-questions representative; k164: harsh social realism representative; k167: social documentary.",
+   "n_units_verified": 9,
+   "evidence_mentions": [
+    "i2:c2_same_user_01:27",
+    "i2:c0_open_08:85",
+    "i2:c2_same_user_05:27",
+    "i1:c0_open_2:118",
+    "i2:c0_open_01:77",
+    "i2:c0_open_05:62",
+    "i2:c1_same_film_01:17",
+    "i2:c0_open_08:89",
+    "i2:c0_open_09:42"
+   ]
+  },
+  {
+   "canonical_id": "foreign_cultural_authenticity",
+   "name": "Domestic Familiarity vs. Foreign Authenticity",
+   "low_pole": "adapted to the viewer's home (Anglo-American) sensibility",
+   "high_pole": "native to another culture, shown in its own terms",
+   "work_question": "Is this film rooted in a foreign culture or localised for a domestic audience?",
+   "preference_question": "Does the viewer seek authentic foreign works or prefer culturally familiar ones?",
+   "source_clusters": [
+    "k116",
+    "k171",
+    "k242",
+    "k263",
+    "k121"
+   ],
+   "applies_to": "foreign-origin titles, remakes, dubs",
+   "closest_known_axis": "adaptation_fidelity",
+   "difference": "It is cultural origin and sensibility, not loyalty to a text.",
+   "confusion_risk": "adaptation fidelity; vintage distance; subtitle complaints",
+   "note": "k121: British and culturally-distant humour representatives.",
+   "n_units_verified": 9,
+   "evidence_mentions": [
+    "i2:c0_open_05:9",
+    "i2:c0_open_08:36",
+    "i2:c1_same_film_02:1",
+    "i2:c1_same_film_08:4",
+    "i2:c2_same_user_02:8",
+    "i2:c0_open_03:70",
+    "i2:c0_open_08:67",
+    "i2:c0_open_08:59",
+    "i2:c0_open_05:64"
+   ]
+  },
+  {
+   "canonical_id": "family_coviewing_vs_adult_only",
+   "name": "Adult or Solo Viewing vs. Family Co-Viewing",
+   "low_pole": "content meant for adults or solo viewing",
+   "high_pole": "suitable and enjoyable for children and adults together",
+   "work_question": "Can a family with children watch this together?",
+   "preference_question": "Does the viewer look for films to share with children or choose without that concern?",
+   "source_clusters": [
+    "k065",
+    "k091",
+    "k272"
+   ],
+   "applies_to": "family, children's and mainstream titles",
+   "closest_known_axis": "adult_sophistication",
+   "difference": "It is about suitability for shared viewing, not intellectual maturity.",
+   "confusion_risk": "child-only content; offensiveness tolerance; adult sophistication",
+   "note": "Registry deferred (genre-locked and star proxy in iteration 01); re-test both. k158: children-reaction representatives.",
+   "n_units_verified": 9,
+   "evidence_mentions": [
+    "i1:c0_open_1:6",
+    "i1:c2_same_user_2:29",
+    "i2:c0_open_04:48",
+    "i2:c0_open_05:65",
+    "i1:c0_open_1:33",
+    "i1:c0_open_2:35",
+    "i2:c0_open_03:62",
+    "i2:c0_open_07:73",
+    "i2:c2_same_user_02:20"
+   ]
+  },
+  {
+   "canonical_id": "genre_promise_fulfillment",
+   "name": "Genre Drift or Blend vs. Pure Genre Delivery",
+   "low_pole": "blends or crosses genres",
+   "high_pole": "stays within one clear genre",
+   "work_question": "Does this film stick to its advertised genre or drift and blend?",
+   "preference_question": "Does the viewer want exactly the genre promised or welcome blends and turns?",
+   "source_clusters": [
+    "k000b",
+    "k035",
+    "k215",
+    "k010",
+    "k051"
+   ],
+   "applies_to": "genre titles",
+   "closest_known_axis": "work_genre",
+   "difference": "It is purity of delivery, not which genre the film is.",
+   "confusion_risk": "genre identity; disappointment with quality",
+   "note": "Originality (k035, closed axis), sci-fi setting (k093) and quality-of-delivery mentions (k200, k107) removed; what remains is genre purity vs blending.",
+   "n_units_verified": 8,
+   "evidence_mentions": [
+    "i1:c0_open_1:71",
+    "i1:c0_open_1:54",
+    "i2:c0_open_04:1",
+    "i2:c0_open_09:64",
+    "i2:c0_open_07:16",
+    "i2:c0_open_07:45",
+    "i1:c3_cf_twins_1:13",
+    "i1:c1_same_film_2:20"
+   ]
+  },
+  {
+   "canonical_id": "romance_earnestness_vs_cynicism",
+   "name": "Cynical or Restrained vs. Earnest Sweet Romance",
+   "low_pole": "cynical, gritty or understated romance",
+   "high_pole": "earnest, sweet or passionate romance",
+   "work_question": "Is the romance in this film sweet and sincere or cynical and unsentimental?",
+   "preference_question": "Does the viewer enjoy earnest romance or prefer it dry or cynical?",
+   "source_clusters": [
+    "k022",
+    "k164"
+   ],
+   "applies_to": "romance and romantic subplots",
+   "closest_known_axis": "emotional_sentimentality_vs_restraint",
+   "difference": "Limited to the attitude towards romance.",
+   "confusion_risk": "sentimentality; sexual content; romance genre",
+   "note": "Registry backlog. Single mixed cluster (10 units, mostly c0); the gentle-vs-intense representatives are a second, unused question.",
+   "n_units_verified": 8,
+   "evidence_mentions": [
+    "i1:c0_open_2:0",
+    "i1:c0_open_2:137",
+    "i1:c3_cf_twins_1:37",
+    "i2:c0_open_02:38",
+    "i2:c0_open_02:57",
+    "i2:c0_open_08:69",
+    "i2:c1_same_film_07:22",
+    "i2:c0_open_09:42"
+   ]
+  },
+  {
+   "canonical_id": "physical_slapstick_comedy",
+   "name": "Verbal or Dry Comedy vs. Physical Slapstick",
+   "low_pole": "wit carried by words",
+   "high_pole": "pratfalls and physical gags",
+   "work_question": "Is the comedy mainly physical slapstick?",
+   "preference_question": "Does the viewer enjoy slapstick or prefer verbal and dry wit?",
+   "source_clusters": [
+    "k057",
+    "k178",
+    "k000d"
+   ],
+   "applies_to": "comedy, animation",
+   "closest_known_axis": "humor_subtlety_vs_crudeness",
+   "difference": "Slapstick can be clean and innocent; this is the form of the gag, not its taste level.",
+   "confusion_risk": "crude humour; broad comedy; cartoon violence",
+   "note": "k000d: manic-physical representative only. Expect strong correlation with humour subtlety.",
+   "n_units_verified": 8,
+   "evidence_mentions": [
+    "i1:c2_same_user_2:27",
+    "i2:c0_open_03:26",
+    "i2:c0_open_05:61",
+    "i2:c0_open_06:51",
+    "i2:c0_open_09:20",
+    "i2:c0_open_10:48",
+    "i1:c0_open_1:65",
+    "i1:c0_open_1:125"
+   ]
+  },
+  {
+   "canonical_id": "informational_value",
+   "name": "Pure Story vs. Learning Something",
+   "low_pole": "entertains without factual content",
+   "high_pole": "explains real subjects and teaches the viewer",
+   "work_question": "Does this film offer substantial information about a real subject?",
+   "preference_question": "Does the viewer watch to learn or only for story and entertainment?",
+   "source_clusters": [
+    "k101",
+    "k180",
+    "k243",
+    "k263",
+    "k249",
+    "k007",
+    "k237"
+   ],
+   "applies_to": "documentary, educational, fact-based titles",
+   "closest_known_axis": "complexity",
+   "difference": "Factual content, not difficulty or accuracy.",
+   "confusion_risk": "factual accuracy; inspirational message",
+   "note": "Mostly small c0 clusters; k101: informative-content representative.",
+   "n_units_verified": 8,
+   "evidence_mentions": [
+    "i1:c0_open_2:64",
+    "i2:c2_same_user_05:13",
+    "i1:c0_open_1:80",
+    "i1:c0_open_2:45",
+    "i2:c0_open_04:69",
+    "i2:c0_open_08:59",
+    "i2:c0_open_05:30",
+    "i2:c0_open_02:56"
+   ]
+  },
+  {
+   "canonical_id": "shown_vs_suggested_threat",
+   "name": "Suggested Menace vs. Threat Shown Openly",
+   "low_pole": "menace hidden or psychological",
+   "high_pole": "monster or killer shown fully and directly",
+   "work_question": "Is the threat suggested or shown openly?",
+   "preference_question": "Does the viewer prefer unseen, psychological menace or visible monsters and killers?",
+   "source_clusters": [
+    "k232",
+    "k110",
+    "k033",
+    "k020"
+   ],
+   "applies_to": "horror, thriller, creature films",
+   "closest_known_axis": "violence_gore",
+   "difference": "Visibility of the threat, not the amount of blood.",
+   "confusion_risk": "gore; disturbing dread; monster genre",
+   "note": "Only four units are strictly shown vs suggested; three are creature vs psychological threat.",
+   "n_units_verified": 7,
+   "evidence_mentions": [
+    "i2:c0_open_01:55",
+    "i2:c0_open_06:59",
+    "i2:c3_cf_twins_02:0",
+    "i2:c1_same_film_07:17",
+    "i2:c0_open_08:0",
+    "i2:c2_same_user_05:7",
+    "i1:c1_same_film_2:16"
+   ]
+  },
+  {
+   "canonical_id": "alternative_claims_receptiveness",
+   "name": "Sceptical of Fringe Claims vs. Open to Conspiracy",
+   "low_pole": "debunking or mainstream explanation",
+   "high_pole": "advances conspiracy or alternative claims",
+   "work_question": "Does this film promote conspiracy or alternative explanations?",
+   "preference_question": "Is the viewer receptive to hidden-truth claims or sceptical of them?",
+   "source_clusters": [
+    "k047",
+    "k104"
+   ],
+   "applies_to": "documentaries, mystery and political titles",
+   "closest_known_axis": "ideological_partisanship",
+   "difference": "Acceptance of unproven claims, not left-right alignment.",
+   "confusion_risk": "factual accuracy; political slant",
+   "note": "Narrow. k104: the empirical-rigour representative only.",
+   "n_units_verified": 7,
+   "evidence_mentions": [
+    "i1:c0_open_1:116",
+    "i2:c0_open_07:8",
+    "i2:c0_open_10:26",
+    "i2:c1_same_film_03:23",
+    "i2:c1_same_film_04:3",
+    "i2:c1_same_film_06:17",
+    "i1:c1_same_film_1:3"
+   ]
+  },
+  {
+   "canonical_id": "plot_twist_puzzle",
+   "name": "Straightforward Story vs. Twisting Puzzle",
+   "low_pole": "direct, easy-to-anticipate line",
+   "high_pole": "intricate mystery and twists that keep the viewer guessing",
+   "work_question": "Is this film built as a puzzle with twists?",
+   "preference_question": "Does the viewer enjoy solving mysteries and twists or prefer a straightforward story?",
+   "source_clusters": [
+    "k103",
+    "k020",
+    "k060"
+   ],
+   "applies_to": "mystery, thriller, serials",
+   "closest_known_axis": "complexity",
+   "difference": "A puzzle that is solved, not general intellectual load or left-open meaning.",
+   "confusion_risk": "predictability as quality; narrative ambiguity; complexity",
+   "note": "k020: twist representatives; k060: keeps-guessing representative. Likely correlated with narrative ambiguity.",
+   "n_units_verified": 7,
+   "evidence_mentions": [
+    "i1:c0_open_2:135",
+    "i2:c0_open_03:39",
+    "i2:c0_open_05:34",
+    "i1:c0_open_1:48",
+    "i1:c0_open_2:138",
+    "i2:c0_open_07:58",
+    "i2:c0_open_08:68"
+   ]
+  },
+  {
+   "canonical_id": "musical_score_prominence",
+   "name": "Sparse Unobtrusive Music vs. Prominent Expressive Score",
+   "low_pole": "little or quiet music",
+   "high_pole": "prominent music that drives mood",
+   "work_question": "How prominent is music in this film?",
+   "preference_question": "Does the viewer value a rich, noticeable score or prefer restraint?",
+   "source_clusters": [
+    "k084",
+    "k240"
+   ],
+   "applies_to": "all",
+   "closest_known_axis": "production_polish_and_directing",
+   "difference": "It is how much the score leads, not how well the film is made.",
+   "confusion_risk": "score quality; musical genre",
+   "note": "k201 removed: good vs weak score is quality.",
+   "n_units_verified": 7,
+   "evidence_mentions": [
+    "i2:c0_open_02:46",
+    "i2:c0_open_03:19",
+    "i2:c0_open_06:65",
+    "i2:c0_open_07:56",
+    "i2:c0_open_09:23",
+    "i2:c0_open_03:30",
+    "i2:c0_open_05:58"
+   ]
+  },
+  {
+   "canonical_id": "director_auteur_loyalty",
+   "name": "Title-Driven vs. Filmmaker-Driven",
+   "low_pole": "film taken on its own",
+   "high_pole": "film valued as part of a filmmaker's body of work",
+   "work_question": "Is this film strongly marked as a particular filmmaker's work?",
+   "preference_question": "Does the viewer follow and judge by filmmakers or take each title alone?",
+   "source_clusters": [
+    "k050",
+    "k016",
+    "k107"
+   ],
+   "applies_to": "all",
+   "closest_known_axis": "star_driven_viewing",
+   "difference": "Loyalty to makers, not performers.",
+   "confusion_risk": "star loyalty; franchise loyalty",
+   "note": "k050: director-loyalty representatives (mostly c2); k016: measured-against-creators representative. Coverage in short reviews is likely low.",
+   "n_units_verified": 6,
+   "evidence_mentions": [
+    "i1:c0_open_2:75",
+    "i1:c2_same_user_1:3",
+    "i2:c0_open_07:76",
+    "i2:c0_open_01:67",
+    "i2:c2_same_user_04:8",
+    "i2:c2_same_user_04:17"
+   ]
+  },
+  {
+   "canonical_id": "real_life_basis_appeal",
+   "name": "Invented Story vs. Based on Real People and Events",
+   "low_pole": "invented story and characters",
+   "high_pole": "drawn from real people or events",
+   "work_question": "Is this story invented or drawn from real people and events?",
+   "preference_question": "Is the viewer drawn to invented stories or to stories from real life?",
+   "applies_to": "drama, war, crime, biography, documentary",
+   "closest_known_axis": "factual_accuracy_vs_dramatic_license",
+   "difference": "It asks whether a real basis attracts the viewer, not how strictly the film must keep to the record.",
+   "confusion_risk": "factual accuracy; grounded realism of style",
+   "note": "Split from factual accuracy (k039): a viewer can love true stories and still accept dramatic license.",
+   "source_clusters": [
+    "k039",
+    "k167"
+   ],
+   "n_units_verified": 6,
+   "evidence_mentions": [
+    "i1:c0_open_2:142",
+    "i2:c0_open_02:41",
+    "i2:c0_open_05:69",
+    "i2:c0_open_06:55",
+    "i2:c0_open_10:53",
+    "i2:c1_same_film_03:13"
+   ]
+  },
+  {
+   "canonical_id": "period_setting_immersion",
+   "name": "Present-Day Feel vs. Immersion in a Past Era",
+   "low_pole": "contemporary setting",
+   "high_pole": "evokes a past period as an attraction",
+   "work_question": "Does this film immerse the viewer in a past era?",
+   "preference_question": "Does the viewer seek stories set in other times or prefer contemporary ones?",
+   "source_clusters": [
+    "k100",
+    "k164",
+    "k117"
+   ],
+   "applies_to": "period dramas, historical and older titles",
+   "closest_known_axis": "vintage_era_vs_modern_style",
+   "difference": "The era shown on screen, not the age of the production.",
+   "confusion_risk": "vintage style; historical accuracy; nostalgia",
+   "note": "k100 was labelled as vintage; its representatives are about the era depicted. High confusion risk with vintage_era; k164: period-setting representative.",
+   "n_units_verified": 6,
+   "evidence_mentions": [
+    "i1:c0_open_2:63",
+    "i2:c0_open_01:36",
+    "i2:c0_open_07:72",
+    "i2:c0_open_09:39",
+    "i2:c0_open_05:48",
+    "i2:c0_open_02:58"
+   ]
+  },
+  {
+   "canonical_id": "humanized_hero_vs_mythic_escapism",
+   "name": "Vulnerable Human Hero vs. Mythic Action Icon",
+   "low_pole": "fallible, vulnerable protagonist",
+   "high_pole": "tough, supremely competent, iconic hero",
+   "work_question": "Is the hero vulnerable and fallible or an invincible icon?",
+   "preference_question": "Does the viewer prefer human, vulnerable heroes or tough, iconic ones?",
+   "source_clusters": [
+    "k109",
+    "k028"
+   ],
+   "applies_to": "action, spy, superhero and franchise films",
+   "closest_known_axis": "character_warmth",
+   "difference": "It is about the hero's strength and fallibility, not warmth.",
+   "confusion_risk": "lead actor quality; grounded realism; franchise continuity",
+   "note": "Registry backlog. k028 (7 of 9 units from c3): stoic-vs-vulnerable and gritty-lead representatives only; the rest is acting quality.",
+   "n_units_verified": 5,
+   "evidence_mentions": [
+    "i1:c1_same_film_2:12",
+    "i1:c3_cf_twins_1:35",
+    "i2:c0_open_08:19",
+    "i1:c3_cf_twins_1:18",
+    "i2:c1_same_film_03:6"
+   ]
+  },
+  {
+   "canonical_id": "actor_persona_vs_reinvention",
+   "name": "Familiar Star Persona vs. Role Reinvention",
+   "low_pole": "actor repeats a signature persona",
+   "high_pole": "actor transforms into an unexpected role",
+   "work_question": "Does the lead play their usual persona or against type?",
+   "preference_question": "Does the viewer prefer stars in familiar roles or in surprising ones?",
+   "source_clusters": [
+    "k017",
+    "k041"
+   ],
+   "applies_to": "star-led films",
+   "closest_known_axis": "star_driven_viewing",
+   "difference": "It asks what kind of role the star plays, not whether the star matters.",
+   "confusion_risk": "miscasting; acting quality",
+   "note": "Registry backlog. k017: persona representatives (about 3 units) and k041: serious-role-from-comic representative. Weak: about 4 to 6 units.",
+   "n_units_verified": 5,
+   "evidence_mentions": [
+    "i1:c0_open_1:55",
+    "i1:c0_open_2:131",
+    "i2:c0_open_09:24",
+    "i2:c1_same_film_02:6",
+    "i2:c0_open_07:67"
+   ]
+  },
+  {
+   "canonical_id": "classic_vs_contemporary_music",
+   "name": "Newer or Harder Music vs. Classic Veteran Repertoire",
+   "low_pole": "contemporary or harder-edged music",
+   "high_pole": "classic songs by veteran or legacy performers",
+   "work_question": "Does this programme feature classic veteran repertoire or current music?",
+   "preference_question": "Does the viewer seek classic performers and songs or newer styles?",
+   "source_clusters": [
+    "k023",
+    "k102"
+   ],
+   "applies_to": "concerts, music videos, musicals",
+   "closest_known_axis": "vintage_era_vs_modern_style",
+   "difference": "It concerns musical repertoire, not film style.",
+   "confusion_risk": "nostalgia; song quality",
+   "note": "Marginal: four or five units; overlaps personal nostalgia.",
+   "n_units_verified": 5,
+   "evidence_mentions": [
+    "i2:c2_same_user_01:11",
+    "i2:c2_same_user_01:22",
+    "i2:c2_same_user_06:1",
+    "i1:c0_open_2:123",
+    "i2:c0_open_03:59"
+   ]
+  },
+  {
+   "canonical_id": "documentary_footage_vs_commentary",
+   "name": "Talking-Head Commentary vs. Direct Footage",
+   "low_pole": "people recall and discuss the subject",
+   "high_pole": "the performance or event is shown directly",
+   "work_question": "Does this documentary mostly talk about its subject or show it directly?",
+   "preference_question": "Does the viewer enjoy interviews and recollections, or want the performance or footage itself?",
+   "applies_to": "music, war, fan and children's non-fiction video",
+   "closest_known_axis": "informational_value",
+   "difference": "It is about how a documentary presents its subject, not about how much it teaches.",
+   "confusion_risk": "informational value; concert video quality",
+   "note": "Narrow. Split out of factual accuracy (k169). Support is small and spread over four clusters.",
+   "source_clusters": [
+    "k169",
+    "k243",
+    "k156",
+    "k270"
+   ],
+   "n_units_verified": 5,
+   "evidence_mentions": [
+    "i2:c0_open_10:4",
+    "i2:c1_same_film_06:8",
+    "i2:c0_open_04:6",
+    "i2:c1_same_film_04:15",
+    "i2:c1_same_film_07:18"
+   ]
+  },
+  {
+   "canonical_id": "visual_stylization_bw_vs_color",
+   "name": "Full Color vs. Black-and-White",
+   "low_pole": "colour images",
+   "high_pole": "black-and-white or monochrome stylisation",
+   "work_question": "Is this film in black and white?",
+   "preference_question": "Does the viewer enjoy black-and-white images or prefer colour?",
+   "source_clusters": [
+    "k067"
+   ],
+   "applies_to": "black-and-white titles",
+   "closest_known_axis": "vintage_era_vs_modern_style",
+   "difference": "Only the colour treatment.",
+   "confusion_risk": "vintage style; disc picture quality",
+   "note": "Registry backlog. Narrow; single cluster.",
+   "n_units_verified": 4,
+   "evidence_mentions": [
+    "i1:c0_open_1:15",
+    "i1:c0_open_1:60",
+    "i1:c0_open_2:104",
+    "i2:c0_open_01:76"
+   ]
+  }
+ ],
+ "rejected": [
+  {
+   "cluster_id": "k000c",
+   "reason": "closed axis: offensiveness and crude content tolerance",
+   "merged_into": "irreverent_profanity_offensiveness_tolerance"
+  },
+  {
+   "cluster_id": "k000e",
+   "reason": "dark-humour tone: inside a closed axis and too little support for a narrower one",
+   "merged_into": "tonal_levity"
+  },
+  {
+   "cluster_id": "k000g",
+   "reason": "closed axis: offensiveness and crude content tolerance",
+   "merged_into": "irreverent_profanity_offensiveness_tolerance"
+  },
+  {
+   "cluster_id": "k000j",
+   "reason": "closed axis: offensiveness and crude content tolerance",
+   "merged_into": "irreverent_profanity_offensiveness_tolerance"
+  },
+  {
+   "cluster_id": "k003",
+   "reason": "closed axis: pace",
+   "merged_into": "pace"
+  },
+  {
+   "cluster_id": "k006",
+   "reason": "closed axis: violence and gore",
+   "merged_into": "violence_gore"
+  },
+  {
+   "cluster_id": "k009",
+   "reason": "serious-versus-comic horror is closed; only the so-bad-it's-good part is used",
+   "merged_into": "disturbing_dread_vs_fun_thrills"
+  },
+  {
+   "cluster_id": "k011",
+   "reason": "closed axis: scares versus fun thrills",
+   "merged_into": "disturbing_dread_vs_fun_thrills"
+  },
+  {
+   "cluster_id": "k012",
+   "reason": "closed axis: franchise continuity (closed-series and judged-against-original variants lack separate support)",
+   "merged_into": "franchise_continuity_vs_reinvention"
+  },
+  {
+   "cluster_id": "k013",
+   "reason": "closed axis: sentimentality",
+   "merged_into": "emotional_sentimentality_vs_restraint"
+  },
+  {
+   "cluster_id": "k015",
+   "reason": "closed axis: violence and gore",
+   "merged_into": "violence_gore"
+  },
+  {
+   "cluster_id": "k019",
+   "reason": "rejected theme: production scale and polish",
+   "merged_into": "production_polish_and_directing"
+  },
+  {
+   "cluster_id": "k029",
+   "reason": "closed axis: sexual content",
+   "merged_into": "sexual_sensuality"
+  },
+  {
+   "cluster_id": "k032",
+   "reason": "closed axis: pace",
+   "merged_into": "pace"
+  },
+  {
+   "cluster_id": "k035",
+   "reason": "closed axis: originality",
+   "merged_into": "originality"
+  },
+  {
+   "cluster_id": "k036",
+   "reason": "rejected theme: depth versus escapist fun",
+   "merged_into": "narrative_substance_vs_escapist_fluff"
+  },
+  {
+   "cluster_id": "k037",
+   "reason": "closed axis: grounded versus theatrical",
+   "merged_into": "grounded_realism_vs_theatricality"
+  },
+  {
+   "cluster_id": "k040",
+   "reason": "too narrow: wrestling and stunt programmes"
+  },
+  {
+   "cluster_id": "k051",
+   "reason": "closed axes: easy versus demanding viewing and slow pace",
+   "merged_into": "complexity"
+  },
+  {
+   "cluster_id": "k058",
+   "reason": "closed axis: sexual content",
+   "merged_into": "sexual_sensuality"
+  },
+  {
+   "cluster_id": "k061",
+   "reason": "too narrow: workout instruction style (yoga-practice mentions in k061/k081 give about 4 units)"
+  },
+  {
+   "cluster_id": "k063",
+   "reason": "too narrow: horror and creature subgenre affinity, covered by genre",
+   "merged_into": "work_genre"
+  },
+  {
+   "cluster_id": "k064",
+   "reason": "closed axis: ending and tone optimism",
+   "merged_into": "ending_optimism_vs_bleak_tragedy"
+  },
+  {
+   "cluster_id": "k069",
+   "reason": "too narrow: concert stage energy, production and line-up"
+  },
+  {
+   "cluster_id": "k071",
+   "reason": "closed axis: franchise continuity (closed-series and judged-against-original variants lack separate support)",
+   "merged_into": "franchise_continuity_vs_reinvention"
+  },
+  {
+   "cluster_id": "k078",
+   "reason": "closed axis: dark versus light atmosphere",
+   "merged_into": "tonal_levity"
+  },
+  {
+   "cluster_id": "k079",
+   "reason": "too narrow: wrestling and stunt programmes"
+  },
+  {
+   "cluster_id": "k080",
+   "reason": "closed axis: sentimentality",
+   "merged_into": "emotional_sentimentality_vs_restraint"
+  },
+  {
+   "cluster_id": "k081",
+   "reason": "too narrow: workout and yoga instruction style"
+  },
+  {
+   "cluster_id": "k082",
+   "reason": "closed axis: originality",
+   "merged_into": "originality"
+  },
+  {
+   "cluster_id": "k086",
+   "reason": "rejected theme: child versus adult register",
+   "merged_into": "adult_sophistication"
+  },
+  {
+   "cluster_id": "k089",
+   "reason": "viewing habit or reception lens (awards, hype, marketing promise), not an observable film property",
+   "merged_into": "award_consensus_skepticism"
+  },
+  {
+   "cluster_id": "k095",
+   "reason": "closed axis: dated style and effects tolerance",
+   "merged_into": "vintage_era_vs_modern_style"
+  },
+  {
+   "cluster_id": "k096",
+   "reason": "villain menace is mostly a quality judgement"
+  },
+  {
+   "cluster_id": "k099",
+   "reason": "closed axis: originality",
+   "merged_into": "originality"
+  },
+  {
+   "cluster_id": "k105",
+   "reason": "closed axis: offensiveness and crude content tolerance",
+   "merged_into": "irreverent_profanity_offensiveness_tolerance"
+  },
+  {
+   "cluster_id": "k106",
+   "reason": "closed axis: grounded versus theatrical",
+   "merged_into": "grounded_realism_vs_theatricality"
+  },
+  {
+   "cluster_id": "k111",
+   "reason": "musical comedy and clowning: no separate axis beyond genre and humour",
+   "merged_into": "work_genre"
+  },
+  {
+   "cluster_id": "k113",
+   "reason": "meandering-plot and light-escapism parts have one unit each",
+   "merged_into": "pace"
+  },
+  {
+   "cluster_id": "k114",
+   "reason": "closed axis: franchise continuity (closed-series and judged-against-original variants lack separate support)",
+   "merged_into": "franchise_continuity_vs_reinvention"
+  },
+  {
+   "cluster_id": "k117",
+   "reason": "too weak: regional setting atmosphere, four unrelated representatives"
+  },
+  {
+   "cluster_id": "k118",
+   "reason": "delivery: edition, cut and recording of the release"
+  },
+  {
+   "cluster_id": "k120",
+   "reason": "rejected theme: depth versus escapist fun",
+   "merged_into": "narrative_substance_vs_escapist_fluff"
+  },
+  {
+   "cluster_id": "k126",
+   "reason": "rejected theme: depth versus escapist fun",
+   "merged_into": "narrative_substance_vs_escapist_fluff"
+  },
+  {
+   "cluster_id": "k129",
+   "reason": "closed axis: ending and tone optimism",
+   "merged_into": "ending_optimism_vs_bleak_tragedy"
+  },
+  {
+   "cluster_id": "k131",
+   "reason": "effects spectacle versus brisk story: covered by rejected effects theme and pace",
+   "merged_into": "pace"
+  },
+  {
+   "cluster_id": "k132",
+   "reason": "too narrow: villain origin in horror franchises"
+  },
+  {
+   "cluster_id": "k135",
+   "reason": "too narrow: concert stage energy, production and line-up"
+  },
+  {
+   "cluster_id": "k136",
+   "reason": "closed axis: pace",
+   "merged_into": "pace"
+  },
+  {
+   "cluster_id": "k138",
+   "reason": "rejected theme: production scale and polish",
+   "merged_into": "production_polish_and_directing"
+  },
+  {
+   "cluster_id": "k142",
+   "reason": "habit: weight given to the ending, not an observable film property"
+  },
+  {
+   "cluster_id": "k143",
+   "reason": "rejected theme: reliance on effects",
+   "merged_into": "cgi_and_vfx_reliance"
+  },
+  {
+   "cluster_id": "k145",
+   "reason": "closed axis: offensiveness and crude content tolerance",
+   "merged_into": "irreverent_profanity_offensiveness_tolerance"
+  },
+  {
+   "cluster_id": "k146",
+   "reason": "closed axis: pace",
+   "merged_into": "pace"
+  },
+  {
+   "cluster_id": "k147",
+   "reason": "closed axis: franchise continuity (closed-series and judged-against-original variants lack separate support)",
+   "merged_into": "franchise_continuity_vs_reinvention"
+  },
+  {
+   "cluster_id": "k151",
+   "reason": "habit/delivery: completeness of releases",
+   "merged_into": "archival_completeness_vs_highlights"
+  },
+  {
+   "cluster_id": "k152",
+   "reason": "rejected theme: reliance on effects",
+   "merged_into": "cgi_and_vfx_reliance"
+  },
+  {
+   "cluster_id": "k153",
+   "reason": "serious treatment of speculative ideas: 3 units, and it duplicates a rejected depth theme",
+   "merged_into": "narrative_substance_vs_escapist_fluff"
+  },
+  {
+   "cluster_id": "k154",
+   "reason": "delivery: edition, cut and recording of the release"
+  },
+  {
+   "cluster_id": "k155",
+   "reason": "too narrow: horror and creature subgenre affinity, covered by genre",
+   "merged_into": "work_genre"
+  },
+  {
+   "cluster_id": "k156",
+   "reason": "too narrow: fan documentaries"
+  },
+  {
+   "cluster_id": "k157",
+   "reason": "rejected theme: child versus adult register",
+   "merged_into": "adult_sophistication"
+  },
+  {
+   "cluster_id": "k165",
+   "reason": "delivery: edition, cut and recording of the release"
+  },
+  {
+   "cluster_id": "k166",
+   "reason": "too narrow: sketch compilations and extras"
+  },
+  {
+   "cluster_id": "k172",
+   "reason": "closed axis: offensiveness and crude content tolerance",
+   "merged_into": "irreverent_profanity_offensiveness_tolerance"
+  },
+  {
+   "cluster_id": "k173",
+   "reason": "closed axis: originality",
+   "merged_into": "originality"
+  },
+  {
+   "cluster_id": "k204",
+   "reason": "habit: expectation calibration"
+  },
+  {
+   "cluster_id": "k213",
+   "reason": "closed axis: ending and tone optimism",
+   "merged_into": "ending_optimism_vs_bleak_tragedy"
+  },
+  {
+   "cluster_id": "k214",
+   "reason": "closed axis: franchise continuity (closed-series and judged-against-original variants lack separate support)",
+   "merged_into": "franchise_continuity_vs_reinvention"
+  },
+  {
+   "cluster_id": "k217",
+   "reason": "rejected theme: depth versus escapist fun",
+   "merged_into": "narrative_substance_vs_escapist_fluff"
+  },
+  {
+   "cluster_id": "k221",
+   "reason": "quality judgement and review-writing habit"
+  },
+  {
+   "cluster_id": "k265",
+   "reason": "viewing habit or reception lens (awards, hype, marketing promise), not an observable film property",
+   "merged_into": "award_consensus_skepticism"
+  },
+  {
+   "cluster_id": "k273",
+   "reason": "closed axis: franchise continuity (closed-series and judged-against-original variants lack separate support)",
+   "merged_into": "franchise_continuity_vs_reinvention"
+  },
+  {
+   "cluster_id": "k274",
+   "reason": "closed axis: franchise continuity (closed-series and judged-against-original variants lack separate support)",
+   "merged_into": "franchise_continuity_vs_reinvention"
+  },
+  {
+   "cluster_id": "k090",
+   "reason": "animation voice and design: only 2 units truly describe the axis; the rest is quality",
+   "merged_into": "animation_stylization_and_voice"
+  },
+  {
+   "cluster_id": "k087",
+   "reason": "hand-drawn versus computer animation: only 3 units truly describe the axis"
+  },
+  {
+   "cluster_id": "k054",
+   "reason": "traditional versus reinterpreted opera staging: only 3 units; not the same question as book fidelity"
+  },
+  {
+   "cluster_id": "k200",
+   "reason": "musical format openness and delivery of promised thrills: not genre purity"
+  },
+  {
+   "cluster_id": "k093",
+   "reason": "grounded versus fantastical setting (closed axis) and single-unit sci-fi style",
+   "merged_into": "grounded_realism_vs_theatricality"
+  },
+  {
+   "cluster_id": "k267",
+   "reason": "leniency toward cheap craft is a grading habit, not enjoyment of badness"
+  },
+  {
+   "cluster_id": "k218",
+   "reason": "quality of action and entertainment"
+  },
+  {
+   "cluster_id": "k201",
+   "reason": "score quality",
+   "merged_into": "production_polish_and_directing"
+  }
+ ]
+}
