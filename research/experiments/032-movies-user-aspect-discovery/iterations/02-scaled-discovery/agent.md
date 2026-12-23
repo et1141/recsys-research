@@ -2,7 +2,7 @@
 
 **TL;DR.** Same pipeline as iteration 01 with about four times more discovery reviews. Goal set by the researcher: 42 sensible axes in total. One axis is one `work` + `preference` pair (or one single question, such as genre).
 
-**Phase:** pilot preparation. **Blocker:** none.
+**Phase:** pilot running (Slurm job 22301 on opus3). **Next:** copy outputs, run `analyze_pilot.py`, independent review, report, registry update. **Blocker:** none.
 
 ## Target
 
@@ -51,3 +51,9 @@ Worktree `.claude/worktrees/exp032-iteration-02`; `data/local` and `data/raw` ar
 ## Pilot sample
 
 7,002 reviews of the 033 sample: 400 dense viewers with all 15 reviews and 306 short-history viewers. 200 of them are the blind audit set (viewer and film in `H`). Data in `data/local/exp032-i2`. Annotators see the same text as the model, cut at 4,500 characters (3 reviews are cut).
+
+## Runs and labels
+
+- Pilot: job 22301, opus3, two RTX 3080, started 2026-12-23. Remote root `/Ziob/333490/recsys-runs/032-i2-pilot`. Submit the same sbatch again to resume. Outputs go to `data/local/exp032-i2/out/pack-XX/`.
+- Blind audit: 200 reviews labelled by 10 fresh subagents and frozen before any model answer was read (`artifacts/audit_labels.sha256`). 26 of the 38 axes have `work` evidence in fewer than 6% of the reviews.
+- Artifacts with review texts are not in Git. Backup: `data/local/exp032-i2/artifacts-backup`.
