@@ -1,0 +1,5 @@
+axis,side,reviews,v1_coverage,v2_coverage,stated_agreement,n_both,r_v1_v2,class_agreement,partner,n_v1_partner,r_v1_partner,n_v2_partner,r_v2_partner
+humor_subtlety,work,6000,0.189667,0.215167,0.965833,1112,0.987554,0.939748,grounded_realism,1005,0.734852,1121,0.730474
+humor_subtlety,preference,6000,0.0876667,0.0815,0.973167,427,0.977792,0.880562,grounded_realism,334,0.677635,320,0.66791
+adaptation_fidelity,work,6000,0.221,0.276333,0.937333,1304,0.99073,0.943252,franchise_continuity,662,0.768479,899,0.772522
+adaptation_fidelity,preference,6000,0.2145,0.1325,0.891333,715,0.962107,0.904895,franchise_continuity,695,0.788731,428,0.801648

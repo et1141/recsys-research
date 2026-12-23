@@ -122,7 +122,7 @@ def scan_thresholds(emb: np.ndarray, thresholds=THRESHOLDS) -> tuple[list[dict],
         scan.append(
             {
                 "threshold": t,
-                "n_clusters": int(len(sizes)),
+                "n_clusters": len(sizes),
                 "n_clusters_ge3": int((sizes >= 3).sum()),
                 "n_singletons": int((sizes == 1).sum()),
                 "largest_share": float(sizes.max() / len(emb)),

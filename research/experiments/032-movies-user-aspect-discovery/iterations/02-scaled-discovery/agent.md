@@ -2,7 +2,7 @@
 
 **TL;DR.** Same pipeline as iteration 01 with about four times more discovery reviews. Goal set by the researcher: 42 sensible axes in total. One axis is one `work` + `preference` pair (or one single question, such as genre).
 
-**Phase:** pilot running (Slurm job 22301 on opus3). **Next:** copy outputs, run `analyze_pilot.py`, independent review, report, registry update. **Blocker:** none.
+**Phase:** done (2026-12-23). **Next:** the researcher decides on the recommendations in [report.md](report.md). **Blocker:** none.
 
 ## Target
 
@@ -54,6 +54,16 @@ Worktree `.claude/worktrees/exp032-iteration-02`; `data/local` and `data/raw` ar
 
 ## Runs and labels
 
-- Pilot: job 22301, opus3, two RTX 3080, started 2026-12-23. Remote root `/Ziob/333490/recsys-runs/032-i2-pilot`. Submit the same sbatch again to resume. Outputs go to `data/local/exp032-i2/out/pack-XX/`.
+- Pilot: jobs 22300 (smoke) and 22301 (full, 5 h 17 min), opus3, two RTX 3080, context 4096. 1,168 answer files, no failures. Digests: `data/local/exp032-i2/logs/`. Remote root `/Ziob/333490/recsys-runs/032-i2-pilot`. Submit the same sbatch again to resume. Outputs go to `data/local/exp032-i2/out/pack-XX/`.
 - Blind audit: 200 reviews labelled by 10 fresh subagents and frozen before any model answer was read (`artifacts/audit_labels.sha256`). 26 of the 38 axes have `work` evidence in fewer than 6% of the reviews.
 - Artifacts with review texts are not in Git. Backup: `data/local/exp032-i2/artifacts-backup`.
+
+## Results and reviews
+
+- Selection with the fixed gates: 15 of 38 pass. The target of 27 was not reached. No gate was changed.
+- Independent review (fresh subagent, own code in `artifacts/review/`): metrics confirmed within 1e-5; the claim "15 viewer axes" is not supported because many preference answers have no evidence in the text.
+- Report review (second fresh subagent): numbers confirmed; it added the missing link to 034, the reviewer verdicts in the TL;DR and corrected the recommendations.
+- Post hoc, after the review: blind reading of 270 answers from accepted and new axes (`reading_check.py`), the same selection with a certainty cut of 0.65 (10 axes) and 0.8 (6 axes), and 72 more answers for these six axes. These checks do not replace the official selection.
+- `analyze_pilot.py` got the options `--known` and `--out-name`; the output at 0.5 is byte-identical to the first run. After the runs, lint fixes that do not change behaviour were made in `prepare_discovery.py`, `cluster_mentions.py` and `split_large.py`.
+- Registry: `update_registry.py` also records the verdicts of 033. The registry test of iteration 01 now accepts the status of its pairs after a pilot.
+- The scripts read files of 025, 033 and iteration 01 that are not in Git.

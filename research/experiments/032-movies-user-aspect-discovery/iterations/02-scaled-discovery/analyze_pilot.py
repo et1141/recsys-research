@@ -36,6 +36,7 @@ import analyze
 from eda import leave_one_out_residual, split_profile_r
 
 # Selection gates of agent.md (fixed before the pilot).
+KNOWN = 0.5  # an answer counts as stated above this known probability (--known)
 MIN_COVERAGE = 0.05  # work or preference stated, share of dense reviews
 MIN_WORK_ICC = 0.30  # work film ICC ...
 MIN_PREF_ICC_LO = (
@@ -132,9 +133,9 @@ def add_exp025(frame, parquet):
 
 
 def stated_values(part, column):
-    """Score of stated answers (known_q > 0.5) in [-1, 1], else NaN."""
+    """Score of stated answers (known_q > KNOWN) in [-1, 1], else NaN."""
     known = part[f"known_{column}"]
-    return part[column] / known.where(known > 0.5)
+    return part[column] / known.where(known > KNOWN)
 
 
 def axis_metrics(dense, short, slug):
@@ -502,7 +503,14 @@ def main():
     parser.add_argument("--artifacts", type=Path, default=HERE / "artifacts")
     parser.add_argument("--model", default=MODEL)
     parser.add_argument("--dataset", default=DATASET)
+    parser.add_argument(
+        "--known", type=float, default=KNOWN, help="other than 0.5: post-hoc check"
+    )
+    parser.add_argument("--out-name", default="pilot")
     args = parser.parse_args()
+    if args.known != 0.5 and args.out_name == "pilot":
+        parser.error("a post-hoc --known needs its own --out-name")
+    globals()["KNOWN"] = args.known
 
     packs = json.loads((args.artifacts / "packs_manifest.json").read_text())
     manifest = analyze.read_manifest(args.root / "manifest.tsv")
@@ -578,7 +586,7 @@ def main():
             f"new axes, {name}: {value['pairs']} pairs, mean |r| {value['mean_abs_r']}"
         )
 
-    out = args.artifacts / "pilot"
+    out = args.artifacts / args.out_name
     out.mkdir(parents=True, exist_ok=True)
     label_dir = args.artifacts / "audit_labels"
     labels = load_labels(label_dir)
@@ -624,6 +632,7 @@ def main():
         "gates": {
             k: globals()[k]
             for k in (
+                "KNOWN",
                 "MIN_COVERAGE",
                 "MIN_WORK_ICC",
                 "MIN_PREF_ICC_LO",

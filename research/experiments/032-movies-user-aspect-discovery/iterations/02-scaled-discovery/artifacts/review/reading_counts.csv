@@ -1,0 +1,16 @@
+slug,pref_supported,pref_wrong_direction,pref_not_supported,work_supported,work_wrong_direction,work_not_supported,verdict
+director_loyalty,7,1,4,7,0,1,solid
+music_prominence,8,1,3,8,0,0,film only
+mythic_hero,3,1,8,6,0,2,film only
+faith_affirmation,4,2,6,6,1,1,film only
+nostalgia_attachment,3,0,9,6,0,2,film only
+period_immersion,2,0,10,4,0,4,film only
+slapstick,5,0,7,4,0,4,film only
+star_driven,1,0,11,3,0,5,needs new question
+art_house_form,4,0,8,3,0,5,needs new question
+informational_value,0,1,11,2,0,6,needs new question
+genre_purity,3,0,9,3,0,5,needs new question
+role_reinvention,4,0,8,1,0,7,needs new question
+foreign_authenticity,5,2,5,1,0,7,needs new question
+black_and_white,6,0,6,4,0,4,do not use
+direct_footage,0,0,12,1,0,7,do not use

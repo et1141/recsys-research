@@ -54,7 +54,7 @@ class Row(NamedTuple):
 
 
 def sort_key(label: str, value: str) -> bytes:
-    return hashlib.sha256(f"{SEED}|{label}|{value}".encode("utf-8")).digest()
+    return hashlib.sha256(f"{SEED}|{label}|{value}".encode()).digest()
 
 
 def bucket_of(hist_len: int) -> str:
@@ -237,7 +237,7 @@ def select_c3(d_by_user, excluded_users: set[str], free_idx: set[int]):
         keep = (b > a) & (n >= 5)
         a, b, n = a[keep], b[keep], n[keep]
         jacc = n / (sizes[a] + sizes[b] - n)
-        for k1, k2, j in zip(a[jacc >= 0.15], b[jacc >= 0.15], jacc[jacc >= 0.15]):
+        for k1, k2, j in zip(a[jacc >= 0.15], b[jacc >= 0.15], jacc[jacc >= 0.15], strict=True):
             m1, m2 = history[k1], history[k2]
             shared = sorted(set(m1) & set(m2))
             options = []

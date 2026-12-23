@@ -49,7 +49,7 @@ def main() -> None:
         singletons[parent] = [members[g[0]]["id"] for g in ordered if len(g) == 1]
         kept = [g for g in ordered if len(g) >= 2]
         assert len(kept) <= len(ascii_lowercase)
-        for suffix, idxs in zip(ascii_lowercase, kept):
+        for suffix, idxs in zip(ascii_lowercase, kept, strict=False):
             record = cm.cluster_record(parent + suffix, [members[i] for i in idxs], emb[idxs])
             record["parent_id"] = parent
             record["mention_ids"] = [members[i]["id"] for i in idxs]

@@ -6,4 +6,15 @@ artifacts/*
 !artifacts/candidate_support.csv
 !artifacts/clustering_diagnostics.json
 !artifacts/pilot/
+!artifacts/pilot-known-*/
+!artifacts/audit_labels.sha256
+!artifacts/review/
+!artifacts/reading/
+artifacts/reading/*
+!artifacts/reading/verdicts.csv
+!artifacts/reading/summary.csv
+!artifacts/reading-known-0.8/
+artifacts/reading-known-0.8/*
+!artifacts/reading-known-0.8/verdicts.csv
+!artifacts/reading-known-0.8/summary.csv
 __pycache__/
