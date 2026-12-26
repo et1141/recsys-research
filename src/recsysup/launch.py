@@ -379,6 +379,11 @@ def render_sbatch(
         if commit
         else "# dry run: no commit pinned\n"
     )
+    scratch = (
+        f"export RECSYSUP_SCRATCH={shlex.quote(environ['RECSYSUP_SCRATCH'])}\n"
+        if environ.get("RECSYSUP_SCRATCH")
+        else ""
+    )
     passed = "".join(
         f"export {name}={shlex.quote(environ[name])}\n"
         for name in PASSED
@@ -393,11 +398,12 @@ def render_sbatch(
 #SBATCH --partition={partition}
 #SBATCH --exclude=opus1
 #SBATCH --gres=gpu:1
+#SBATCH --mem=24G
 #SBATCH --array=0-{count - 1}%{parallel}
 #SBATCH --time={time}
 #SBATCH --output={directory}/slurm-%A_%a.out
 set -euo pipefail
-: "${{RECSYSUP_SCRATCH:?set RECSYSUP_SCRATCH to a scratch directory (not /home)}}"
+{scratch}: "${{RECSYSUP_SCRATCH:?set RECSYSUP_SCRATCH to a scratch directory (not /home)}}"
 {pinned}{passed}{caches}mkdir -p {" ".join(f'"${name}"' for name in SCRATCH)}
 cd {shlex.quote(str(ROOT))}
 ARGS=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" {tasks})

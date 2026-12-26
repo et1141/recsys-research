@@ -56,7 +56,7 @@ def stage_tokens(stage: StageData) -> tuple[dict[str, list[str]], dict[str, set[
         raise ValueError("a stage-train (user, item) pair occurs more than once")
     if sum(map(len, targets.values())) != len(stage.targets):
         raise ValueError("an evaluation (user, item) pair occurs more than once")
-    if any(targets[u] & set(h) for u, h in histories.items()):
+    if any(t & set(histories[u]) for u, t in targets.items()):
         raise ValueError("evaluation targets overlap the user's stage-train items")
     return histories, targets
 
