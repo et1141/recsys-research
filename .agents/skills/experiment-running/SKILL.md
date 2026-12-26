@@ -38,3 +38,7 @@ If the agent session cannot stay active, use an already-supported scheduler/watc
 Tag a run `invalid` in W&B (with a note) only on independent invalidation evidence from the Orchestrator. Use filtered views rather than automatic deletion of failures.
 
 Run `recsysup exp select`, commit `selection.json`, then stage 2 (`exp run --stage 2`) evaluates TEST once. Record per-run metrics, seed-level comparisons and appropriate aggregates. Exit zero without required artifacts is incomplete. Return run status, budget consumption, results/provenance links, deviations, and remaining checks for final review.
+
+## Feature extraction runs
+
+Read `docs/extraction.md` and check `recsysup features status` / `dry-run` before spending GPU time. Launch cluster extraction only through `recsysup extract` (`run` end-to-end, or `prepare` → `launch` → `watch` → `ingest`). Every run lives under `/Ziob/333490/recsys-runs/extractions/<run_id>/` with frozen code, schema, and logs. Never add per-experiment extraction scripts. Use `recsysup extract status <run_id>` to monitor and `recsysup extract stop <run_id>` for a graceful stop.
