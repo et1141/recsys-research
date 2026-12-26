@@ -255,6 +255,8 @@ def test_slurm_job_pins_the_clean_head(spec, tmp_path, monkeypatch):
     text = script.read_text()
     assert "export RECSYSUP_COMMIT=abc123\n" in text
     assert "#SBATCH --time=1-00:30:00" in text
+    assert "#SBATCH --mem=16G" in text
+    assert "#SBATCH --mem=8G" in launch.render_sbatch("x", tmp_path, 2, mem="8G")
     tasks = (script.parent / "tasks.txt").read_text()
     assert tasks.count(f"--max-seconds {24 * 3600 + 30 * 60 - 600}") == 8
 

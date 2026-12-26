@@ -31,6 +31,9 @@ def add_execution(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--time", default="08:00:00", help="Slurm time per task, [D-]HH:MM:SS"
     )
+    parser.add_argument(
+        "--mem", default="16G", help="Slurm RAM per task, e.g. 8G or 16G"
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -393,7 +396,12 @@ def experiment(args) -> int:
 
 
 def slurm_options(args) -> dict:
-    return {"parallel": args.parallel, "partition": args.partition, "time": args.time}
+    return {
+        "parallel": args.parallel,
+        "partition": args.partition,
+        "time": args.time,
+        "mem": args.mem,
+    }
 
 
 def train(args) -> int:
