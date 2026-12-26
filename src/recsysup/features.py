@@ -1685,6 +1685,283 @@ def format_random(
     return "\n".join(lines)
 
 
+def export_npz(
+    *,
+    root: Path = DEFAULT_STORE_ROOT,
+    dataset: str,
+    split_dir: Path,
+    out: Path,
+    recipes: list[str] | None = None,
+    variants: list[str] | None = None,
+) -> dict[str, Any]:
+    """Export selected variants for a split directory to ``profiles/features.py`` FORMAT=1 ``.npz``."""
+    import uuid
+
+    import numpy as np
+
+    from recsysup.datasets import normalize_text
+    from recsysup.datasets import sha256 as file_sha256
+
+    if out.exists():
+        raise FileExistsError(f"{out} exists; feature tables are immutable")
+    if not recipes and not variants:
+        raise ValueError("Pass --recipes or --variants.")
+
+    review_id_set: set[str] = set()
+    for split_name in ("train", "valid", "test"):
+        tsv = split_dir / f"{split_name}.tsv"
+        if not tsv.is_file():
+            raise FileNotFoundError(tsv)
+        with tsv.open("r", encoding="utf-8") as fh:
+            next(fh)  # header
+            for line in fh:
+                if line.strip():
+                    review_id_set.add(line.rstrip("\n").split("\t")[3])
+    review_ids = sorted(review_id_set)
+    rid_to_idx = {rid: i for i, rid in enumerate(review_ids)}
+    n_reviews = len(review_ids)
+
+    ds_id = resolve_dataset(root, dataset)
+    con = _connect_catalog(root)
+    try:
+        ds_row = con.execute(
+            "SELECT raw_path FROM datasets WHERE dataset_id = ?", [ds_id]
+        ).fetchone()
+        raw_path = Path(ds_row[0]) if ds_row and ds_row[0] else None
+        if raw_path is None or not raw_path.is_file():
+            raise FileNotFoundError(f"Raw file for {ds_id} not found: {raw_path}")
+
+        clauses = []
+        params: list[Any] = []
+        if recipes:
+            ph = ", ".join("?" for _ in recipes)
+            clauses.append(f"rc.recipe_name IN ({ph})")
+            params.extend(recipes)
+        if variants:
+            ph = ", ".join("?" for _ in variants)
+            clauses.append(f"(v.variant_name IN ({ph}) OR v.variant_id IN ({ph}))")
+            params.extend(variants)
+            params.extend(variants)
+        selected = con.execute(
+            f"""
+            SELECT v.variant_id, v.variant_name, v.feature_id, v.recipe_id,
+                   rc.recipe_name, v.prompt_type, v.prompt_version, v.criteria_json
+            FROM variants v
+            JOIN recipes rc ON rc.recipe_id = v.recipe_id
+            WHERE {' OR '.join(clauses)}
+            ORDER BY v.feature_id, v.variant_id
+            """,
+            params,
+        ).fetchall()
+        if not selected:
+            raise ValueError("No variants matched the given --recipes / --variants.")
+        seen_fids: set[str] = set()
+        for row in selected:
+            if row[2] in seen_fids:
+                raise ValueError(f"Duplicate feature_id {row[2]!r} in export selection.")
+            seen_fids.add(row[2])
+
+        fids: list[str] = []
+        types: list[str] = []
+        options_list: list[list[str]] = []
+        for row in selected:
+            fid, ptype, crit_json = row[2], row[5], row[7]
+            crit = json.loads(crit_json)
+            if ptype == "noul":
+                opts = ["true"]
+            elif ptype == "score":
+                opts = [str(i) for i in range(len(crit))]
+            else:
+                opts = sorted(crit.keys())
+            fids.append(fid)
+            types.append(ptype)
+            options_list.append(opts)
+        width = max(len(o) for o in options_list)
+        n_feat = len(selected)
+
+        # Register target review_ids once via PyArrow for instant joins.
+        import duckdb
+
+        tmp_con = duckdb.connect(":memory:")
+        tmp_con.register("target_reviews", pa.table({"review_id": review_ids}))
+        review_ids_arr = np.array(review_ids, dtype=object)
+
+        # Collect window spans per review per distinct recipe (fast: 1 feature per recipe).
+        val_dir = (root / ds_id / "values").resolve()
+        recipe_first_feat: dict[str, tuple[str, str]] = {}
+        for row in selected:
+            vid, _vname, fid, rec_id = row[0], row[1], row[2], row[3]
+            if rec_id not in recipe_first_feat:
+                recipe_first_feat[rec_id] = (fid, vid)
+
+        rec_spans: dict[str, dict[str, list[tuple[int, int]]]] = {}
+        for rec_id, (fid, vid) in recipe_first_feat.items():
+            glob_pat = str(val_dir / f"feature={fid}" / f"variant={vid}" / "run=*.parquet")
+            # Only fetch reviews with >1 window; single-window reviews are fast-pathed!
+            multi = tmp_con.execute(
+                f"""
+                WITH w AS (
+                    SELECT v.review_id, v.start, v."end",
+                           COUNT(*) OVER (PARTITION BY v.review_id) AS nw
+                    FROM read_parquet({_sql_quote(glob_pat)}) v
+                    JOIN target_reviews t ON t.review_id = v.review_id
+                )
+                SELECT review_id, start, "end" FROM w WHERE nw > 1 ORDER BY review_id, start
+                """
+            ).fetchall()
+            rmap: dict[str, list[tuple[int, int]]] = defaultdict(list)
+            for rid, s, e in multi:
+                rmap[str(rid)].append((int(s), int(e)))
+            rec_spans[rec_id] = rmap
+
+        multi_rids = set()
+        for rmap in rec_spans.values():
+            multi_rids.update(rmap.keys())
+        ref_rec_id = selected[0][3]
+        collapsed_rids: set[str] = set()
+        review_w_counts = np.ones(n_reviews, dtype=np.int64)
+        for rid in sorted(multi_rids):
+            ref_sp = rec_spans[ref_rec_id].get(rid)
+            if ref_sp and all(
+                rec_spans[rec_id].get(rid) == ref_sp for rec_id in recipe_first_feat
+            ):
+                review_w_counts[rid_to_idx[rid]] = len(ref_sp)
+            else:
+                collapsed_rids.add(rid)
+                review_w_counts[rid_to_idx[rid]] = 1
+
+        total_w = int(review_w_counts.sum())
+        collapsed = len(collapsed_rids)
+        window_review = np.repeat(np.arange(n_reviews, dtype=np.int64), review_w_counts)
+        starts_offset = np.zeros(n_reviews, dtype=np.int64)
+        np.cumsum(review_w_counts[:-1], out=starts_offset[1:])
+        values = np.full((total_w, n_feat, width), np.nan, dtype=np.float32)
+
+        # Vectorized fill per feature!
+        for f_idx, (vid, _vname, fid, _rec_id, _rname, _ptype, _pver, _cjson) in enumerate(selected):
+            opts = options_list[f_idx]
+            glob_pat = str(val_dir / f"feature={fid}" / f"variant={vid}" / "run=*.parquet")
+            opt_exprs = ", ".join(
+                f"CAST(COALESCE(v.probs[{_sql_quote(o)}], 0.0) AS FLOAT)" for o in opts
+            )
+            tbl = tmp_con.execute(
+                f"""
+                SELECT v.review_id, v.start, v."end", {opt_exprs}
+                FROM read_parquet({_sql_quote(glob_pat)}) v
+                JOIN target_reviews t ON t.review_id = v.review_id
+                ORDER BY v.review_id, v.start
+                """
+            ).fetchnumpy()
+            rids_col = tbl["review_id"].astype(object)
+            starts_col = tbl["start"]
+            ends_col = tbl["end"]
+            col_names = list(tbl.keys())[3:]
+            mat = np.column_stack([tbl[c] for c in col_names]).astype(np.float32, copy=False)
+            row_sums = mat.sum(axis=1, keepdims=True)
+            if np.any(row_sums <= 0):
+                raise ValueError(f"Zero-sum probability row in feature {fid}")
+            mat /= row_sums
+            k = mat.shape[1]
+
+            # Map each row to review index; verify all reviews covered
+            r_idx = np.searchsorted(review_ids_arr, rids_col)
+            if len(np.unique(r_idx)) != n_reviews:
+                missing = n_reviews - len(np.unique(r_idx))
+                raise ValueError(
+                    f"Feature {fid!r} ({vid[:8]}) is missing {missing} split reviews."
+                )
+
+            # Fast path: rows already sorted by (review_id, start)
+            is_new = np.empty(len(r_idx), dtype=bool)
+            is_new[0] = True
+            is_new[1:] = r_idx[1:] != r_idx[:-1]
+            group_starts = np.flatnonzero(is_new)
+            group_counts = np.diff(np.append(group_starts, len(r_idx)))
+
+            if not multi_rids:
+                values[starts_offset[r_idx], f_idx, :k] = mat
+            else:
+                # Vectorized assignment for single-window reviews (O(1) index lookup)
+                multi_flag = np.zeros(n_reviews, dtype=bool)
+                for _mr in multi_rids:
+                    multi_flag[rid_to_idx[_mr]] = True
+                single_pos = ~multi_flag[r_idx]
+                values[starts_offset[r_idx[single_pos]], f_idx, :k] = mat[single_pos]
+                # Handle only multi-window reviews (~0.5%) in Python
+                for gs, gc in zip(group_starts, group_counts, strict=True):
+                    ri = int(r_idx[gs])
+                    rid = review_ids[ri]
+                    if rid not in multi_rids:
+                        continue
+                    dst = int(starts_offset[ri])
+                    if rid in collapsed_rids:
+                        w = np.maximum(ends_col[gs : gs + gc] - starts_col[gs : gs + gc], 1).astype(np.float64)
+                        w /= w.sum()
+                        avg = (mat[gs : gs + gc].astype(np.float64) * w[:, None]).sum(axis=0)
+                        avg /= avg.sum()
+                        values[dst, f_idx, :k] = avg.astype(np.float32)
+                    else:
+                        values[dst : dst + gc, f_idx, :k] = mat[gs : gs + gc]
+        tmp_con.close()
+    finally:
+        con.close()
+
+    # Compute units from raw review text
+    units = [""] * n_reviews
+    opener = gzip.open if raw_path.suffix == ".gz" else open
+    found = 0
+    with opener(raw_path, "rt", encoding="utf-8") as fh:
+        for index, line in enumerate(fh):
+            rid = str(index)
+            if rid not in rid_to_idx:
+                continue
+            row = json.loads(line)
+            norm = normalize_text(row.get("reviewText") or "")
+            units[rid_to_idx[rid]] = (
+                hashlib.sha256(norm.encode("utf-8")).hexdigest() if norm else f"review:{rid}"
+            )
+            found += 1
+            if found == n_reviews:
+                break
+    if found != n_reviews:
+        raise ValueError(f"Raw file matched {found}/{n_reviews} split reviews.")
+
+    meta = {
+        "format": 1,
+        "dataset_id": ds_id,
+        "split_dir": str(split_dir),
+        "recipes": sorted({r[4] for r in selected}),
+        "variant_ids": {r[2]: r[0] for r in selected},
+        "variant_names": {r[2]: r[1] for r in selected},
+        "feature_versions": {r[2]: r[6] for r in selected},
+        "collapsed_misaligned_reviews": collapsed,
+    }
+    arrays = {
+        "review_ids": np.array(review_ids, dtype=str),
+        "units": np.array(units, dtype=str),
+        "feature_ids": np.array(fids, dtype=str),
+        "types": np.array(types, dtype=str),
+        "options": np.array([o + [""] * (width - len(o)) for o in options_list], dtype=str),
+        "window_review": window_review,
+        "values": values,
+        "meta": np.array(json.dumps(meta, sort_keys=True)),
+    }
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_name(f"{out.name}.{uuid.uuid4().hex}.tmp")
+    with tmp.open("wb") as fh:
+        np.savez_compressed(fh, **arrays)
+    os.replace(tmp, out)
+    digest = file_sha256(out)
+    return {
+        "out": str(out),
+        "sha256": digest,
+        "reviews": n_reviews,
+        "windows": total_w,
+        "features": n_feat,
+        "collapsed_reviews": collapsed,
+    }
+
+
 def _build_cli_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=DEFAULT_STORE_ROOT)
@@ -1745,6 +2022,13 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     p_rand.add_argument("--after", type=int)
     p_rand.add_argument("--known", action="store_true")
     p_rand.add_argument("--seed", type=int)
+
+    p_exp = sub.add_parser("export-npz")
+    p_exp.add_argument("--dataset", required=True)
+    p_exp.add_argument("--split-dir", type=Path, required=True)
+    p_exp.add_argument("--out", type=Path, required=True)
+    p_exp.add_argument("--recipes", help="Comma-separated recipe_names")
+    p_exp.add_argument("--variants", help="Comma-separated variant_names or variant_ids")
     return parser
 
 
@@ -1834,6 +2118,20 @@ def main(argv: list[str] | None = None) -> int:
                 after=args.after,
                 known=args.known,
                 seed=args.seed,
+            )
+        )
+    elif args.action == "export-npz":
+        print(
+            json.dumps(
+                export_npz(
+                    root=args.root,
+                    dataset=args.dataset,
+                    split_dir=args.split_dir,
+                    out=args.out,
+                    recipes=[x.strip() for x in args.recipes.split(",") if x.strip()] if args.recipes else None,
+                    variants=[x.strip() for x in args.variants.split(",") if x.strip()] if args.variants else None,
+                ),
+                indent=2,
             )
         )
     return 0

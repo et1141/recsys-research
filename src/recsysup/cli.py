@@ -171,6 +171,13 @@ def build_parser() -> argparse.ArgumentParser:
     f_ing.add_argument("--notes", default="")
 
     fsub.add_parser("rebuild-catalog", help="rebuild catalog.duckdb from Parquets")
+
+    f_exp = fsub.add_parser("export-npz", help="export selected variants for a split to FORMAT=1 .npz")
+    f_exp.add_argument("--dataset", required=True)
+    f_exp.add_argument("--split-dir", type=Path, required=True)
+    f_exp.add_argument("--out", type=Path, required=True)
+    f_exp.add_argument("--recipes", help="comma-separated recipe_names")
+    f_exp.add_argument("--variants", help="comma-separated variant_names or variant_ids")
     return parser
 
 
@@ -477,6 +484,20 @@ def features_store(args) -> int:
         )
     elif args.action == "rebuild-catalog":
         print(fstore.rebuild_catalog(args.root))
+    elif args.action == "export-npz":
+        print(
+            json.dumps(
+                fstore.export_npz(
+                    root=args.root,
+                    dataset=args.dataset,
+                    split_dir=args.split_dir,
+                    out=args.out,
+                    recipes=[x.strip() for x in args.recipes.split(",") if x.strip()] if args.recipes else None,
+                    variants=[x.strip() for x in args.variants.split(",") if x.strip()] if args.variants else None,
+                ),
+                indent=2,
+            )
+        )
     return 0
 
 

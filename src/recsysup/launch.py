@@ -391,6 +391,7 @@ def render_sbatch(
     return f"""#!/bin/bash
 #SBATCH --job-name={label[:12]}
 #SBATCH --partition={partition}
+#SBATCH --exclude=opus1
 #SBATCH --gres=gpu:1
 #SBATCH --array=0-{count - 1}%{parallel}
 #SBATCH --time={time}

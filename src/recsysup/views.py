@@ -50,8 +50,8 @@ def stage_tokens(stage: StageData) -> tuple[dict[str, list[str]], dict[str, set[
         histories.setdefault(row.user, []).append(row.item)
     for row in stage.targets:
         targets.setdefault(row.user, set()).add(row.item)
-    if not histories or set(histories) != set(targets):
-        raise ValueError("every user needs stage-train rows and evaluation targets")
+    if not histories or not targets or not set(targets) <= set(histories):
+        raise ValueError("every evaluation user needs stage-train rows")
     if any(len(set(h)) != len(h) for h in histories.values()):
         raise ValueError("a stage-train (user, item) pair occurs more than once")
     if sum(map(len, targets.values())) != len(stage.targets):
@@ -205,7 +205,7 @@ def build_view(
         config, train, sampler.set_phase("train"), shuffle=True
     )
 
-    users = sorted(mapped)
+    users = sorted(mapped_targets)
     queries = {dataset.uid_field: torch.tensor(users)}
     if sequential:
         sequences, lengths = right_padded(mapped, len(user_tokens), max_len)
@@ -225,7 +225,7 @@ def build_view(
         histories=mapped,
         eval_identity=loader_identity(eval_loader, user_tokens, item_tokens),
     )
-    expected = query_identity(((u, targets[u], histories[u]) for u in histories), items)
+    expected = query_identity(((u, targets[u], histories[u]) for u in targets), items)
     if native.eval_identity != expected:
         raise ValueError("the evaluation loader differs from the stage")
     return native

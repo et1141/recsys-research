@@ -1,0 +1,12 @@
+# 035: Full MF grid on Amazon Movies 2014 chronological split (train < 2012, valid = 2012 warm users & items).
+dataset = "movies-2014-chrono-pre2013-v1"
+seeds = 3
+confirm_seeds = 3
+
+[params]
+epochs = 300
+
+[[arm]]
+method = "mf"
+params = { learning_rate = [1e-3, 1e-2], l2 = [0, 1e-4], similarity_weight = [0, 0.01, 0.1, 1] }
+profile = ["movies_core12", "movies_keep4", "movies_core12_addon", "movies_all36", "movies_all36+shuffle"]
