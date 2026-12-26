@@ -5,7 +5,7 @@ recsysup train --method mf --dataset <name> [--param key=value ...]   (explorati
 recsysup run-cell <spec> --key <run_key>     (used by every executor)
 recsysup prepare-split <dataset>
 recsysup export-features <dataset> --store ... --recipe ... --features ... --name ...
-recsysup features list|status|dry-run|init-dataset|ingest|rebuild-catalog [options]
+recsysup features list|status|dry-run|random|init-dataset|ingest|rebuild-catalog [options]
 """
 
 import argparse
@@ -137,6 +137,14 @@ def build_parser() -> argparse.ArgumentParser:
     f_dry.add_argument("--new", action="store_true")
     f_dry.add_argument("--shard-size", type=int, default=48)
     f_dry.add_argument("--max-words", type=int, default=1500)
+
+    f_rand = fsub.add_parser("random", help="show a random review and feature distribution")
+    f_rand.add_argument("--dataset")
+    f_rand.add_argument("--name", help="feature_id or variant_name")
+    f_rand.add_argument("--before", type=int)
+    f_rand.add_argument("--after", type=int)
+    f_rand.add_argument("--known", action="store_true", help="skip reviews where top_label == 'unknown'")
+    f_rand.add_argument("--seed", type=int)
 
     f_init = fsub.add_parser("init-dataset", help="build <dataset>/reviews.parquet")
     f_init.add_argument("--dataset", required=True)
@@ -414,6 +422,18 @@ def features_store(args) -> int:
                 new=args.new,
                 shard_size=args.shard_size,
                 max_words=args.max_words,
+            )
+        )
+    elif args.action == "random":
+        print(
+            fstore.format_random(
+                args.root,
+                dataset=args.dataset,
+                name=args.name,
+                before=args.before,
+                after=args.after,
+                known=args.known,
+                seed=args.seed,
             )
         )
     elif args.action == "init-dataset":

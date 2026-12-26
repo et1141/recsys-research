@@ -19,6 +19,7 @@ import hashlib
 import json
 import math
 import os
+import random
 import re
 from collections import defaultdict
 from datetime import UTC, datetime
@@ -1481,6 +1482,191 @@ def format_dry_run(
     )
 
 
+def _read_raw_review_text(raw_path: Path, review_id: str) -> tuple[str | None, str | None]:
+    if not raw_path.is_file():
+        return None, None
+    opener = gzip.open if raw_path.suffix == ".gz" else open
+    target_idx = int(review_id) if review_id.isdigit() else None
+    with opener(raw_path, "rt", encoding="utf-8") as fh:
+        if target_idx is not None:
+            for idx, line in enumerate(fh):
+                if idx == target_idx:
+                    if not line.strip():
+                        break
+                    row = json.loads(line)
+                    if "review_id" not in row or str(row["review_id"]) == review_id:
+                        return row.get("summary"), str(row.get("reviewText", "") or "")
+                    break
+        fh.seek(0)
+        for line in fh:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if str(row.get("review_id", "")) == review_id:
+                return row.get("summary"), str(row.get("reviewText", "") or "")
+    return None, None
+
+
+def format_random(
+    root: Path = DEFAULT_STORE_ROOT,
+    *,
+    dataset: str | None = None,
+    name: str | None = None,
+    before: int | None = None,
+    after: int | None = None,
+    known: bool = False,
+    seed: int | None = None,
+) -> str:
+    if dataset is not None:
+        ds_id = resolve_dataset(root, dataset)
+    else:
+        datasets = _discover_datasets(root)
+        if not datasets:
+            raise FileNotFoundError(f"No datasets registered in {root}")
+        if len(datasets) > 1:
+            raise ValueError(
+                f"Multiple datasets found ({', '.join(datasets)}). Pass --dataset."
+            )
+        ds_id = datasets[0]
+
+    rng = random.Random(seed)
+    con = _connect_catalog(root)
+    try:
+        ds_row = con.execute(
+            "SELECT raw_path, description FROM datasets WHERE dataset_id = ?", [ds_id]
+        ).fetchone()
+        raw_path = Path(ds_row[0]) if ds_row and ds_row[0] else None
+        ds_label = ds_row[1] if ds_row and ds_row[1] else ds_id
+
+        if name is not None:
+            exact = con.execute(
+                """
+                SELECT DISTINCT v.variant_id, v.variant_name, v.feature_id
+                FROM variants v
+                JOIN v_coverage c ON c.variant = v.variant_id AND c.dataset_id = ?
+                WHERE v.variant_name = ?
+                ORDER BY v.variant_id
+                """,
+                [ds_id, name],
+            ).fetchall()
+            matches = exact
+            if not matches:
+                matches = con.execute(
+                    """
+                    SELECT DISTINCT v.variant_id, v.variant_name, v.feature_id
+                    FROM variants v
+                    JOIN v_coverage c ON c.variant = v.variant_id AND c.dataset_id = ?
+                    WHERE v.feature_id = ?
+                    ORDER BY v.variant_id
+                    """,
+                    [ds_id, name],
+                ).fetchall()
+            if not matches:
+                raise ValueError(
+                    f"No extracted variant matching {name!r} in dataset {ds_id}."
+                )
+            if len(matches) > 1:
+                opts = ", ".join(m[1] for m in matches[:10])
+                raise ValueError(
+                    f"Ambiguous name {name!r}. Specify exact variant_name: {opts}"
+                )
+            vid, vname, _fid = matches[0]
+        else:
+            candidates = con.execute(
+                """
+                SELECT DISTINCT v.variant_id, v.variant_name, v.feature_id
+                FROM variants v
+                JOIN v_coverage c ON c.variant = v.variant_id AND c.dataset_id = ?
+                ORDER BY v.variant_name
+                """,
+                [ds_id],
+            ).fetchall()
+            if not candidates:
+                raise ValueError(f"No extracted variants found in dataset {ds_id}.")
+            vid, vname, _fid = rng.choice(candidates)
+
+        period_sql, period_params, _period_label = _period_filter(before, after)
+        where = f"rv.dataset_id = ? AND rv.variant = ? AND ({period_sql.replace('year', 'r.year')})"
+        params: list[Any] = [ds_id, vid, *period_params]
+        if known:
+            where += " AND rv.top_label != 'unknown'"
+
+        count = int(
+            con.execute(
+                f"""
+                SELECT COUNT(*)
+                FROM v_review_values rv
+                JOIN v_reviews r ON r.dataset_id = rv.dataset_id AND r.review_id = rv.review_id
+                WHERE {where}
+                """,
+                params,
+            ).fetchone()[0]
+            or 0
+        )
+        if count == 0:
+            raise ValueError(
+                f"No matching reviews found for {vname!r} in {ds_id}."
+            )
+        offset = rng.randrange(count)
+        rev = con.execute(
+            f"""
+            SELECT rv.review_id, r.user_id, r.item_id, r.rating, r.year, r.word_count
+            FROM v_review_values rv
+            JOIN v_reviews r ON r.dataset_id = rv.dataset_id AND r.review_id = rv.review_id
+            WHERE {where}
+            ORDER BY rv.review_id
+            LIMIT 1 OFFSET ?
+            """,
+            [*params, offset],
+        ).fetchone()
+        rid, uid, iid, rating, year, words = rev
+
+        windows = con.execute(
+            """
+            SELECT start, "end", top_label, top_prob, p_unknown, probs
+            FROM v_values
+            WHERE dataset_id = ? AND variant = ? AND review_id = ?
+            ORDER BY start
+            """,
+            [ds_id, vid, rid],
+        ).fetchall()
+    finally:
+        con.close()
+
+    summary, review_text = (
+        _read_raw_review_text(raw_path, rid) if raw_path is not None else (None, None)
+    )
+
+    lines = [
+        f"Dataset: {ds_label} ({ds_id})",
+        f"Variant: {vname} ({vid[:8]})",
+        f"Review:  {rid}  user={uid}  item={iid}  rating={rating:.1f}/5  year={year}  words={words}",
+        "─" * 72,
+    ]
+    if review_text is None:
+        lines.append(f"(raw review text not found at {raw_path})")
+    else:
+        if summary:
+            lines.append(f"Title: {summary}")
+            lines.append("")
+        lines.append(review_text)
+    lines.append("─" * 72)
+
+    for start, end, top_label, top_prob, p_unk, probs_val in windows:
+        unk_str = "-" if p_unk is None else f"{p_unk:.3f}"
+        lines.append(
+            f"Window [{start}, {end})  top={top_label} ({top_prob:.3f})  p_unknown={unk_str}"
+        )
+        items = list(probs_val.items()) if isinstance(probs_val, dict) else list(probs_val)
+        items.sort(key=lambda kv: (-float(kv[1]), str(kv[0])))
+        opt_w = max((len(str(k)) for k, _ in items), default=1)
+        for opt, p in items:
+            pf = float(p)
+            bar = "█" * round(pf * 30)
+            lines.append(f"  {str(opt).ljust(opt_w)}  {pf:5.3f}  {bar}")
+    return "\n".join(lines)
+
+
 def _build_cli_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=DEFAULT_STORE_ROOT)
@@ -1532,6 +1718,14 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     p_dry.add_argument("--new", action="store_true")
     p_dry.add_argument("--shard-size", type=int, default=48)
     p_dry.add_argument("--max-words", type=int, default=DEFAULT_MAX_WORDS)
+
+    p_rand = sub.add_parser("random")
+    p_rand.add_argument("--dataset")
+    p_rand.add_argument("--name")
+    p_rand.add_argument("--before", type=int)
+    p_rand.add_argument("--after", type=int)
+    p_rand.add_argument("--known", action="store_true")
+    p_rand.add_argument("--seed", type=int)
     return parser
 
 
@@ -1608,6 +1802,18 @@ def main(argv: list[str] | None = None) -> int:
                 new=args.new,
                 shard_size=args.shard_size,
                 max_words=args.max_words,
+            )
+        )
+    elif args.action == "random":
+        print(
+            format_random(
+                args.root,
+                dataset=args.dataset,
+                name=args.name,
+                before=args.before,
+                after=args.after,
+                known=args.known,
+                seed=args.seed,
             )
         )
     return 0

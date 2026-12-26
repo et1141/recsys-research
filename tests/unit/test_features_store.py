@@ -683,3 +683,44 @@ def test_dry_run_ambiguity_and_new_flag(tmp_path: Path):
     pack_txt = fstore.format_dry_run(store, dataset="movies", before=2013, recipe="genre-a")
     assert "Already done:               0" in pack_txt
     assert "Missing reviews:            2" in pack_txt
+
+
+def test_random_command(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+    store = tmp_path / "store"
+    raw = tmp_path / "movies.json.gz"
+    _write_raw(raw)
+    fjson, state, meta = _setup_meta(tmp_path)
+    fstore.init_dataset(root=store, dataset_id="amazon-2014__movies_5core", raw_path=raw)
+    out1 = tmp_path / "out1"
+    _write_shard(
+        out1,
+        "00000-t1-movies",
+        [
+            {
+                "review_id": "0",
+                "start": 0,
+                "end": 37,
+                "input_tokens": 120,
+                "answers": {
+                    "work_genre": {"drama": 0.8, "comedy": 0.1, "unknown": 0.1},
+                    "preference_genre": {"seeks": 0.7, "avoids": 0.1, "unknown": 0.2},
+                },
+            }
+        ],
+    )
+    fstore.ingest_run(
+        root=store, dataset_id="amazon-2014__movies_5core", run_id="r1",
+        out_dir=out1, features_json=fjson, state_file=state, model_metadata=meta, recipe_name="core2",
+    )
+
+    assert cli.main(["features", "--root", str(store), "random", "--seed", "0"]) == 0
+    out_any = capsys.readouterr().out
+    assert "A wonderful drama film." in out_any
+    assert "rating=5.0/5" in out_any
+    assert "█" in out_any
+
+    assert cli.main(["features", "--root", str(store), "random", "--name", "work_genre", "--seed", "0"]) == 0
+    out_named = capsys.readouterr().out
+    assert "work_genre@core2" in out_named
+    assert "drama" in out_named
+    assert "0.800" in out_named
