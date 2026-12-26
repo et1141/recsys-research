@@ -138,9 +138,10 @@ def build_parser() -> argparse.ArgumentParser:
     f_dry.add_argument("--shard-size", type=int, default=48)
     f_dry.add_argument("--max-words", type=int, default=1500)
 
-    f_rand = fsub.add_parser("random", help="show a random review and feature distribution")
+    f_rand = fsub.add_parser("random", help="show a random review with all or one feature")
     f_rand.add_argument("--dataset")
-    f_rand.add_argument("--name", help="feature_id or variant_name")
+    f_rand.add_argument("--name", help="feature_id or variant_name (omit to show all features)")
+    f_rand.add_argument("--recipe", help="filter by recipe_name")
     f_rand.add_argument("--before", type=int)
     f_rand.add_argument("--after", type=int)
     f_rand.add_argument("--known", action="store_true", help="skip reviews where top_label == 'unknown'")
@@ -430,6 +431,7 @@ def features_store(args) -> int:
                 args.root,
                 dataset=args.dataset,
                 name=args.name,
+                recipe=args.recipe,
                 before=args.before,
                 after=args.after,
                 known=args.known,

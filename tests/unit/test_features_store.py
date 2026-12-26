@@ -717,10 +717,25 @@ def test_random_command(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
     out_any = capsys.readouterr().out
     assert "A wonderful drama film." in out_any
     assert "rating=5.0/5" in out_any
-    assert "█" in out_any
+    assert "work_genre@core2" in out_any
+    assert "preference_genre@core2" in out_any
 
+    # Second recipe on same feature: --name without @ shows all variants (no ambiguity error)
+    meta_b = tmp_path / "meta_b.json"
+    meta_b.write_text(json.dumps({"weights_sha256": WEIGHTS_B, "llama_cpp_build": "b12676"}), encoding="utf-8")
+    fstore.ingest_run(
+        root=store, dataset_id="amazon-2014__movies_5core", run_id="r2",
+        out_dir=out1, features_json=fjson, state_file=state, model_metadata=meta_b, recipe_name="core2-alt",
+    )
     assert cli.main(["features", "--root", str(store), "random", "--name", "work_genre", "--seed", "0"]) == 0
     out_named = capsys.readouterr().out
     assert "work_genre@core2" in out_named
-    assert "drama" in out_named
+    assert "work_genre@core2-alt" in out_named
+    assert "█" in out_named
     assert "0.800" in out_named
+
+    # Narrowing with --recipe keeps only that recipe
+    assert cli.main(["features", "--root", str(store), "random", "--name", "work_genre", "--recipe", "core2", "--seed", "0"]) == 0
+    out_rec = capsys.readouterr().out
+    assert "work_genre@core2 " in out_rec
+    assert "work_genre@core2-alt" not in out_rec

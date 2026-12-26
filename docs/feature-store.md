@@ -150,8 +150,9 @@ recsysup features status --dataset movies --before 2013
 # Inspect all extracted features for one review
 recsysup features status --dataset movies --review 159
 
-# Spot-check a random review and feature distribution (use --known to skip unknown)
+# Spot-check a random review (all features by default, or one feature with bars)
 recsysup features random
+recsysup features random --recipe movies-keep4
 recsysup features random --name preference_violence_gore --known
 
 # Estimate missing reviews, windows, and shards before spending GPU time

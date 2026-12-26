@@ -1512,6 +1512,7 @@ def format_random(
     *,
     dataset: str | None = None,
     name: str | None = None,
+    recipe: str | None = None,
     before: int | None = None,
     after: int | None = None,
     known: bool = False,
@@ -1538,63 +1539,48 @@ def format_random(
         raw_path = Path(ds_row[0]) if ds_row and ds_row[0] else None
         ds_label = ds_row[1] if ds_row and ds_row[1] else ds_id
 
+        v_clauses = ["c.dataset_id = ?"]
+        v_params: list[Any] = [ds_id]
+        if recipe is not None:
+            v_clauses.append("rc.recipe_name = ?")
+            v_params.append(recipe)
         if name is not None:
-            exact = con.execute(
-                """
-                SELECT DISTINCT v.variant_id, v.variant_name, v.feature_id
-                FROM variants v
-                JOIN v_coverage c ON c.variant = v.variant_id AND c.dataset_id = ?
-                WHERE v.variant_name = ?
-                ORDER BY v.variant_id
-                """,
-                [ds_id, name],
-            ).fetchall()
-            matches = exact
-            if not matches:
-                matches = con.execute(
-                    """
-                    SELECT DISTINCT v.variant_id, v.variant_name, v.feature_id
-                    FROM variants v
-                    JOIN v_coverage c ON c.variant = v.variant_id AND c.dataset_id = ?
-                    WHERE v.feature_id = ?
-                    ORDER BY v.variant_id
-                    """,
-                    [ds_id, name],
-                ).fetchall()
-            if not matches:
-                raise ValueError(
-                    f"No extracted variant matching {name!r} in dataset {ds_id}."
-                )
-            if len(matches) > 1:
-                opts = ", ".join(m[1] for m in matches[:10])
-                raise ValueError(
-                    f"Ambiguous name {name!r}. Specify exact variant_name: {opts}"
-                )
-            vid, vname, _fid = matches[0]
-        else:
-            candidates = con.execute(
-                """
-                SELECT DISTINCT v.variant_id, v.variant_name, v.feature_id
-                FROM variants v
-                JOIN v_coverage c ON c.variant = v.variant_id AND c.dataset_id = ?
-                ORDER BY v.variant_name
-                """,
-                [ds_id],
-            ).fetchall()
-            if not candidates:
-                raise ValueError(f"No extracted variants found in dataset {ds_id}.")
-            vid, vname, _fid = rng.choice(candidates)
+            if "@" in name:
+                v_clauses.append("v.variant_name = ?")
+            else:
+                v_clauses.append("v.feature_id = ?")
+            v_params.append(name)
 
+        matched_variants = con.execute(
+            f"""
+            SELECT DISTINCT v.variant_id, v.variant_name
+            FROM variants v
+            JOIN recipes rc ON rc.recipe_id = v.recipe_id
+            JOIN v_coverage c ON c.variant = v.variant_id AND c.dataset_id = ?
+            WHERE {' AND '.join(v_clauses)}
+            ORDER BY v.variant_name, v.variant_id
+            """,
+            [ds_id, *v_params],
+        ).fetchall()
+        if not matched_variants:
+            target = name or recipe or "any feature"
+            raise ValueError(f"No extracted variants matching {target!r} in dataset {ds_id}.")
+
+        vids = [r[0] for r in matched_variants]
+        placeholders = ", ".join("?" for _ in vids)
         period_sql, period_params, _period_label = _period_filter(before, after)
-        where = f"rv.dataset_id = ? AND rv.variant = ? AND ({period_sql.replace('year', 'r.year')})"
-        params: list[Any] = [ds_id, vid, *period_params]
+        where = (
+            f"rv.dataset_id = ? AND rv.variant IN ({placeholders}) "
+            f"AND ({period_sql.replace('year', 'r.year')})"
+        )
+        params: list[Any] = [ds_id, *vids, *period_params]
         if known:
             where += " AND rv.top_label != 'unknown'"
 
         count = int(
             con.execute(
                 f"""
-                SELECT COUNT(*)
+                SELECT COUNT(DISTINCT rv.review_id)
                 FROM v_review_values rv
                 JOIN v_reviews r ON r.dataset_id = rv.dataset_id AND r.review_id = rv.review_id
                 WHERE {where}
@@ -1604,13 +1590,11 @@ def format_random(
             or 0
         )
         if count == 0:
-            raise ValueError(
-                f"No matching reviews found for {vname!r} in {ds_id}."
-            )
+            raise ValueError(f"No matching reviews found in {ds_id}.")
         offset = rng.randrange(count)
         rev = con.execute(
             f"""
-            SELECT rv.review_id, r.user_id, r.item_id, r.rating, r.year, r.word_count
+            SELECT DISTINCT rv.review_id, r.user_id, r.item_id, r.rating, r.year, r.word_count
             FROM v_review_values rv
             JOIN v_reviews r ON r.dataset_id = rv.dataset_id AND r.review_id = rv.review_id
             WHERE {where}
@@ -1621,15 +1605,31 @@ def format_random(
         ).fetchone()
         rid, uid, iid, rating, year, words = rev
 
-        windows = con.execute(
-            """
-            SELECT start, "end", top_label, top_prob, p_unknown, probs
-            FROM v_values
-            WHERE dataset_id = ? AND variant = ? AND review_id = ?
-            ORDER BY start
-            """,
-            [ds_id, vid, rid],
-        ).fetchall()
+        if name is None:
+            summary_rows = con.execute(
+                f"""
+                SELECT v.variant_name, rv.top_label, rv.top_prob, rv.p_unknown, rv.n_windows
+                FROM v_review_values rv
+                JOIN variants v ON v.variant_id = rv.variant
+                WHERE rv.dataset_id = ? AND rv.review_id = ? AND rv.variant IN ({placeholders})
+                ORDER BY v.variant_name
+                """,
+                [ds_id, rid, *vids],
+            ).fetchall()
+            windows = []
+        else:
+            summary_rows = []
+            windows = con.execute(
+                f"""
+                SELECT v.variant_name, rv.variant, rv.start, rv."end",
+                       rv.top_label, rv.top_prob, rv.p_unknown, rv.probs
+                FROM v_values rv
+                JOIN variants v ON v.variant_id = rv.variant
+                WHERE rv.dataset_id = ? AND rv.review_id = ? AND rv.variant IN ({placeholders})
+                ORDER BY v.variant_name, rv.start
+                """,
+                [ds_id, rid, *vids],
+            ).fetchall()
     finally:
         con.close()
 
@@ -1639,7 +1639,6 @@ def format_random(
 
     lines = [
         f"Dataset: {ds_label} ({ds_id})",
-        f"Variant: {vname} ({vid[:8]})",
         f"Review:  {rid}  user={uid}  item={iid}  rating={rating:.1f}/5  year={year}  words={words}",
         "─" * 72,
     ]
@@ -1652,18 +1651,37 @@ def format_random(
         lines.append(review_text)
     lines.append("─" * 72)
 
-    for start, end, top_label, top_prob, p_unk, probs_val in windows:
-        unk_str = "-" if p_unk is None else f"{p_unk:.3f}"
+    if name is None:
+        rows = [
+            [
+                vname,
+                top_l,
+                f"{top_p:.3f}",
+                "-" if p_unk is None else f"{p_unk:.3f}",
+                str(nw),
+            ]
+            for vname, top_l, top_p, p_unk, nw in summary_rows
+        ]
         lines.append(
-            f"Window [{start}, {end})  top={top_label} ({top_prob:.3f})  p_unknown={unk_str}"
+            _format_table(
+                ["Variant Name", "Top Label", "Top Prob", "p_unknown", "Windows"],
+                rows,
+                align_right={2, 3, 4},
+            )
         )
-        items = list(probs_val.items()) if isinstance(probs_val, dict) else list(probs_val)
-        items.sort(key=lambda kv: (-float(kv[1]), str(kv[0])))
-        opt_w = max((len(str(k)) for k, _ in items), default=1)
-        for opt, p in items:
-            pf = float(p)
-            bar = "█" * round(pf * 30)
-            lines.append(f"  {str(opt).ljust(opt_w)}  {pf:5.3f}  {bar}")
+    else:
+        for vname, vid, start, end, top_label, top_prob, p_unk, probs_val in windows:
+            unk_str = "-" if p_unk is None else f"{p_unk:.3f}"
+            lines.append(
+                f"{vname} ({vid[:8]})  Window [{start}, {end})  top={top_label} ({top_prob:.3f})  p_unknown={unk_str}"
+            )
+            items = list(probs_val.items()) if isinstance(probs_val, dict) else list(probs_val)
+            items.sort(key=lambda kv: (-float(kv[1]), str(kv[0])))
+            opt_w = max((len(str(k)) for k, _ in items), default=1)
+            for opt, p in items:
+                pf = float(p)
+                bar = "█" * round(pf * 30)
+                lines.append(f"  {str(opt).ljust(opt_w)}  {pf:5.3f}  {bar}")
     return "\n".join(lines)
 
 
@@ -1722,6 +1740,7 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     p_rand = sub.add_parser("random")
     p_rand.add_argument("--dataset")
     p_rand.add_argument("--name")
+    p_rand.add_argument("--recipe")
     p_rand.add_argument("--before", type=int)
     p_rand.add_argument("--after", type=int)
     p_rand.add_argument("--known", action="store_true")
@@ -1810,6 +1829,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.root,
                 dataset=args.dataset,
                 name=args.name,
+                recipe=args.recipe,
                 before=args.before,
                 after=args.after,
                 known=args.known,
