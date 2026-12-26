@@ -30,8 +30,8 @@ data/features/                                # mirrored at /Ziob/333490/recsys-
     datasets.parquet                          # dataset_id, raw_path, raw_sha256, counts
     features.parquet                          # feature_id, axis, role, description
     recipes.parquet                           # recipe_id, model, pack_name, pack_size, state_prefix
-    variants.parquet                          # variant_id, feature_id, recipe_id, prompt_sha256, options
-    runs.parquet                              # run_id, dataset_id, recipe_id, legacy_recipe_id, counts
+    variants.parquet                          # variant_id, feature_id, recipe_id, prompt_sha256, criteria_json
+    runs.parquet                              # run_id, dataset_id, recipe_id, content_sha256, legacy_recipe_id, counts
   amazon-2014__movies_5core/
     reviews.parquet                           # metadata for every review (no duplicated text)
     values/
@@ -44,8 +44,8 @@ data/features/                                # mirrored at /Ziob/333490/recsys-
 ### What is inside each file
 
 - **`reviews.parquet`** (1 file per dataset):
-  `review_id`, `user_id`, `item_id`, `rating`, `timestamp`, `year` (UTC), `word_count`, `is_blank`.
-  Review text stays in `data/raw/`. Keeping blank reviews with `is_blank = true` makes coverage queries show exact counts for total, eligible, and blank rows.
+  `review_id`, `user_id`, `item_id`, `rating`, `timestamp`, `year` (UTC), `word_count`, `char_count`, `is_blank`.
+  Review text stays in `data/raw/`. Keeping blank reviews with `is_blank = true` makes coverage queries show exact counts for total, eligible, and blank rows. `init-dataset` rejects duplicate `review_id`s and refuses to overwrite an existing `dataset_id` when `raw_sha256` changes.
 - **`run=<run_id>.parquet`** (1 file per `(feature, variant, run)`, zstd-compressed):
   `review_id`, `start`, `end`, `input_tokens`, `probs` (`MAP<STRING, FLOAT32>`), `top_label`, `top_prob`, `p_unknown` (nullable when `"unknown"` is not an option).
   Each row is one extracted window `(review_id, start, end)`. Short reviews have one row; long reviews split into multiple windows keep every window.
@@ -53,8 +53,8 @@ data/features/                                # mirrored at /Ziob/333490/recsys-
   Contains only SQL views built from the Parquet files:
   - `datasets`, `features`, `recipes`, `variants`, `runs`
   - `v_reviews` — all datasets' reviews with `dataset_id`
-  - `v_values` — window-level values with `dataset_id`, `feature`, `variant`, `run`
-  - `v_review_values` — 1 row per `(dataset_id, feature, variant, review_id)` (`n_windows`, `top_label`/`top_prob` of the longest window, length-weighted mean `p_unknown`, summed `input_tokens`)
+  - `v_values` — window-level values from committed runs only (`INNER JOIN runs` and `variants`), with `dataset_id`, `feature`, `variant`, `run`
+  - `v_review_values` — auxiliary EDA view with 1 row per `(dataset_id, feature, variant, review_id)` (`n_windows`, summed `input_tokens`, and `top_label`/`top_prob`/`p_unknown` all taken from the single longest window so probabilities stay consistent). Use raw `v_values` for experiments and apply window aggregation inside profile configuration.
   - `v_coverage` — distinct done reviews per `(dataset_id, feature, variant, year)`
 
 You can delete `catalog.duckdb` at any time and rebuild it in ~1 second with `recsysup features rebuild-catalog`. You can also `rsync` a single `feature=...` or `variant=...` directory without copying the whole store.
@@ -121,12 +121,13 @@ recsysup features status --dataset movies --review 159
 
 # Estimate missing reviews, windows, and shards before spending GPU time
 recsysup features dry-run --dataset movies --before 2013 --pack keep
+recsysup features dry-run --dataset movies --before 2013 --feature my_new_feature --new
 
 # Rebuild catalog.duckdb after rsyncing new Parquet files
 recsysup features rebuild-catalog
 ```
 
-`ingest` validates every row before publishing: exact question set match, probability sum within `1.0 ± 0.02`, no duplicate `(review_id, start, end)` inside the run, and no overlap with sibling runs of the same `variant_id`. Re-ingesting the same `run_id` is idempotent.
+`ingest` validates every row before publishing: `review_id` exists in `reviews.parquet` and is not blank, `0 <= start < end <= char_count`, `input_tokens >= 0`, exact question set and option set match, finite probabilities in `[0, 1]` summing to `1.0 ± 0.02`, no partial window overlap within the run or against committed sibling runs of the same `variant_id`. Each run records an order-independent `content_sha256` and writes `runs.parquet` last as the commit marker; re-ingesting an identical `run_id` skips silently, while conflicting content or recipe raises an error. `dry-run` requires an unambiguous target unless `--new` is passed.
 
 ### Quick DuckDB snippet for EDA notebooks
 

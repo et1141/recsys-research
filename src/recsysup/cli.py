@@ -134,6 +134,7 @@ def build_parser() -> argparse.ArgumentParser:
     f_dry.add_argument("--variant-id")
     f_dry.add_argument("--pack")
     f_dry.add_argument("--feature")
+    f_dry.add_argument("--new", action="store_true")
     f_dry.add_argument("--shard-size", type=int, default=48)
     f_dry.add_argument("--max-words", type=int, default=1500)
 
@@ -409,6 +410,7 @@ def features_store(args) -> int:
                 variant_id=args.variant_id,
                 pack=args.pack,
                 feature=args.feature,
+                new=args.new,
                 shard_size=args.shard_size,
                 max_words=args.max_words,
             )

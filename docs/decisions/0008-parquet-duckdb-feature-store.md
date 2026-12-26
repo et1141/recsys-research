@@ -19,8 +19,9 @@ Exclude hardware, host, `LLAMA_CTX` (smoke-gated), `pack_name`, git commit / `im
 
 Lay out data files as Hive partitions:
 
-- `<dataset_id>/reviews.parquet` — metadata for every review in the dataset (`review_id`, `user_id`, `item_id`, `rating`, `timestamp`, `year`, `word_count`, `is_blank`), without duplicating review text.
+- `<dataset_id>/reviews.parquet` — metadata for every review in the dataset (`review_id`, `user_id`, `item_id`, `rating`, `timestamp`, `year`, `word_count`, `char_count`, `is_blank`), without duplicating review text. `init-dataset` enforces unique `review_id`s and refuses to overwrite a dataset when `raw_sha256` changes.
 - `<dataset_id>/values/feature=<feature_id>/variant=<variant_id>/run=<run_id>.parquet` — one row per extracted window `(review_id, start, end)` with `input_tokens`, `probs` (`MAP<STRING, FLOAT32>`), `top_label`, `top_prob`, and `p_unknown`.
+- `registry/variants.parquet` stores full `criteria_json` so `prompt_sha256` is reproducible from the registry alone. `registry/runs.parquet` stores an order-independent `content_sha256` and acts as the commit marker; `v_values` exposes only committed runs.
 
 Provide `recsysup features {list,status,dry-run,init-dataset,ingest,rebuild-catalog}` as the single interface for querying coverage, estimating missing work before extraction, and ingesting completed runs.
 
@@ -41,6 +42,7 @@ Provide `recsysup features {list,status,dry-run,init-dataset,ingest,rebuild-cata
 ## Consequences
 
 - `src/recsysup/features.py` handles ingestion using only stdlib + `pyarrow`, so it runs directly on `cymes` without installing `duckdb`.
-- `ingest` rejects duplicate `(review_id, start, end)` within a run and across sibling runs of the same `variant_id`, while re-ingesting the same `run_id` is idempotent.
+- `ingest` rejects unknown/blank `review_id`s, out-of-range spans, non-finite or out-of-`[0, 1]` probabilities, option mismatches, and partial window overlaps within a run or across committed sibling runs of the same `variant_id`. Re-ingesting the same `(run_id, dataset_id, recipe_id, content_sha256)` skips as a no-op; conflicting content or recipe raises an error.
+- `v_values` stores raw window-level distributions; window aggregation belongs in experiment/profile configuration. `v_review_values` is an auxiliary EDA view drawing all summary columns from the single longest window.
 - Legacy SQLite extraction stores remain valid as raw provenance (`docs/decisions/0005-extraction-store.md`); completed runs are ingested without re-running inference.
 - `recsysup features dry-run` gives exact missing review, window, and shard counts before launching GPU jobs.
