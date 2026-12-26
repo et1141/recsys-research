@@ -5,11 +5,13 @@ description = "Research workspace for recommender systems."
 readme = "README.md"
 requires-python = "==3.12.*"
 dependencies = [
+    "duckdb>=2.0.1",
     "kmeans-pytorch>=0.3",
     "numpy>=2",
     # RecBole 1.2 uses Series.agg(len) for token sequences (pandas <3 semantics).
     "pandas>=2,<3",
     # recsysup.methods reads RecBole YAML defaults directly.
+    "pyarrow>=26.0.1",
     "pyyaml>=6",
     "ray[tune]>=2.40",
     "recbole==1.2.0",

@@ -56,4 +56,6 @@ I value scientific correctness, reproducibility, simplicity, and clear research 
 - Write experiment outputs as defined in `research/experiments/README.md`.
 - Keep the ticket short and readable for the researcher. Put agent working state (progress, decisions, reviews, runs) in `agent.md` beside the ticket.
 - Run every training through `recsysup train` (exploration) or `recsysup exp` with `spec.toml` (experiments); read `docs/training.md`. Never add per-experiment run scripts.
+- Before launching feature extraction, check `recsysup features status` and `recsysup features dry-run` to inspect existing coverage and avoid redundant GPU work.
+- After completing an extraction run, ingest outputs through `recsysup features ingest` (see `docs/decisions/0008-parquet-duckdb-feature-store.md`). Leave `recipes.description` empty unless recording non-obvious context (why created, what changed, what selected it); never repeat feature lists, model names, or pack size.
 - When implementing tracking, launching runs, or reviewing results, read `docs/wandb-conventions.md`.
