@@ -6,6 +6,7 @@ recsysup run-cell <spec> --key <run_key>     (used by every executor)
 recsysup prepare-split <dataset>
 recsysup export-features <dataset> --store ... --recipe ... --features ... --name ...
 recsysup features list|status|dry-run|random|init-dataset|ingest|rebuild-catalog [options]
+recsysup extract prepare|launch|watch|status|stop|ingest|run [options]
 """
 
 import argparse
@@ -138,13 +139,19 @@ def build_parser() -> argparse.ArgumentParser:
     f_dry.add_argument("--shard-size", type=int, default=48)
     f_dry.add_argument("--max-words", type=int, default=1500)
 
-    f_rand = fsub.add_parser("random", help="show a random review with all or one feature")
+    f_rand = fsub.add_parser(
+        "random", help="show a random review with all or one feature"
+    )
     f_rand.add_argument("--dataset")
-    f_rand.add_argument("--name", help="feature_id or variant_name (omit to show all features)")
+    f_rand.add_argument(
+        "--name", help="feature_id or variant_name (omit to show all features)"
+    )
     f_rand.add_argument("--recipe", help="filter by recipe_name")
     f_rand.add_argument("--before", type=int)
     f_rand.add_argument("--after", type=int)
-    f_rand.add_argument("--known", action="store_true", help="skip reviews where top_label == 'unknown'")
+    f_rand.add_argument(
+        "--known", action="store_true", help="skip reviews where top_label == 'unknown'"
+    )
     f_rand.add_argument("--seed", type=int)
 
     f_init = fsub.add_parser("init-dataset", help="build <dataset>/reviews.parquet")
@@ -171,6 +178,85 @@ def build_parser() -> argparse.ArgumentParser:
     f_ing.add_argument("--notes", default="")
 
     fsub.add_parser("rebuild-catalog", help="rebuild catalog.duckdb from Parquets")
+
+    extract = commands.add_parser(
+        "extract", help="prepare, launch, watch, and ingest cluster feature extractions"
+    )
+    esub = extract.add_subparsers(dest="action", required=True)
+
+    def _add_extract_spec_args(p: argparse.ArgumentParser) -> None:
+        p.add_argument("--run-id", required=True)
+        p.add_argument("--dataset", required=True)
+        p.add_argument("--features", type=Path, required=True)
+        p.add_argument("--state-file", type=Path, required=True)
+        p.add_argument("--recipe-name", required=True)
+        p.add_argument("--recipe-description", default="")
+        p.add_argument("--select", nargs="+")
+        p.add_argument("--compute", default="all")
+        p.add_argument("--raw", type=Path)
+        p.add_argument("--shards-dir", type=Path)
+        p.add_argument("--before", type=int)
+        p.add_argument("--after", type=int)
+        p.add_argument("--shard-size", type=int, default=48)
+        p.add_argument("--long-words", type=int, default=750)
+        p.add_argument("--max-words", type=int, default=1500)
+        p.add_argument("--model-metadata", type=Path)
+        p.add_argument("--model-name")
+        p.add_argument("--fleet-workers", type=int, default=17)
+        p.add_argument("--fleet-hours", type=int, default=6)
+        p.add_argument("--slurm-hours", type=int, default=48)
+        p.add_argument("--extract-root", type=Path)
+        p.add_argument("--store-root", type=Path)
+        p.add_argument("--skip-raw-sha", action="store_true")
+        p.add_argument("--dry-run", action="store_true")
+
+    e_prep = esub.add_parser(
+        "prepare", help="build shards and scripts for missing reviews"
+    )
+    _add_extract_spec_args(e_prep)
+
+    e_launch = esub.add_parser(
+        "launch", help="run smoke pilot and submit cluster workers"
+    )
+    e_launch.add_argument("run", help="run_id under extract root or path to run dir")
+    e_launch.add_argument("--dry-run", action="store_true")
+    e_launch.add_argument("--skip-pilot", action="store_true")
+    e_launch.add_argument("--pilot-timeout", type=int, default=1800)
+    e_launch.add_argument("--extract-root", type=Path)
+
+    e_watch = esub.add_parser(
+        "watch", help="monitor progress and relaunch stopped workers"
+    )
+    e_watch.add_argument("run", help="run_id under extract root or path to run dir")
+    e_watch.add_argument("--interval", type=int, default=300)
+    e_watch.add_argument("--max-restarts", type=int, default=10)
+    e_watch.add_argument("--until", help="ISO timestamp cutoff, e.g. 2026-12-27T18:00")
+    e_watch.add_argument("--extract-root", type=Path)
+
+    e_status = esub.add_parser("status", help="show progress and active jobs")
+    e_status.add_argument("run", help="run_id under extract root or path to run dir")
+    e_status.add_argument("--extract-root", type=Path)
+
+    e_stop = esub.add_parser("stop", help="write STOP flag for graceful shutdown")
+    e_stop.add_argument("run", help="run_id under extract root or path to run dir")
+    e_stop.add_argument("--extract-root", type=Path)
+
+    e_ing = esub.add_parser(
+        "ingest", help="ingest completed run outputs into feature store"
+    )
+    e_ing.add_argument("run", help="run_id under extract root or path to run dir")
+    e_ing.add_argument("--allow-partial", action="store_true")
+    e_ing.add_argument("--notes", default="")
+    e_ing.add_argument("--store-root", type=Path)
+    e_ing.add_argument("--extract-root", type=Path)
+
+    e_run = esub.add_parser("run", help="prepare, launch, watch, and ingest end-to-end")
+    _add_extract_spec_args(e_run)
+    e_run.add_argument("--interval", type=int, default=300)
+    e_run.add_argument("--max-restarts", type=int, default=10)
+    e_run.add_argument("--until", help="ISO timestamp cutoff, e.g. 2026-12-27T18:00")
+    e_run.add_argument("--pilot-timeout", type=int, default=1800)
+    e_run.add_argument("--no-ingest", action="store_true")
     return parser
 
 
@@ -200,6 +286,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         if args.command == "features":
             return features_store(args)
+        if args.command == "extract":
+            return extract_cmd(args)
         return export_features(args)
     except (SpecError, FileExistsError, FileNotFoundError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
@@ -397,7 +485,10 @@ def features_store(args) -> int:
     if args.action == "list":
         print(
             fstore.format_list(
-                args.root, dataset=args.dataset, feature=args.feature, recipe=args.recipe
+                args.root,
+                dataset=args.dataset,
+                feature=args.feature,
+                recipe=args.recipe,
             )
         )
     elif args.action == "status":
@@ -477,6 +568,110 @@ def features_store(args) -> int:
         )
     elif args.action == "rebuild-catalog":
         print(fstore.rebuild_catalog(args.root))
+    return 0
+
+
+def extract_cmd(args) -> int:
+    from recsysup.extraction import cluster
+
+    if args.action == "prepare":
+        res = cluster.prepare(
+            run_id=args.run_id,
+            dataset=args.dataset,
+            features_path=args.features,
+            state_file=args.state_file,
+            recipe_name=args.recipe_name,
+            recipe_description=args.recipe_description,
+            select=args.select,
+            compute=args.compute,
+            raw_path=args.raw,
+            shards_dir=args.shards_dir,
+            before=args.before,
+            after=args.after,
+            shard_size=args.shard_size,
+            long_words=args.long_words,
+            max_words=args.max_words,
+            model_metadata=args.model_metadata,
+            model_name=args.model_name,
+            fleet_workers=args.fleet_workers,
+            fleet_hours=args.fleet_hours,
+            slurm_hours=args.slurm_hours,
+            extract_root=args.extract_root,
+            store_root=args.store_root,
+            skip_raw_sha=args.skip_raw_sha,
+            dry_run=args.dry_run,
+        )
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.action == "launch":
+        run_dir = cluster.resolve_run_dir(args.run, args.extract_root)
+        res = cluster.launch(
+            run_dir,
+            dry_run=args.dry_run,
+            skip_pilot=args.skip_pilot,
+            pilot_timeout=args.pilot_timeout,
+        )
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.action == "watch":
+        run_dir = cluster.resolve_run_dir(args.run, args.extract_root)
+        return cluster.watch(
+            run_dir,
+            interval=args.interval,
+            max_restarts=args.max_restarts,
+            until=args.until,
+        )
+    if args.action == "status":
+        run_dir = cluster.resolve_run_dir(args.run, args.extract_root)
+        print(cluster.status(run_dir))
+        return 0
+    if args.action == "stop":
+        run_dir = cluster.resolve_run_dir(args.run, args.extract_root)
+        flag = cluster.stop(run_dir)
+        print(f"Created STOP flag: {flag}")
+        return 0
+    if args.action == "ingest":
+        run_dir = cluster.resolve_run_dir(args.run, args.extract_root)
+        res = cluster.ingest(
+            run_dir,
+            allow_partial=args.allow_partial,
+            notes=args.notes,
+            store_root=args.store_root,
+        )
+        print(json.dumps(res, indent=2))
+        return 0
+    res = cluster.run_e2e(
+        run_id=args.run_id,
+        dataset=args.dataset,
+        features_path=args.features,
+        state_file=args.state_file,
+        recipe_name=args.recipe_name,
+        recipe_description=args.recipe_description,
+        select=args.select,
+        compute=args.compute,
+        raw_path=args.raw,
+        shards_dir=args.shards_dir,
+        before=args.before,
+        after=args.after,
+        shard_size=args.shard_size,
+        long_words=args.long_words,
+        max_words=args.max_words,
+        model_metadata=args.model_metadata,
+        model_name=args.model_name,
+        fleet_workers=args.fleet_workers,
+        fleet_hours=args.fleet_hours,
+        slurm_hours=args.slurm_hours,
+        extract_root=args.extract_root,
+        store_root=args.store_root,
+        skip_raw_sha=args.skip_raw_sha,
+        dry_run=args.dry_run,
+        interval=args.interval,
+        max_restarts=args.max_restarts,
+        until=args.until,
+        pilot_timeout=args.pilot_timeout,
+        no_ingest=args.no_ingest,
+    )
+    print(json.dumps(res, indent=2))
     return 0
 
 

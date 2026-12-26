@@ -1,6 +1,6 @@
 # Feature Store, Cluster Extraction, and Unified Runs
 
-**TL;DR:** Extracted review features live in one Parquet tree (`data/features/`, mirrored at `/Ziob/333490/recsys-data/features/` on `cymes`) with a lightweight, rebuildable DuckDB view layer (`catalog.duckdb`). Use `recsysup features list|status|dry-run` before launching GPU work, run heterogeneous extractions through `scripts/jev_cluster.py`, ingest results through `recsysup features ingest`, and run experiments through `recsysup exp` with `spec.toml` and `configs/profiles.toml`.
+**TL;DR:** Extracted review features live in one Parquet tree (`data/features/`, mirrored at `/Ziob/333490/recsys-data/features/` on `cymes`) with a lightweight, rebuildable DuckDB view layer (`catalog.duckdb`). Use `recsysup features list|status|dry-run` before launching GPU work, run cluster extractions through `recsysup extract` (see [docs/extraction.md](extraction.md)), and run experiments through `recsysup exp` with `spec.toml` and `configs/profiles.toml`.
 
 ---
 
@@ -103,9 +103,9 @@ erDiagram
 flowchart TD
     RAW["Raw reviews (data/raw/*.json.gz)"] --> INIT["recsysup features init-dataset"]
     INIT --> REV["reviews.parquet"]
-    RAW --> EXT["Extraction workers (Slurm + lab 3060s)"]
-    EXT --> SHARDS["out/shard/answers.jsonl.gz"]
-    SHARDS --> ING["recsysup features ingest (validate + content_sha256)"]
+    RAW --> EXT["recsysup extract (Slurm + lab 3060s)"]
+    EXT --> SHARDS["out/&lt;shard&gt;/answers.jsonl.gz"]
+    SHARDS --> ING["recsysup extract ingest / features ingest"]
     REV --> ING
     ING --> PARQ["Hive Parquet: values/ + registry/"]
     PARQ --> SYNC["rsync cymes to Mac"]
@@ -284,21 +284,14 @@ df = con.execute("""
 
 ---
 
-## 5. Heterogeneous cluster extraction (`scripts/jev_cluster.py`)
+## 5. Heterogeneous cluster extraction (`recsysup extract`)
 
-Extraction runs combine two compute pools over one shared NFS folder (`/Ziob/333490/recsys-runs/<name>/run/`):
+Extraction runs combine two compute pools over one canonical directory (`/Ziob/333490/recsys-runs/extractions/<run_id>/`):
 
-1. **Slurm nodes** (`opus0` 2× RTX 3090, `opus2` 2× RTX 3080, `opus3` 2× RTX 3080). `opus1` is excluded due to faulty GPUs.
-2. **JEV lab fleet** (RTX 3060 workstations scheduled by the central `qd` daemon via `q`).
+1. **Slurm nodes** (`opus0` 2× RTX 3090, `opus2` 2× RTX 3080, `opus3` 2× RTX 3080). `opus1` is excluded from `all` due to faulty GPUs.
+2. **JEV lab fleet** (RTX 3060 workstations scheduled by `qd` via `q`).
 
-There is **no central shard dispatcher**: `qd` only assigns lab machines to workers. Once a worker starts (on Slurm or on a lab RTX 3060), it runs its own `llama-server` and atomically claims free shards in `run/claims/`, writes results to `run/out/`, and grabs the next shard.
-
-Key operational details:
-
-- **Relative symlinks only:** Storage mounts as `/Ziob/333490/...` on `cymes`/Slurm and `/ziob/333490/...` (lowercase) on lab 3060 hosts.
-- **Long reviews:** `src/recsysup/extraction/runner.py` splits reviews longer than `1500` words into contiguous windows and bisects any window that overflows context. Exact `(start, end)` spans are stored per row. On smaller-context cards (`--small`), a shard that would need extra splitting is released for a larger-context card.
-- **Watchdog (`watch.sh`):** Relaunches stopped Slurm/fleet workers up to `--max-restarts`, waits instead of exiting when `/Ziob` free space drops to the `5 GiB` disk guard, auto-archives transient `FileNotFoundError` records from `lab007-14` into `run/failed.old/`, and skips permanently failed shards (`>= 3` records in `run/failed/`) so one bad shard never stalls a multi-pack chain.
-- **Pre-flight estimate:** `python scripts/jev_cluster.py stage ... --dry-run-store --dataset movies --before 2013` queries the feature store to report missing reviews, windows, and shards without uploading anything.
+Workers run `python3.12 -m recsysup.extraction.worker` (stdlib-only, frozen inside each run dir), atomically claim shards in `claims/`, pass the smoke gate, write `out/<shard>/answers.jsonl.gz`, and skip permanently failed shards (`>= 3` records in `failed/`). See [docs/extraction.md](extraction.md) for the full pipeline diagram, directory layout, CLI stages (`prepare`, `launch`, `watch`, `status`, `stop`, `ingest`, `run`), and recovery rules, and [ADR 0009](decisions/0009-unified-cluster-extraction.md) for the architectural decision.
 
 ---
 
