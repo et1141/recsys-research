@@ -63,30 +63,58 @@ You can delete `catalog.duckdb` at any time and rebuild it in ~1 second with `re
 
 ## 3. Canonical hashes (`prompt_sha256`, `recipe_id`, `variant_id`)
 
+**Principle:** `recipe_id` uniquely identifies the mathematical extraction function $P(\text{answers} \mid \text{review\_text})$. Anything that changes the answer distribution goes into the hash; anything about hardware, scheduling, or labels goes into metadata on `recipes` / `runs` / `features` (or stays in the source run's logs).
+
 All hashes use SHA-256 over canonical JSON (`sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(",", ":")`). See [ADR 0008](decisions/0008-parquet-duckdb-feature-store.md).
 
-- **`prompt_sha256`** (`schema_version = "prompt-v1"`): hashes `type`, `instructions`, and `criteria` of one question. Independent of model and pack, so you can match identical prompts across packs.
-- **`recipe_id`** (`schema_version = "recipe-v1"`): hashes everything that defines the extraction distribution $P(\text{answers} \mid \text{text})$:
-  - `backend` (for example `"jev-systemone"`)
-  - `model_weights_sha256` (exact weights file SHA-256)
-  - `runtime_version` (for example `"llama.cpp-b12676"`)
-  - `decoding` (for example `{"mode": "systemone_logits"}`)
-  - `state_prefix` (exact contents of `movies.state.txt`)
-  - `state_wrapper` (`"\n<review>\n{text}\n</review>"`)
-  - `segmentation` (`strategy` and `max_words = 1500`)
-  - `questions` (`{feature_id: {"type", "instructions", "criteria"}}` for every question in the joint pack)
-- **`variant_id`** (`schema_version = "variant-v1"`): hashes `recipe_id` and `feature_id`.
+```python
+# 1. One question's prompt definition (independent of model and pack)
+prompt_sha256 = sha256_canonical({
+    "schema_version": "prompt-v1",
+    "type": question["type"],
+    "instructions": question["instructions"],
+    "criteria": question["criteria"],
+})
+
+# 2. Whole joint-pack extraction method
+recipe_id = sha256_canonical({
+    "schema_version": "recipe-v1",
+    "backend": "jev-systemone",
+    "model_weights_sha256": "<sha256 of weights file>",
+    "runtime_version": "llama.cpp-b12676",
+    "decoding": {"mode": "systemone_logits"},
+    "state_prefix": "<exact contents of movies.state.txt>",
+    "state_wrapper": "\n<review>\n{text}\n</review>",
+    "segmentation": {
+        "strategy": "contiguous-word-windows-overflow-character-bisection-v1",
+        "max_words": 1500,
+    },
+    "questions": {
+        fid: {
+            "type": q["type"],
+            "instructions": q["instructions"],
+            "criteria": q["criteria"],
+        }
+        for fid, q in pack_questions.items()
+    },
+})
+
+# 3. One feature under one recipe
+variant_id = sha256_canonical({
+    "schema_version": "variant-v1",
+    "recipe_id": recipe_id,
+    "feature_id": feature_id,
+})
+```
 
 ### Intentionally excluded from `recipe_id`
 
-These fields are saved as metadata on `recipes` / `runs` / `features`, not inside the hash:
-
-- `LLAMA_CTX`, GPU type, host, CUDA version — heterogeneous cluster workers are smoke-gated for numerical equivalence, so they must share one `recipe_id`. Exact window splits stay visible in `(start, end)`.
-- `implementation_sha256` / git commit — refactors do not change the math.
+- `LLAMA_CTX` (`8192` vs `4096`), GPU type, host, CUDA version — otherwise one heterogeneous run (`3090` + `3080` + `3060`) would split into separate `recipe_id`s despite passing the smoke gate. Any window split on long reviews stays explicit in `(start, end)`.
+- `implementation_sha256` / git commit — code refactors do not change the answer distribution.
+- `pack_name`, `run_id`, `model_id` alias, `feature.description`, `feature.version` — human labels only; any real prompt edit changes `instructions` or `criteria` and rotates the hashes automatically.
+- Export flags (`--vectors`, `all_options`) and `dataset` — they do not alter answer probabilities.
 
 Execution details such as `git_commit`, GPU model, and `LLAMA_CTX` remain in the source run's logs and metadata (`logs/`, `answers.jsonl.gz`); `runs.parquet` stores `run_id`, `dataset_id`, `recipe_id`, `content_sha256`, `legacy_recipe_id`, `model_id`, `source_path`, and counts.
-- `pack_name`, `run_id`, `model_id` alias, `feature.description`, `feature.version` — human labels; any real prompt edit changes `instructions` or `criteria` and rotates the hashes automatically.
-- `--vectors` / `all_options` export flags — dumping hidden states does not alter answer probabilities.
 
 ---
 
