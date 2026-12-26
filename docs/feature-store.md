@@ -4,11 +4,9 @@
 
 ---
 
-## 1. Why the feature store exists
+## 1. Data model
 
-Before this change, each extraction run wrote shards into its own directory under `/Ziob/333490/recsys-runs/` (for example `025-cross-domain-profiles/core12/`, `movies-full-exp033-keep/`, `movies-pre2013-fill-keep/`). Finding what was already extracted for a given year or review meant checking several folders by hand.
-
-The feature store puts all extracted values in one place with four clear entities:
+The feature store keeps all extracted values in one place with four core entities. For the historical background and rationale behind this design, see [ADR 0008](decisions/0008-parquet-duckdb-feature-store.md).
 
 | Entity | What it represents | Example |
 | --- | --- | --- |
@@ -18,6 +16,105 @@ The feature store puts all extracted values in one place with four clear entitie
 | `run` | One concrete execution covering a subset of reviews | `full-keep-movies` (`< 2012`) and `fill-keep-movies` (missing `< 2013`) |
 
 Multiple non-overlapping runs of the same `variant_id` combine automatically into one coverage view. An `experiment` stays outside the store (in `research/experiments/`, `spec.toml`, and W&B) so we do not maintain two registries.
+
+### Tables and relationships
+
+```mermaid
+erDiagram
+    DATASETS ||--o{ REVIEWS : contains
+    DATASETS ||--o{ RUNS : scopes
+    FEATURES ||--o{ VARIANTS : defines
+    RECIPES ||--o{ VARIANTS : produces
+    RECIPES ||--o{ RUNS : executed_by
+    VARIANTS ||--o{ VALUES : stores
+    RUNS ||--o{ VALUES : commits
+    REVIEWS ||--o{ VALUES : annotated_by
+
+    DATASETS {
+        string dataset_id PK
+        string raw_path
+        string raw_sha256
+        int total_reviews
+        int blank_reviews
+        string description
+    }
+    REVIEWS {
+        string dataset_id PK
+        string review_id PK
+        string user_id
+        string item_id
+        float rating
+        int year
+        int word_count
+        int char_count
+        bool is_blank
+    }
+    FEATURES {
+        string feature_id PK
+        string axis
+        string role
+        string description
+    }
+    RECIPES {
+        string recipe_id PK
+        string recipe_name UK
+        string description
+        string model_name
+        string model_weights_sha256
+        int pack_size
+        string state_prefix
+    }
+    VARIANTS {
+        string variant_id PK
+        string variant_name UK
+        string feature_id FK
+        string recipe_id FK
+        string prompt_sha256
+        string prompt_instructions
+        string criteria_json
+    }
+    RUNS {
+        string run_id PK
+        string dataset_id FK
+        string recipe_id FK
+        string content_sha256
+        string legacy_recipe_id
+        int rows_count
+        int unique_reviews
+    }
+    VALUES {
+        string dataset_id PK
+        string feature PK
+        string variant PK
+        string run PK
+        string review_id PK
+        int start PK
+        int end PK
+        map probs
+        string top_label
+        float top_prob
+        float p_unknown
+    }
+```
+
+### End-to-end flow
+
+```mermaid
+flowchart LR
+    RAW["Raw reviews (data/raw/*.json.gz)"] --> INIT["recsysup features init-dataset"]
+    INIT --> REV["reviews.parquet"]
+    RAW --> EXT["Extraction workers (Slurm + lab 3060s)"]
+    EXT --> SHARDS["out/shard/answers.jsonl.gz"]
+    SHARDS --> ING["recsysup features ingest (validate + content_sha256)"]
+    REV --> ING
+    ING --> PARQ["Hive Parquet: values/ + registry/"]
+    PARQ --> SYNC["rsync cymes to Mac"]
+    SYNC --> CAT["rebuild-catalog (catalog.duckdb views)"]
+    PARQ --> CAT
+    CAT --> EDA["EDA: list / status / random / DuckDB"]
+    CAT --> PROF["Profile and k-NN graph (spec.toml + profiles.toml)"]
+    PROF --> EXP["recsysup exp (MF / LightGCN / SASRec / GRU4Rec)"]
+```
 
 ---
 

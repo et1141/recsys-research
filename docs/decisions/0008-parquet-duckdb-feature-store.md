@@ -4,6 +4,10 @@ status: accepted
 
 # 0008 - Parquet + DuckDB centralized feature store
 
+## Context
+
+Previously, each extraction run wrote shards into its own directory under `/Ziob/333490/recsys-runs/` (for example `025-cross-domain-profiles/core12/`, `movies-full-exp033-keep/`, `movies-pre2013-fill-keep/`). Checking what was already extracted for a given year or review meant inspecting several folders by hand, and different agents could not easily discover existing outputs.
+
 ## Decision
 
 Store extracted features in a single Parquet tree under `data/features/` (and `/Ziob/333490/recsys-data/features/` on `cymes`), queried through a lightweight, rebuildable `catalog.duckdb` view layer.
