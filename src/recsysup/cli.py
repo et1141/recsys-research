@@ -178,6 +178,18 @@ def build_parser() -> argparse.ArgumentParser:
     f_exp.add_argument("--out", type=Path, required=True)
     f_exp.add_argument("--recipes", help="comma-separated recipe_names")
     f_exp.add_argument("--variants", help="comma-separated variant_names or variant_ids")
+
+    emb = commands.add_parser(
+        "embeddings", help="compute and manage centralized review embeddings"
+    )
+    esub = emb.add_subparsers(dest="action", required=True)
+    e_comp = esub.add_parser("compute", help="embed all non-blank reviews for a dataset")
+    e_comp.add_argument("--dataset", required=True)
+    e_comp.add_argument("--model", default="all-MiniLM-L6-v2")
+    e_comp.add_argument("--batch-size", type=int, default=512)
+    e_comp.add_argument("--device", default="cuda")
+    e_comp.add_argument("--dtype", choices=("float16", "float32"), default="float16")
+    e_comp.add_argument("--overwrite", action="store_true")
     return parser
 
 
@@ -207,6 +219,23 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         if args.command == "features":
             return features_store(args)
+        if args.command == "embeddings":
+            from recsysup.embeddings import compute_embeddings
+
+            print(
+                json.dumps(
+                    compute_embeddings(
+                        args.dataset,
+                        args.model,
+                        device=args.device,
+                        batch_size=args.batch_size,
+                        dtype=args.dtype,
+                        overwrite=args.overwrite,
+                    ),
+                    indent=2,
+                )
+            )
+            return 0
         return export_features(args)
     except (SpecError, FileExistsError, FileNotFoundError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)

@@ -43,6 +43,10 @@ def test_groups_reference_known_features():
         "demographics6": 6,
         "lifestyle2": 2,
         "mixed18": 18,
+        "movies_core12": 12,
+        "movies_keep4": 8,
+        "movies_core12_addon": 20,
+        "movies_all36": 36,
     }
     assert {name: len(ids) for name, ids in groups.items()} == sizes
     assert all(feature in types for ids in groups.values() for feature in ids)

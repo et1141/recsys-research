@@ -33,16 +33,23 @@ class FrozenEncoder:
     """The model card's masked mean pooling, in FP32 without fine-tuning."""
 
     def __init__(
-        self, *, revision: str, device: str = "cpu", cache_dir: Path | None = None
+        self,
+        *,
+        revision: str,
+        device: str = "cpu",
+        cache_dir: Path | None = None,
+        encoder: str = ENCODER,
+        max_length: int = MAX_LENGTH,
     ):
         import torch
         from transformers import AutoModel, AutoTokenizer
 
         self.torch = torch
         self.device = device
+        self.max_length = max_length
         options = {"revision": revision, "cache_dir": cache_dir}
-        self.tokenizer = AutoTokenizer.from_pretrained(ENCODER, **options)
-        self.model = AutoModel.from_pretrained(ENCODER, **options).to(device).eval()
+        self.tokenizer = AutoTokenizer.from_pretrained(encoder, **options)
+        self.model = AutoModel.from_pretrained(encoder, **options).to(device).eval()
         self.model.requires_grad_(False)
 
     def __call__(self, texts: list[str]) -> np.ndarray:
@@ -50,7 +57,7 @@ class FrozenEncoder:
             texts,
             padding=True,
             truncation=True,
-            max_length=MAX_LENGTH,
+            max_length=self.max_length,
             return_tensors="pt",
         ).to(self.device)
         with self.torch.inference_mode():
@@ -80,8 +87,20 @@ def cache_path(cache_dir: Path, manifest_sha256: str, device: str) -> Path:
     return Path(cache_dir) / f"minilm-{key}-{manifest_sha256[:16]}.npz"
 
 
-def embed(texts: dict[str, str], path: Path, encode) -> dict[str, np.ndarray]:
-    """Unit-length review vectors; cached by review id, checked by text SHA-256."""
+def embed(
+    texts: dict[str, str],
+    path: Path,
+    encode,
+    *,
+    store_path: Path | None = None,
+) -> dict[str, np.ndarray]:
+    """Unit-length review vectors; checks central store first, then per-split cache."""
+    if store_path is not None and store_path.exists():
+        from recsysup.embeddings import load_embeddings_subset
+
+        loaded = load_embeddings_subset(store_path, texts)
+        if loaded is not None:
+            return loaded
     digests = {rid: hashlib.sha256(t.encode()).hexdigest() for rid, t in texts.items()}
     cached: dict[str, tuple[str, np.ndarray]] = {}
     if path.exists():
@@ -122,12 +141,23 @@ def embed(texts: dict[str, str], path: Path, encode) -> dict[str, np.ndarray]:
     return {rid: cached[rid][1] for rid in texts}
 
 
-def text_profiles(profile: dict, rows, users: list[str], texts: dict, *, path, encode):
+def text_profiles(
+    profile: dict,
+    rows,
+    users: list[str],
+    texts: dict,
+    *,
+    path,
+    encode,
+    store_path: Path | None = None,
+):
     """Same return contract as ``features.feature_profiles``."""
     if missing := {r.review_id for r in rows} - set(texts):
         raise ValueError(f"no text for {len(missing)} stage-train reviews")
     usable = {r.review_id for r in rows if normalize_text(texts[r.review_id])}
-    vectors = embed({rid: texts[rid] for rid in usable}, path, encode)
+    vectors = embed(
+        {rid: texts[rid] for rid in usable}, path, encode, store_path=store_path
+    )
     by_user: dict[str, list] = {}
     for row in rows:
         if row.review_id in usable:

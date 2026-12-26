@@ -384,6 +384,11 @@ def render_sbatch(
         if environ.get("RECSYSUP_SCRATCH")
         else ""
     )
+    pythonpath = (
+        f"export PYTHONPATH={shlex.quote(environ['PYTHONPATH'])}\n"
+        if environ.get("PYTHONPATH")
+        else ""
+    )
     passed = "".join(
         f"export {name}={shlex.quote(environ[name])}\n"
         for name in PASSED
@@ -403,8 +408,9 @@ def render_sbatch(
 #SBATCH --time={time}
 #SBATCH --output={directory}/slurm-%A_%a.out
 set -euo pipefail
+unset WANDB_SERVICE
 {scratch}: "${{RECSYSUP_SCRATCH:?set RECSYSUP_SCRATCH to a scratch directory (not /home)}}"
-{pinned}{passed}{caches}mkdir -p {" ".join(f'"${name}"' for name in SCRATCH)}
+{pinned}{pythonpath}{passed}{caches}mkdir -p {" ".join(f'"${name}"' for name in SCRATCH)}
 cd {shlex.quote(str(ROOT))}
 ARGS=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" {tasks})
 eval "exec {shlex.quote(python)} -m recsysup $ARGS"

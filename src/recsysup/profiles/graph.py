@@ -146,9 +146,17 @@ def build_graph(
     rows = stage.train
     users = sorted({r.user for r in rows})
     if profile["source"] == "minilm":
+        from recsysup.embeddings import embeddings_dir
+
         if texts is None:
             from recsysup.datasets import raw_texts as texts
         review_texts = texts(entry, {r.review_id for r in rows})
+        store_dataset = getattr(entry, "store_dataset", None)
+        store_path = (
+            embeddings_dir(store_dataset, "all-MiniLM-L6-v2", root) / "embeddings.npz"
+            if store_dataset
+            else None
+        )
         built = text_profiles(
             profile,
             rows,
@@ -156,6 +164,7 @@ def build_graph(
             review_texts,
             path=cache_path(cache_dir, stage.manifest_sha256, device),
             encode=encoder or default_encoder(device),
+            store_path=store_path,
         )
     else:
         if root is None:
