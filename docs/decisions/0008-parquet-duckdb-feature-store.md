@@ -42,7 +42,8 @@ Provide `recsysup features {list,status,dry-run,init-dataset,ingest,rebuild-cata
 ## Consequences
 
 - `src/recsysup/features.py` handles ingestion using only stdlib + `pyarrow`, so it runs directly on `cymes` without installing `duckdb`.
-- `ingest` rejects unknown/blank `review_id`s, out-of-range spans, non-finite or out-of-`[0, 1]` probabilities, option mismatches, and partial window overlaps within a run or across committed sibling runs of the same `variant_id`. Re-ingesting the same `(run_id, dataset_id, recipe_id, content_sha256)` skips as a no-op; conflicting content or recipe raises an error.
+- `ingest` rejects duplicate `feature_id`s, mixed `legacy_recipe_id`s within a run, unknown/blank `review_id`s, out-of-range spans, non-finite or out-of-`[0, 1]` probabilities, option mismatches, partial window overlaps, and incomplete/gapped `[0, char_count)` review coverage across the run and committed sibling runs. Re-ingesting the same `(run_id, dataset_id, recipe_id, content_sha256)` skips as a no-op; conflicting content or recipe raises an error.
+- Execution details (`git_commit`, GPU model, `LLAMA_CTX`) remain in the source run's logs and `answers.jsonl.gz` metadata rather than `runs.parquet`.
 - `v_values` stores raw window-level distributions; window aggregation belongs in experiment/profile configuration. `v_review_values` is an auxiliary EDA view drawing all summary columns from the single longest window.
 - Legacy SQLite extraction stores remain valid as raw provenance (`docs/decisions/0005-extraction-store.md`); completed runs are ingested without re-running inference.
 - `recsysup features dry-run` gives exact missing review, window, and shard counts before launching GPU jobs.

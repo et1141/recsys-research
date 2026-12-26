@@ -496,6 +496,15 @@ def ingest_run(
         for feat in feature_defs
     }
     expected_qids = set(questions.keys())
+    if len(feature_defs) != len(expected_qids):
+        seen_fids: set[str] = set()
+        dups: list[str] = []
+        for feat in feature_defs:
+            fid = feat["id"]
+            if fid in seen_fids:
+                dups.append(fid)
+            seen_fids.add(fid)
+        raise ValueError(f"Duplicate feature_id(s) in {features_json}: {sorted(set(dups))}")
     expected_options: dict[str, set[str]] = {
         fid: set(_options_from_question(q)) for fid, q in questions.items()
     }
@@ -732,6 +741,22 @@ def ingest_run(
 
         row_digests.sort()
         content_sha256 = hashlib.sha256(b"".join(row_digests)).hexdigest()
+
+        if len(legacy_recipe_ids) > 1:
+            raise ValueError(
+                f"Mixed legacy_recipe_id values in run {run_id!r}: {sorted(legacy_recipe_ids)}"
+            )
+
+        for rid, new_spans in seen_intervals.items():
+            _, char_count = review_meta[rid]
+            spans = sorted(new_spans + sibling_intervals.get(rid, []))
+            if spans[0][0] != 0 or spans[-1][1] != char_count or any(
+                spans[i][1] != spans[i + 1][0] for i in range(len(spans) - 1)
+            ):
+                raise ValueError(
+                    f"Incomplete or gapped window coverage for review_id {rid!r} "
+                    f"(expected [0, {char_count}), got {spans})"
+                )
 
         # Immutability check against an existing committed run_id.
         if run_id in existing_runs:
@@ -1272,7 +1297,7 @@ def format_dry_run(
             ).fetchone()[0]
             or 0
         )
-        matched_vid: str | None = None
+        target_vids: list[str] | None = None
         if new:
             label = f"{variant_id or pack or feature or 'custom'} (new)"
         elif variant_id:
@@ -1289,8 +1314,8 @@ def format_dry_run(
                 raise ValueError(
                     f"Ambiguous variant_id prefix {variant_id!r}. Matches: {opts}"
                 )
-            matched_vid = rows[0][0]
-            label = f"{matched_vid[:8]} (matched)"
+            target_vids = [rows[0][0]]
+            label = f"{target_vids[0][:8]} (matched)"
         elif pack and feature:
             rows = con.execute(
                 """
@@ -1310,31 +1335,37 @@ def format_dry_run(
                 raise ValueError(
                     f"Ambiguous pack={pack!r}, feature={feature!r}. Matches: {opts}"
                 )
-            matched_vid = rows[0][0]
-            label = f"{matched_vid[:8]} (matched)"
+            target_vids = [rows[0][0]]
+            label = f"{target_vids[0][:8]} (matched)"
         elif pack:
-            rows = con.execute(
+            recipes = con.execute(
                 """
-                SELECT rc.recipe_id, MIN(v.variant_id)
+                SELECT DISTINCT rc.recipe_id
                 FROM recipes rc
                 JOIN variants v ON v.recipe_id = rc.recipe_id
                 WHERE rc.pack_name = ?
-                GROUP BY rc.recipe_id
                 ORDER BY rc.recipe_id
                 """,
                 [pack],
             ).fetchall()
-            if not rows:
+            if not recipes:
                 raise ValueError(
                     f"Unknown pack {pack!r}. Pass --new to estimate full extraction for a new pack."
                 )
-            if len(rows) > 1:
-                opts = ", ".join(r[0][:12] for r in rows[:10])
+            if len(recipes) > 1:
+                opts = ", ".join(r[0][:12] for r in recipes[:10])
                 raise ValueError(
                     f"Ambiguous pack name {pack!r} matches multiple recipes: {opts}"
                 )
-            matched_vid = rows[0][1]
-            label = f"{pack} (recipe {rows[0][0][:8]})"
+            rec_id = recipes[0][0]
+            target_vids = [
+                r[0]
+                for r in con.execute(
+                    "SELECT variant_id FROM variants WHERE recipe_id = ? ORDER BY variant_id",
+                    [rec_id],
+                ).fetchall()
+            ]
+            label = f"{pack} (recipe {rec_id[:8]}, {len(target_vids)} features)"
         elif feature:
             rows = con.execute(
                 "SELECT variant_id FROM variants WHERE feature_id = ? ORDER BY variant_id",
@@ -1350,14 +1381,14 @@ def format_dry_run(
                     f"Ambiguous feature {feature!r} has {len(rows)} variants ({opts}). "
                     "Specify --variant-id or --pack."
                 )
-            matched_vid = rows[0][0]
-            label = f"{matched_vid[:8]} (matched)"
+            target_vids = [rows[0][0]]
+            label = f"{target_vids[0][:8]} (matched)"
         else:
             raise ValueError(
                 "Specify --variant-id, --pack, or --feature (or pass --new)."
             )
 
-        if matched_vid is None:
+        if target_vids is None:
             already_done = 0
             est_windows = int(
                 con.execute(
@@ -1371,31 +1402,37 @@ def format_dry_run(
                 or 0
             )
         else:
+            placeholders = ", ".join("?" for _ in target_vids)
+            n_target = len(target_vids)
+            done_cte = (
+                f"SELECT v.review_id FROM v_values v "
+                f"WHERE v.dataset_id = ? AND v.variant IN ({placeholders}) "
+                f"GROUP BY v.review_id HAVING COUNT(DISTINCT v.variant) = ?"
+            )
             already_done = int(
                 con.execute(
                     f"""
-                    SELECT COUNT(DISTINCT v.review_id)
-                    FROM v_values v
-                    JOIN v_reviews r
-                      ON r.dataset_id = v.dataset_id AND r.review_id = v.review_id
-                    WHERE v.dataset_id = ? AND v.variant = ? AND NOT r.is_blank AND ({period_sql.replace('year', 'r.year')})
+                    WITH done AS ({done_cte})
+                    SELECT COUNT(*)
+                    FROM v_reviews r
+                    JOIN done d ON d.review_id = r.review_id
+                    WHERE r.dataset_id = ? AND NOT r.is_blank AND ({period_sql.replace('year', 'r.year')})
                     """,
-                    [ds_id, matched_vid, *period_params],
+                    [ds_id, *target_vids, n_target, ds_id, *period_params],
                 ).fetchone()[0]
                 or 0
             )
             est_windows = int(
                 con.execute(
                     f"""
+                    WITH done AS ({done_cte})
                     SELECT COALESCE(SUM(CEIL(GREATEST(r.word_count, 1) / {float(max_words)})), 0)
                     FROM v_reviews r
+                    LEFT JOIN done d ON d.review_id = r.review_id
                     WHERE r.dataset_id = ? AND NOT r.is_blank AND ({period_sql.replace('year', 'r.year')})
-                      AND NOT EXISTS (
-                        SELECT 1 FROM v_values v
-                        WHERE v.dataset_id = r.dataset_id AND v.variant = ? AND v.review_id = r.review_id
-                      )
+                      AND d.review_id IS NULL
                     """,
-                    [ds_id, *period_params, matched_vid],
+                    [ds_id, *target_vids, n_target, ds_id, *period_params],
                 ).fetchone()[0]
                 or 0
             )

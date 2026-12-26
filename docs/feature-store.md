@@ -83,6 +83,8 @@ These fields are saved as metadata on `recipes` / `runs` / `features`, not insid
 
 - `LLAMA_CTX`, GPU type, host, CUDA version — heterogeneous cluster workers are smoke-gated for numerical equivalence, so they must share one `recipe_id`. Exact window splits stay visible in `(start, end)`.
 - `implementation_sha256` / git commit — refactors do not change the math.
+
+Execution details such as `git_commit`, GPU model, and `LLAMA_CTX` remain in the source run's logs and metadata (`logs/`, `answers.jsonl.gz`); `runs.parquet` stores `run_id`, `dataset_id`, `recipe_id`, `content_sha256`, `legacy_recipe_id`, `model_id`, `source_path`, and counts.
 - `pack_name`, `run_id`, `model_id` alias, `feature.description`, `feature.version` — human labels; any real prompt edit changes `instructions` or `criteria` and rotates the hashes automatically.
 - `--vectors` / `all_options` export flags — dumping hidden states does not alter answer probabilities.
 
@@ -127,7 +129,7 @@ recsysup features dry-run --dataset movies --before 2013 --feature my_new_featur
 recsysup features rebuild-catalog
 ```
 
-`ingest` validates every row before publishing: `review_id` exists in `reviews.parquet` and is not blank, `0 <= start < end <= char_count`, `input_tokens >= 0`, exact question set and option set match, finite probabilities in `[0, 1]` summing to `1.0 ± 0.02`, no partial window overlap within the run or against committed sibling runs of the same `variant_id`. Each run records an order-independent `content_sha256` and writes `runs.parquet` last as the commit marker; re-ingesting an identical `run_id` skips silently, while conflicting content or recipe raises an error. `dry-run` requires an unambiguous target unless `--new` is passed.
+`ingest` validates every row before publishing: unique `feature_id`s in the schema, one consistent `legacy_recipe_id` across all shards in the run, `review_id` exists in `reviews.parquet` and is not blank, `0 <= start < end <= char_count`, `input_tokens >= 0`, exact question set and option set match, finite probabilities in `[0, 1]` summing to `1.0 ± 0.02`, no partial window overlap, and exact gap-free `[0, char_count)` coverage across each review's windows (combined with committed sibling runs of the same `variant_id`). Each run records an order-independent `content_sha256` and writes `runs.parquet` last as the commit marker; re-ingesting an identical `run_id` skips silently, while conflicting content or recipe raises an error. `dry-run` requires an unambiguous target unless `--new` is passed, and `dry-run --pack` counts a review as done only when every feature in the pack is present.
 
 ### Quick DuckDB snippet for EDA notebooks
 

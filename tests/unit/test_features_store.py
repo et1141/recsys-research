@@ -248,7 +248,7 @@ def test_end_to_end_ingest_views_and_cli(tmp_path: Path, capsys: pytest.CaptureF
             {
                 "review_id": "0",
                 "start": 0,
-                "end": 30,
+                "end": 37,
                 "input_tokens": 120,
                 "answers": {
                     "work_genre": {"drama": 0.8, "comedy": 0.1, "unknown": 0.1},
@@ -292,7 +292,7 @@ def test_end_to_end_ingest_views_and_cli(tmp_path: Path, capsys: pytest.CaptureF
             {
                 "review_id": "0",
                 "start": 0,
-                "end": 30,
+                "end": 37,
                 "input_tokens": 120,
                 "answers": {
                     "work_genre": {"drama": 0.1, "comedy": 0.8, "unknown": 0.1},
@@ -364,7 +364,7 @@ def test_end_to_end_ingest_views_and_cli(tmp_path: Path, capsys: pytest.CaptureF
             {
                 "review_id": "1",
                 "start": 6000,
-                "end": 8000,
+                "end": 8013,
                 "input_tokens": 500,
                 "answers": {
                     "work_genre": {"drama": 0.1, "comedy": 0.8, "unknown": 0.1},
@@ -518,6 +518,45 @@ def test_ingest_validation_rejects_bad_rows(tmp_path: Path):
     _run_bad("neg_start", {"review_id": "0", "start": -5, "end": 10, "input_tokens": 5, "answers": good_ans}, "Invalid window span")
     _run_bad("past_end", {"review_id": "0", "start": 0, "end": 9999, "input_tokens": 5, "answers": good_ans}, "Invalid window span")
     _run_bad("neg_tok", {"review_id": "0", "start": 0, "end": 10, "input_tokens": -1, "answers": good_ans}, "Negative input_tokens")
+    _run_bad("incomplete", {"review_id": "0", "start": 0, "end": 30, "input_tokens": 5, "answers": good_ans}, "Incomplete or gapped")
+
+    # Duplicate feature_id in schema JSON
+    dup_schema = _make_schema()
+    dup_schema["features"].append(dup_schema["features"][0])
+    dup_json = tmp_path / "dup.json"
+    dup_json.write_text(json.dumps(dup_schema), encoding="utf-8")
+    out_dup_feat = tmp_path / "out_dup_feat"
+    _write_shard(out_dup_feat, "00000-t1-movies", [{"review_id": "0", "start": 0, "end": 37, "input_tokens": 5, "answers": good_ans}])
+    with pytest.raises(ValueError, match="Duplicate feature_id"):
+        fstore.ingest_run(
+            root=store,
+            dataset_id="amazon-2014__movies_5core",
+            run_id="dup_feat_run",
+            out_dir=out_dup_feat,
+            features_json=dup_json,
+            state_file=state,
+            model_metadata=meta,
+        )
+
+    # Mixed legacy_recipe_id across shards in one run
+    out_mixed = tmp_path / "out_mixed"
+    _write_shard(out_mixed, "00000-t1-movies", [{"review_id": "0", "start": 0, "end": 37, "input_tokens": 5, "answers": good_ans}], recipe_id="rec1")
+    _write_shard(
+        out_mixed,
+        "00001-tL2-movies",
+        [{"review_id": "1", "start": 0, "end": 8013, "input_tokens": 5, "answers": good_ans}],
+        recipe_id="rec2",
+    )
+    with pytest.raises(ValueError, match="Mixed legacy_recipe_id"):
+        fstore.ingest_run(
+            root=store,
+            dataset_id="amazon-2014__movies_5core",
+            run_id="mixed_leg_run",
+            out_dir=out_mixed,
+            features_json=fjson,
+            state_file=state,
+            model_metadata=meta,
+        )
     _run_bad(
         "bad_opt",
         {
@@ -565,7 +604,7 @@ def test_dry_run_ambiguity_and_new_flag(tmp_path: Path):
             {
                 "review_id": "0",
                 "start": 0,
-                "end": 30,
+                "end": 37,
                 "input_tokens": 120,
                 "answers": {
                     "work_genre": {"drama": 0.8, "comedy": 0.1, "unknown": 0.1},
@@ -591,3 +630,28 @@ def test_dry_run_ambiguity_and_new_flag(tmp_path: Path):
     txt = fstore.format_dry_run(store, dataset="movies", before=2013, feature="brand_new", new=True)
     assert "(new)" in txt
     assert "Missing reviews:            2" in txt
+
+    # Partial pack sync: deleting one of two feature files for pA makes dry-run --pack pA report 0 done
+    vid_pref = next(
+        v["variant_id"]
+        for v in pq.read_table(store / "registry" / "variants.parquet").to_pylist()
+        if v["feature_id"] == "preference_genre"
+        and v["recipe_id"]
+        == next(
+            r["recipe_id"]
+            for r in pq.read_table(store / "registry" / "recipes.parquet").to_pylist()
+            if r["pack_name"] == "pA"
+        )
+    )
+    (
+        store
+        / "amazon-2014__movies_5core"
+        / "values"
+        / "feature=preference_genre"
+        / f"variant={vid_pref}"
+        / "run=rA.parquet"
+    ).unlink()
+    fstore.rebuild_catalog(store)
+    pack_txt = fstore.format_dry_run(store, dataset="movies", before=2013, pack="pA")
+    assert "Already done:               0" in pack_txt
+    assert "Missing reviews:            2" in pack_txt
