@@ -111,7 +111,8 @@ variant_id = sha256_canonical({
 
 - `LLAMA_CTX` (`8192` vs `4096`), GPU type, host, CUDA version — otherwise one heterogeneous run (`3090` + `3080` + `3060`) would split into separate `recipe_id`s despite passing the smoke gate. Any window split on long reviews stays explicit in `(start, end)`.
 - `implementation_sha256` / git commit — code refactors do not change the answer distribution.
-- `recipe_name`, `run_id`, `model_id` alias, `feature.description`, `feature.version` — human labels only; any real prompt edit changes `instructions` or `criteria` and rotates the hashes automatically. Keep `recipe_name` short and feature-focused without repeating model names (for example `core12`, `addon-v2`, `movies-keep4`); each `recipe_name` maps 1-to-1 and immutably to one `recipe_id`, giving every feature a readable alias `variant_name = <feature_id>@<recipe_name>`. Use `recipes.description` for longer context.
+- `recipe_name`, `run_id`, `model_id` alias, `feature.description`, `feature.version` — human labels only; any real prompt edit changes `instructions` or `criteria` and rotates the hashes automatically. Keep `recipe_name` short and feature-focused without repeating model names (for example `core12`, `addon-v2`, `movies-keep4`); each `recipe_name` maps 1-to-1 and immutably to one `recipe_id`, giving every feature a readable alias `variant_name = <feature_id>@<recipe_name>`.
+- **`recipes.description`:** Leave `description` empty (`""`) unless there is non-obvious context worth recording — for example why the recipe was created, what changed compared to an earlier version, or what screening/hypothesis selected it. Do not repeat structured columns (feature list, model name, pack size, runtime).
 - Export flags (`--vectors`, `all_options`) and `dataset` — they do not alter answer probabilities.
 
 Execution details such as `git_commit`, GPU model, and `LLAMA_CTX` remain in the source run's logs and metadata (`logs/`, `answers.jsonl.gz`); `runs.parquet` stores `run_id`, `dataset_id`, `recipe_id`, `content_sha256`, `legacy_recipe_id`, `model_id`, `source_path`, and counts.
@@ -137,7 +138,6 @@ recsysup features ingest \
   --model-metadata /path/to/code/pilot/model-metadata.json \
   --model-name clef-flash-q4km \
   --recipe-name movies-keep4 \
-  --recipe-description "Realism, violence/gore (strict), franchise continuity, and vintage style" \
   --shard-suffix=-movies
 
 # Browse registered variants
