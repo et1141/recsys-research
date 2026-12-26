@@ -9,6 +9,8 @@ description: Launch, supervise, resume, and evaluate reviewed training runs with
 
 Read `docs/training.md` and `docs/wandb-conventions.md` before allocating runs. Launch runs only with `recsysup train` (exploration) or `recsysup exp run` (a ticket's `spec.toml`); never write run scripts. Slurm and Modal executors require a clean, committed tree.
 
+Always set an explicit `--mem` limit (e.g. `16G`–`24G` per task) on Slurm jobs. Do not rely on the cluster default (`62.50G` per task on 64G nodes), which blocks the second GPU and limits concurrency to 1 task per node.
+
 Read the ticket, independent review, verified entrypoint, and existing run state. Require a concrete command, dataset/split identity, variant/seed list, available hardware, and an agreed execution budget before full training. Ask the Orchestrator to resolve gaps. Verify available storage, dependencies, checkpoint behavior, and process supervision capability.
 
 The pipeline saves resolved configuration, provenance, logs, checkpoints and metrics for each run under `$RECSYSUP_RUNS/<experiment>/<run_key>/` and in W&B. Retain failures. Keep secrets out of provenance. Save compact result summaries in tracked report files.
