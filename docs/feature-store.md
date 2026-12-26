@@ -101,29 +101,19 @@ erDiagram
 
 ```mermaid
 flowchart TD
-    subgraph S1["1. Extract (on cymes / cluster)"]
-        RAW["Raw reviews (*.json.gz)"]
-        EXT["GPU workers (Slurm + 3060)"]
-        SHARDS["answers.jsonl.gz shards"]
-        RAW --> EXT --> SHARDS
-    end
-
-    subgraph S2["2. Store (Parquet + DuckDB)"]
-        INIT["init-dataset -> reviews.parquet"]
-        ING["ingest (validate + hash)"]
-        PARQ["values/ + registry/ (Parquet)"]
-        CAT["catalog.duckdb (SQL views)"]
-        RAW --> INIT --> ING
-        SHARDS --> ING --> PARQ
-        PARQ -->|"rsync to Mac"| CAT
-    end
-
-    subgraph S3["3. Use"]
-        EDA["EDA: list / status / random"]
-        EXP["recsysup exp (profiles + k-NN)"]
-        CAT --> EDA
-        CAT --> EXP
-    end
+    RAW["Raw reviews (data/raw/*.json.gz)"] --> INIT["recsysup features init-dataset"]
+    INIT --> REV["reviews.parquet"]
+    RAW --> EXT["Extraction workers (Slurm + lab 3060s)"]
+    EXT --> SHARDS["out/shard/answers.jsonl.gz"]
+    SHARDS --> ING["recsysup features ingest (validate + content_sha256)"]
+    REV --> ING
+    ING --> PARQ["Hive Parquet: values/ + registry/"]
+    PARQ --> SYNC["rsync cymes to Mac"]
+    SYNC --> CAT["rebuild-catalog (catalog.duckdb views)"]
+    PARQ --> CAT
+    CAT --> EDA["EDA: list / status / random / DuckDB"]
+    CAT --> PROF["Profile and k-NN graph (spec.toml + profiles.toml)"]
+    PROF --> EXP["recsysup exp (MF / LightGCN / SASRec / GRU4Rec)"]
 ```
 
 ---
