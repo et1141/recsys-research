@@ -5,6 +5,7 @@ recsysup train --method mf --dataset <name> [--param key=value ...]   (explorati
 recsysup run-cell <spec> --key <run_key>     (used by every executor)
 recsysup prepare-split <dataset>
 recsysup export-features <dataset> --store ... --recipe ... --features ... --name ...
+recsysup features list|status|dry-run|init-dataset|ingest|rebuild-catalog [options]
 """
 
 import argparse
@@ -108,6 +109,57 @@ def build_parser() -> argparse.ArgumentParser:
         "--features", required=True, help="comma-separated ids and group:<name>"
     )
     features.add_argument("--name", required=True, help="table name")
+
+    fstore = commands.add_parser(
+        "features", help="query and manage the Parquet + DuckDB feature store"
+    )
+    fstore.add_argument("--root", type=Path, default=Path("data/features"))
+    fsub = fstore.add_subparsers(dest="action", required=True)
+
+    f_list = fsub.add_parser("list", help="list registered feature variants")
+    f_list.add_argument("--dataset")
+    f_list.add_argument("--feature")
+    f_list.add_argument("--pack")
+
+    f_status = fsub.add_parser("status", help="show coverage or one review's features")
+    f_status.add_argument("--dataset", required=True)
+    f_status.add_argument("--before", type=int)
+    f_status.add_argument("--after", type=int)
+    f_status.add_argument("--review", dest="review_id")
+
+    f_dry = fsub.add_parser("dry-run", help="estimate missing reviews, windows, shards")
+    f_dry.add_argument("--dataset", required=True)
+    f_dry.add_argument("--before", type=int)
+    f_dry.add_argument("--after", type=int)
+    f_dry.add_argument("--variant-id")
+    f_dry.add_argument("--pack")
+    f_dry.add_argument("--feature")
+    f_dry.add_argument("--shard-size", type=int, default=48)
+    f_dry.add_argument("--max-words", type=int, default=1500)
+
+    f_init = fsub.add_parser("init-dataset", help="build <dataset>/reviews.parquet")
+    f_init.add_argument("--dataset", required=True)
+    f_init.add_argument("--raw", type=Path, required=True)
+    f_init.add_argument("--description", default="")
+    f_init.add_argument("--skip-raw-sha", action="store_true")
+
+    f_ing = fsub.add_parser("ingest", help="ingest a completed extraction out/ dir")
+    f_ing.add_argument("--dataset", required=True)
+    f_ing.add_argument("--run-id", required=True)
+    f_ing.add_argument("--out-dir", type=Path, required=True)
+    f_ing.add_argument("--features-json", type=Path, required=True)
+    f_ing.add_argument("--state-file", type=Path, required=True)
+    f_ing.add_argument("--model-metadata", type=Path)
+    f_ing.add_argument("--model-weights-sha256")
+    f_ing.add_argument("--runtime-version")
+    f_ing.add_argument("--model-name")
+    f_ing.add_argument("--pack-name")
+    f_ing.add_argument("--shard-suffix", default="-movies")
+    f_ing.add_argument("--backend", default="jev-systemone")
+    f_ing.add_argument("--max-words", type=int, default=1500)
+    f_ing.add_argument("--notes", default="")
+
+    fsub.add_parser("rebuild-catalog", help="rebuild catalog.duckdb from Parquets")
     return parser
 
 
@@ -135,8 +187,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             )
             return 0
+        if args.command == "features":
+            return features_store(args)
         return export_features(args)
-    except (SpecError, FileExistsError, FileNotFoundError) as error:
+    except (SpecError, FileExistsError, FileNotFoundError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 
@@ -323,6 +377,80 @@ def run_cell(args) -> int:
         save_topk=args.save_topk,
     )
     print(json.dumps(record["summary"], indent=2))
+    return 0
+
+
+def features_store(args) -> int:
+    from recsysup import features as fstore
+
+    if args.action == "list":
+        print(
+            fstore.format_list(
+                args.root, dataset=args.dataset, feature=args.feature, pack=args.pack
+            )
+        )
+    elif args.action == "status":
+        print(
+            fstore.format_status(
+                args.root,
+                dataset=args.dataset,
+                before=args.before,
+                after=args.after,
+                review_id=args.review_id,
+            )
+        )
+    elif args.action == "dry-run":
+        print(
+            fstore.format_dry_run(
+                args.root,
+                dataset=args.dataset,
+                before=args.before,
+                after=args.after,
+                variant_id=args.variant_id,
+                pack=args.pack,
+                feature=args.feature,
+                shard_size=args.shard_size,
+                max_words=args.max_words,
+            )
+        )
+    elif args.action == "init-dataset":
+        print(
+            json.dumps(
+                fstore.init_dataset(
+                    root=args.root,
+                    dataset_id=args.dataset,
+                    raw_path=args.raw,
+                    description=args.description,
+                    skip_raw_sha=args.skip_raw_sha,
+                ),
+                indent=2,
+            )
+        )
+    elif args.action == "ingest":
+        print(
+            json.dumps(
+                fstore.ingest_run(
+                    root=args.root,
+                    dataset_id=args.dataset,
+                    run_id=args.run_id,
+                    out_dir=args.out_dir,
+                    features_json=args.features_json,
+                    state_file=args.state_file,
+                    model_metadata=args.model_metadata,
+                    model_weights_sha256=args.model_weights_sha256,
+                    runtime_version=args.runtime_version,
+                    model_name=args.model_name,
+                    pack_name=args.pack_name,
+                    shard_suffix=args.shard_suffix,
+                    backend=args.backend,
+                    max_words=args.max_words,
+                    notes=args.notes,
+                ),
+                indent=2,
+            )
+        )
+    elif args.action == "rebuild-catalog":
+        print(fstore.rebuild_catalog(args.root))
     return 0
 
 
