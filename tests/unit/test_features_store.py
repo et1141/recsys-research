@@ -265,10 +265,12 @@ def test_end_to_end_ingest_views_and_cli(tmp_path: Path, capsys: pytest.CaptureF
         features_json=fjson,
         state_file=state,
         model_metadata=meta,
-        pack_name="core2",
+        recipe_name="core2",
+        recipe_description="Genre work and preference pair",
     )
     assert r1["rows"] == 1
     assert r1["skipped"] is False
+    assert r1["recipe_name"] == "core2"
 
     # Same run_id, identical content -> skipped cleanly
     r1_skip = fstore.ingest_run(
@@ -279,7 +281,7 @@ def test_end_to_end_ingest_views_and_cli(tmp_path: Path, capsys: pytest.CaptureF
         features_json=fjson,
         state_file=state,
         model_metadata=meta,
-        pack_name="core2",
+        recipe_name="core2",
     )
     assert r1_skip["skipped"] is True
 
@@ -310,12 +312,38 @@ def test_end_to_end_ingest_views_and_cli(tmp_path: Path, capsys: pytest.CaptureF
             features_json=fjson,
             state_file=state,
             model_metadata=meta,
-            pack_name="core2",
+            recipe_name="core2",
         )
 
     # Same run_id, different recipe -> error
     meta_b = tmp_path / "meta_b.json"
     meta_b.write_text(json.dumps({"weights_sha256": WEIGHTS_B, "llama_cpp_build": "b12676"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="already assigned"):
+        fstore.ingest_run(
+            root=store,
+            dataset_id="amazon-2014__movies_5core",
+            run_id="run-pre2012",
+            out_dir=out1,
+            features_json=fjson,
+            state_file=state,
+            model_metadata=meta_b,
+            recipe_name="core2",
+        )
+
+    # Renaming an existing recipe -> error (immutable alias)
+    with pytest.raises(ValueError, match="already named"):
+        fstore.ingest_run(
+            root=store,
+            dataset_id="amazon-2014__movies_5core",
+            run_id="run-pre2012",
+            out_dir=out1,
+            features_json=fjson,
+            state_file=state,
+            model_metadata=meta,
+            recipe_name="core2-renamed",
+        )
+
+    # Different recipe_name with different recipe under same run_id -> error
     with pytest.raises(ValueError, match="already exists with"):
         fstore.ingest_run(
             root=store,
@@ -325,12 +353,13 @@ def test_end_to_end_ingest_views_and_cli(tmp_path: Path, capsys: pytest.CaptureF
             features_json=fjson,
             state_file=state,
             model_metadata=meta_b,
-            pack_name="core2",
+            recipe_name="core2-alt",
         )
 
-    # Verify criteria_json reconstructs exact prompt_sha256
+    # Verify criteria_json reconstructs exact prompt_sha256 and variant_name alias
     variants = pq.read_table(store / "registry" / "variants.parquet").to_pylist()
     for v in variants:
+        assert v["variant_name"] == f"{v['feature_id']}@core2"
         rebuilt_sha = fstore.compute_prompt_sha256(
             {
                 "type": v["prompt_type"],
@@ -339,11 +368,16 @@ def test_end_to_end_ingest_views_and_cli(tmp_path: Path, capsys: pytest.CaptureF
             }
         )
         assert rebuilt_sha == v["prompt_sha256"]
+    recipes = pq.read_table(store / "registry" / "recipes.parquet").to_pylist()
+    assert recipes[0]["description"] == "Genre work and preference pair"
 
     # dry-run before run 2: 2012 multi-window review (1600 words -> 2 windows) is missing
-    dry_txt = fstore.format_dry_run(store, dataset="movies", before=2013, pack="core2")
+    dry_txt = fstore.format_dry_run(store, dataset="movies", before=2013, recipe="core2")
     assert "Missing reviews:            1" in dry_txt
     assert "Estimated windows:          2" in dry_txt
+    dry_by_alias = fstore.format_dry_run(store, dataset="movies", before=2013, variant="work_genre@core2")
+    assert "work_genre@core2" in dry_by_alias
+    assert "Missing reviews:            1" in dry_by_alias
 
     # run 2: review 1 (2012, 2 windows: [0, 6000) and [6000, 8000)) -> same variant_id
     out2 = tmp_path / "out2"
@@ -381,12 +415,12 @@ def test_end_to_end_ingest_views_and_cli(tmp_path: Path, capsys: pytest.CaptureF
         features_json=fjson,
         state_file=state,
         model_metadata=meta,
-        pack_name="core2",
+        recipe_name="core2",
     )
     assert r2["recipe_id"] == r1["recipe_id"]
     assert r2["rows"] == 2
 
-    # Partial overlap across runs ([7400, 8000) overlaps [6000, 8000)) must fail
+    # Partial overlap across runs ([7400, 8000) overlaps [6000, 8013)) must fail
     out_partial = tmp_path / "out_partial"
     _write_shard(
         out_partial,
@@ -413,7 +447,7 @@ def test_end_to_end_ingest_views_and_cli(tmp_path: Path, capsys: pytest.CaptureF
             features_json=fjson,
             state_file=state,
             model_metadata=meta,
-            pack_name="core2",
+            recipe_name="core2",
         )
 
     # Orphan uncommitted Parquet file must NOT appear in v_values
@@ -443,7 +477,7 @@ def test_end_to_end_ingest_views_and_cli(tmp_path: Path, capsys: pytest.CaptureF
         features_json=fjson,
         state_file=state,
         model_metadata=meta,
-        pack_name="core2",
+        recipe_name="core2",
     )
 
     # Check DuckDB views directly
@@ -615,33 +649,27 @@ def test_dry_run_ambiguity_and_new_flag(tmp_path: Path):
     )
     fstore.ingest_run(
         root=store, dataset_id="amazon-2014__movies_5core", run_id="rA",
-        out_dir=out1, features_json=fjson, state_file=state, model_metadata=meta, pack_name="pA",
+        out_dir=out1, features_json=fjson, state_file=state, model_metadata=meta, recipe_name="genre-a",
     )
     fstore.ingest_run(
         root=store, dataset_id="amazon-2014__movies_5core", run_id="rB",
-        out_dir=out1, features_json=fjson, state_file=state, model_metadata=meta_b, pack_name="pB",
+        out_dir=out1, features_json=fjson, state_file=state, model_metadata=meta_b, recipe_name="genre-b",
     )
 
     with pytest.raises(ValueError, match="Ambiguous feature"):
         fstore.format_dry_run(store, dataset="movies", before=2013, feature="work_genre")
-    with pytest.raises(ValueError, match="Unknown variant_id"):
-        fstore.format_dry_run(store, dataset="movies", before=2013, variant_id="deadbeef")
+    with pytest.raises(ValueError, match="Unknown variant"):
+        fstore.format_dry_run(store, dataset="movies", before=2013, variant="deadbeef")
 
     txt = fstore.format_dry_run(store, dataset="movies", before=2013, feature="brand_new", new=True)
     assert "(new)" in txt
     assert "Missing reviews:            2" in txt
 
-    # Partial pack sync: deleting one of two feature files for pA makes dry-run --pack pA report 0 done
+    # Partial pack sync: deleting one of two feature files for genre-a makes dry-run --recipe genre-a report 0 done
     vid_pref = next(
         v["variant_id"]
         for v in pq.read_table(store / "registry" / "variants.parquet").to_pylist()
-        if v["feature_id"] == "preference_genre"
-        and v["recipe_id"]
-        == next(
-            r["recipe_id"]
-            for r in pq.read_table(store / "registry" / "recipes.parquet").to_pylist()
-            if r["pack_name"] == "pA"
-        )
+        if v["variant_name"] == "preference_genre@genre-a"
     )
     (
         store
@@ -652,6 +680,6 @@ def test_dry_run_ambiguity_and_new_flag(tmp_path: Path):
         / "run=rA.parquet"
     ).unlink()
     fstore.rebuild_catalog(store)
-    pack_txt = fstore.format_dry_run(store, dataset="movies", before=2013, pack="pA")
+    pack_txt = fstore.format_dry_run(store, dataset="movies", before=2013, recipe="genre-a")
     assert "Already done:               0" in pack_txt
     assert "Missing reviews:            2" in pack_txt

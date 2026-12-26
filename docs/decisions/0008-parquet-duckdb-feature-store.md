@@ -12,10 +12,10 @@ Separate four entities in `registry/*.parquet`:
 
 - `feature` — what is measured (`work_*`, `preference_*`, `author_*`), with `axis` and `role`.
 - `recipe` — how the whole joint pack is extracted. Its `recipe_id` is the SHA-256 of canonical JSON over `schema_version` (`"recipe-v1"`), `backend`, `model_weights_sha256`, `runtime_version`, `decoding`, `state_prefix`, `state_wrapper`, `segmentation` (`strategy`, `max_words`), and every question's `{type, instructions, criteria}`.
-- `variant` — one feature under one recipe (`variant_id = sha256(canonical({"schema_version": "variant-v1", "recipe_id", "feature_id"}))`), stored with `prompt_sha256` (`prompt-v1`).
+- `variant` — one feature under one recipe (`variant_id = sha256(canonical({"schema_version": "variant-v1", "recipe_id", "feature_id"}))`), stored with `prompt_sha256` (`prompt-v1`) and an immutable human alias `variant_name = <feature_id>@<recipe_name>`.
 - `run` — one extraction execution covering a subset of reviews (e.g. pre-2012 vs. 2012 fill). Multiple non-overlapping runs of the same `variant_id` compose automatically.
 
-Exclude hardware, host, `LLAMA_CTX` (smoke-gated), `pack_name`, git commit / `implementation_sha256`, `feature.description`, and `feature.version` from `recipe_id`; keep them as metadata on `recipes` / `runs` / `features`.
+Exclude hardware, host, `LLAMA_CTX` (smoke-gated), `recipe_name`, git commit / `implementation_sha256`, `feature.description`, and `feature.version` from `recipe_id`; keep them as metadata on `recipes` / `runs` / `features`. `recipe_name` is a short, unique, immutable feature-focused slug (plus free-text `recipes.description`) without repeating model names.
 
 Lay out data files as Hive partitions:
 

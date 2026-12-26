@@ -13,8 +13,8 @@ The feature store puts all extracted values in one place with four clear entitie
 | Entity | What it represents | Example |
 | --- | --- | --- |
 | `feature` | What you want to measure | `work_genre`, `preference_violence_gore`, `author_expertise` |
-| `recipe` | How a whole joint pack was extracted | Model weights + runtime + decoding + state prompt + segmentation + all questions in the pack |
-| `variant` | One feature extracted by one recipe (`(recipe_id, feature_id)`) | `preference_violence_gore` inside the 8-question `keep` pack on Clef-Flash |
+| `recipe` | How a whole joint pack was extracted (`recipe_name` + `description`) | `core12`, `addon-v2`, `movies-keep4` (model, prompt, pack, decoding) |
+| `variant` | One feature extracted by one recipe (`variant_name = <feature_id>@<recipe_name>`) | `preference_violence_gore@movies-keep4` |
 | `run` | One concrete execution covering a subset of reviews | `full-keep-movies` (`< 2012`) and `fill-keep-movies` (missing `< 2013`) |
 
 Multiple non-overlapping runs of the same `variant_id` combine automatically into one coverage view. An `experiment` stays outside the store (in `research/experiments/`, `spec.toml`, and W&B) so we do not maintain two registries.
@@ -29,8 +29,8 @@ data/features/                                # mirrored at /Ziob/333490/recsys-
   registry/
     datasets.parquet                          # dataset_id, raw_path, raw_sha256, counts
     features.parquet                          # feature_id, axis, role, description
-    recipes.parquet                           # recipe_id, model, pack_name, pack_size, state_prefix
-    variants.parquet                          # variant_id, feature_id, recipe_id, prompt_sha256, criteria_json
+    recipes.parquet                           # recipe_id, recipe_name, description, model, pack_size, state_prefix
+    variants.parquet                          # variant_id, variant_name, feature_id, recipe_id, prompt_sha256, criteria_json
     runs.parquet                              # run_id, dataset_id, recipe_id, content_sha256, legacy_recipe_id, counts
   amazon-2014__movies_5core/
     reviews.parquet                           # metadata for every review (no duplicated text)
@@ -111,7 +111,7 @@ variant_id = sha256_canonical({
 
 - `LLAMA_CTX` (`8192` vs `4096`), GPU type, host, CUDA version — otherwise one heterogeneous run (`3090` + `3080` + `3060`) would split into separate `recipe_id`s despite passing the smoke gate. Any window split on long reviews stays explicit in `(start, end)`.
 - `implementation_sha256` / git commit — code refactors do not change the answer distribution.
-- `pack_name`, `run_id`, `model_id` alias, `feature.description`, `feature.version` — human labels only; any real prompt edit changes `instructions` or `criteria` and rotates the hashes automatically.
+- `recipe_name`, `run_id`, `model_id` alias, `feature.description`, `feature.version` — human labels only; any real prompt edit changes `instructions` or `criteria` and rotates the hashes automatically. Keep `recipe_name` short and feature-focused without repeating model names (for example `core12`, `addon-v2`, `movies-keep4`); each `recipe_name` maps 1-to-1 and immutably to one `recipe_id`, giving every feature a readable alias `variant_name = <feature_id>@<recipe_name>`. Use `recipes.description` for longer context.
 - Export flags (`--vectors`, `all_options`) and `dataset` — they do not alter answer probabilities.
 
 Execution details such as `git_commit`, GPU model, and `LLAMA_CTX` remain in the source run's logs and metadata (`logs/`, `answers.jsonl.gz`); `runs.parquet` stores `run_id`, `dataset_id`, `recipe_id`, `content_sha256`, `legacy_recipe_id`, `model_id`, `source_path`, and counts.
@@ -136,12 +136,13 @@ recsysup features ingest \
   --state-file /path/to/features/movies.state.txt \
   --model-metadata /path/to/code/pilot/model-metadata.json \
   --model-name clef-flash-q4km \
-  --pack-name keep \
+  --recipe-name movies-keep4 \
+  --recipe-description "Realism, violence/gore (strict), franchise continuity, and vintage style" \
   --shard-suffix=-movies
 
 # Browse registered variants
 recsysup features list
-recsysup features list --dataset movies --pack keep
+recsysup features list --dataset movies --recipe movies-keep4
 
 # Check coverage for a date range (substring match works for --dataset)
 recsysup features status --dataset movies --before 2013
@@ -150,14 +151,15 @@ recsysup features status --dataset movies --before 2013
 recsysup features status --dataset movies --review 159
 
 # Estimate missing reviews, windows, and shards before spending GPU time
-recsysup features dry-run --dataset movies --before 2013 --pack keep
+recsysup features dry-run --dataset movies --before 2013 --recipe movies-keep4
+recsysup features dry-run --dataset movies --before 2013 --variant preference_violence_gore@movies-keep4
 recsysup features dry-run --dataset movies --before 2013 --feature my_new_feature --new
 
 # Rebuild catalog.duckdb after rsyncing new Parquet files
 recsysup features rebuild-catalog
 ```
 
-`ingest` validates every row before publishing: unique `feature_id`s in the schema, one consistent `legacy_recipe_id` across all shards in the run, `review_id` exists in `reviews.parquet` and is not blank, `0 <= start < end <= char_count`, `input_tokens >= 0`, exact question set and option set match, finite probabilities in `[0, 1]` summing to `1.0 ± 0.02`, no partial window overlap, and exact gap-free `[0, char_count)` coverage across each review's windows (combined with committed sibling runs of the same `variant_id`). Each run records an order-independent `content_sha256` and writes `runs.parquet` last as the commit marker; re-ingesting an identical `run_id` skips silently, while conflicting content or recipe raises an error. `dry-run` requires an unambiguous target unless `--new` is passed, and `dry-run --pack` counts a review as done only when every feature in the pack is present.
+`ingest` validates every row before publishing: unique `feature_id`s in the schema, one consistent `legacy_recipe_id` across all shards in the run, `review_id` exists in `reviews.parquet` and is not blank, `0 <= start < end <= char_count`, `input_tokens >= 0`, exact question set and option set match, finite probabilities in `[0, 1]` summing to `1.0 ± 0.02`, no partial window overlap, and exact gap-free `[0, char_count)` coverage across each review's windows (combined with committed sibling runs of the same `variant_id`). Each run records an order-independent `content_sha256` and writes `runs.parquet` last as the commit marker; re-ingesting an identical `run_id` skips silently, while conflicting content or recipe raises an error. `dry-run` requires an unambiguous target unless `--new` is passed, and `dry-run --recipe` counts a review as done only when every feature in the recipe is present.
 
 ### Quick DuckDB snippet for EDA notebooks
 

@@ -19,6 +19,7 @@ import hashlib
 import json
 import math
 import os
+import re
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -37,6 +38,7 @@ DEFAULT_SEGMENTATION_STRATEGY = (
 DEFAULT_MAX_WORDS = 1500
 PROB_SUM_TOL = 0.02
 FLUSH_ROWS = 50_000
+RECIPE_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 
 DATASETS_SCHEMA = pa.schema(
     [
@@ -62,12 +64,13 @@ FEATURES_SCHEMA = pa.schema(
 RECIPES_SCHEMA = pa.schema(
     [
         ("recipe_id", pa.string()),
+        ("recipe_name", pa.string()),
+        ("description", pa.string()),
         ("backend", pa.string()),
         ("model_weights_sha256", pa.string()),
         ("runtime_version", pa.string()),
         ("model_name", pa.string()),
         ("decoding_json", pa.string()),
-        ("pack_name", pa.string()),
         ("pack_size", pa.int32()),
         ("pack_features_json", pa.string()),
         ("state_prefix", pa.string()),
@@ -80,6 +83,7 @@ RECIPES_SCHEMA = pa.schema(
 VARIANTS_SCHEMA = pa.schema(
     [
         ("variant_id", pa.string()),
+        ("variant_name", pa.string()),
         ("feature_id", pa.string()),
         ("recipe_id", pa.string()),
         ("prompt_sha256", pa.string()),
@@ -462,7 +466,8 @@ def ingest_run(
     model_weights_sha256: str | None = None,
     runtime_version: str | None = None,
     model_name: str | None = None,
-    pack_name: str | None = None,
+    recipe_name: str | None = None,
+    recipe_description: str = "",
     shard_suffix: str = "-movies",
     backend: str = DEFAULT_BACKEND,
     decoding: dict[str, Any] | None = None,
@@ -538,6 +543,39 @@ def ingest_run(
         fid: compute_variant_id(recipe_id=recipe_id, feature_id=fid)
         for fid in ordered_fids
     }
+
+    existing_recipes = _load_registry_rows(root, "recipes")
+    recipe_by_id = {r["recipe_id"]: r for r in existing_recipes}
+    recipe_by_name = {r["recipe_name"]: r for r in existing_recipes}
+    if recipe_name is not None:
+        if not RECIPE_NAME_RE.fullmatch(recipe_name):
+            raise ValueError(
+                f"Invalid recipe_name {recipe_name!r}; expected lowercase slug matching {RECIPE_NAME_RE.pattern}"
+            )
+        if recipe_name in recipe_by_name and recipe_by_name[recipe_name]["recipe_id"] != recipe_id:
+            other_id = recipe_by_name[recipe_name]["recipe_id"]
+            raise ValueError(
+                f"recipe_name {recipe_name!r} is already assigned to recipe {other_id[:12]} "
+                f"(got {recipe_id[:12]}). Choose a unique recipe_name."
+            )
+        if recipe_id in recipe_by_id and recipe_by_id[recipe_id]["recipe_name"] != recipe_name:
+            old_name = recipe_by_id[recipe_id]["recipe_name"]
+            raise ValueError(
+                f"recipe {recipe_id[:12]} is already named {old_name!r} (got {recipe_name!r}). "
+                "recipe_name aliases are immutable."
+            )
+        resolved_recipe_name = recipe_name
+    elif recipe_id in recipe_by_id:
+        resolved_recipe_name = recipe_by_id[recipe_id]["recipe_name"]
+    else:
+        resolved_recipe_name = run_id
+        if not RECIPE_NAME_RE.fullmatch(resolved_recipe_name):
+            resolved_recipe_name = f"r-{recipe_id[:8]}"
+        if resolved_recipe_name in recipe_by_name:
+            resolved_recipe_name = f"{resolved_recipe_name}-{recipe_id[:6]}"
+    resolved_recipe_desc = recipe_description or (
+        recipe_by_id[recipe_id].get("description", "") if recipe_id in recipe_by_id else ""
+    )
 
     existing_runs = {r["run_id"]: r for r in _load_registry_rows(root, "runs")}
     if run_id in existing_runs:
@@ -810,6 +848,7 @@ def ingest_run(
         variant_rows.append(
             {
                 "variant_id": variant_ids[fid],
+                "variant_name": f"{fid}@{resolved_recipe_name}",
                 "feature_id": fid,
                 "recipe_id": recipe_id,
                 "prompt_sha256": compute_prompt_sha256(q),
@@ -820,19 +859,15 @@ def ingest_run(
             }
         )
 
-    existing_recipes = _load_registry_rows(root, "recipes")
-    existing_pack_name = next(
-        (r["pack_name"] for r in existing_recipes if r["recipe_id"] == recipe_id), None
-    )
-    resolved_pack_name = pack_name or existing_pack_name or run_id
     recipe_row = {
         "recipe_id": recipe_id,
+        "recipe_name": resolved_recipe_name,
+        "description": resolved_recipe_desc,
         "backend": backend,
         "model_weights_sha256": weights_sha,
         "runtime_version": runtime,
         "model_name": resolved_model_name,
         "decoding_json": canonical_json(decoding_obj),
-        "pack_name": resolved_pack_name,
         "pack_size": len(ordered_fids),
         "pack_features_json": canonical_json(ordered_fids),
         "state_prefix": state_prefix,
@@ -866,9 +901,9 @@ def ingest_run(
         "run_id": run_id,
         "dataset_id": dataset_id,
         "recipe_id": recipe_id,
+        "recipe_name": resolved_recipe_name,
         "content_sha256": content_sha256,
         "legacy_recipe_id": run_row["legacy_recipe_id"],
-        "pack_name": resolved_pack_name,
         "features": len(ordered_fids),
         "shards": len(shard_names),
         "rows": rows_count,
@@ -903,8 +938,8 @@ def rebuild_catalog(root: Path = DEFAULT_STORE_ROOT) -> Path:
         reg_schemas = {
             "datasets": "dataset_id VARCHAR, raw_path VARCHAR, raw_sha256 VARCHAR, total_reviews BIGINT, blank_reviews BIGINT, description VARCHAR, created_at VARCHAR",
             "features": "feature_id VARCHAR, axis VARCHAR, role VARCHAR, description VARCHAR",
-            "recipes": "recipe_id VARCHAR, backend VARCHAR, model_weights_sha256 VARCHAR, runtime_version VARCHAR, model_name VARCHAR, decoding_json VARCHAR, pack_name VARCHAR, pack_size INTEGER, pack_features_json VARCHAR, state_prefix VARCHAR, state_wrapper VARCHAR, segmentation_json VARCHAR, created_at VARCHAR",
-            "variants": "variant_id VARCHAR, feature_id VARCHAR, recipe_id VARCHAR, prompt_sha256 VARCHAR, prompt_version VARCHAR, prompt_type VARCHAR, prompt_instructions VARCHAR, criteria_json VARCHAR",
+            "recipes": "recipe_id VARCHAR, recipe_name VARCHAR, description VARCHAR, backend VARCHAR, model_weights_sha256 VARCHAR, runtime_version VARCHAR, model_name VARCHAR, decoding_json VARCHAR, pack_size INTEGER, pack_features_json VARCHAR, state_prefix VARCHAR, state_wrapper VARCHAR, segmentation_json VARCHAR, created_at VARCHAR",
+            "variants": "variant_id VARCHAR, variant_name VARCHAR, feature_id VARCHAR, recipe_id VARCHAR, prompt_sha256 VARCHAR, prompt_version VARCHAR, prompt_type VARCHAR, prompt_instructions VARCHAR, criteria_json VARCHAR",
             "runs": "run_id VARCHAR, dataset_id VARCHAR, recipe_id VARCHAR, content_sha256 VARCHAR, legacy_recipe_id VARCHAR, model_id VARCHAR, source_path VARCHAR, shards_count BIGINT, rows_count BIGINT, unique_reviews BIGINT, ingested_at VARCHAR, notes VARCHAR",
         }
         for name, empty_cols in reg_schemas.items():
@@ -1076,7 +1111,7 @@ def format_list(
     *,
     dataset: str | None = None,
     feature: str | None = None,
-    pack: str | None = None,
+    recipe: str | None = None,
 ) -> str:
     con = _connect_catalog(root)
     try:
@@ -1090,15 +1125,14 @@ def format_list(
         if feature:
             where.append("v.feature_id LIKE ?")
             params.append(f"%{feature}%")
-        if pack:
-            where.append("rc.pack_name = ?")
-            params.append(pack)
+        if recipe:
+            where.append("rc.recipe_name = ?")
+            params.append(recipe)
         sql = f"""
             SELECT
-                v.feature_id,
+                v.variant_name,
                 f.role,
                 v.variant_id,
-                rc.pack_name,
                 rc.model_name,
                 v.prompt_sha256,
                 COUNT(DISTINCT ru.run_id) AS n_runs
@@ -1107,8 +1141,8 @@ def format_list(
             JOIN recipes rc ON rc.recipe_id = v.recipe_id
             {run_join}
             WHERE {' AND '.join(where)}
-            GROUP BY v.feature_id, f.role, v.variant_id, rc.pack_name, rc.model_name, v.prompt_sha256
-            ORDER BY rc.pack_name, v.feature_id, v.variant_id
+            GROUP BY v.variant_name, f.role, v.variant_id, rc.model_name, v.prompt_sha256
+            ORDER BY v.variant_name, v.variant_id
         """
         data = con.execute(sql, params).fetchall()
     finally:
@@ -1117,13 +1151,13 @@ def format_list(
     if not data:
         return "No feature variants found."
     rows = [
-        [fid, role, vid[:8], pname, mname, psha[:8], str(n_runs)]
-        for fid, role, vid, pname, mname, psha, n_runs in data
+        [vname, role, vid[:8], mname, psha[:8], str(n_runs)]
+        for vname, role, vid, mname, psha, n_runs in data
     ]
     return _format_table(
-        ["Feature", "Role", "Variant", "Pack", "Model", "Prompt", "Runs"],
+        ["Variant Name", "Role", "Variant", "Model", "Prompt", "Runs"],
         rows,
-        align_right={6},
+        align_right={5},
     )
 
 
@@ -1171,13 +1205,12 @@ def format_status(
             rid, uid, iid, rating, year, words, is_blank = rev
             vals = con.execute(
                 """
-                SELECT rv.feature, rv.variant, rc.pack_name, rv.top_label,
+                SELECT v.variant_name, rv.variant, rv.top_label,
                        rv.top_prob, rv.p_unknown, rv.n_windows
                 FROM v_review_values rv
                 JOIN variants v ON v.variant_id = rv.variant
-                JOIN recipes rc ON rc.recipe_id = v.recipe_id
                 WHERE rv.dataset_id = ? AND rv.review_id = ?
-                ORDER BY rc.pack_name, rv.feature, rv.variant
+                ORDER BY v.variant_name, rv.variant
                 """,
                 [ds_id, str(review_id)],
             ).fetchall()
@@ -1191,21 +1224,20 @@ def format_status(
                 return "\n".join(lines)
             rows = [
                 [
-                    feat,
+                    vname,
                     vid[:8],
-                    pname,
                     top_l,
                     f"{top_p:.3f}",
                     "-" if p_unk is None else f"{p_unk:.3f}",
                     str(nw),
                 ]
-                for feat, vid, pname, top_l, top_p, p_unk, nw in vals
+                for vname, vid, top_l, top_p, p_unk, nw in vals
             ]
             lines.append(
                 _format_table(
-                    ["Feature", "Variant", "Pack", "Top Label", "Top Prob", "p_unknown", "Windows"],
+                    ["Variant Name", "Variant", "Top Label", "Top Prob", "p_unknown", "Windows"],
                     rows,
-                    align_right={4, 5, 6},
+                    align_right={3, 4, 5},
                 )
             )
             return "\n".join(lines)
@@ -1229,16 +1261,14 @@ def format_status(
         cov_rows = con.execute(
             f"""
             SELECT
-                v.feature_id,
+                v.variant_name,
                 v.variant_id,
-                rc.pack_name,
                 COALESCE(SUM(CASE WHEN {period_sql.replace('year', 'c.year')} THEN c.done_reviews ELSE 0 END), 0) AS done
             FROM variants v
-            JOIN recipes rc ON rc.recipe_id = v.recipe_id
             LEFT JOIN v_coverage c
               ON c.variant = v.variant_id AND c.dataset_id = ?
-            GROUP BY v.feature_id, v.variant_id, rc.pack_name
-            ORDER BY v.feature_id, rc.pack_name, v.variant_id
+            GROUP BY v.variant_name, v.variant_id
+            ORDER BY v.variant_name, v.variant_id
             """,
             [*period_params, ds_id],
         ).fetchall()
@@ -1258,16 +1288,16 @@ def format_status(
         lines.append("No extracted variants registered.")
         return "\n".join(lines)
     rows = []
-    for fid, vid, pname, done in cov_rows:
+    for vname, vid, done in cov_rows:
         done_i = int(done or 0)
         missing = max(eligible - done_i, 0)
         pct = (100.0 * done_i / eligible) if eligible else 0.0
-        rows.append([fid, vid[:8], pname, f"{done_i:,}", f"{missing:,}", f"{pct:.1f}%"])
+        rows.append([vname, vid[:8], f"{done_i:,}", f"{missing:,}", f"{pct:.1f}%"])
     lines.append(
         _format_table(
-            ["Feature", "Variant", "Pack", "Done", "Missing", "Coverage"],
+            ["Variant Name", "Variant", "Done", "Missing", "Coverage"],
             rows,
-            align_right={3, 4, 5},
+            align_right={2, 3, 4},
         )
     )
     return "\n".join(lines)
@@ -1279,8 +1309,8 @@ def format_dry_run(
     dataset: str,
     before: int | None = None,
     after: int | None = None,
-    variant_id: str | None = None,
-    pack: str | None = None,
+    variant: str | None = None,
+    recipe: str | None = None,
     feature: str | None = None,
     new: bool = False,
     shard_size: int = 48,
@@ -1299,63 +1329,59 @@ def format_dry_run(
         )
         target_vids: list[str] | None = None
         if new:
-            label = f"{variant_id or pack or feature or 'custom'} (new)"
-        elif variant_id:
+            label = f"{variant or recipe or feature or 'custom'} (new)"
+        elif variant:
             rows = con.execute(
-                "SELECT variant_id FROM variants WHERE variant_id LIKE ? ORDER BY variant_id",
-                [f"{variant_id}%"],
+                "SELECT variant_id, variant_name FROM variants "
+                "WHERE variant_name = ? OR variant_id LIKE ? ORDER BY variant_id",
+                [variant, f"{variant}%"],
             ).fetchall()
             if not rows:
                 raise ValueError(
-                    f"Unknown variant_id {variant_id!r}. Pass --new to estimate full extraction for a new variant."
+                    f"Unknown variant {variant!r}. Pass --new to estimate full extraction for a new variant."
                 )
             if len(rows) > 1:
-                opts = ", ".join(r[0][:12] for r in rows[:10])
+                opts = ", ".join(r[1] for r in rows[:10])
                 raise ValueError(
-                    f"Ambiguous variant_id prefix {variant_id!r}. Matches: {opts}"
+                    f"Ambiguous variant {variant!r}. Matches: {opts}"
                 )
             target_vids = [rows[0][0]]
-            label = f"{target_vids[0][:8]} (matched)"
-        elif pack and feature:
+            label = f"{rows[0][1]} ({target_vids[0][:8]})"
+        elif recipe and feature:
             rows = con.execute(
                 """
-                SELECT v.variant_id FROM variants v
+                SELECT v.variant_id, v.variant_name FROM variants v
                 JOIN recipes rc ON rc.recipe_id = v.recipe_id
-                WHERE rc.pack_name = ? AND v.feature_id = ?
+                WHERE rc.recipe_name = ? AND v.feature_id = ?
                 ORDER BY v.variant_id
                 """,
-                [pack, feature],
+                [recipe, feature],
             ).fetchall()
             if not rows:
                 raise ValueError(
-                    f"No variant found for pack={pack!r}, feature={feature!r}. Pass --new for a new variant."
+                    f"No variant found for recipe={recipe!r}, feature={feature!r}. Pass --new for a new variant."
                 )
             if len(rows) > 1:
-                opts = ", ".join(r[0][:12] for r in rows[:10])
+                opts = ", ".join(r[1] for r in rows[:10])
                 raise ValueError(
-                    f"Ambiguous pack={pack!r}, feature={feature!r}. Matches: {opts}"
+                    f"Ambiguous recipe={recipe!r}, feature={feature!r}. Matches: {opts}"
                 )
             target_vids = [rows[0][0]]
-            label = f"{target_vids[0][:8]} (matched)"
-        elif pack:
+            label = f"{rows[0][1]} ({target_vids[0][:8]})"
+        elif recipe:
             recipes = con.execute(
                 """
                 SELECT DISTINCT rc.recipe_id
                 FROM recipes rc
                 JOIN variants v ON v.recipe_id = rc.recipe_id
-                WHERE rc.pack_name = ?
+                WHERE rc.recipe_name = ?
                 ORDER BY rc.recipe_id
                 """,
-                [pack],
+                [recipe],
             ).fetchall()
             if not recipes:
                 raise ValueError(
-                    f"Unknown pack {pack!r}. Pass --new to estimate full extraction for a new pack."
-                )
-            if len(recipes) > 1:
-                opts = ", ".join(r[0][:12] for r in recipes[:10])
-                raise ValueError(
-                    f"Ambiguous pack name {pack!r} matches multiple recipes: {opts}"
+                    f"Unknown recipe {recipe!r}. Pass --new to estimate full extraction for a new recipe."
                 )
             rec_id = recipes[0][0]
             target_vids = [
@@ -1365,10 +1391,10 @@ def format_dry_run(
                     [rec_id],
                 ).fetchall()
             ]
-            label = f"{pack} (recipe {rec_id[:8]}, {len(target_vids)} features)"
+            label = f"{recipe} (recipe {rec_id[:8]}, {len(target_vids)} features)"
         elif feature:
             rows = con.execute(
-                "SELECT variant_id FROM variants WHERE feature_id = ? ORDER BY variant_id",
+                "SELECT variant_id, variant_name FROM variants WHERE feature_id = ? ORDER BY variant_id",
                 [feature],
             ).fetchall()
             if not rows:
@@ -1376,16 +1402,16 @@ def format_dry_run(
                     f"Unknown feature {feature!r}. Pass --new to estimate full extraction for a new feature."
                 )
             if len(rows) > 1:
-                opts = ", ".join(r[0][:12] for r in rows[:10])
+                opts = ", ".join(r[1] for r in rows[:10])
                 raise ValueError(
                     f"Ambiguous feature {feature!r} has {len(rows)} variants ({opts}). "
-                    "Specify --variant-id or --pack."
+                    "Specify --variant or --recipe."
                 )
             target_vids = [rows[0][0]]
-            label = f"{target_vids[0][:8]} (matched)"
+            label = f"{rows[0][1]} ({target_vids[0][:8]})"
         else:
             raise ValueError(
-                "Specify --variant-id, --pack, or --feature (or pass --new)."
+                "Specify --variant, --recipe, or --feature (or pass --new)."
             )
 
         if target_vids is None:
@@ -1476,7 +1502,8 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     p_ing.add_argument("--model-weights-sha256")
     p_ing.add_argument("--runtime-version")
     p_ing.add_argument("--model-name")
-    p_ing.add_argument("--pack-name")
+    p_ing.add_argument("--recipe-name")
+    p_ing.add_argument("--recipe-description", default="")
     p_ing.add_argument("--shard-suffix", default="-movies")
     p_ing.add_argument("--backend", default=DEFAULT_BACKEND)
     p_ing.add_argument("--max-words", type=int, default=DEFAULT_MAX_WORDS)
@@ -1487,7 +1514,7 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     p_list = sub.add_parser("list")
     p_list.add_argument("--dataset")
     p_list.add_argument("--feature")
-    p_list.add_argument("--pack")
+    p_list.add_argument("--recipe")
 
     p_status = sub.add_parser("status")
     p_status.add_argument("--dataset", required=True)
@@ -1499,8 +1526,8 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     p_dry.add_argument("--dataset", required=True)
     p_dry.add_argument("--before", type=int)
     p_dry.add_argument("--after", type=int)
-    p_dry.add_argument("--variant-id")
-    p_dry.add_argument("--pack")
+    p_dry.add_argument("--variant")
+    p_dry.add_argument("--recipe")
     p_dry.add_argument("--feature")
     p_dry.add_argument("--new", action="store_true")
     p_dry.add_argument("--shard-size", type=int, default=48)
@@ -1537,7 +1564,8 @@ def main(argv: list[str] | None = None) -> int:
                     model_weights_sha256=args.model_weights_sha256,
                     runtime_version=args.runtime_version,
                     model_name=args.model_name,
-                    pack_name=args.pack_name,
+                    recipe_name=args.recipe_name,
+                    recipe_description=args.recipe_description,
                     shard_suffix=args.shard_suffix,
                     backend=args.backend,
                     max_words=args.max_words,
@@ -1554,7 +1582,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.root,
                 dataset=args.dataset,
                 feature=args.feature,
-                pack=args.pack,
+                recipe=args.recipe,
             )
         )
     elif args.action == "status":
@@ -1574,8 +1602,8 @@ def main(argv: list[str] | None = None) -> int:
                 dataset=args.dataset,
                 before=args.before,
                 after=args.after,
-                variant_id=args.variant_id,
-                pack=args.pack,
+                variant=args.variant,
+                recipe=args.recipe,
                 feature=args.feature,
                 new=args.new,
                 shard_size=args.shard_size,

@@ -119,7 +119,7 @@ def build_parser() -> argparse.ArgumentParser:
     f_list = fsub.add_parser("list", help="list registered feature variants")
     f_list.add_argument("--dataset")
     f_list.add_argument("--feature")
-    f_list.add_argument("--pack")
+    f_list.add_argument("--recipe")
 
     f_status = fsub.add_parser("status", help="show coverage or one review's features")
     f_status.add_argument("--dataset", required=True)
@@ -131,8 +131,8 @@ def build_parser() -> argparse.ArgumentParser:
     f_dry.add_argument("--dataset", required=True)
     f_dry.add_argument("--before", type=int)
     f_dry.add_argument("--after", type=int)
-    f_dry.add_argument("--variant-id")
-    f_dry.add_argument("--pack")
+    f_dry.add_argument("--variant")
+    f_dry.add_argument("--recipe")
     f_dry.add_argument("--feature")
     f_dry.add_argument("--new", action="store_true")
     f_dry.add_argument("--shard-size", type=int, default=48)
@@ -154,7 +154,8 @@ def build_parser() -> argparse.ArgumentParser:
     f_ing.add_argument("--model-weights-sha256")
     f_ing.add_argument("--runtime-version")
     f_ing.add_argument("--model-name")
-    f_ing.add_argument("--pack-name")
+    f_ing.add_argument("--recipe-name")
+    f_ing.add_argument("--recipe-description", default="")
     f_ing.add_argument("--shard-suffix", default="-movies")
     f_ing.add_argument("--backend", default="jev-systemone")
     f_ing.add_argument("--max-words", type=int, default=1500)
@@ -387,7 +388,7 @@ def features_store(args) -> int:
     if args.action == "list":
         print(
             fstore.format_list(
-                args.root, dataset=args.dataset, feature=args.feature, pack=args.pack
+                args.root, dataset=args.dataset, feature=args.feature, recipe=args.recipe
             )
         )
     elif args.action == "status":
@@ -407,8 +408,8 @@ def features_store(args) -> int:
                 dataset=args.dataset,
                 before=args.before,
                 after=args.after,
-                variant_id=args.variant_id,
-                pack=args.pack,
+                variant=args.variant,
+                recipe=args.recipe,
                 feature=args.feature,
                 new=args.new,
                 shard_size=args.shard_size,
@@ -442,7 +443,8 @@ def features_store(args) -> int:
                     model_weights_sha256=args.model_weights_sha256,
                     runtime_version=args.runtime_version,
                     model_name=args.model_name,
-                    pack_name=args.pack_name,
+                    recipe_name=args.recipe_name,
+                    recipe_description=args.recipe_description,
                     shard_suffix=args.shard_suffix,
                     backend=args.backend,
                     max_words=args.max_words,
