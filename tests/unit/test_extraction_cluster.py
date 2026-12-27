@@ -412,3 +412,61 @@ def test_run_e2e_resumes_and_ingests(tmp_path: Path):
     assert "work_mood" in fstore.format_status(
         store_root, dataset="ds-movies", before=2013
     )
+
+
+def test_watch_tops_up_partial_fleet(tmp_path: Path):
+    store_root, _, features_json, state_file = _setup_store(tmp_path)
+    extract_root = tmp_path / "extractions"
+    m = cluster.prepare(
+        run_id="run-topup",
+        dataset="ds-movies",
+        features_path=features_json,
+        state_file=state_file,
+        recipe_name="mood-topup",
+        select=["work_mood"],
+        compute="3060",
+        fleet_workers=5,
+        before=2013,
+        extract_root=extract_root,
+        store_root=store_root,
+    )
+    run_dir = Path(m["run_dir"])
+    manifest = cluster.load_run_manifest(run_dir)
+    manifest["total_shards"] = 10
+    (run_dir / "run.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    ref = run_dir / "smoke" / "reference" / "answers.jsonl.gz"
+    ref.parent.mkdir(parents=True, exist_ok=True)
+    ref.write_bytes(b"ok")
+
+    submitted: list[list[str]] = []
+
+    def fake_run(cmd, **kwargs):
+        submitted.append(list(cmd))
+        if cmd[-1] == "ls":
+            out = (
+                "│ 1 │ running │ lab01 │ run-topup-w01 │ cmd │ ts │\n"
+                "│ 2 │ running │ lab02 │ run-topup-w02 │ cmd │ ts │\n"
+            )
+            return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
+        if "submit" in cmd:
+            cluster.stop(run_dir)
+            return subprocess.CompletedProcess(
+                cmd,
+                0,
+                stdout="submitted job 3 name=run-topup-w01\n",
+                stderr="",
+            )
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    with (
+        patch.object(cluster.subprocess, "run", side_effect=fake_run),
+        patch.object(cluster.time, "sleep", return_value=None),
+    ):
+        rc = cluster.watch(run_dir, interval=1, max_restarts=2)
+
+    assert rc == 0
+    topup_path = run_dir / "scripts" / "fleet-topup.json"
+    assert topup_path.is_file()
+    topup_jobs = json.loads(topup_path.read_text(encoding="utf-8"))
+    assert len(topup_jobs) == 3
+    assert any(str(topup_path) in " ".join(c) for c in submitted)

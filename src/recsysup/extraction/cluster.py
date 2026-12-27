@@ -1123,6 +1123,7 @@ def watch(
 
     restarts: dict[str, int] = {node: 0 for node in slurm_nodes}
     fleet_restarts = 0
+    last_out_done = -1
     log(
         f"watch start run_id={run_id} compute={','.join(compute)} "
         f"interval={interval}s max_restarts={max_restarts} until={until or 'none'}"
@@ -1137,6 +1138,12 @@ def watch(
         state = _count_run_state(run_dir, max_failures=max_failures)
         out_done = state["out_done"]
         perm_failed = state["perm_failed"]
+
+        if last_out_done >= 0 and out_done > last_out_done:
+            fleet_restarts = 0
+            for node in slurm_nodes:
+                restarts[node] = 0
+        last_out_done = out_done
 
         if out_done + perm_failed >= total_shards:
             if perm_failed > 0:
@@ -1200,21 +1207,38 @@ def watch(
 
         if "3060" in compute:
             fcnt = _active_fleet_count(run_dir, run_id, queue_bin)
-            if fcnt == 0:
+            target_fleet = int(manifest.get("fleet_workers", 17))
+            remaining = max(0, total_shards - out_done - perm_failed)
+            desired = min(target_fleet, remaining)
+            if fcnt < desired:
                 if fleet_restarts < max_restarts:
                     can_restart = True
                     fleet_restarts += 1
+                    need = desired - fcnt
+                    fleet_path = scripts_dir / "fleet.json"
+                    fleet_jobs = json.loads(fleet_path.read_text(encoding="utf-8"))
+                    topup_jobs = fleet_jobs[:need] if need < len(fleet_jobs) else fleet_jobs
+                    topup_path = scripts_dir / "fleet-topup.json"
+                    topup_path.write_text(
+                        json.dumps(topup_jobs, indent=2) + "\n", encoding="utf-8"
+                    )
                     res = _submit_cmd(
-                        [queue_bin, "submit", str(scripts_dir / "fleet.json")],
+                        [queue_bin, "submit", str(topup_path)],
                         run_dir=run_dir,
                         dry_run=False,
                     )
                     rc = res.returncode if res is not None else -1
-                    log(f"relaunch fleet (#{fleet_restarts}/{max_restarts}) rc={rc}")
-                    if rc == 0:
-                        active_jobs += 1
+                    log(
+                        f"top-up fleet +{len(topup_jobs)} "
+                        f"(active={fcnt}/{desired}, #{fleet_restarts}/{max_restarts}) rc={rc}"
+                    )
+                    active_jobs += fcnt + (len(topup_jobs) if rc == 0 else 0)
                 else:
-                    log(f"fleet not running, max_restarts={max_restarts} reached")
+                    log(
+                        f"fleet below target ({fcnt}/{desired}), "
+                        f"max_restarts={max_restarts} reached"
+                    )
+                    active_jobs += fcnt
             else:
                 active_jobs += fcnt
 
