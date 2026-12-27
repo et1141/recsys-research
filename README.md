@@ -22,27 +22,18 @@ See [Training and experiments](docs/training.md).
 
 ## Review feature extraction
 
-To add a feature, append an entry to the `features` list in `features.json`.
-Give it a unique `id`, `version` 1, a `description`, and a `question` with
-`type`, `instructions`, and `criteria`. Start from the [score example](docs/extraction.md#definitions).
-Increase the version when you change an existing feature definition.
-
-Put one review per line in `reviews.jsonl`, with `review_id` and `text`.
-Write the shared extraction instructions in `state.txt`. From the repository root,
-run the command below with your dataset ID, API base URL, and immutable model ID.
-The API key file defaults to `~/.config/jev-fleet/api_key`.
+Run cluster feature extraction from `cymes` with one resumable command:
 
 ```bash
-PYTHONPATH=src python3.12 -m recsysup.extraction \
-  --input reviews.jsonl --dataset reviews-v1 \
+recsysup extract run \
+  --run-id movies-mood-202612 \
+  --dataset amazon-2014__movies_5core \
   --features features.json --state-file state.txt \
-  --url https://extraction.example.com --model-id deployed-model-v1 \
-  --db /path/to/extraction.sqlite
+  --recipe-name movies-mood \
+  --before 2013 --compute all
 ```
 
-The command writes answers to a local SQLite database. Rerun the same command
-to resume and reuse completed work. See [Extraction](docs/extraction.md) for
-question types, model metadata, database constraints, and snapshots.
+Every run writes shards, frozen code, logs, and outputs under `/Ziob/333490/recsys-runs/extractions/<run_id>/`, then ingests completed answers into the Parquet feature store (`/Ziob/333490/recsys-data/features/`). See [docs/extraction.md](docs/extraction.md) for stages, compute pools, and failure recovery, and [docs/feature-store.md](docs/feature-store.md) for coverage checks and DuckDB queries.
 
 ## Structure
 

@@ -26,6 +26,7 @@ from recsysup.spec import Cell, Spec, SpecError
 
 METRIC = f"valid/{SELECTION_METRIC}"
 SLURM_TIME = "08:00:00"
+SLURM_MEM = "16G"
 SLURM_MARGIN = 600  # seconds between the training deadline and Slurm's kill
 SCRATCH = {
     "WANDB_DIR": "wandb",
@@ -365,6 +366,7 @@ def render_sbatch(
     parallel: int = 2,
     partition: str = "student-nvidia",
     time: str = SLURM_TIME,
+    mem: str = SLURM_MEM,
     commit: str | None = None,
     python: str = sys.executable,
     environ: dict | None = None,
@@ -392,6 +394,7 @@ def render_sbatch(
 #SBATCH --job-name={label[:12]}
 #SBATCH --partition={partition}
 #SBATCH --gres=gpu:1
+#SBATCH --mem={mem}
 #SBATCH --array=0-{count - 1}%{parallel}
 #SBATCH --time={time}
 #SBATCH --output={directory}/slurm-%A_%a.out

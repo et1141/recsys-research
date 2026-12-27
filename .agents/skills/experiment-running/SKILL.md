@@ -9,6 +9,8 @@ description: Launch, supervise, resume, and evaluate reviewed training runs with
 
 Read `docs/training.md` and `docs/wandb-conventions.md` before allocating runs. Launch runs only with `recsysup train` (exploration) or `recsysup exp run` (a ticket's `spec.toml`); never write run scripts. Slurm and Modal executors require a clean, committed tree.
 
+Always set `--mem` manually as low as safely fits the workload (e.g. `8G`–`16G` per task; `recsysup` defaults to `16G`). Do not rely on Slurm's cluster default (`62.50G` per task on 64G nodes), which blocks the second GPU and limits concurrency to 1 task per node.
+
 Read the ticket, independent review, verified entrypoint, and existing run state. Require a concrete command, dataset/split identity, variant/seed list, available hardware, and an agreed execution budget before full training. Ask the Orchestrator to resolve gaps. Verify available storage, dependencies, checkpoint behavior, and process supervision capability.
 
 The pipeline saves resolved configuration, provenance, logs, checkpoints and metrics for each run under `$RECSYSUP_RUNS/<experiment>/<run_key>/` and in W&B. Retain failures. Keep secrets out of provenance. Save compact result summaries in tracked report files.
@@ -38,3 +40,7 @@ If the agent session cannot stay active, use an already-supported scheduler/watc
 Tag a run `invalid` in W&B (with a note) only on independent invalidation evidence from the Orchestrator. Use filtered views rather than automatic deletion of failures.
 
 Run `recsysup exp select`, commit `selection.json`, then stage 2 (`exp run --stage 2`) evaluates TEST once. Record per-run metrics, seed-level comparisons and appropriate aggregates. Exit zero without required artifacts is incomplete. Return run status, budget consumption, results/provenance links, deviations, and remaining checks for final review.
+
+## Feature extraction runs
+
+Read `docs/extraction.md` and check `recsysup features status` / `dry-run` before spending GPU time. Launch cluster extraction only through `recsysup extract` (`run` end-to-end, or `prepare` → `launch` → `watch` → `ingest`). Every run lives under `/Ziob/333490/recsys-runs/extractions/<run_id>/` with frozen code, schema, and logs. Never add per-experiment extraction scripts. Use `recsysup extract status <run_id>` to monitor and `recsysup extract stop <run_id>` for a graceful stop.

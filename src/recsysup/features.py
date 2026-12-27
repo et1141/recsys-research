@@ -275,6 +275,137 @@ def _maybe_rebuild_catalog(root: Path) -> bool:
     return True
 
 
+def format_raw_review_text(row: dict[str, Any]) -> tuple[str, bool]:
+    """Return (formatted_text, is_blank) for a raw review JSON record."""
+    review_text = row.get("reviewText", "") or ""
+    if not review_text.strip():
+        return "", True
+    summary = row.get("summary")
+    full_text = (
+        f"Title: {summary}\n\n{review_text}" if summary is not None else review_text
+    )
+    return full_text, False
+
+
+def find_done_reviews_for_recipe(
+    root: Path, dataset_id: str, recipe_id: str, feature_ids: list[str]
+) -> set[str]:
+    """Return review_ids completed for every feature in `recipe_id` (pure pyarrow)."""
+    if not feature_ids:
+        return set()
+    runs = [
+        r
+        for r in _load_registry_rows(root, "runs")
+        if r["dataset_id"] == dataset_id and r["recipe_id"] == recipe_id
+    ]
+    if not runs:
+        return set()
+    values_root = root / dataset_id / "values"
+    done: set[str] | None = None
+    for fid in feature_ids:
+        vid = compute_variant_id(recipe_id=recipe_id, feature_id=fid)
+        feature_done: set[str] = set()
+        for run_row in runs:
+            path = (
+                values_root
+                / f"feature={fid}"
+                / f"variant={vid}"
+                / f"run={run_row['run_id']}.parquet"
+            )
+            if not path.is_file():
+                continue
+            tbl = pq.read_table(path, columns=["review_id"])
+            feature_done.update(tbl.column("review_id").to_pylist())
+        if not feature_done:
+            return set()
+        done = feature_done if done is None else (done & feature_done)
+        if not done:
+            return set()
+    return done or set()
+
+
+def resolve_recipe_identity(
+    *,
+    features_json: Path,
+    state_file: Path,
+    model_metadata: Path | None = None,
+    model_weights_sha256: str | None = None,
+    runtime_version: str | None = None,
+    model_name: str | None = None,
+    backend: str = DEFAULT_BACKEND,
+    decoding: dict[str, Any] | None = None,
+    state_wrapper: str = DEFAULT_STATE_WRAPPER,
+    max_words: int = DEFAULT_MAX_WORDS,
+) -> dict[str, Any]:
+    """Compute canonical recipe_id, variant_ids, and model metadata without ingesting."""
+    schema_data = json.loads(features_json.read_text(encoding="utf-8"))
+    feature_defs: list[dict[str, Any]] = list(schema_data["features"])
+    if not feature_defs:
+        raise ValueError(f"No features found in {features_json}")
+    questions: dict[str, dict[str, Any]] = {
+        feat["id"]: {
+            "type": feat["question"]["type"],
+            "instructions": feat["question"]["instructions"],
+            "criteria": feat["question"]["criteria"],
+        }
+        for feat in feature_defs
+    }
+    if len(feature_defs) != len(questions):
+        seen_fids: set[str] = set()
+        dups: list[str] = []
+        for feat in feature_defs:
+            fid = feat["id"]
+            if fid in seen_fids:
+                dups.append(fid)
+            seen_fids.add(fid)
+        raise ValueError(
+            f"Duplicate feature_id(s) in {features_json}: {sorted(set(dups))}"
+        )
+    state_prefix = state_file.read_text(encoding="utf-8")
+    if not state_prefix.strip():
+        raise ValueError(f"State file is empty: {state_file}")
+    weights_sha, runtime, resolved_model_name = _resolve_model_info(
+        model_metadata=model_metadata,
+        model_weights_sha256=model_weights_sha256,
+        runtime_version=runtime_version,
+        model_name=model_name,
+    )
+    decoding_obj = decoding if decoding is not None else dict(DEFAULT_DECODING)
+    segmentation_obj = {
+        "strategy": DEFAULT_SEGMENTATION_STRATEGY,
+        "max_words": int(max_words),
+    }
+    recipe_id = compute_recipe_id(
+        backend=backend,
+        model_weights_sha256=weights_sha,
+        runtime_version=runtime,
+        decoding=decoding_obj,
+        state_prefix=state_prefix,
+        state_wrapper=state_wrapper,
+        segmentation=segmentation_obj,
+        questions=questions,
+    )
+    ordered_fids = sorted(questions.keys())
+    return {
+        "recipe_id": recipe_id,
+        "feature_ids": ordered_fids,
+        "variant_ids": {
+            fid: compute_variant_id(recipe_id=recipe_id, feature_id=fid)
+            for fid in ordered_fids
+        },
+        "model_weights_sha256": weights_sha,
+        "runtime_version": runtime,
+        "model_name": resolved_model_name,
+        "backend": backend,
+        "decoding": decoding_obj,
+        "segmentation": segmentation_obj,
+        "state_wrapper": state_wrapper,
+        "state_prefix": state_prefix,
+        "questions": questions,
+        "feature_defs": feature_defs,
+    }
+
+
 def _has_overlap(intervals: list[tuple[int, int]], start: int, end: int) -> bool:
     return any(start < e and s < end for s, e in intervals)
 
@@ -328,23 +459,14 @@ def init_dataset(
                 row = json.loads(line)
                 rid = str(row.get("review_id", index))
                 if rid in seen_rids:
-                    raise ValueError(
-                        f"Duplicate review_id {rid!r} in {raw_path}"
-                    )
+                    raise ValueError(f"Duplicate review_id {rid!r} in {raw_path}")
                 seen_rids.add(rid)
-                review_text = row.get("reviewText", "") or ""
-                is_blank = not review_text.strip()
+                full_text, is_blank = format_raw_review_text(row)
                 if is_blank:
                     blanks += 1
                     word_count = 0
                     char_count = 0
                 else:
-                    summary = row.get("summary")
-                    full_text = (
-                        f"Title: {summary}\n\n{review_text}"
-                        if summary is not None
-                        else review_text
-                    )
                     word_count = len(full_text.split())
                     char_count = len(full_text)
                 ts = int(row.get("unixReviewTime", row.get("timestamp", 0)))
@@ -442,7 +564,9 @@ def _resolve_model_info(
         raise ValueError(
             "runtime_version is required (pass --runtime-version or a metadata JSON containing llama_cpp_build)."
         )
-    name = model_name or str(meta.get("model_name") or meta.get("model") or meta.get("file") or "unknown")
+    name = model_name or str(
+        meta.get("model_name") or meta.get("model") or meta.get("file") or "unknown"
+    )
     return weights_sha.lower(), runtime, name
 
 
@@ -489,61 +613,33 @@ def ingest_run(
             f"{reviews_path} not found. Run init-dataset for {dataset_id!r} before ingesting."
         )
 
-    schema_data = json.loads(features_json.read_text(encoding="utf-8"))
-    feature_defs: list[dict[str, Any]] = list(schema_data["features"])
-    if not feature_defs:
-        raise ValueError(f"No features found in {features_json}")
-    questions: dict[str, dict[str, Any]] = {
-        feat["id"]: {
-            "type": feat["question"]["type"],
-            "instructions": feat["question"]["instructions"],
-            "criteria": feat["question"]["criteria"],
-        }
-        for feat in feature_defs
-    }
-    expected_qids = set(questions.keys())
-    if len(feature_defs) != len(expected_qids):
-        seen_fids: set[str] = set()
-        dups: list[str] = []
-        for feat in feature_defs:
-            fid = feat["id"]
-            if fid in seen_fids:
-                dups.append(fid)
-            seen_fids.add(fid)
-        raise ValueError(f"Duplicate feature_id(s) in {features_json}: {sorted(set(dups))}")
-    expected_options: dict[str, set[str]] = {
-        fid: set(_options_from_question(q)) for fid, q in questions.items()
-    }
-    state_prefix = state_file.read_text(encoding="utf-8")
-    if not state_prefix.strip():
-        raise ValueError(f"State file is empty: {state_file}")
-
-    weights_sha, runtime, resolved_model_name = _resolve_model_info(
+    identity = resolve_recipe_identity(
+        features_json=features_json,
+        state_file=state_file,
         model_metadata=model_metadata,
         model_weights_sha256=model_weights_sha256,
         runtime_version=runtime_version,
         model_name=model_name,
-    )
-    decoding_obj = decoding if decoding is not None else dict(DEFAULT_DECODING)
-    segmentation_obj = {
-        "strategy": DEFAULT_SEGMENTATION_STRATEGY,
-        "max_words": int(max_words),
-    }
-    recipe_id = compute_recipe_id(
         backend=backend,
-        model_weights_sha256=weights_sha,
-        runtime_version=runtime,
-        decoding=decoding_obj,
-        state_prefix=state_prefix,
+        decoding=decoding,
         state_wrapper=state_wrapper,
-        segmentation=segmentation_obj,
-        questions=questions,
+        max_words=max_words,
     )
-    ordered_fids = sorted(expected_qids)
-    variant_ids = {
-        fid: compute_variant_id(recipe_id=recipe_id, feature_id=fid)
-        for fid in ordered_fids
+    feature_defs = identity["feature_defs"]
+    questions = identity["questions"]
+    expected_qids = set(questions.keys())
+    expected_options: dict[str, set[str]] = {
+        fid: set(_options_from_question(q)) for fid, q in questions.items()
     }
+    state_prefix = identity["state_prefix"]
+    weights_sha = identity["model_weights_sha256"]
+    runtime = identity["runtime_version"]
+    resolved_model_name = identity["model_name"]
+    decoding_obj = identity["decoding"]
+    segmentation_obj = identity["segmentation"]
+    recipe_id = identity["recipe_id"]
+    ordered_fids = identity["feature_ids"]
+    variant_ids = identity["variant_ids"]
 
     existing_recipes = _load_registry_rows(root, "recipes")
     recipe_by_id = {r["recipe_id"]: r for r in existing_recipes}
@@ -553,13 +649,19 @@ def ingest_run(
             raise ValueError(
                 f"Invalid recipe_name {recipe_name!r}; expected lowercase slug matching {RECIPE_NAME_RE.pattern}"
             )
-        if recipe_name in recipe_by_name and recipe_by_name[recipe_name]["recipe_id"] != recipe_id:
+        if (
+            recipe_name in recipe_by_name
+            and recipe_by_name[recipe_name]["recipe_id"] != recipe_id
+        ):
             other_id = recipe_by_name[recipe_name]["recipe_id"]
             raise ValueError(
                 f"recipe_name {recipe_name!r} is already assigned to recipe {other_id[:12]} "
                 f"(got {recipe_id[:12]}). Choose a unique recipe_name."
             )
-        if recipe_id in recipe_by_id and recipe_by_id[recipe_id]["recipe_name"] != recipe_name:
+        if (
+            recipe_id in recipe_by_id
+            and recipe_by_id[recipe_id]["recipe_name"] != recipe_name
+        ):
             old_name = recipe_by_id[recipe_id]["recipe_name"]
             raise ValueError(
                 f"recipe {recipe_id[:12]} is already named {old_name!r} (got {recipe_name!r}). "
@@ -575,7 +677,9 @@ def ingest_run(
         if resolved_recipe_name in recipe_by_name:
             resolved_recipe_name = f"{resolved_recipe_name}-{recipe_id[:6]}"
     resolved_recipe_desc = recipe_description or (
-        recipe_by_id[recipe_id].get("description", "") if recipe_id in recipe_by_id else ""
+        recipe_by_id[recipe_id].get("description", "")
+        if recipe_id in recipe_by_id
+        else ""
     )
 
     existing_runs = {r["run_id"]: r for r in _load_registry_rows(root, "runs")}
@@ -594,10 +698,14 @@ def ingest_run(
         and (out_dir / name / "answers.jsonl.gz").is_file()
     )
     if not shard_names:
-        raise ValueError(f"No matching shards found in {out_dir} (suffix={shard_suffix!r})")
+        raise ValueError(
+            f"No matching shards found in {out_dir} (suffix={shard_suffix!r})"
+        )
 
     # Load review metadata for strict membership, blank, and char-bound checks.
-    rev_tbl = pq.read_table(reviews_path, columns=["review_id", "is_blank", "char_count"])
+    rev_tbl = pq.read_table(
+        reviews_path, columns=["review_id", "is_blank", "char_count"]
+    )
     review_meta: dict[str, tuple[bool, int]] = dict(
         zip(
             rev_tbl.column("review_id").to_pylist(),
@@ -617,7 +725,9 @@ def ingest_run(
     buffers: dict[str, dict[str, list[Any]]] = {}
     for fid in ordered_fids:
         vid = variant_ids[fid]
-        dest = values_root / f"feature={fid}" / f"variant={vid}" / f"run={run_id}.parquet"
+        dest = (
+            values_root / f"feature={fid}" / f"variant={vid}" / f"run={run_id}.parquet"
+        )
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_name(f".{dest.name}.tmp.{os.getpid()}")
         target_paths[fid] = dest
@@ -745,7 +855,9 @@ def ingest_run(
                                 f"review {rid} feature {fid}"
                             )
                         p_unknown = (
-                            float(probs_raw["unknown"]) if "unknown" in probs_raw else None
+                            float(probs_raw["unknown"])
+                            if "unknown" in probs_raw
+                            else None
                         )
                         buf = buffers[fid]
                         buf["review_id"].append(rid)
@@ -758,14 +870,18 @@ def ingest_run(
                         buf["p_unknown"].append(p_unknown)
                     row_digests.append(
                         hashlib.sha256(
-                            canonical_json([rid, start, end, in_tok, answers]).encode("utf-8")
+                            canonical_json([rid, start, end, in_tok, answers]).encode(
+                                "utf-8"
+                            )
                         ).digest()
                     )
                     rows_count += 1
                     if rows_count % FLUSH_ROWS == 0:
                         for fid in ordered_fids:
                             writers[fid].write_table(
-                                pa.Table.from_pydict(dict(buffers[fid]), schema=VALUES_SCHEMA)
+                                pa.Table.from_pydict(
+                                    dict(buffers[fid]), schema=VALUES_SCHEMA
+                                )
                             )
                             buffers[fid].clear()
 
@@ -789,8 +905,10 @@ def ingest_run(
         for rid, new_spans in seen_intervals.items():
             _, char_count = review_meta[rid]
             spans = sorted(new_spans + sibling_intervals.get(rid, []))
-            if spans[0][0] != 0 or spans[-1][1] != char_count or any(
-                spans[i][1] != spans[i + 1][0] for i in range(len(spans) - 1)
+            if (
+                spans[0][0] != 0
+                or spans[-1][1] != char_count
+                or any(spans[i][1] != spans[i + 1][0] for i in range(len(spans) - 1))
             ):
                 raise ValueError(
                     f"Incomplete or gapped window coverage for review_id {rid!r} "
@@ -892,9 +1010,15 @@ def ingest_run(
     }
 
     # Commit order: metadata first, runs.parquet LAST (commit marker).
-    _upsert_registry(reg_dir / "features.parquet", FEATURES_SCHEMA, "feature_id", feature_rows)
-    _upsert_registry(reg_dir / "recipes.parquet", RECIPES_SCHEMA, "recipe_id", [recipe_row])
-    _upsert_registry(reg_dir / "variants.parquet", VARIANTS_SCHEMA, "variant_id", variant_rows)
+    _upsert_registry(
+        reg_dir / "features.parquet", FEATURES_SCHEMA, "feature_id", feature_rows
+    )
+    _upsert_registry(
+        reg_dir / "recipes.parquet", RECIPES_SCHEMA, "recipe_id", [recipe_row]
+    )
+    _upsert_registry(
+        reg_dir / "variants.parquet", VARIANTS_SCHEMA, "variant_id", variant_rows
+    )
     _upsert_registry(reg_dir / "runs.parquet", RUNS_SCHEMA, "run_id", [run_row])
 
     catalog_built = _maybe_rebuild_catalog(root)
@@ -963,12 +1087,16 @@ def rebuild_catalog(root: Path = DEFAULT_STORE_ROOT) -> Path:
                 f"timestamp, year, word_count, char_count, is_blank FROM read_parquet({_sql_quote(str(rp))})"
             )
             val_dir = root / ds / "values"
-            if val_dir.is_dir() and any(val_dir.glob("feature=*/variant=*/run=*.parquet")):
-                glob_pat = str((val_dir / "feature=*/variant=*/run=*.parquet").resolve())
+            if val_dir.is_dir() and any(
+                val_dir.glob("feature=*/variant=*/run=*.parquet")
+            ):
+                glob_pat = str(
+                    (val_dir / "feature=*/variant=*/run=*.parquet").resolve()
+                )
                 val_selects.append(
                     f"SELECT {_sql_quote(ds)} AS dataset_id, feature, variant, "
                     f"regexp_extract(filename, 'run=([^/]+)\\.parquet$', 1) AS run, "
-                    f"review_id, start, \"end\", input_tokens, probs, top_label, top_prob, p_unknown "
+                    f'review_id, start, "end", input_tokens, probs, top_label, top_prob, p_unknown '
                     f"FROM read_parquet({_sql_quote(glob_pat)}, hive_partitioning=true, filename=true)"
                 )
 
@@ -987,7 +1115,7 @@ def rebuild_catalog(root: Path = DEFAULT_STORE_ROOT) -> Path:
                 f"""
                 CREATE VIEW v_values AS
                 SELECT raw.*
-                FROM ({' UNION ALL '.join(val_selects)}) raw
+                FROM ({" UNION ALL ".join(val_selects)}) raw
                 INNER JOIN runs ru
                   ON ru.dataset_id = raw.dataset_id
                  AND ru.run_id = raw.run
@@ -999,7 +1127,7 @@ def rebuild_catalog(root: Path = DEFAULT_STORE_ROOT) -> Path:
         else:
             con.execute(
                 "CREATE TABLE _empty_values (dataset_id VARCHAR, feature VARCHAR, variant VARCHAR, "
-                "run VARCHAR, review_id VARCHAR, start INTEGER, \"end\" INTEGER, input_tokens INTEGER, "
+                'run VARCHAR, review_id VARCHAR, start INTEGER, "end" INTEGER, input_tokens INTEGER, '
                 "probs MAP(VARCHAR, FLOAT), top_label VARCHAR, top_prob FLOAT, p_unknown FLOAT)"
             )
             con.execute("CREATE VIEW v_values AS SELECT * FROM _empty_values")
@@ -1086,7 +1214,9 @@ def resolve_dataset(root: Path, query: str) -> str:
     raise ValueError(f"Ambiguous dataset {query!r}. Matches: {', '.join(matches)}")
 
 
-def _format_table(headers: list[str], rows: list[list[str]], align_right: set[int] | None = None) -> str:
+def _format_table(
+    headers: list[str], rows: list[list[str]], align_right: set[int] | None = None
+) -> str:
     align_right = align_right or set()
     widths = [len(h) for h in headers]
     for row in rows:
@@ -1121,7 +1251,9 @@ def format_list(
         run_join = "LEFT JOIN runs ru ON ru.recipe_id = v.recipe_id"
         if dataset:
             ds_id = resolve_dataset(root, dataset)
-            run_join = "INNER JOIN runs ru ON ru.recipe_id = v.recipe_id AND ru.dataset_id = ?"
+            run_join = (
+                "INNER JOIN runs ru ON ru.recipe_id = v.recipe_id AND ru.dataset_id = ?"
+            )
             params.append(ds_id)
         if feature:
             where.append("v.feature_id LIKE ?")
@@ -1141,7 +1273,7 @@ def format_list(
             JOIN features f ON f.feature_id = v.feature_id
             JOIN recipes rc ON rc.recipe_id = v.recipe_id
             {run_join}
-            WHERE {' AND '.join(where)}
+            WHERE {" AND ".join(where)}
             GROUP BY v.variant_name, f.role, v.variant_id, rc.model_name, v.prompt_sha256
             ORDER BY v.variant_name, v.variant_id
         """
@@ -1236,7 +1368,14 @@ def format_status(
             ]
             lines.append(
                 _format_table(
-                    ["Variant Name", "Variant", "Top Label", "Top Prob", "p_unknown", "Windows"],
+                    [
+                        "Variant Name",
+                        "Variant",
+                        "Top Label",
+                        "Top Prob",
+                        "p_unknown",
+                        "Windows",
+                    ],
                     rows,
                     align_right={3, 4, 5},
                 )
@@ -1264,7 +1403,7 @@ def format_status(
             SELECT
                 v.variant_name,
                 v.variant_id,
-                COALESCE(SUM(CASE WHEN {period_sql.replace('year', 'c.year')} THEN c.done_reviews ELSE 0 END), 0) AS done
+                COALESCE(SUM(CASE WHEN {period_sql.replace("year", "c.year")} THEN c.done_reviews ELSE 0 END), 0) AS done
             FROM variants v
             LEFT JOIN v_coverage c
               ON c.variant = v.variant_id AND c.dataset_id = ?
@@ -1343,9 +1482,7 @@ def format_dry_run(
                 )
             if len(rows) > 1:
                 opts = ", ".join(r[1] for r in rows[:10])
-                raise ValueError(
-                    f"Ambiguous variant {variant!r}. Matches: {opts}"
-                )
+                raise ValueError(f"Ambiguous variant {variant!r}. Matches: {opts}")
             target_vids = [rows[0][0]]
             label = f"{rows[0][1]} ({target_vids[0][:8]})"
         elif recipe and feature:
@@ -1443,7 +1580,7 @@ def format_dry_run(
                     SELECT COUNT(*)
                     FROM v_reviews r
                     JOIN done d ON d.review_id = r.review_id
-                    WHERE r.dataset_id = ? AND NOT r.is_blank AND ({period_sql.replace('year', 'r.year')})
+                    WHERE r.dataset_id = ? AND NOT r.is_blank AND ({period_sql.replace("year", "r.year")})
                     """,
                     [ds_id, *target_vids, n_target, ds_id, *period_params],
                 ).fetchone()[0]
@@ -1456,7 +1593,7 @@ def format_dry_run(
                     SELECT COALESCE(SUM(CEIL(GREATEST(r.word_count, 1) / {float(max_words)})), 0)
                     FROM v_reviews r
                     LEFT JOIN done d ON d.review_id = r.review_id
-                    WHERE r.dataset_id = ? AND NOT r.is_blank AND ({period_sql.replace('year', 'r.year')})
+                    WHERE r.dataset_id = ? AND NOT r.is_blank AND ({period_sql.replace("year", "r.year")})
                       AND d.review_id IS NULL
                     """,
                     [ds_id, *target_vids, n_target, ds_id, *period_params],
@@ -1482,7 +1619,9 @@ def format_dry_run(
     )
 
 
-def _read_raw_review_text(raw_path: Path, review_id: str) -> tuple[str | None, str | None]:
+def _read_raw_review_text(
+    raw_path: Path, review_id: str
+) -> tuple[str | None, str | None]:
     if not raw_path.is_file():
         return None, None
     opener = gzip.open if raw_path.suffix == ".gz" else open
@@ -1557,14 +1696,16 @@ def format_random(
             FROM variants v
             JOIN recipes rc ON rc.recipe_id = v.recipe_id
             JOIN v_coverage c ON c.variant = v.variant_id AND c.dataset_id = ?
-            WHERE {' AND '.join(v_clauses)}
+            WHERE {" AND ".join(v_clauses)}
             ORDER BY v.variant_name, v.variant_id
             """,
             [ds_id, *v_params],
         ).fetchall()
         if not matched_variants:
             target = name or recipe or "any feature"
-            raise ValueError(f"No extracted variants matching {target!r} in dataset {ds_id}.")
+            raise ValueError(
+                f"No extracted variants matching {target!r} in dataset {ds_id}."
+            )
 
         vids = [r[0] for r in matched_variants]
         placeholders = ", ".join("?" for _ in vids)
@@ -1675,7 +1816,11 @@ def format_random(
             lines.append(
                 f"{vname} ({vid[:8]})  Window [{start}, {end})  top={top_label} ({top_prob:.3f})  p_unknown={unk_str}"
             )
-            items = list(probs_val.items()) if isinstance(probs_val, dict) else list(probs_val)
+            items = (
+                list(probs_val.items())
+                if isinstance(probs_val, dict)
+                else list(probs_val)
+            )
             items.sort(key=lambda kv: (-float(kv[1]), str(kv[0])))
             opt_w = max((len(str(k)) for k, _ in items), default=1)
             for opt, p in items:
