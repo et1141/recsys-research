@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
-from recsysup.core import PROTOCOL, StageData, stable_hash
+from recsysup.core import OVERRIDABLE, PROTOCOL, StageData, stable_hash
 from recsysup.recbole_compat import apply_numpy2_compat
 
 apply_numpy2_compat()
@@ -148,7 +148,8 @@ def build_view(
         "show_progress": False,
         "log_wandb": False,
     }
-    clash = set(params) & (set(PROTOCOL) | set(view))
+    clash = set(params) & ((set(PROTOCOL) - OVERRIDABLE) | set(view))
+    protocol = {**PROTOCOL, **{k: params[k] for k in OVERRIDABLE & set(params)}}
     if clash:
         raise ValueError(f"params cannot set protocol or view keys: {sorted(clash)}")
     histories, targets = stage_tokens(stage)
@@ -158,7 +159,7 @@ def build_view(
     directory.mkdir(parents=True, exist_ok=True)
     # RecBole's default (4096 scores) gives one user per eval batch: very slow.
     config = build_config(
-        model, name, {"eval_batch_size": EVAL_SCORES, **params, **PROTOCOL, **view}
+        model, name, {"eval_batch_size": EVAL_SCORES, **params, **protocol, **view}
     )
     if config["MODEL_TYPE"] != KINDS[kind]:
         raise ValueError(f"{model} is not a {kind} model")

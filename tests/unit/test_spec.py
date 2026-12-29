@@ -329,3 +329,14 @@ params = { similarity_weight = 0.1, MAX_ITEM_LIST_LENGTH = [20, 50] }
     assert {c.params["MAX_ITEM_LIST_LENGTH"] for c in cells} == {20, 50}
     with pytest.raises(SpecError, match="integer"):
         load_spec(write(tmp_path, BASE + arm.replace("[20, 50]", "0")))
+
+
+def test_patience_can_be_set_and_is_part_of_the_cell_id(toy_datasets):
+    default = explore_cell("mf", "toy", {})
+    longer = explore_cell("mf", "toy", {"stopping_step": 15})
+    assert longer.params["stopping_step"] == 15
+    assert longer.cell_id != default.cell_id
+    assert "stopping_step" not in default.params
+    for bad in (0, 1.5, True):
+        with pytest.raises(SpecError, match="stopping_step"):
+            explore_cell("mf", "toy", {"stopping_step": bad})

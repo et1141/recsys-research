@@ -33,7 +33,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from recsysup.core import PROTOCOL, SpecError, check_keys, stable_hash
+from recsysup.core import OVERRIDABLE, PROTOCOL, SpecError, check_keys, stable_hash
 from recsysup.datasets import DATASETS, DatasetEntry
 from recsysup.methods import METHODS, recbole_keys
 from recsysup.profiles.graph import input_identity
@@ -43,7 +43,7 @@ PROFILES = Path(__file__).resolve().parents[2] / "configs" / "profiles.toml"
 
 SEEDS = (0, 1, 42, 7, 123, 2024, 31337, 4242, 99, 5)
 # RecBole keys owned by the protocol, the views or the runtime; never in a spec.
-FORBIDDEN = set(PROTOCOL) | {
+FORBIDDEN = (set(PROTOCOL) - OVERRIDABLE) | {
     "seed",
     "dataset",
     "model",
@@ -275,6 +275,10 @@ def check_params(method: str, params: dict) -> dict:
         close = difflib.get_close_matches(key, allowed, n=1)
         hint = f"; did you mean {close[0]!r}?" if close else ""
         raise SpecError(f"unknown parameter {key!r} for {method}{hint}")
+    if "stopping_step" in params:
+        patience = params["stopping_step"]
+        if type(patience) is not int or patience < 1:
+            raise SpecError("stopping_step must be an integer >= 1")
     defaults = {k: v for k, v in entry.extras.items() if v is not None}
     params = {**defaults, **params}
     for key, default in defaults.items():

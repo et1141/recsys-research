@@ -504,3 +504,34 @@ def test_end_to_end_both_stages(method, weight, tmp_path, monkeypatch):
     assert summary["epochs_completed"] == summary["best_epoch"] == 2
     assert "test/ndcg@10" in summary
     assert not any(k.startswith("valid/") for k in summary)
+
+
+def test_equal_training_length_reports_the_best_epoch(tmp_path, monkeypatch):
+    """``stopping_step = epochs`` trains all epochs; the default stops earlier."""
+    split = synthetic_split()
+    monkeypatch.setattr(run, "load_split", lambda name: split)
+    monkeypatch.setitem(run.DATASETS, "synthetic", None)
+    params = {
+        **SMALL["mf"],
+        "similarity_weight": 0.0,
+        "learning_rate": 0.1,
+        "epochs": 40,
+        "train_batch_size": 16,
+        "use_gpu": False,
+    }
+    results = {}
+    for name, extra in (("default", {}), ("equal", {"stopping_step": 40})):
+        cell = Cell(
+            name, "mf", "mf", "synthetic", "m" * 64, {**params, **extra}, None, None
+        )
+        record = run.run_cell(cell, runs_root=tmp_path, wandb_mode="disabled")
+        log = tmp_path / name / cell.run_key / "epochs.jsonl"
+        rows = [json.loads(line) for line in log.read_text().splitlines()]
+        results[name] = record["summary"], [row["valid/ndcg@10"] for row in rows]
+    summary, scores = results["default"]
+    assert summary["epochs_completed"] == len(scores) < 40
+    summary, scores = results["equal"]
+    assert summary["epochs_completed"] == len(scores) == 40
+    assert summary["best_epoch"] < 40 - 10  # the default patience would stop
+    assert scores[summary["best_epoch"] - 1] == max(scores) > scores[-1]
+    assert summary["valid/ndcg@10"] == pytest.approx(max(scores), abs=1e-9)

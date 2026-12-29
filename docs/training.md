@@ -23,7 +23,11 @@ Reports are built in the W&B UI from the logged keys.
   Rules are in the dataset manifest.
 - One evaluation for all methods: one query per user, full-catalogue ranking,
   the user's training items masked. Metrics NDCG, Recall, Hit, MRR at 5/10/20.
-  Selection metric: VALID NDCG@10. Patience 10 epochs.
+  Selection metric: VALID NDCG@10. Patience 10 epochs (default). A spec can set
+  `stopping_step`; use one value for all arms and do not mix results of different values.
+- Equal training length: set `stopping_step` equal to `epochs` in `[params]`. Every arm then
+  trains all epochs and the best VALID epoch is reported. `truncated` is always true for
+  these runs, so `exp select` warns about them; that is expected.
 - The frozen MiniLM encoder runs on CUDA, Apple MPS or CPU; embeddings are cached per device type.
 - Profile graphs are cached in `$RECSYSUP_RUNS/cache/graph-<key>.npz` and shared between runs.
   The key covers the profile, split, stage, input data, graph code and, for shuffle controls,
