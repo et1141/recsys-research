@@ -107,11 +107,11 @@ def fakes(monkeypatch):
         },
     )
 
-    def build_graph(*args, **kwargs):
-        state["graph_seed"] = kwargs["seed"]
+    def cached_graph(profile, stage, entry, **options):
+        state["graph_input"] = (profile, stage, entry, options)
         return graph
 
-    monkeypatch.setattr(run, "build_graph", build_graph)
+    monkeypatch.setattr(run, "cached_graph", cached_graph)
     monkeypatch.setattr(run, "model_class", lambda method: FakeModel)
     monkeypatch.setattr(
         run.provenance, "git_state", lambda root: {"commit": "c" * 40, "dirty": False}
@@ -152,7 +152,6 @@ def cell(**changes):
 
 def test_stage1_record_and_flat_wandb_config(fakes, tmp_path):
     record = run.run_cell(cell(seed=7), runs_root=tmp_path, wandb_mode="disabled")
-    assert fakes["graph_seed"] == 7  # the shuffle control permutes by the run seed
     tracker = fakes["runs"][0]
     config = tracker.kwargs["config"]
     assert set(config) == COMMON | {
@@ -179,6 +178,19 @@ def test_stage1_record_and_flat_wandb_config(fakes, tmp_path):
     stage, kind, base, params = fakes["views"][0]
     assert (stage.stage, kind, base) == (1, "sequences", "SASRec")
     assert params == {"similarity_weight": 0.1, "neighbour_mode": "query", "seed": 7}
+
+
+@pytest.mark.parametrize("stage", [1, 2])
+def test_graph_is_built_from_the_cell(fakes, tmp_path, monkeypatch, stage):
+    entry = object()
+    monkeypatch.setitem(run.DATASETS, "toy", entry)
+    monkeypatch.setattr(run, "encoder_device", lambda torch: "encoder-device")
+    this = cell(seed=7, stage=stage, epochs=3 if stage == 2 else None)
+    run.run_cell(this, runs_root=tmp_path, wandb_mode="disabled")
+    # The shuffle control permutes by the run seed.
+    options = {"seed": 7, "cache_dir": tmp_path / "cache", "device": "encoder-device"}
+    expected = (this.profile_spec, SPLIT.stage(stage), entry, options)
+    assert fakes["graph_input"] == expected
 
 
 def test_stage2_config_and_fixed_epochs(fakes, tmp_path):
@@ -451,7 +463,7 @@ def test_end_to_end_both_stages(method, weight, tmp_path, monkeypatch):
             "future_leakage": {},
         },
     )
-    monkeypatch.setattr(run, "build_graph", lambda *a, **k: ring)
+    monkeypatch.setattr(run, "cached_graph", lambda *a, **k: ring)
     params = {
         **SMALL[method],
         "similarity_weight": weight,

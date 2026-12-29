@@ -24,7 +24,7 @@ from typing import Any
 
 from recsysup.datasets import DATASETS, load_split
 from recsysup.methods import METHODS, model_class, recbole_keys
-from recsysup.profiles import build_graph
+from recsysup.profiles import cached_graph
 from recsysup.spec import Cell
 from recsysup.tracking import provenance
 from recsysup.training import engine
@@ -190,7 +190,7 @@ def run_cell(
         graph = None
         text_device = encoder_device(torch)
         if cell.profile_spec is not None:
-            graph = build_graph(
+            graph = cached_graph(
                 cell.profile_spec,
                 stage,
                 DATASETS[cell.dataset],

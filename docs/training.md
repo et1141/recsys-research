@@ -25,6 +25,11 @@ Reports are built in the W&B UI from the logged keys.
   the user's training items masked. Metrics NDCG, Recall, Hit, MRR at 5/10/20.
   Selection metric: VALID NDCG@10. Patience 10 epochs.
 - The frozen MiniLM encoder runs on CUDA, Apple MPS or CPU; embeddings are cached per device type.
+- Profile graphs are cached in `$RECSYSUP_RUNS/cache/graph-<key>.npz` and shared between runs.
+  The key covers the profile, split, stage, input data, graph code and, for shuffle controls,
+  the seed. A change of any of them builds a new graph; old files are never deleted, so remove
+  them by hand when disk space is short. A killed job can leave `graph-*.tmp` files, which are
+  safe to delete when no job runs.
 - Sequential models train with BPR and one uniform negative (native default is CE),
   so the `target` penalty is defined.
 - Profiles and neighbour graphs use only the stage's training rows. Stage 2
