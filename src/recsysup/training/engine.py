@@ -17,6 +17,7 @@ import torch
 from recsysup.recbole_compat import apply_numpy2_compat
 
 apply_numpy2_compat()
+from recbole.evaluator import Collector, Evaluator
 from recbole.evaluator.metrics import MRR, NDCG, Hit, Recall
 from recbole.trainer import Trainer
 from recbole.utils import init_seed
@@ -129,13 +130,25 @@ class RunTrainer(Trainer):
             self.export.write(json.dumps(record) + "\n")
 
     def evaluate_split(self, native, split, export_path=None):
+        """Evaluate the current model with the protocol metrics plus GAUC.
+
+        GAUC (per-user AUC over all unmasked items) sorts all scores, so it is
+        too slow for every epoch. RecBole weights each user's AUC by the number
+        of targets; the other metrics weight users equally.
+        """
         self.native = native
+        keys = ("topk", "device", "eval_args", "metric_decimal_place")
+        config = {key: self.config[key] for key in keys}
+        config["metrics"] = [*self.config["metrics"], "GAUC"]
+        per_epoch = self.eval_collector, self.evaluator
+        self.eval_collector, self.evaluator = Collector(config), Evaluator(config)
         stream = export_path.open("w", encoding="utf-8") if export_path else None
         self.export = stream
         try:
             result = self.evaluate(native.eval_loader, load_best_model=False)
             return metric_names(result, split)
         finally:
+            self.eval_collector, self.evaluator = per_epoch
             self.export = None
             if stream:
                 stream.close()
@@ -188,7 +201,8 @@ def fit(
             best_epoch = state["epoch"] + 1
             if stage == 1:
                 expected = metric_names(best, "valid")
-                if expected.keys() != metrics.keys() or any(
+                # Every per-epoch metric must match; GAUC has no per-epoch value.
+                if {*expected, "valid/gauc"} != metrics.keys() or any(
                     abs(metrics[k] - expected[k]) > 1e-9 for k in expected
                 ):
                     raise RuntimeError("restored checkpoint does not reproduce VALID")

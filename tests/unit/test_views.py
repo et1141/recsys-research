@@ -12,7 +12,7 @@ import pytest
 import torch
 
 from recsysup.core import PROTOCOL, Row, Split
-from recsysup.training.engine import RunTrainer
+from recsysup.training.engine import RunTrainer, metric_names
 from recsysup.views import build_view, train_contexts
 
 SASREC = {"MAX_ITEM_LIST_LENGTH": 3, "n_layers": 1, "hidden_size": 8, "inner_size": 8}
@@ -303,3 +303,37 @@ def test_multi_target_metrics_identical_between_kinds(tmp_path):
     assert u1["metrics"]["recall@10"] == pytest.approx(1.0)
     assert u1["metrics"]["ndcg@5"] == pytest.approx(1 / idcg)
     assert u1["metrics"]["ndcg@10"] == pytest.approx((1 + 1 / math.log2(7)) / idcg)
+    # GAUC by hand. u1: targets e and f beat 19 and 15 of 19 other items; u2: i
+    # beats 17 of 19; u3: c beats all. A user counts once per target.
+    auc = {"u1": (19 + 15) / (2 * 19), "u2": 17 / 19, "u3": 1}
+    gauc = (2 * auc["u1"] + auc["u2"] + auc["u3"]) / 4
+    assert summaries["sequences"]["test/gauc"] == pytest.approx(gauc)
+
+
+def test_gauc_is_the_mean_user_auc_over_unmasked_items(tmp_path):
+    split = l2o_split(n_items=30)
+    rng = random.Random(1)
+    table = {item: rng.random() for item in catalogue(split)}
+    seen, expected = {}, []
+    for row in split.train:
+        seen.setdefault(row.user, set()).add(row.item)
+    for row in split.valid:  # one target per user
+        others = set(table) - seen[row.user] - {row.item}
+        below = sum(table[item] < table[row.item] for item in others)
+        expected.append(below / len(others))
+    for kind, (model, params) in KINDS.items():
+        directory = tmp_path / kind
+        native = build_view(split.stage(1), kind, directory / "toy", model, params)
+        with chdir(directory):
+            native.config["checkpoint_dir"] = str(directory)
+            trainer = RunTrainer(native.config, FixedScores(native.item_tokens, table))
+            result = trainer.evaluate_split(native, "valid")
+            again = trainer.evaluate_split(native, "valid")
+            per_epoch = trainer.evaluate(native.eval_loader, load_best_model=False)
+            trainer.tensorboard.close()
+        assert result["valid/gauc"] == pytest.approx(sum(expected) / len(expected))
+        assert again == result
+        # The evaluation of each epoch has the same metrics without GAUC.
+        del result["valid/gauc"]
+        assert metric_names(per_epoch, "valid") == result
+        assert native.config["metrics"] == PROTOCOL["metrics"]

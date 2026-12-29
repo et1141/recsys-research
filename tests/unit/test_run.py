@@ -487,7 +487,8 @@ def test_end_to_end_both_stages(method, weight, tmp_path, monkeypatch):
     assert 1 <= summary["best_epoch"] <= summary["epochs_completed"] <= 3
     metrics = ("ndcg", "recall", "hitrate", "mrr")
     assert {k for k in summary if k.startswith(("valid/", "test/"))} == {
-        f"valid/{m}@{k}" for m in metrics for k in (5, 10, 20)
+        "valid/gauc",
+        *(f"valid/{m}@{k}" for m in metrics for k in (5, 10, 20)),
     }
     log = tmp_path / "e2e" / stage1.run_key / "epochs.jsonl"
     history = [json.loads(line) for line in log.read_text().splitlines()]
@@ -502,7 +503,7 @@ def test_end_to_end_both_stages(method, weight, tmp_path, monkeypatch):
     record = run.run_cell(stage2, runs_root=tmp_path, wandb_mode="disabled")
     summary = record["summary"]
     assert summary["epochs_completed"] == summary["best_epoch"] == 2
-    assert "test/ndcg@10" in summary
+    assert "test/ndcg@10" in summary and "test/gauc" in summary
     assert not any(k.startswith("valid/") for k in summary)
 
 
