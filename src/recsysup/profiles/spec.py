@@ -25,6 +25,13 @@ def feature_types() -> dict[str, str]:
         if f["id"] in types:
             raise ValueError(f"feature id {f['id']} is defined twice")
         types[f["id"]] = f["question"]["type"]
+    movies_path = FEATURES_DIR / "movies36.json"
+    if movies_path.exists():
+        movies = json.loads(movies_path.read_text(encoding="utf-8"))
+        for f in movies["features"]:
+            if f["id"] in types:
+                raise ValueError(f"feature id {f['id']} is defined twice")
+            types[f["id"]] = f["question"]["type"]
     return types
 
 

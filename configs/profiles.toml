@@ -6,3 +6,35 @@
 [minilm]
 source = "minilm"
 graph = { k = 20, weighting = "similarity" }
+
+[movies_core12]
+source = "features"
+features = ["group:movies_core12"]
+table = "movies36"
+similarity = "per_type"
+aggregation.choice = { window = "mean", user = "distribution_mean", unknown_gate = true }
+graph = { k = 20, weighting = "similarity" }
+
+[movies_keep4]
+source = "features"
+features = ["group:movies_keep4"]
+table = "movies36"
+similarity = "per_type"
+aggregation.choice = { window = "mean", user = "distribution_mean", unknown_gate = true }
+graph = { k = 20, weighting = "similarity" }
+
+[movies_core12_addon]
+source = "features"
+features = ["group:movies_core12_addon"]
+table = "movies36"
+similarity = "per_type"
+aggregation.choice = { window = "mean", user = "distribution_mean", unknown_gate = true }
+graph = { k = 20, weighting = "similarity" }
+
+[movies_all36]
+source = "features"
+features = ["group:movies_all36"]
+table = "movies36"
+similarity = "per_type"
+aggregation.choice = { window = "mean", user = "distribution_mean", unknown_gate = true }
+graph = { k = 20, weighting = "similarity" }

@@ -27,6 +27,8 @@ PROTOCOL: dict[str, Any] = {
     "train_neg_sample_args": {"distribution": "uniform", "sample_num": 1},
     "loss_type": "BPR",
 }
+# Protocol keys that a spec may change; the value is then part of the cell id.
+OVERRIDABLE = {"stopping_step"}
 SELECTION_METRIC = "ndcg@10"
 
 

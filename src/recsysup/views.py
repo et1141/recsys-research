@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
-from recsysup.core import PROTOCOL, StageData, stable_hash
+from recsysup.core import OVERRIDABLE, PROTOCOL, StageData, stable_hash
 from recsysup.recbole_compat import apply_numpy2_compat
 
 apply_numpy2_compat()
@@ -50,13 +50,13 @@ def stage_tokens(stage: StageData) -> tuple[dict[str, list[str]], dict[str, set[
         histories.setdefault(row.user, []).append(row.item)
     for row in stage.targets:
         targets.setdefault(row.user, set()).add(row.item)
-    if not histories or set(histories) != set(targets):
-        raise ValueError("every user needs stage-train rows and evaluation targets")
+    if not histories or not targets or not set(targets) <= set(histories):
+        raise ValueError("every evaluation user needs stage-train rows")
     if any(len(set(h)) != len(h) for h in histories.values()):
         raise ValueError("a stage-train (user, item) pair occurs more than once")
     if sum(map(len, targets.values())) != len(stage.targets):
         raise ValueError("an evaluation (user, item) pair occurs more than once")
-    if any(targets[u] & set(h) for u, h in histories.items()):
+    if any(t & set(histories[u]) for u, t in targets.items()):
         raise ValueError("evaluation targets overlap the user's stage-train items")
     return histories, targets
 
@@ -148,7 +148,8 @@ def build_view(
         "show_progress": False,
         "log_wandb": False,
     }
-    clash = set(params) & (set(PROTOCOL) | set(view))
+    clash = set(params) & ((set(PROTOCOL) - OVERRIDABLE) | set(view))
+    protocol = {**PROTOCOL, **{k: params[k] for k in OVERRIDABLE & set(params)}}
     if clash:
         raise ValueError(f"params cannot set protocol or view keys: {sorted(clash)}")
     histories, targets = stage_tokens(stage)
@@ -158,7 +159,7 @@ def build_view(
     directory.mkdir(parents=True, exist_ok=True)
     # RecBole's default (4096 scores) gives one user per eval batch: very slow.
     config = build_config(
-        model, name, {"eval_batch_size": EVAL_SCORES, **params, **PROTOCOL, **view}
+        model, name, {"eval_batch_size": EVAL_SCORES, **params, **protocol, **view}
     )
     if config["MODEL_TYPE"] != KINDS[kind]:
         raise ValueError(f"{model} is not a {kind} model")
@@ -205,7 +206,7 @@ def build_view(
         config, train, sampler.set_phase("train"), shuffle=True
     )
 
-    users = sorted(mapped)
+    users = sorted(mapped_targets)
     queries = {dataset.uid_field: torch.tensor(users)}
     if sequential:
         sequences, lengths = right_padded(mapped, len(user_tokens), max_len)
@@ -225,7 +226,7 @@ def build_view(
         histories=mapped,
         eval_identity=loader_identity(eval_loader, user_tokens, item_tokens),
     )
-    expected = query_identity(((u, targets[u], histories[u]) for u in histories), items)
+    expected = query_identity(((u, targets[u], histories[u]) for u in targets), items)
     if native.eval_identity != expected:
         raise ValueError("the evaluation loader differs from the stage")
     return native

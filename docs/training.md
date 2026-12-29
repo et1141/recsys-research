@@ -23,8 +23,21 @@ Reports are built in the W&B UI from the logged keys.
   Rules are in the dataset manifest.
 - One evaluation for all methods: one query per user, full-catalogue ranking,
   the user's training items masked. Metrics NDCG, Recall, Hit, MRR at 5/10/20.
-  Selection metric: VALID NDCG@10. Patience 10 epochs.
+  Selection metric: VALID NDCG@10. Patience 10 epochs (default). A spec can set
+  `stopping_step`; use one value for all arms and do not mix results of different values.
+- GAUC (AUC per user over all unmasked items) is computed once, for the reported checkpoint,
+  because it sorts all scores. GAUC weights each user by the number of targets, the other
+  metrics weight users equally; this matters only for splits with more than one target per
+  user, such as `movies-2014-chrono-pre2013-v1`.
+- Equal training length: set `stopping_step` equal to `epochs` in `[params]`. Every arm then
+  trains all epochs and the best VALID epoch is reported. `truncated` is always true for
+  these runs, so `exp select` warns about them; that is expected.
 - The frozen MiniLM encoder runs on CUDA, Apple MPS or CPU; embeddings are cached per device type.
+- Profile graphs are cached in `$RECSYSUP_RUNS/cache/graph-<key>.npz` and shared between runs.
+  The key covers the profile, split, stage, input data, graph code and, for shuffle controls,
+  the seed. A change of any of them builds a new graph; old files are never deleted, so remove
+  them by hand when disk space is short. A killed job can leave `graph-*.tmp` files, which are
+  safe to delete when no job runs.
 - Sequential models train with BPR and one uniform negative (native default is CE),
   so the `target` penalty is defined.
 - Profiles and neighbour graphs use only the stage's training rows. Stage 2
@@ -120,7 +133,7 @@ Config keys for filters: `experiment`, `dataset`, `stage`, `method`, `variant`,
 `git_dirty`, `executor`, `device`, `encoder_device`, `versions.*`; stage 2 adds `selection_sha`,
 `epochs`, `n_cells_tuned`.
 Summary: `valid/<metric>@k` (stage 1) or `test/<metric>@k` (stage 2) with metrics `ndcg`,
-`recall`, `hitrate`, `mrr`; `best_epoch`, `epochs_completed`, `truncated`, `elapsed_seconds`, `future_leakage/*`, `graph/*`, `done`.
+`recall`, `hitrate`, `mrr`, and `valid/gauc` or `test/gauc`; `best_epoch`, `epochs_completed`, `truncated`, `elapsed_seconds`, `future_leakage/*`, `graph/*`, `done`.
 History per epoch: `train/loss`, `train/base_loss`, `train/profile_loss`, `valid/ndcg@10`.
 
 Report filters: `job_type = train`, `stage = 2`, `dataset = <split>`, `summary.done = true`;

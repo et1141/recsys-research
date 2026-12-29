@@ -739,3 +739,52 @@ def test_random_command(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
     out_rec = capsys.readouterr().out
     assert "work_genre@core2 " in out_rec
     assert "work_genre@core2-alt" not in out_rec
+
+
+def test_export_npz_roundtrip(tmp_path: Path):
+    import numpy as np
+
+    store = tmp_path / "store"
+    raw = tmp_path / "movies.json.gz"
+    _write_raw(raw)
+    fjson, state, meta = _setup_meta(tmp_path)
+    fstore.init_dataset(root=store, dataset_id="amazon-2014__movies_5core", raw_path=raw)
+    out1 = tmp_path / "out1"
+    _write_shard(
+        out1,
+        "00000-t1-movies",
+        [
+            {
+                "review_id": "0",
+                "start": 0,
+                "end": 37,
+                "input_tokens": 120,
+                "answers": {
+                    "work_genre": {"drama": 0.8, "comedy": 0.1, "unknown": 0.1},
+                    "preference_genre": {"seeks": 0.7, "avoids": 0.1, "unknown": 0.2},
+                },
+            }
+        ],
+    )
+    fstore.ingest_run(
+        root=store, dataset_id="amazon-2014__movies_5core", run_id="r1",
+        out_dir=out1, features_json=fjson, state_file=state, model_metadata=meta, recipe_name="core2",
+    )
+    split_dir = tmp_path / "split"
+    split_dir.mkdir()
+    (split_dir / "train.tsv").write_text("user\titem\ttime\treview_id\nu1\ti1\t1320000000\t0\n", encoding="utf-8")
+    (split_dir / "valid.tsv").write_text("user\titem\ttime\treview_id\n", encoding="utf-8")
+    (split_dir / "test.tsv").write_text("user\titem\ttime\treview_id\n", encoding="utf-8")
+
+    npz_path = tmp_path / "core2.npz"
+    res = fstore.export_npz(
+        root=store, dataset="movies", split_dir=split_dir, out=npz_path, recipes=["core2"]
+    )
+    assert res["reviews"] == 1
+    assert res["windows"] == 1
+    assert res["features"] == 2
+    assert res["collapsed_reviews"] == 0
+    with np.load(npz_path, allow_pickle=False) as d:
+        assert list(d["feature_ids"]) == ["preference_genre", "work_genre"]
+        assert d["values"].shape == (1, 2, 3)
+        assert d["values"][0, 1, 1] == pytest.approx(0.8)  # sorted: comedy, drama, unknown

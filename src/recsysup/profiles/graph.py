@@ -1,11 +1,17 @@
 """Profile neighbour graph of one stage, built from stage-train rows only."""
 
 import hashlib
+import json
+import os
+import sys
+import uuid
+from functools import cache
 from pathlib import Path
 
 import numpy as np
 
 from recsysup.core import Graph, SpecError, StageData, canonical_json, stable_hash
+from recsysup.datasets import sha256
 from recsysup.profiles.features import feature_profiles, load_table
 from recsysup.profiles.text import IDENTITY, cache_path, default_encoder, text_profiles
 
@@ -122,6 +128,123 @@ def input_identity(profile: dict, entry) -> dict:
     return {"table": name, "table_sha256": entry.feature_tables[name]}
 
 
+def store_file(entry, root: Path | None = None) -> Path | None:
+    """The central MiniLM embedding store of a dataset, or None if there is none."""
+    from recsysup.embeddings import embeddings_dir
+
+    store_dataset = getattr(entry, "store_dataset", None)
+    if not store_dataset:
+        return None
+    path = embeddings_dir(store_dataset, "all-MiniLM-L6-v2", root) / "embeddings.npz"
+    return path if path.exists() else None
+
+
+def store_sha256(entry) -> str | None:
+    """Digest of the central store file. Its metadata.json is written later than
+    the file, so the digest recorded there can be stale."""
+    path = store_file(entry)
+    return None if path is None else sha256(path)
+
+
+@cache
+def code_sha256(package: Path = Path(__file__).parents[1]) -> str:
+    """Digest of the source files that determine a graph."""
+    files = sorted((package / "profiles").glob("*.py"))
+    files += [package / f"{name}.py" for name in ("core", "datasets", "embeddings")]
+    return stable_hash([[path.name, sha256(path)] for path in files])
+
+
+def graph_digest(tokens, indices, weights) -> str:
+    digest = hashlib.sha256(canonical_json(tokens.tolist()).encode())
+    digest.update(indices.tobytes() + weights.tobytes())
+    return digest.hexdigest()
+
+
+def graph_path(
+    profile: dict, stage: StageData, entry, *, seed: int, cache_dir: Path, device: str
+) -> Path:
+    """Cache file named by a hash of everything that determines the graph."""
+    key = {
+        "profile": profile,
+        "manifest_sha256": stage.manifest_sha256,
+        "stage": stage.stage,
+        "input": input_identity(profile, entry),
+        # Only the shuffle uses the seed; other graphs are shared between seeds.
+        "seed": seed if profile["shuffle"] else None,
+        "code": code_sha256(),
+    }
+    if profile["source"] == "minilm":
+        key["device"] = str(device).split(":")[0]
+        key["store_sha256"] = store_sha256(entry)
+    return Path(cache_dir) / f"graph-{stable_hash(key)}.npz"
+
+
+def load_graph(path: Path) -> Graph | None:
+    """The saved graph, or None if the file is absent or damaged."""
+    try:
+        with np.load(path, allow_pickle=False) as data:
+            graph = Graph(
+                data["user_tokens"],
+                data["indices"],
+                data["weights"],
+                json.loads(str(data["info"])),
+            )
+        digest = graph_digest(graph.user_tokens, graph.indices, graph.weights)
+        if digest != graph.info["graph_hash"]:
+            raise ValueError("content differs from its graph hash")
+    except FileNotFoundError:
+        return None
+    except Exception as error:  # noqa: BLE001 - damaged files raise many types
+        print(f"WARNING: ignoring graph {path}: {error!r}", file=sys.stderr, flush=True)
+        return None
+    return graph
+
+
+def save_graph(graph: Graph, path: Path) -> bool:
+    """Publish the graph atomically; a failed write only gives a warning."""
+    tmp = path.with_name(f"{path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with tmp.open("wb") as f:
+                np.savez_compressed(
+                    f,
+                    user_tokens=graph.user_tokens,
+                    indices=graph.indices,
+                    weights=graph.weights,
+                    info=np.array(json.dumps(graph.info)),
+                )
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+    except OSError as error:
+        print(f"WARNING: cannot save graph: {error!r}", file=sys.stderr, flush=True)
+        return False
+    return True
+
+
+def cached_graph(
+    profile: dict, stage: StageData, entry, *, seed: int, cache_dir: Path, device: str
+) -> Graph:
+    """``build_graph`` with a disk cache in ``cache_dir``, shared between runs."""
+    options = {"seed": seed, "cache_dir": cache_dir, "device": device}
+    path = graph_path(profile, stage, entry, **options)
+    graph = load_graph(path)
+    if graph is None:
+        built = build_graph(profile, stage, entry, **options)
+        # If another run finished first, use its graph: builds on different
+        # machines can differ in the last float bits.
+        graph = load_graph(path)
+        if graph is None:
+            # A store replaced during the build would make the key wrong.
+            same_key = graph_path(profile, stage, entry, **options) == path
+            saved = same_key and save_graph(built, path)
+            print(f"graph: built, {'' if saved else 'NOT '}saved: {path}", flush=True)
+            return built
+    print(f"graph: loaded: {path}", flush=True)
+    return graph
+
+
 def build_graph(
     profile: dict,
     stage: StageData,
@@ -156,6 +279,7 @@ def build_graph(
             review_texts,
             path=cache_path(cache_dir, stage.manifest_sha256, device),
             encode=encoder or default_encoder(device),
+            store_path=store_file(entry, root),
         )
     else:
         if root is None:
@@ -184,8 +308,6 @@ def build_graph(
     tokens = np.array(users, dtype=str)
     graph = Graph(tokens, indices, weights, {})
     edges = int((weights > 0).sum())
-    digest = hashlib.sha256(canonical_json(users).encode())
-    digest.update(indices.tobytes() + weights.tobytes())
     info = {
         "spec_hash": stable_hash(profile),
         "input_hash": stable_hash(
@@ -195,7 +317,7 @@ def build_graph(
                 if r.review_id in inputs
             )
         ),
-        "graph_hash": digest.hexdigest(),
+        "graph_hash": graph_digest(tokens, indices, weights),
         "source": input_identity(profile, entry),
         "shuffle_seed": seed if profile["shuffle"] else None,
         "stats": {

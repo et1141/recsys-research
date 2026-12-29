@@ -1,0 +1,555 @@
+{
+  "features": [
+    {
+      "id": "author_engagement",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "AUTHOR. How intensive a reader or viewer is the reviewer? Cues: reads or watches a lot, binge-reading or binge-watching, reread or rewatched many times, owns the whole series or collection, follows releases, member of a fan community or book club.",
+        "criteria": {
+          "avid": "Reads or watches a lot, binges, or revisits works.",
+          "casual": "Occasional reader or viewer.",
+          "devoted_fan_collector": "Collector, superfan, or exceptionally heavy reading or viewing.",
+          "regular": "Reads or watches regularly; nothing beyond that.",
+          "unknown": "The text contains nothing from which this can be estimated."
+        }
+      }
+    },
+    {
+      "id": "author_expertise",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "AUTHOR. How much knowledge of this kind of book or film does the reviewer show? Cues: informed comparisons with other works, authors, directors or actors; knowledge of the genre, the author's or director's other works, the source material or the subject; critical vocabulary (structure, voice, cinematography, editing); professional or academic background in the subject.",
+        "criteria": {
+          "casual": "Ordinary reader or viewer; no specialist knowledge shown.",
+          "competent": "Some informed comparisons or genre knowledge.",
+          "enthusiast": "Broad comparisons, deep genre knowledge or critical vocabulary.",
+          "expert": "Professional, academic or long-practised expertise shown in reasoning.",
+          "novice": "New to this kind of work; unfamiliar with basics.",
+          "unknown": "The text contains nothing from which this can be estimated."
+        }
+      }
+    },
+    {
+      "id": "preference_adaptation_fidelity",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "PREFERENCE. Accept both direct statements of taste/tolerance and clear praise or complaints targeting this specific property. Neutral description or an overall verdict alone gives no evidence. Which adaptation stance does the reviewer favour? Judging the film separately from the book or praising creative changes favours loose_reinvention; criticizing cuts/deviations or praising faithfulness favours strict_fidelity.",
+        "criteria": {
+          "either": "Open to both faithful and loose adaptations.",
+          "loose_reinvention": "Welcomes loose adaptation, creative changes, or judging apart from the source.",
+          "strict_fidelity": "Prefers faithful adherence to the source material's plot, characters, or canon.",
+          "unknown": "Default. No stated taste or evaluative reaction regarding adaptation or remake fidelity."
+        }
+      }
+    },
+    {
+      "id": "preference_character_vs_plot",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests character depth versus plot or action emphasis. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which emphasis does the reviewer want? Complaining about thin characters in an action work favours character; complaining about too much talk and too little action favours plot_action.",
+        "criteria": {
+          "character_interior": "The reviewer explicitly prefers character depth, psychology, and relationships.",
+          "either": "Explicitly enjoys both or wants a balanced mix of plot and character.",
+          "plot_action": "The reviewer explicitly prefers plot momentum, puzzles, or action spectacle.",
+          "unknown": "Default. No direct expression of taste about plot/action versus character focus."
+        }
+      }
+    },
+    {
+      "id": "preference_character_warmth",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests sympathetic/warm versus abrasive/unlikable characters. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which character warmth does the reviewer want? Complaining that characters are too mean-spirited or hard to root for favours warm_sympathetic.",
+        "criteria": {
+          "abrasive_antihero": "The reviewer explicitly prefers edgy, flawed, cynical, or antiheroic characters.",
+          "either": "Explicitly enjoys both sympathetic heroes and abrasive antiheroes.",
+          "unknown": "Default. No direct expression of taste about character warmth or sympathy.",
+          "warm_sympathetic": "The reviewer explicitly prefers warm, relatable, sympathetic characters to root for."
+        }
+      }
+    },
+    {
+      "id": "preference_complexity",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests how simple, layered or intellectually demanding a work is. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which level of complexity does the reviewer want? A complaint that a work is overly simplistic or shallow favours complexity; a complaint that it is needlessly convoluted or too dense favours simplicity.",
+        "criteria": {
+          "complex": "The reviewer explicitly prefers intricate, layered, deep or intellectually demanding works.",
+          "either": "Explicitly enjoys both or wants a balance.",
+          "simple": "The reviewer explicitly prefers straightforward, easy-to-follow or uncomplicated works.",
+          "unknown": "Default. No direct expression of taste about simplicity versus complexity."
+        }
+      }
+    },
+    {
+      "id": "preference_emotional_sentimentality",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "PREFERENCE. Accept both direct statements of taste/tolerance and clear praise or complaints targeting this specific property. Neutral description or an overall verdict alone gives no evidence. Which emotional register does the reviewer prefer? Calling a film sappy, cheesy, or manipulative favours restrained_unsentimental; praising heartfelt warmth or tearjerking emotion favours overt_sentimentality.",
+        "criteria": {
+          "either": "Enjoys both restrained and overtly sentimental storytelling.",
+          "overt_sentimentality": "Enjoys earnest, heartwarming, tearjerking, or melodramatic emotion.",
+          "restrained_unsentimental": "Prefers dry, understated, unsentimental emotional expression.",
+          "unknown": "Default. No stated taste or evaluative reaction regarding restraint versus sentimentality."
+        }
+      }
+    },
+    {
+      "id": "preference_franchise_continuity",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "PREFERENCE. Accept both direct statements of taste/tolerance and clear praise or complaints targeting this specific property. Neutral description or an overall verdict alone gives no evidence. Which franchise stance does the reviewer take? Saying classics should be left closed or praising a bold fresh direction favours reinvention_standalone; demanding lore continuity or loving familiar formula favours series_continuity.",
+        "criteria": {
+          "either": "Open to both faithful continuity and bold reinvention.",
+          "reinvention_standalone": "Prefers fresh reinvention, standalone stories, or leaving classic series closed.",
+          "series_continuity": "Prefers honoring established continuity, cast persona, or familiar series formula.",
+          "unknown": "Default. No stated taste or evaluative reaction regarding franchise continuity versus reinvention."
+        }
+      }
+    },
+    {
+      "id": "preference_genre",
+      "version": 2,
+      "question": {
+        "type": "choice",
+        "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests this genre in general, beyond this one title. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Does the reviewer like this work's primary genre in general? Allow exceptions such as disliking this title despite being a genre fan.",
+        "criteria": {
+          "avoids": "Usually dislikes or avoids this genre.",
+          "mixed": "Explicitly mixed or indifferent about this genre.",
+          "seeks": "Enjoys or seeks out this genre.",
+          "unknown": "Default. No direct expression of taste about this genre in general, beyond this one title."
+        }
+      }
+    },
+    {
+      "id": "preference_grounded_realism",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "PREFERENCE. Accept both direct statements of taste/tolerance and clear praise or complaints targeting this specific property. Neutral description or an overall verdict alone gives no evidence. Which pole does the reviewer prefer? Complaining that staging feels fake, corny, or over-the-top favours grounded_realism; delighting in camp, flamboyance, or heightened spectacle favours theatrical_camp.",
+        "criteria": {
+          "either": "Comfortable with or enjoys both grounded realism and heightened theatricality.",
+          "grounded_realism": "Prefers authentic, restrained, naturalistic presentation or dislikes camp/staging.",
+          "theatrical_camp": "Enjoys heightened, campy, exaggerated, or big theatrical spectacle.",
+          "unknown": "Default. No stated taste or evaluative reaction regarding realism versus theatricality/camp."
+        }
+      }
+    },
+    {
+      "id": "preference_humor_subtlety",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "PREFERENCE. Accept both direct statements of taste/tolerance and clear praise or complaints targeting this specific property. Neutral description or an overall verdict alone gives no evidence. Which humor register does the reviewer prefer? Criticizing crude/stupid jokes or praising dry wit favours subtle_dry_wit; enjoying goofy slapstick or shock comedy favours broad_crude.",
+        "criteria": {
+          "broad_crude": "Enjoys silly, slapstick, outrageous, or crude/vulgar comedy.",
+          "either": "Enjoys both subtle wit and broad/silly/crude comedy.",
+          "subtle_dry_wit": "Prefers understated, dry, clever, or dialogue-driven wit.",
+          "unknown": "Default. No stated taste or evaluative reaction regarding humor subtlety versus crudeness."
+        }
+      }
+    },
+    {
+      "id": "preference_intensity",
+      "version": 2,
+      "question": {
+        "type": "choice",
+        "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests the level of stimulation or tension. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which level of stimulation does the reviewer want? Wanting more suspense favours intensity.",
+        "criteria": {
+          "calm": "The reviewer explicitly prefers gentle or soothing experiences.",
+          "either": "Explicitly enjoys both or wants a balance.",
+          "intense": "The reviewer explicitly seeks thrills or strong emotions.",
+          "unknown": "Default. No direct expression of taste about the level of stimulation or tension."
+        }
+      }
+    },
+    {
+      "id": "preference_irreverent_profanity",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "PREFERENCE. Accept both direct statements of taste/tolerance and clear praise or complaints targeting this specific property. Neutral description or an overall verdict alone gives no evidence. Which edge level does the reviewer prefer? Objecting to foul language, mockery, or cruel satire favours clean_respectful; enjoying irreverent, profane, or taboo-pushing satire favours irreverent_profane.",
+        "criteria": {
+          "clean_respectful": "Prefers clean language, respectful tone, or humane satire; dislikes profanity/mockery.",
+          "either": "Untroubled by both clean and profane/irreverent material.",
+          "irreverent_profane": "Enjoys profane, edgy, taboo-pushing, or bitingly irreverent satire.",
+          "unknown": "Default. No stated taste or evaluative reaction regarding profanity or irreverent edge."
+        }
+      }
+    },
+    {
+      "id": "preference_originality",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests familiarity versus originality, quirkiness or unconventionality. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Does the reviewer want familiar conventional works or original, unusual, quirky or norm-breaking works? A complaint that a work is cliché, formulaic or predictable favours originality; a complaint that it is too weird, bizarre or gimmicky favours familiarity.",
+        "criteria": {
+          "conventional": "The reviewer explicitly prefers familiar, traditional, mainstream or predictable works, or dislikes weirdness.",
+          "either": "Explicitly enjoys both or wants a balance.",
+          "unconventional": "The reviewer explicitly seeks original, inventive, offbeat, quirky, weird or norm-breaking works.",
+          "unknown": "Default. No direct expression of taste about familiarity versus originality or weirdness."
+        }
+      }
+    },
+    {
+      "id": "preference_pace",
+      "version": 2,
+      "question": {
+        "type": "choice",
+        "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests the speed of the narrative. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which pace does the reviewer want? A complaint that events felt rushed favours slower pacing.",
+        "criteria": {
+          "either": "Explicitly enjoys both or wants a balance.",
+          "fast": "The reviewer explicitly prefers fast action or progression.",
+          "slow": "The reviewer explicitly prefers leisurely development.",
+          "unknown": "Default. No direct expression of taste about the speed of the narrative."
+        }
+      }
+    },
+    {
+      "id": "preference_sexual_sensuality",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests clean/chaste versus steamy, sensual or explicit sexual content or nudity. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which level of sexual sensuality does the reviewer want? Complaining about too much sex or gratuitous nudity favours clean_chaste; wanting hotter romance or explicit sensuality favours steamy_sensual.",
+        "criteria": {
+          "clean_chaste": "The reviewer explicitly prefers clean, chaste, fade-to-black, or non-explicit content.",
+          "either": "Explicitly comfortable with both clean and steamy/explicit sexual content.",
+          "steamy_sensual": "The reviewer explicitly enjoys or seeks steamy, sensual, or sexually explicit content.",
+          "unknown": "Default. No direct expression of taste or tolerance regarding romantic or sexual sensuality."
+        }
+      }
+    },
+    {
+      "id": "preference_tonal_levity",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests how serious, dark, lighthearted or humorous a work is. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which emotional tone does the reviewer want? Complaining that a work is too grim or depressing favours lighthearted; complaining that it is too silly or goofy favours serious.",
+        "criteria": {
+          "either": "Explicitly enjoys both serious and lighthearted tones or wants a balance.",
+          "lighthearted_humorous": "The reviewer explicitly prefers lighthearted, warm, upbeat, or humorous tone.",
+          "serious_bleak": "The reviewer explicitly prefers earnest, dark, grim, or serious tone.",
+          "unknown": "Default. No direct expression of taste about serious versus lighthearted or humorous tone."
+        }
+      }
+    },
+    {
+      "id": "preference_vintage_era_style",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "PREFERENCE. Accept both direct statements of taste/tolerance and clear praise or complaints targeting this specific property. Neutral description or an overall verdict alone gives no evidence. Which era aesthetic does the reviewer prefer? Praising old-fashioned charm or forgiving dated craft favours classic_retro; complaining a film feels dated or preferring modern polish favours contemporary_modern.",
+        "criteria": {
+          "classic_retro": "Enjoys classic-era, retro, B&W, or old-fashioned filmmaking style.",
+          "contemporary_modern": "Prefers sleek, contemporary style or objects to dated/old-fashioned feel.",
+          "either": "Enjoys both classic/retro and modern styles.",
+          "unknown": "Default. No stated taste or evaluative reaction regarding vintage/classic versus modern style."
+        }
+      }
+    },
+    {
+      "id": "preference_violence_gore",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "First find a phrase where the reviewer personally praises, criticizes or requests mild/nonviolent versus bloody, brutal or gory violence. Without that phrase choose unknown. Describing the work or judging the whole title never qualifies. PREFERENCE. Which level of violence and gore does the reviewer want? Complaining about too much blood, gore or gratuitous brutality favours mild_nonviolent; wanting more brutal, bloody or gory action favours graphic_violent.",
+        "criteria": {
+          "either": "Explicitly comfortable with both mild and graphic violent content.",
+          "graphic_violent": "The reviewer explicitly enjoys or seeks bloody, brutal, or gory violence.",
+          "mild_nonviolent": "The reviewer explicitly prefers mild, bloodless, or nonviolent content.",
+          "unknown": "Default. No direct expression of taste or tolerance regarding violence, brutality, or gore."
+        }
+      }
+    },
+    {
+      "id": "work_adaptation_fidelity",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. For an adaptation or remake, how freely does it depart from versus closely follow its source material (plot, characters, lore, spirit)? Non-adaptations or reviews that do not discuss source fidelity are unknown.",
+        "criteria": {
+          "leaning_faithful": "Closely follows the source with minor adjustments.",
+          "leaning_loose": "Noticeable departures, omissions, or modernization relative to the source.",
+          "spirit_faithful": "Preserves core spirit and themes while streamlining details.",
+          "strictly_faithful": "Closely honors the source's plot, characters, dialogue, and canon details.",
+          "unknown": "Not an adaptation/remake or no evidence about source fidelity.",
+          "very_loose_reinvention": "Heavily alters, cuts, or reimagines the source plot, characters, or lore."
+        }
+      }
+    },
+    {
+      "id": "work_character_vs_plot",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. Does the work foreground plot mechanics, puzzles, or action spectacle versus psychological character depth and relationships? Judge emphasis independently of quality, pace, or enjoyment.",
+        "criteria": {
+          "balanced_focus": "Balances a clear plot or action backbone with developed characters.",
+          "heavily_character_interior": "Deeply focused on inner psychology, relationships, or character study with minimal plot.",
+          "heavily_plot_action": "Almost entirely plot-driven, puzzle-driven, or action spectacle with minimal character interiority.",
+          "leaning_character": "Primarily character-driven with plot serving emotional or relational arcs.",
+          "leaning_plot_action": "Primarily plot or action focused with modest character sketching.",
+          "unknown": "No evidence about character versus plot/action emphasis."
+        }
+      }
+    },
+    {
+      "id": "work_character_warmth",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. Are the central characters portrayed as warm, sympathetic, and easy to root for versus abrasive, cynical, amoral, or alienating? Judge character portrayal independently of acting/writing quality or overall enjoyment.",
+        "criteria": {
+          "leaning_abrasive": "Mostly prickly, selfish, or hard-to-root-for characters.",
+          "leaning_warm": "Mostly likable, relatable, or sympathetic characters.",
+          "mixed_flawed": "Morally complex or flawed characters evoking mixed sympathy.",
+          "unknown": "No evidence about character warmth or sympathy.",
+          "very_abrasive_cold": "Strongly cold, cruel, cynical, amoral, or intentionally unlikable central characters.",
+          "very_warm_endearing": "Strongly warm, kind, endearing, or emotionally inviting characters."
+        }
+      }
+    },
+    {
+      "id": "work_complexity",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. How complex, layered or intellectually demanding is the work's plot, structure, ideas or themes, as portrayed in this review? Distinguish complexity from length, pace, tone, originality, quality or enjoyment. Simple entertainment is low complexity; intricate plots, multiple layers, dense arguments or demanding themes are high complexity.",
+        "criteria": {
+          "leaning_complex": "Layered, intricate or intellectually demanding.",
+          "leaning_simple": "Mostly straightforward with a few twists or minor layers.",
+          "moderate": "Moderate complexity, or mixes straightforward and intricate parts.",
+          "unknown": "No evidence about complexity.",
+          "very_complex": "Highly complex, dense, multi-layered or very demanding to follow.",
+          "very_simple": "Very simple, straightforward, light or formulaic to follow."
+        }
+      }
+    },
+    {
+      "id": "work_emotional_sentimentality",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. How emotionally restrained, dry, or unsentimental versus openly earnest, heartwarming, sugary, sappy, or tearjerking does the review describe the film's emotional expression? Judge independently of overall tone (dark vs comedic) and quality.",
+        "criteria": {
+          "balanced_emotion": "Genuine emotional moments without tipping into excess.",
+          "leaning_restrained": "Mostly understated and matter-of-fact emotional expression.",
+          "leaning_sentimental": "Noticeably earnest, heartwarming, sweet, or melodramatic.",
+          "overtly_sappy_tearjerker": "Strongly sentimental, sugary, sappy, manipulative, or overt tearjerker.",
+          "unknown": "No evidence about emotional restraint versus overt sentimentality.",
+          "very_restrained_dry": "Explicitly dry, stoic, unsentimental, cool, or emotionally detached."
+        }
+      }
+    },
+    {
+      "id": "work_franchise_continuity",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. For a sequel, reboot, or franchise installment, does the review portray it as breaking sharply from formula, reinventing, or standing alone versus strictly honoring continuity, canon, and familiar series formula? Non-franchise originals are unknown.",
+        "criteria": {
+          "balanced_update": "Keeps recognizable franchise hooks while introducing moderate fresh elements.",
+          "leaning_continuity": "Largely adheres to established franchise tone, lore, or recurring formula.",
+          "leaning_reinvention": "Noticeably updates or deviates from prior franchise conventions.",
+          "sharp_reinvention": "Heavily breaks from established series formula, tone, or continuity, or stands alone.",
+          "strict_continuity_formula": "Strictly preserves classic series continuity, persona, or familiar recurring formula.",
+          "unknown": "Not a franchise/sequel/reboot or no evidence about continuity versus reinvention."
+        }
+      }
+    },
+    {
+      "id": "work_genre",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. What is the primary genre of the reviewed book or film? Choose the dominant one; spread probability over genres when the work mixes them.",
+        "criteria": {
+          "action_adventure_war": "Action, adventure, western, war or military story.",
+          "biography_true_story": "Biography, memoir, autobiography or a dramatised true story.",
+          "children_family": "Made mainly for children or for family viewing, including animation for children.",
+          "comedy": "Comedy or humour is the main point.",
+          "drama_literary": "Drama, literary or general fiction, coming-of-age, family saga.",
+          "historical_fiction": "Fiction set in a clearly historical period.",
+          "horror_supernatural": "Horror, supernatural or paranormal fiction.",
+          "instructional_fitness_howto": "Exercise, fitness, cooking, crafts, language or other how-to instruction.",
+          "music_performance": "Concert, opera, musical, stage performance or music video.",
+          "mystery_crime_thriller": "Mystery, detective, crime, suspense or thriller.",
+          "nonfiction_informational": "History, science, politics, business, self-help, documentary or other informational non-fiction.",
+          "other": "A genre not listed above.",
+          "religion_spirituality": "Religious, Christian, spiritual or inspirational content.",
+          "romance": "Romance is the main plot, including romantic comedy and romantic suspense.",
+          "science_fiction_fantasy": "Science fiction, fantasy, dystopia or superheroes.",
+          "unknown": "The text gives no cue about the genre."
+        }
+      }
+    },
+    {
+      "id": "work_grounded_realism",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. How naturalistic, authentic, and grounded versus overtly theatrical, campy, staged, or comic-book exaggerated is the film or release? Judge style independently of acting/effects competence, overall quality, or genre.",
+        "criteria": {
+          "balanced_style": "Mixes believable dramatic grounding with noticeable theatrical flair.",
+          "leaning_grounded": "Mostly plausible and understated with modest stylization.",
+          "leaning_theatrical": "Clearly heightened, melodramatic, stylized, or larger-than-life.",
+          "unknown": "No evidence about realism versus theatricality or camp.",
+          "very_campy_over_the_top": "Overtly campy, corny, staged, or over-the-top comic-book spectacle.",
+          "very_grounded_naturalistic": "Strongly naturalistic, authentic, unscripted-feeling, or restrained realism."
+        }
+      }
+    },
+    {
+      "id": "work_humor_subtlety",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. Where does the film's humor style sit between subtle, dry, clever understatement and broad, silly, goofy, slapstick, or crude/vulgar comedy? Serious works with no humor cues are unknown.",
+        "criteria": {
+          "leaning_broad_silly": "Mostly goofy, slapstick, farcical, or broad comedic gags.",
+          "leaning_subtle": "Mostly restrained, smart, or situational humor with few broad gags.",
+          "mixed_humor": "Balances clever lines with accessible broad or playful comedy.",
+          "unknown": "No evidence about humor style (subtle/dry versus broad/crude).",
+          "very_crude_lowbrow": "Strongly vulgar, scatological, shock-value, or outrageous lowbrow comedy.",
+          "very_subtle_dry_wit": "Dry, understated, clever, dialogue-driven, or deadpan wit."
+        }
+      }
+    },
+    {
+      "id": "work_irreverent_profanity",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. How clean, respectful, and humane versus profane, vulgar, mockingly sacrilegious, cruel, or taboo-pushing is the film's language and satirical edge? Judge independently of sexual explicitness and physical violence/gore.",
+        "criteria": {
+          "heavily_profane_taboo": "Pervasive harsh profanity, sacrilegious mockery, cruel jabs, or taboo shock.",
+          "leaning_clean": "Mostly polite or mild language with gentle, non-cruel humor.",
+          "leaning_irreverent_profane": "Frequent profanity, vulgarity, biting mockery, or sharp irreverence.",
+          "moderate_edge": "Occasional mild profanity, snark, or light irreverence.",
+          "unknown": "No evidence about profanity, vulgarity, or irreverent/offensive edge.",
+          "very_clean_respectful": "Explicitly clean language, respectful treatment, and humane tone."
+        }
+      }
+    },
+    {
+      "id": "work_originality",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. How original, unconventional, weird or norm-breaking is the work compared to mainstream or genre conventions, as portrayed in this review? Covers both creative freshness and offbeat, eccentric, surreal or bizarre qualities. Judge unconventionality independently of quality, enjoyment, complexity, intensity or genre (a fantasy or sci-fi work can be formulaic; a grounded drama can be strange or experimental).",
+        "criteria": {
+          "formulaic_conventional": "Clearly conventional, predictable, cliché or strictly by-the-numbers.",
+          "leaning_conventional": "Mostly familiar or mainstream with only minor fresh touches.",
+          "moderate": "Mixes familiar conventions with some fresh or unusual elements.",
+          "original_unconventional": "Clearly original, inventive, offbeat, quirky or breaking genre norms.",
+          "unknown": "No evidence about originality, unconventionality or weirdness.",
+          "very_unusual_weird": "Strongly unconventional, weird, surreal, eccentric, experimental or unlike anything else."
+        }
+      }
+    },
+    {
+      "id": "work_pace",
+      "version": 2,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. How quickly does the story or presentation progress? A slow burn can be very suspenseful. Judge speed independently of tension and enjoyment.",
+        "criteria": {
+          "leaning_fast": "Somewhat brisk.",
+          "leaning_slow": "Somewhat gradual.",
+          "moderate": "Moderate speed or alternating speeds.",
+          "unknown": "No evidence about speed.",
+          "very_fast": "Very fast or rushed.",
+          "very_slow": "Very slow or lingering."
+        }
+      }
+    },
+    {
+      "id": "work_sensation_intensity",
+      "version": 2,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. How much excitement, suspense or emotional force does the work convey? Judge strength regardless of whether pleasant or unpleasant. Originality, speed and genre alone give no evidence.",
+        "criteria": {
+          "calm": "Gentle or soothing throughout.",
+          "extreme": "Overwhelming or relentless emotional force.",
+          "intense": "Powerfully moving, thrilling or frightening.",
+          "mild": "Mostly calm with brief emotional moments.",
+          "moderate": "Noticeable but moderate emotional force.",
+          "unknown": "No evidence about intensity."
+        }
+      }
+    },
+    {
+      "id": "work_sexual_sensuality",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. How chaste and restrained versus steamy, sensual, or sexually explicit is the work's romantic or sexual content (including nudity)? Judge sexual sensuality independently of violence, gore, profanity, quality, enjoyment, or genre.",
+        "criteria": {
+          "clean_chaste": "Explicitly clean, chaste, fade-to-black, or free of sexual content.",
+          "heavily_erotic": "Graphic sexual content or eroticism is central throughout the work.",
+          "leaning_mild": "Brief understated romance, mild kissing, or light innuendo.",
+          "moderate_sensual": "Noticeable sensual romance or non-graphic intimate scenes.",
+          "steamy_explicit": "Frequent or explicit sex scenes, nudity, or strong erotic heat.",
+          "unknown": "No evidence about romantic sensuality, nudity, or sexual content."
+        }
+      }
+    },
+    {
+      "id": "work_tonal_levity",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. Where does the work's emotional tone sit between grim, somber seriousness and lighthearted, warm, or comedic levity? Judge tone independently of quality, enjoyment, pace, or genre.",
+        "criteria": {
+          "balanced_tone": "Mixes earnest stakes with dry wit, warmth, or occasional light moments.",
+          "leaning_light": "Mostly lighthearted, warm, upbeat, or playfully witty.",
+          "leaning_serious": "Mostly serious, earnest, or heavy with minimal levity.",
+          "unknown": "No evidence about emotional tone or humor.",
+          "very_grim_bleak": "Strongly dark, bleak, somber, tragic, or disturbing with no comic relief.",
+          "very_light_comedic": "Overtly comedic, whimsical, slapstick, or feel-good throughout."
+        }
+      }
+    },
+    {
+      "id": "work_vintage_era_style",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. How old-fashioned, classic-era, or retro (including monochrome/B&W look or vintage practical craft) versus sleek, frenetic, and modern does the review describe the film's aesthetic and filmmaking feel? Plain release years or DVD transfer complaints give no evidence.",
+        "criteria": {
+          "hyper_modern_sleek": "Explicitly sleek, frenetic, ultra-modern, or distinctly contemporary aesthetic.",
+          "leaning_classic": "Noticeably nostalgic, vintage, or traditional pacing and craft.",
+          "leaning_modern": "Noticeably contemporary pacing, editing, or modern visual polish.",
+          "strongly_classic_retro": "Explicitly classic-era, old-fashioned, monochrome, or distinctly retro 1940s-1980s aesthetic.",
+          "timeless_or_mixed": "Bridges classic sensibilities with updated modern style.",
+          "unknown": "No evidence about vintage/classic versus contemporary aesthetic feel."
+        }
+      }
+    },
+    {
+      "id": "work_violence_gore",
+      "version": 1,
+      "question": {
+        "type": "choice",
+        "instructions": "WORK. How nonviolent versus bloody, brutal or gory is the work's violence? Judge only violence, brutality, blood and gore, independently of sex, nudity, profanity, scares, suspense, quality, enjoyment, or genre.",
+        "criteria": {
+          "extremely_gory": "Extreme gore, torture, or brutality is central throughout the work.",
+          "graphic_violent": "Frequent bloody, brutal, or graphic violence and gore.",
+          "leaning_mild": "Brief, offscreen, bloodless, or cartoonish violence.",
+          "moderate_violent": "Noticeable fights, killings or injuries without lingering gore.",
+          "none_clean": "Explicitly free of violence or gore, gentle, or family-safe.",
+          "unknown": "No evidence about violence, brutality, blood, or gore."
+        }
+      }
+    }
+  ]
+}
