@@ -118,8 +118,13 @@ recsysup exp run  research/experiments/013-example/spec.toml --stage 2
   `/Ziob/333490/queue`). Run it on cymes from a clean checkout on `/Ziob`; jobs run
   `.venv-lab/bin/python -m recsysup ...` in that checkout, pinned to its HEAD.
   Set the same variables as for `slurm`. `--dry-run` writes and prints `jobs.json` only.
-- `modal`: one Modal function per run from a git bundle. Requires `--wandb online`,
-  a clean tree, the Modal secret `recsysup-wandb` and data in the Modal volume.
+- `modal`: one queued call per run in a deployed Modal app, built from a git bundle of HEAD.
+  The runs do not need the launching computer. Log in with `modal token new`. Requires
+  `--wandb online`, a clean tree, the Modal secret `recsysup-wandb` and data in the Modal
+  volume (`modal volume put recsysup-pipeline <local> /data/<path>`). `--gpu` (default T4),
+  `--parallel` (GPUs at once) and `--time` (per run, default 8 hours) limit the cost. Queued
+  calls have no W&B record: stop the app before you launch the same runs again. A finished app
+  without a record of a run means an early failure: read `modal app logs <app>`.
 
 ## Tracking
 

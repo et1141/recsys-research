@@ -3,11 +3,12 @@
 Executors run one ``recsysup`` command per task (``run-cell <spec> --key <key>``
 or ``train ... --remote``): ``local`` (one subprocess per task), ``slurm`` (one
 rendered array job over a tasks file), ``queue`` (one job per task in the lab
-queue ``q``) or ``modal`` (``.map`` in ``recsysup.modal_app``). Remote executors
+queue ``q``) or ``modal`` (one queued call per task of a deployed
+``recsysup.modal_app``). Remote executors
 refuse a dirty Git tree, so every remote run is traceable to a commit. Slurm
 and queue jobs pin HEAD in ``RECSYSUP_COMMIT``; ``run_cell`` refuses another or
 a dirty checkout. Slurm tasks get ``--max-seconds`` = ``--time`` - 10 minutes,
-so a timeout ends as a failed run, not as one left running.
+(Modal: 2 minutes), so a timeout ends as a failed run, not as one left running.
 """
 
 import math
@@ -27,6 +28,7 @@ from recsysup.spec import Cell, Spec, SpecError
 METRIC = f"valid/{SELECTION_METRIC}"
 SLURM_TIME = "08:00:00"
 SLURM_MARGIN = 600  # seconds between the training deadline and Slurm's kill
+MODAL_MARGIN = 120  # the same for Modal, which bills the margin
 SCRATCH = {
     "WANDB_DIR": "wandb",
     "WANDB_CACHE_DIR": "wandb-cache",
@@ -195,6 +197,7 @@ def launch(
     dry_run: bool = False,
     runs_root: Path,
     slurm: dict | None = None,
+    gpu: str = "T4",
 ) -> list[str]:
     """Dispatch cells that are not done (smoke: all cells); return their keys."""
     keys = [c.run_key for c in cells if smoke or c.run_key not in done]
@@ -213,6 +216,7 @@ def launch(
         dry_run=dry_run,
         runs_root=runs_root,
         slurm=slurm,
+        gpu=gpu,
     )
     return keys
 
@@ -226,8 +230,11 @@ def dispatch(
     dry_run: bool,
     runs_root: Path,
     slurm: dict | None = None,
+    gpu: str = "T4",
 ) -> None:
-    """Run each task (``recsysup`` arguments) on the executor."""
+    """Run each task (``recsysup`` arguments) on the executor.
+
+    ``slurm`` holds the Slurm options; Modal uses its ``parallel`` and ``time``."""
     if not tasks:
         return
     if executor == "local":
@@ -244,10 +251,7 @@ def dispatch(
         budget = slurm_seconds(slurm["time"]) - SLURM_MARGIN
         if budget <= 0:
             raise SpecError("Slurm --time must exceed 10 minutes")
-        tasks = [
-            task if "--max-seconds" in task else [*task, "--max-seconds", str(budget)]
-            for task in tasks
-        ]
+        tasks = with_deadline(tasks, budget)
         commit = None if dry_run else require_clean()
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
         directory = runs_root / label / "slurm" / stamp
@@ -277,11 +281,35 @@ def dispatch(
     elif executor == "modal":
         if wandb_mode != "online":
             raise SpecError("modal runs need --wandb online (records live in W&B)")
+        limits = {"parallel": 1, "time": "01:00:00", **(slurm or {})}
+        seconds = slurm_seconds(limits["time"])
+        if seconds <= MODAL_MARGIN:
+            raise SpecError("Modal --time must exceed 2 minutes")
+        tasks = with_deadline(tasks, seconds - MODAL_MARGIN)
         print("\n".join(shlex.join(task) for task in tasks))
+        print(
+            f"{len(tasks)} runs on up to {limits['parallel']} {gpu}: "
+            f"at most {len(tasks) * seconds / 3600:.1f} GPU-hours without preemptions"
+        )
         if not dry_run:
-            dispatch_modal(tasks, require_clean())
+            dispatch_modal(
+                tasks,
+                require_clean(),
+                label=label,
+                gpu=gpu,
+                containers=limits["parallel"],
+                seconds=seconds,
+            )
     else:
         raise SpecError(f"unknown executor {executor!r}")
+
+
+def with_deadline(tasks: list[list[str]], seconds: int) -> list[list[str]]:
+    """Tasks that stop training after ``seconds``; an explicit limit wins."""
+    return [
+        task if "--max-seconds" in task else [*task, "--max-seconds", str(seconds)]
+        for task in tasks
+    ]
 
 
 def queue_jobs(
@@ -316,36 +344,50 @@ def queue_jobs(
     ]
 
 
-def dispatch_modal(tasks: list[list[str]], commit: str) -> None:
-    """Bundle HEAD for the image, then map the tasks over Modal containers."""
+def dispatch_modal(
+    tasks: list[list[str]],
+    commit: str,
+    *,
+    label: str,
+    gpu: str,
+    containers: int,
+    seconds: int,
+) -> None:
+    """Deploy an app with a bundle of HEAD and queue one call per task.
+
+    A deployed app does not need this process: queued calls continue when the
+    laptop sleeps. Every launch gets its own app, so a later launch cannot change
+    the code of queued calls.
+    """
     bundle = ROOT / ".tools/modal-source/source.bundle"
     bundle.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         ["git", "bundle", "create", str(bundle), "HEAD"], cwd=ROOT, check=True
     )
+    # modal_app reads these when it is imported.
+    os.environ["RECSYSUP_MODAL_GPU"] = gpu
+    os.environ["RECSYSUP_MODAL_CONTAINERS"] = str(containers)
+    os.environ["RECSYSUP_MODAL_TIMEOUT"] = str(seconds)
     import modal
 
     from recsysup import modal_app
 
-    with modal.enable_output(), modal_app.app.run():
-        # The W&B project must match the one local status and select read, even
-        # if the Modal secret sets another. RECSYSUP_COMMIT as Slurm and queue.
-        env = {
-            "WANDB_PROJECT": os.environ.get("WANDB_PROJECT", "recsysup"),
-            "RECSYSUP_COMMIT": commit,
-        }
-        if entity := os.environ.get("WANDB_ENTITY"):
-            env["WANDB_ENTITY"] = entity
-        results = list(
-            modal_app.run_remote.map(
-                [commit] * len(tasks),
-                tasks,
-                [env] * len(tasks),
-                return_exceptions=True,
-            )
-        )
-    if failed := [t for t, r in zip(tasks, results, strict=True) if r != 0]:
-        print(f"{len(failed)} of {len(tasks)} Modal runs failed", file=sys.stderr)
+    name = f"recsysup-{label[:30]}-{datetime.now(UTC).strftime('%Y%m%dT%H%M%S')}"
+    with modal.enable_output():
+        modal_app.app.deploy(name=name)
+    # The W&B project must match the one local status and select read, even
+    # if the Modal secret sets another. RECSYSUP_COMMIT as Slurm and queue.
+    env = {
+        "WANDB_PROJECT": os.environ.get("WANDB_PROJECT", "recsysup"),
+        "RECSYSUP_COMMIT": commit,
+    }
+    if entity := os.environ.get("WANDB_ENTITY"):
+        env["WANDB_ENTITY"] = entity
+    run_remote = modal.Function.from_name(name, "run_remote")
+    for task in tasks:
+        run_remote.spawn(commit, task, env)
+    print(f"{len(tasks)} calls queued. Logs: modal app logs {name}")
+    print(f"Stop the app when all runs are done: modal app stop {name}")
 
 
 def slurm_seconds(time: str) -> int:

@@ -25,11 +25,16 @@ def add_execution(parser: argparse.ArgumentParser) -> None:
         "--wandb", choices=WANDB, default="online", help="online: W&B is the done index"
     )
     parser.add_argument("--dry-run", action="store_true", help="print or render only")
-    parser.add_argument("--parallel", type=int, default=2, help="Slurm array limit")
+    parser.add_argument(
+        "--parallel", type=int, default=2, help="GPUs at once (Slurm, Modal)"
+    )
     parser.add_argument("--partition", default="student-nvidia")
     parser.add_argument(
-        "--time", default="08:00:00", help="Slurm time per task, [D-]HH:MM:SS"
+        "--time",
+        default="08:00:00",
+        help="time limit per run (Slurm, Modal), [D-]HH:MM:SS",
     )
+    parser.add_argument("--gpu", default="T4", help="Modal GPU type, such as T4 or A10")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -335,6 +340,7 @@ def experiment(args) -> int:
         dry_run=args.dry_run,
         runs_root=run.runs_root(),
         slurm=slurm_options(args),
+        gpu=args.gpu,
     )
     print(f"{len(keys)} pending of {len(cells)} runs")
     return 0
@@ -385,6 +391,7 @@ def train(args) -> int:
         dry_run=args.dry_run,
         runs_root=run.runs_root(),
         slurm=slurm_options(args),
+        gpu=args.gpu,
     )
     return 0
 

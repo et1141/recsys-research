@@ -1,7 +1,7 @@
 """Modal function that runs one ``recsysup`` task from a Git bundle of HEAD.
 
 Used by ``recsysup exp run --executor modal`` (``launch.dispatch_modal`` creates
-the bundle first). The volume holds ``data/`` (RECSYSUP_DATA), ``runs/`` and
+the bundle, sets the limits below and deploys the app). The volume holds ``data/`` (RECSYSUP_DATA), ``runs/`` and
 caches; upload data once with ``modal volume put recsysup-pipeline``.
 """
 
@@ -15,6 +15,11 @@ import modal
 
 ROOT = Path(__file__).resolve().parents[2]
 VOLUME = "recsysup-pipeline"
+# Set by the launching process. A container ignores them: Modal fixes the
+# resources of a function when the app is deployed.
+GPU = os.environ.get("RECSYSUP_MODAL_GPU", "T4")
+CONTAINERS = int(os.environ.get("RECSYSUP_MODAL_CONTAINERS", "1"))
+TIMEOUT = int(os.environ.get("RECSYSUP_MODAL_TIMEOUT", "3600"))
 
 app = modal.App("recsysup-pipeline")
 volume = modal.Volume.from_name(VOLUME, create_if_missing=True)
@@ -33,10 +38,13 @@ image = (
 
 @app.function(
     image=image,
-    gpu="L40S",
-    timeout=6 * 3600,
+    gpu=GPU,
+    cpu=(1.5, 4),
+    memory=(4096, 16384),
+    timeout=TIMEOUT,
     retries=0,
-    max_containers=4,
+    max_containers=CONTAINERS,
+    scaledown_window=2,  # an idle GPU costs as much as a busy one
     volumes={"/persist": volume},
     secrets=[modal.Secret.from_name("recsysup-wandb", required_keys=["WANDB_API_KEY"])],
 )
