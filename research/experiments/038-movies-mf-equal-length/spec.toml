@@ -1,0 +1,14 @@
+# 038: MF on Movies 2014 (train < 2012, valid = 2012) with an equal training length and smaller profile weights.
+dataset = "movies-2014-chrono-pre2013-v1"
+seeds = 3
+confirm_seeds = 3
+
+[params]
+epochs = 100
+stopping_step = 100
+learning_rate = 1e-3
+
+[[arm]]
+method = "mf"
+params = { similarity_weight = [0, 0.001, 0.003, 0.01] }
+profile = ["minilm", "movies_core12", "movies_all36", "minilm+shuffle", "movies_all36+shuffle", "movies_core12_addon", "movies_keep4"]
