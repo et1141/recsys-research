@@ -2,8 +2,8 @@
 
 **Status:** running, 2026-12-30.
 
-**TL;DR:** We repeat the MF grid of EXP-035 with the same number of epochs in every run and
-with smaller profile weights.
+**TL;DR:** We train the MF variants of EXP-035 again at learning rate 0.001. Every run now has
+the same number of epochs, and we also test smaller profile weights.
 
 ## Question
 
@@ -14,7 +14,9 @@ profiles help when their weight is below 0.01?
 
 - In EXP-035, early stopping ended the runs at learning rate 0.001 after 15 to 99 epochs. This
   changed the differences between the profiles.
-- In EXP-035, the best weight (0.01) was the smallest one that we tested.
+- In EXP-035, the best profile weight (0.01) was the smallest one that we tested.
+
+Source: the run records of EXP-035 (W&B group `035-movies-pre2013-mf`).
 
 ## Compared variants
 
@@ -31,11 +33,15 @@ rate 0.001 without L2. We report the best validation epoch. This gives 66 runs.
 - The split has no test rows (training before 2012, validation in 2012). The results are
   validation results only.
 - Three seeds can show only clear differences.
+- Compare variants at the same weight. The best of three weights gives a profile an advantage
+  over MF, which has only one setting.
+- Core 12, core 12 with the add-on and keep 4 have no shuffled control.
 
 ## Done when
 
 - [ ] All 66 runs are finished.
-- [ ] A table shows each variant against MF with the same seed, next to its shuffled control.
+- [ ] A table shows each variant and weight against MF with the same seed.
+- [ ] MiniLM and all 36 are also compared with their shuffled controls.
 
 ## References
 
