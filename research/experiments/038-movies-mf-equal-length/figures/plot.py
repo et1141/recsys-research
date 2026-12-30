@@ -92,19 +92,22 @@ def plot_valid(runs: pd.DataFrame) -> plt.Figure:
                 ax.text(
                     x,
                     mean + std + ymax * 0.015,
-                    f"{(mean / base - 1) * 100:+.1f}%",
+                    f"{(mean / base - 1) * 100:+.1f}".replace("-", "−"),
                     ha="center",
-                    fontsize=7.5,
+                    fontsize=8,
                     color="#333333",
                 )
     ax.set_xticks(range(len(PROFILES)), PROFILES.values())
     ax.set_ylabel("VALID NDCG@10")
     ax.set_ylim(0, ymax)
     ax.grid(axis="x", visible=False)
-    ax.legend(frameon=False, ncol=4, loc="upper left")
+    ax.legend(
+        facecolor="white", edgecolor="none", framealpha=1, ncol=4, loc="upper left"
+    )
     ax.set_title(
         "Movies 2014 (train before 2012, valid 2012): MF with a profile penalty, "
-        "100 epochs in every run\n(best VALID epoch; mean ± std, 3 seeds; Δ vs MF)",
+        "100 epochs in every run\n(best VALID epoch; mean ± std, 3 seeds; "
+        "the numbers show the change vs MF in %)",
         loc="left",
         fontsize=11,
         color="#444444",

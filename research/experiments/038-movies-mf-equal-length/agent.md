@@ -3,8 +3,9 @@
 ## Budget
 
 - Limit from the researcher (2026-12-30): 10 USD in total on Modal, T4 GPUs.
-- One run: about 8 minutes on a T4 (4 to 5 s per epoch), about 0.08 USD with CPU and memory.
-- `--time 00:13:00` limits the worst case for 66 runs to about 9.3 USD.
+- Spent: 6.17 USD (grid 5.76, graphs 0.33, pilots 0.05, intervals 0.03).
+- One run: 7 to 8 minutes on a T4 (4 to 5 s per epoch), about 0.09 USD with CPU and memory.
+- `--time 00:13:00` limited the worst case for 66 runs to about 9.3 USD.
 - EXP-037 uses the same Modal account and volume. We use at most 8 of the 10 GPUs.
 
 ## Decisions (2026-12-30)
@@ -20,14 +21,25 @@
 ## Graphs
 
 One CPU job per profile filled the graph cache on the Modal volume (`/runs/cache`) with
-`cached_graph`. The runs only load these graphs. The graph hashes must be equal to the hashes
+`cached_graph`. The runs only loaded these graphs. All 11 graph hashes are equal to the hashes
 in the EXP-035 records.
 
 ## Runs
 
 - Pilots: W&B groups `pilot-038-t4-x1` and `pilot-038-t4-x3` (8 epochs, no result).
 - Grid: W&B group `038-movies-mf-equal-length`. MF and MiniLM ran on commit `7c6feac`, the
-  other variants on the commit that adds this file. `src/` is the same in both.
+  other variants on `ef6c449`. `src/` is the same in both.
+- Modal preempted two runs (`movies_all36`, weight 0.003 seed 42 and weight 0.01 seed 0) and
+  restarted them. W&B shows each of them also as a crashed run.
+- `intervals.py` ran on `0ed8560` in a Modal CPU container with the same image and the volume as
+  `$RECSYSUP_RUNS`.
+
+## Checks
+
+- All 66 runs: 100 epochs, device `cuda`, clean tree, one evaluation identity.
+- EXP-035 contains 24 of the 66 cells (MF and weight 0.01, learning rate 0.001, no L2). Their
+  curves are identical in all common epochs.
+- `intervals.py` reproduces VALID NDCG@10 of every run from its checkpoint.
 
 ## Review
 
