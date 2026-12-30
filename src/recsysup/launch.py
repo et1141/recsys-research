@@ -8,7 +8,7 @@ queue ``q``) or ``modal`` (one queued call per task of a deployed
 refuse a dirty Git tree, so every remote run is traceable to a commit. Slurm
 and queue jobs pin HEAD in ``RECSYSUP_COMMIT``; ``run_cell`` refuses another or
 a dirty checkout. Slurm tasks get ``--max-seconds`` = ``--time`` - 10 minutes,
-so a timeout ends as a failed run, not as one left running.
+(Modal: 2 minutes), so a timeout ends as a failed run, not as one left running.
 """
 
 import math
@@ -28,6 +28,7 @@ from recsysup.spec import Cell, Spec, SpecError
 METRIC = f"valid/{SELECTION_METRIC}"
 SLURM_TIME = "08:00:00"
 SLURM_MARGIN = 600  # seconds between the training deadline and Slurm's kill
+MODAL_MARGIN = 120  # the same for Modal, which bills the margin
 SCRATCH = {
     "WANDB_DIR": "wandb",
     "WANDB_CACHE_DIR": "wandb-cache",
@@ -197,7 +198,6 @@ def launch(
     runs_root: Path,
     slurm: dict | None = None,
     gpu: str = "T4",
-    per_gpu: int = 1,
 ) -> list[str]:
     """Dispatch cells that are not done (smoke: all cells); return their keys."""
     keys = [c.run_key for c in cells if smoke or c.run_key not in done]
@@ -217,7 +217,6 @@ def launch(
         runs_root=runs_root,
         slurm=slurm,
         gpu=gpu,
-        per_gpu=per_gpu,
     )
     return keys
 
@@ -232,12 +231,10 @@ def dispatch(
     runs_root: Path,
     slurm: dict | None = None,
     gpu: str = "T4",
-    per_gpu: int = 1,
 ) -> None:
     """Run each task (``recsysup`` arguments) on the executor.
 
-    ``slurm`` holds the Slurm options; Modal uses its ``parallel`` (GPUs) and
-    ``time`` with ``gpu`` (type) and ``per_gpu`` (runs that share one GPU)."""
+    ``slurm`` holds the Slurm options; Modal uses its ``parallel`` and ``time``."""
     if not tasks:
         return
     if executor == "local":
@@ -254,10 +251,7 @@ def dispatch(
         budget = slurm_seconds(slurm["time"]) - SLURM_MARGIN
         if budget <= 0:
             raise SpecError("Slurm --time must exceed 10 minutes")
-        tasks = [
-            task if "--max-seconds" in task else [*task, "--max-seconds", str(budget)]
-            for task in tasks
-        ]
+        tasks = with_deadline(tasks, budget)
         commit = None if dry_run else require_clean()
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
         directory = runs_root / label / "slurm" / stamp
@@ -287,12 +281,15 @@ def dispatch(
     elif executor == "modal":
         if wandb_mode != "online":
             raise SpecError("modal runs need --wandb online (records live in W&B)")
-        print("\n".join(shlex.join(task) for task in tasks))
         limits = {"parallel": 1, "time": "01:00:00", **(slurm or {})}
         seconds = slurm_seconds(limits["time"])
+        if seconds <= MODAL_MARGIN:
+            raise SpecError("Modal --time must exceed 2 minutes")
+        tasks = with_deadline(tasks, seconds - MODAL_MARGIN)
+        print("\n".join(shlex.join(task) for task in tasks))
         print(
-            f"{len(tasks)} runs, {per_gpu} per GPU, on up to {limits['parallel']} "
-            f"{gpu}: at most {len(tasks) * seconds / 3600:.1f} run-hours"
+            f"{len(tasks)} runs on up to {limits['parallel']} {gpu}: "
+            f"at most {len(tasks) * seconds / 3600:.1f} GPU-hours without preemptions"
         )
         if not dry_run:
             dispatch_modal(
@@ -300,12 +297,19 @@ def dispatch(
                 require_clean(),
                 label=label,
                 gpu=gpu,
-                per_gpu=per_gpu,
                 containers=limits["parallel"],
                 seconds=seconds,
             )
     else:
         raise SpecError(f"unknown executor {executor!r}")
+
+
+def with_deadline(tasks: list[list[str]], seconds: int) -> list[list[str]]:
+    """Tasks that stop training after ``seconds``; an explicit limit wins."""
+    return [
+        task if "--max-seconds" in task else [*task, "--max-seconds", str(seconds)]
+        for task in tasks
+    ]
 
 
 def queue_jobs(
@@ -346,7 +350,6 @@ def dispatch_modal(
     *,
     label: str,
     gpu: str,
-    per_gpu: int,
     containers: int,
     seconds: int,
 ) -> None:
@@ -363,7 +366,6 @@ def dispatch_modal(
     )
     # modal_app reads these when it is imported.
     os.environ["RECSYSUP_MODAL_GPU"] = gpu
-    os.environ["RECSYSUP_MODAL_PER_GPU"] = str(per_gpu)
     os.environ["RECSYSUP_MODAL_CONTAINERS"] = str(containers)
     os.environ["RECSYSUP_MODAL_TIMEOUT"] = str(seconds)
     import modal

@@ -19,7 +19,6 @@ VOLUME = "recsysup-pipeline"
 # resources of a function when the app is deployed.
 GPU = os.environ.get("RECSYSUP_MODAL_GPU", "T4")
 CONTAINERS = int(os.environ.get("RECSYSUP_MODAL_CONTAINERS", "1"))
-PER_GPU = int(os.environ.get("RECSYSUP_MODAL_PER_GPU", "1"))
 TIMEOUT = int(os.environ.get("RECSYSUP_MODAL_TIMEOUT", "3600"))
 
 app = modal.App("recsysup-pipeline")
@@ -40,8 +39,8 @@ image = (
 @app.function(
     image=image,
     gpu=GPU,
-    cpu=(1.5 * PER_GPU, 2 * PER_GPU + 2),
-    memory=(4096 * PER_GPU, 8192 * PER_GPU),
+    cpu=(1.5, 4),
+    memory=(4096, 16384),
     timeout=TIMEOUT,
     retries=0,
     max_containers=CONTAINERS,
@@ -49,12 +48,8 @@ image = (
     volumes={"/persist": volume},
     secrets=[modal.Secret.from_name("recsysup-wandb", required_keys=["WANDB_API_KEY"])],
 )
-@modal.concurrent(max_inputs=PER_GPU)
 def run_remote(commit: str, args: list[str], env: dict | None = None) -> int:
-    try:
-        volume.reload()
-    except RuntimeError as error:  # another run in this container has open files
-        print(f"volume not reloaded: {error}", file=sys.stderr)
+    volume.reload()
     with tempfile.TemporaryDirectory(prefix="recsysup-") as temporary:
         root = Path(temporary) / "source"
         subprocess.run(

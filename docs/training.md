@@ -122,8 +122,9 @@ recsysup exp run  research/experiments/013-example/spec.toml --stage 2
   The runs do not need the launching computer. Log in with `modal token new`. Requires
   `--wandb online`, a clean tree, the Modal secret `recsysup-wandb` and data in the Modal
   volume (`modal volume put recsysup-pipeline <local> /data/<path>`). `--gpu` (default T4),
-  `--parallel` (GPUs), `--per-gpu` (runs that share one GPU) and `--time` (per run) set the
-  cost. A run without a W&B record failed early: read `modal app logs <app>`.
+  `--parallel` (GPUs at once) and `--time` (per run, default 8 hours) limit the cost. Queued
+  calls have no W&B record: stop the app before you launch the same runs again. A finished app
+  without a record of a run means an early failure: read `modal app logs <app>`.
 
 ## Tracking
 

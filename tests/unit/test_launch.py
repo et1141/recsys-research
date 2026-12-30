@@ -495,7 +495,7 @@ def test_modal_queues_one_call_per_run_in_a_new_app(spec, tmp_path, monkeypatch)
     monkeypatch.setattr(launch, "ROOT", tmp_path)
     monkeypatch.setattr(launch, "require_clean", lambda: "c" * 40)
     monkeypatch.setattr(launch.subprocess, "run", lambda *args, **kwargs: None)
-    for name in ("GPU", "PER_GPU", "CONTAINERS", "TIMEOUT"):  # restored afterwards
+    for name in ("GPU", "CONTAINERS", "TIMEOUT"):  # restored afterwards
         monkeypatch.setenv(f"RECSYSUP_MODAL_{name}", "old")
     monkeypatch.setenv("WANDB_PROJECT", "project")
     monkeypatch.delenv("WANDB_ENTITY", raising=False)
@@ -510,17 +510,16 @@ def test_modal_queues_one_call_per_run_in_a_new_app(spec, tmp_path, monkeypatch)
         runs_root=tmp_path,
         slurm={"parallel": 8, "partition": "p", "time": "00:20:00"},
         gpu="A10",
-        per_gpu=3,
     )
 
     [(name, settings)] = deployed
     assert name.startswith("recsysup-038-movies-")
     assert settings == {
         "GPU": "A10",
-        "PER_GPU": "3",
         "CONTAINERS": "8",
         "TIMEOUT": "1200",
     }
     assert looked_up == [(name, "run_remote")]
     env = {"WANDB_PROJECT": "project", "RECSYSUP_COMMIT": "c" * 40}
-    assert calls == [("c" * 40, task, env) for task in tasks]
+    limit = ["--max-seconds", "1080"]  # two minutes before Modal stops the call
+    assert calls == [("c" * 40, [*task, *limit], env) for task in tasks]
