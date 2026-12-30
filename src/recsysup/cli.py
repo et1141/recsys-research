@@ -25,10 +25,18 @@ def add_execution(parser: argparse.ArgumentParser) -> None:
         "--wandb", choices=WANDB, default="online", help="online: W&B is the done index"
     )
     parser.add_argument("--dry-run", action="store_true", help="print or render only")
-    parser.add_argument("--parallel", type=int, default=2, help="Slurm array limit")
+    parser.add_argument(
+        "--parallel", type=int, default=2, help="GPUs at once (Slurm, Modal)"
+    )
     parser.add_argument("--partition", default="student-nvidia")
     parser.add_argument(
-        "--time", default="08:00:00", help="Slurm time per task, [D-]HH:MM:SS"
+        "--time",
+        default="08:00:00",
+        help="time limit per run (Slurm, Modal), [D-]HH:MM:SS",
+    )
+    parser.add_argument("--gpu", default="T4", help="Modal GPU type, such as T4 or A10")
+    parser.add_argument(
+        "--per-gpu", type=int, default=1, help="runs that share one Modal GPU"
     )
 
 
@@ -138,13 +146,19 @@ def build_parser() -> argparse.ArgumentParser:
     f_dry.add_argument("--shard-size", type=int, default=48)
     f_dry.add_argument("--max-words", type=int, default=1500)
 
-    f_rand = fsub.add_parser("random", help="show a random review with all or one feature")
+    f_rand = fsub.add_parser(
+        "random", help="show a random review with all or one feature"
+    )
     f_rand.add_argument("--dataset")
-    f_rand.add_argument("--name", help="feature_id or variant_name (omit to show all features)")
+    f_rand.add_argument(
+        "--name", help="feature_id or variant_name (omit to show all features)"
+    )
     f_rand.add_argument("--recipe", help="filter by recipe_name")
     f_rand.add_argument("--before", type=int)
     f_rand.add_argument("--after", type=int)
-    f_rand.add_argument("--known", action="store_true", help="skip reviews where top_label == 'unknown'")
+    f_rand.add_argument(
+        "--known", action="store_true", help="skip reviews where top_label == 'unknown'"
+    )
     f_rand.add_argument("--seed", type=int)
 
     f_init = fsub.add_parser("init-dataset", help="build <dataset>/reviews.parquet")
@@ -172,18 +186,24 @@ def build_parser() -> argparse.ArgumentParser:
 
     fsub.add_parser("rebuild-catalog", help="rebuild catalog.duckdb from Parquets")
 
-    f_exp = fsub.add_parser("export-npz", help="export selected variants for a split to FORMAT=1 .npz")
+    f_exp = fsub.add_parser(
+        "export-npz", help="export selected variants for a split to FORMAT=1 .npz"
+    )
     f_exp.add_argument("--dataset", required=True)
     f_exp.add_argument("--split-dir", type=Path, required=True)
     f_exp.add_argument("--out", type=Path, required=True)
     f_exp.add_argument("--recipes", help="comma-separated recipe_names")
-    f_exp.add_argument("--variants", help="comma-separated variant_names or variant_ids")
+    f_exp.add_argument(
+        "--variants", help="comma-separated variant_names or variant_ids"
+    )
 
     emb = commands.add_parser(
         "embeddings", help="compute and manage centralized review embeddings"
     )
     esub = emb.add_subparsers(dest="action", required=True)
-    e_comp = esub.add_parser("compute", help="embed all non-blank reviews for a dataset")
+    e_comp = esub.add_parser(
+        "compute", help="embed all non-blank reviews for a dataset"
+    )
     e_comp.add_argument("--dataset", required=True)
     e_comp.add_argument("--model", default="all-MiniLM-L6-v2")
     e_comp.add_argument("--batch-size", type=int, default=512)
@@ -335,6 +355,8 @@ def experiment(args) -> int:
         dry_run=args.dry_run,
         runs_root=run.runs_root(),
         slurm=slurm_options(args),
+        gpu=args.gpu,
+        per_gpu=args.per_gpu,
     )
     print(f"{len(keys)} pending of {len(cells)} runs")
     return 0
@@ -385,6 +407,8 @@ def train(args) -> int:
         dry_run=args.dry_run,
         runs_root=run.runs_root(),
         slurm=slurm_options(args),
+        gpu=args.gpu,
+        per_gpu=args.per_gpu,
     )
     return 0
 
@@ -433,7 +457,10 @@ def features_store(args) -> int:
     if args.action == "list":
         print(
             fstore.format_list(
-                args.root, dataset=args.dataset, feature=args.feature, recipe=args.recipe
+                args.root,
+                dataset=args.dataset,
+                feature=args.feature,
+                recipe=args.recipe,
             )
         )
     elif args.action == "status":
@@ -521,8 +548,12 @@ def features_store(args) -> int:
                     dataset=args.dataset,
                     split_dir=args.split_dir,
                     out=args.out,
-                    recipes=[x.strip() for x in args.recipes.split(",") if x.strip()] if args.recipes else None,
-                    variants=[x.strip() for x in args.variants.split(",") if x.strip()] if args.variants else None,
+                    recipes=[x.strip() for x in args.recipes.split(",") if x.strip()]
+                    if args.recipes
+                    else None,
+                    variants=[x.strip() for x in args.variants.split(",") if x.strip()]
+                    if args.variants
+                    else None,
                 ),
                 indent=2,
             )

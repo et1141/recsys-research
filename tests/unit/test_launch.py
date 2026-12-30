@@ -1,11 +1,15 @@
+import contextlib
 import json
+import os
 import shlex
 import subprocess
+import sys
 from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
 
+import recsysup
 from recsysup import launch, run
 from recsysup import spec as spec_module
 from recsysup.run import write_json
@@ -464,3 +468,59 @@ def test_stage2_problems_compare_code_with_stage1(tmp_path, monkeypatch):
     assert launch.stage2_problems(selection, {}, cells, changed) == [
         f"{changed[:9]} (pending runs): code differs from stage 1 in src/model.py"
     ]
+
+
+def test_modal_queues_one_call_per_run_in_a_new_app(spec, tmp_path, monkeypatch):
+    calls, deployed, looked_up = [], [], []
+    remote = SimpleNamespace(spawn=lambda *args: calls.append(args))
+
+    def deploy(name):
+        settings = {
+            key.removeprefix("RECSYSUP_MODAL_"): value
+            for key, value in os.environ.items()
+            if key.startswith("RECSYSUP_MODAL_")
+        }
+        deployed.append((name, settings))
+
+    modal = SimpleNamespace(
+        enable_output=contextlib.nullcontext,
+        Function=SimpleNamespace(
+            from_name=lambda *names: looked_up.append(names) or remote
+        ),
+    )
+    app = SimpleNamespace(app=SimpleNamespace(deploy=deploy))
+    monkeypatch.setitem(sys.modules, "modal", modal)
+    monkeypatch.setitem(sys.modules, "recsysup.modal_app", app)
+    monkeypatch.setattr(recsysup, "modal_app", app, raising=False)
+    monkeypatch.setattr(launch, "ROOT", tmp_path)
+    monkeypatch.setattr(launch, "require_clean", lambda: "c" * 40)
+    monkeypatch.setattr(launch.subprocess, "run", lambda *args, **kwargs: None)
+    for name in ("GPU", "PER_GPU", "CONTAINERS", "TIMEOUT"):  # restored afterwards
+        monkeypatch.setenv(f"RECSYSUP_MODAL_{name}", "old")
+    monkeypatch.setenv("WANDB_PROJECT", "project")
+    monkeypatch.delenv("WANDB_ENTITY", raising=False)
+    tasks = [["run-cell", "spec.toml", "--key", key] for key in ("a", "b", "c")]
+
+    launch.dispatch(
+        tasks,
+        "modal",
+        label="038-movies",
+        wandb_mode="online",
+        dry_run=False,
+        runs_root=tmp_path,
+        slurm={"parallel": 8, "partition": "p", "time": "00:20:00"},
+        gpu="A10",
+        per_gpu=3,
+    )
+
+    [(name, settings)] = deployed
+    assert name.startswith("recsysup-038-movies-")
+    assert settings == {
+        "GPU": "A10",
+        "PER_GPU": "3",
+        "CONTAINERS": "8",
+        "TIMEOUT": "1200",
+    }
+    assert looked_up == [(name, "run_remote")]
+    env = {"WANDB_PROJECT": "project", "RECSYSUP_COMMIT": "c" * 40}
+    assert calls == [("c" * 40, task, env) for task in tasks]
